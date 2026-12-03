@@ -3157,6 +3157,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   html .fv-gal{grid-template-columns:repeat(2,minmax(0,1fr))}
   html .fv-acc .btn{min-height:44px}
 }
+
+.fv-tras{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid rgba(217,180,90,.35);background:rgba(217,180,90,.08);cursor:pointer}
+.fv-tras input{width:18px;height:18px;accent-color:#d9b45a;flex:none}
+.fv-tras b{display:block;font-size:13px;color:#f1d48a}
+.fv-tras small{display:block;font-size:11.5px;color:#a9a9c4}
 </style>
 </head>
 <body>
@@ -10168,6 +10173,7 @@ function fvTexto(v, o, tipo){
   if(v.cilindraje) l.push(`• Cilindraje: ${v.cilindraje}`);
   if(o.pap === 'nuevos') l.push('• Papeles: SOAT y tecnomecánica nuevos');
   else if(o.pap !== 'no'){ if(o.soatTxt) l.push(`• SOAT: ${o.soatTxt.charAt(0).toLowerCase() + o.soatTxt.slice(1)}`); if(o.tecnoTxt) l.push(`• Tecnomecánica: ${o.tecnoTxt.charAt(0).toLowerCase() + o.tecnoTxt.slice(1)}`); }
+  if(o.traspaso !== false) l.push(`• Traspaso incluido: sale a nombre del comprador`);
   if(o.nota) l.push('', o.nota);
   const tel = o.telOn && o.tel ? o.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
   l.push('', `Precio y forma de pago a convenir. Escríbeme${tel ? ' al ' + tel : ''} y te doy toda la información.`, `${MC_EMPRESA.nombre} · ${MC_EMPRESA.sub}`);
@@ -10944,6 +10950,8 @@ function fvAbrir(tipo, id){
           <small class="fv-mini">Tecnomecánica</small><input type="text" id="fv-tecno" placeholder="Tecnomecánica: ej. al día" value="${ccEsc(f.tecnoTxt != null && pap === 'mano' ? f.tecnoTxt : (v.tecnoTiene && v.tecno ? fechaTxt(v.tecno) : ''))}" oninput="fvPronto()">
         </div>
 
+        <label class="fv-tras"><input type="checkbox" id="fv-tras" ${f.traspaso === false ? '' : 'checked'} onchange="fvDibujar()"><span><b>Traspaso incluido</b><small>Sale a nombre del comprador</small></span></label>
+
         <label class="form-label" style="margin-top:14px">Nota <small class="fv-ayuda">opcional</small></label>
         <textarea id="fv-nota" rows="2" maxlength="160" placeholder="Ej: Único dueño, mantenimientos al día" oninput="fvPronto()">${ccEsc(f.nota || '')}</textarea>
 
@@ -10955,7 +10963,7 @@ function fvAbrir(tipo, id){
           <button class="btn btn-ghost" onclick="fvDescargar()">Descargar</button>
         </div>
         <button class="btn btn-ghost fv-copiar" onclick="fvCopiarTexto()">${mcIco('chat',15)}Copiar texto para publicar</button>
-        <div class="cc-pista">El precio no aparece. En el iPhone, "Compartir PDF" abre el menú para enviarlo por WhatsApp. "Copiar texto" es para acompañar las fotos en Marketplace, Instagram o tus estados.</div>
+        <div class="cc-pista">El precio no aparece. El PDF trae la ficha y, al tocar una foto, se abre completa en su propia hoja. En el iPhone, "Compartir PDF" abre el menú para enviarlo por WhatsApp. "Copiar texto" es para acompañar las fotos en Marketplace, Instagram o tus estados.</div>
       </div>
     </div>`);
   document.getElementById('modal-cc').classList.add('fv-modal');
@@ -10984,12 +10992,12 @@ function fvPronto(){ clearTimeout(_fvT); _fvT = setTimeout(fvDibujar, 220); }
 function fvOpciones(){
   const val = i => (document.getElementById(i)?.value || '').trim();
   return {fotos: _fv.fotos.slice(), km: val('fv-km'), pap: _fv.pap, soatTxt: val('fv-soat'), tecnoTxt: val('fv-tecno'), nota: val('fv-nota'),
-    telOn: !!document.getElementById('fv-tel-on')?.checked, tel: val('fv-tel')};
+    telOn: !!document.getElementById('fv-tel-on')?.checked, tel: val('fv-tel'), traspaso: !!document.getElementById('fv-tras')?.checked};
 }
 function fvGuardarOpciones(){
   const v = _fv && fvVeh(_fv.tipo, _fv.id); if(!v) return;
   const o = fvOpciones();
-  v.ficha = {fotos: o.fotos, km: o.km, pap: o.pap, soatTxt: o.soatTxt, tecnoTxt: o.tecnoTxt, nota: o.nota};
+  v.ficha = {fotos: o.fotos, km: o.km, pap: o.pap, soatTxt: o.soatTxt, tecnoTxt: o.tecnoTxt, nota: o.nota, traspaso: o.traspaso};
   if(o.km && !v.km) v.km = o.km.replace(/\D/g, '');
   fvGuardar(_fv.tipo);
   if(o.tel !== fvTel() || o.telOn !== (cfgData.fichaTelOn !== false)){ cfgData.fichaTel = o.tel; cfgData.fichaTelOn = o.telOn; saveCfg(); }
@@ -11034,6 +11042,58 @@ function fvAjustar(c, txt, maxW, tam, peso, fam){
   return t;
 }
 const FV = {fondo:'#0b0b11', panel:'rgba(255,255,255,.045)', borde:'rgba(255,255,255,.09)', texto:'#f4f4f8', suave:'#9b9bb3', oro:'#d9b45a', oro2:'#f1d48a', verde:'#3fd3a0'};
+// Foto completa (sin cortar) sobre un fondo hecho con la misma foto difuminada
+function fvFoto(c, img, x, y, w, h, r){
+  c.save(); fvRedondo(c, x, y, w, h, r); c.clip();
+  if(!img){ const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#1b1b26'); g.addColorStop(1, '#101018'); c.fillStyle = g; c.fillRect(x, y, w, h); c.restore(); return; }
+  const ai = img.width / img.height, ab = w / h;
+  if(Math.abs(ai - ab) / ab < .1){ fvCubrir(c, img, x, y, w, h, r); c.restore(); return; }   // casi igual: llena sin perder nada importante
+  // fondo difuminado: la foto en miniatura, estirada
+  const t = document.createElement('canvas'); t.width = 24; t.height = Math.max(1, Math.round(24 / ai));
+  t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+  const k0 = Math.max(w / t.width, h / t.height); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(t, x + (w - t.width * k0) / 2, y + (h - t.height * k0) / 2, t.width * k0, t.height * k0);
+  c.fillStyle = 'rgba(8,8,14,.5)'; c.fillRect(x, y, w, h);
+  const k = Math.min(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k;
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 24;
+  c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  c.restore();
+}
+// Íconos de la sección "Incluye" (trazos en una caja de 24)
+const FV_ICO = {
+  traspaso: ['M7 3h7l4 4v14H7z', 'M14 3v4h4', 'M10 12h5', 'M10 16h3'],
+  soat: ['M12 3l7 3v5c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V6z', 'M9 12l2 2 4-4.5'],
+  tecno: ['M4 16a8 8 0 0 1 16 0', 'M12 16l4.2-4.8', 'M7 12.2l1 .8', 'M12 9v1.3', 'M17 12.2l-1 .8'],
+};
+function fvIcono(c, nombre, cx, cy, tam, color){
+  c.save(); c.translate(cx - tam / 2, cy - tam / 2); c.scale(tam / 24, tam / 24);
+  c.strokeStyle = color; c.lineWidth = 1.9; c.lineCap = 'round'; c.lineJoin = 'round';
+  (FV_ICO[nombre] || []).forEach(d=>c.stroke(new Path2D(d)));
+  c.restore();
+}
+function fvFechaCorta(d){ return new Date(d + 'T00:00:00').toLocaleDateString('es-CO', {day:'numeric', month:'short', year:'numeric'}).replace('.', ''); }
+// Lo que va en "Incluye": traspaso, SOAT y tecno según lo elegido
+function fvIncluye(v, o, tipo){
+  const L = [], art = tipo === 'carro' ? 'el' : 'la';
+  if(o.traspaso !== false) L.push({ico:'traspaso', col:'#f1d48a', fondo:'rgba(217,180,90,', tit:'Traspaso incluido', est:'A tu nombre', det:`Sale a nombre del comprador. Nosotros hacemos el trámite.`});
+  const fecha = (tiene, f, nom)=>{
+    if(!tiene || !f) return null;
+    const venc = f < hoyLocal();
+    return {est: venc ? 'Vencido' : 'Vigente', det: (venc ? 'Venció el ' : 'Hasta el ') + fvFechaCorta(f), mal: venc};
+  };
+  if(o.pap === 'nuevos'){
+    L.push({ico:'soat', col:'#3fd3a0', fondo:'rgba(63,211,160,', tit:'SOAT', est:'Nuevo', det:`Se entrega con ${art} ${tipo === 'carro' ? 'carro' : 'moto'}`});
+    L.push({ico:'tecno', col:'#7cb6ff', fondo:'rgba(94,160,255,', tit:'Tecnomecánica', est:'Nueva', det:'Revisión al día al entregar'});
+  } else if(o.pap === 'fechas'){
+    const s1 = fecha(v.soatTiene, v.soat), t1 = fecha(v.tecnoTiene, v.tecno);
+    if(s1) L.push({ico:'soat', col: s1.mal ? '#f5b547' : '#3fd3a0', fondo: s1.mal ? 'rgba(245,181,71,' : 'rgba(63,211,160,', tit:'SOAT', est:s1.est, det:s1.det});
+    if(t1) L.push({ico:'tecno', col: t1.mal ? '#f5b547' : '#7cb6ff', fondo: t1.mal ? 'rgba(245,181,71,' : 'rgba(94,160,255,', tit:'Tecnomecánica', est:t1.est, det:t1.det});
+  } else if(o.pap === 'mano'){
+    if(o.soatTxt) L.push({ico:'soat', col:'#3fd3a0', fondo:'rgba(63,211,160,', tit:'SOAT', est:'', det:o.soatTxt});
+    if(o.tecnoTxt) L.push({ico:'tecno', col:'#7cb6ff', fondo:'rgba(94,160,255,', tit:'Tecnomecánica', est:'', det:o.tecnoTxt});
+  }
+  return L;
+}
 async function fvDibujar(){
   if(!_fv) return;
   const cv = document.getElementById('fv-canvas'); if(!cv) return;
@@ -11043,73 +11103,75 @@ async function fvDibujar(){
   try { await Promise.all(['700 80px "Space Grotesk"', '600 30px "Space Grotesk"', '400 30px Inter', '600 30px Inter', '700 30px Inter'].map(f=>document.fonts.load(f))); } catch(e){}
   const [logo, ...imgs] = await Promise.all([cumLogo(), ...o.fotos.map(fvImg)]);
   if(tok !== _fv.tok) return;
-  const W = 1240, H = 1754, M = 70, c = cv.getContext('2d');
+  _fv.imgs = imgs; _fv.rects = [];
+  const W = 1240, H = 1754, M = 64, c = cv.getContext('2d');
   c.clearRect(0, 0, W, H);
-  // Fondo con brillo dorado suave
   c.fillStyle = FV.fondo; c.fillRect(0, 0, W, H);
   let g = c.createRadialGradient(W * .85, -80, 40, W * .85, -80, 900); g.addColorStop(0, 'rgba(217,180,90,.16)'); g.addColorStop(1, 'rgba(217,180,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   g = c.createRadialGradient(0, H, 40, 0, H, 900); g.addColorStop(0, 'rgba(90,120,255,.08)'); g.addColorStop(1, 'rgba(90,120,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 
-  // Encabezado: logo + nombre de la empresa
-  let y = 58;
-  if(logo){ c.save(); c.beginPath(); c.arc(M + 40, y + 40, 40, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); const k = Math.min(72 / logo.width, 72 / logo.height); c.drawImage(logo, M + 40 - logo.width * k / 2, y + 40 - logo.height * k / 2, logo.width * k, logo.height * k); c.restore(); }
-  const tx = M + (logo ? 100 : 0);
-  c.textBaseline = 'alphabetic'; c.fillStyle = FV.texto; c.font = `700 34px ${SG}`; c.fillText(MC_EMPRESA.nombre, tx, y + 36);
-  c.fillStyle = FV.oro; c.font = `500 19px ${IN}`; c.fillText(MC_EMPRESA.sub, tx, y + 66);
-  c.textAlign = 'right'; c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText('Ficha del vehículo', W - M, y + 36);
-  c.fillStyle = '#6f6f88'; c.fillText(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - M, y + 66); c.textAlign = 'left';
-  y += 112;
-  c.fillStyle = 'rgba(217,180,90,.35)'; c.fillRect(M, y, W - 2 * M, 2); y += 30;
+  // Encabezado
+  let y = 50;
+  if(logo){ c.save(); c.beginPath(); c.arc(M + 38, y + 38, 38, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); const k = Math.min(68 / logo.width, 68 / logo.height); c.drawImage(logo, M + 38 - logo.width * k / 2, y + 38 - logo.height * k / 2, logo.width * k, logo.height * k); c.restore(); }
+  const tx = M + (logo ? 96 : 0);
+  c.textBaseline = 'alphabetic'; c.fillStyle = FV.texto; c.font = `700 32px ${SG}`; c.fillText(MC_EMPRESA.nombre, tx, y + 34);
+  c.fillStyle = FV.oro; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.sub, tx, y + 62);
+  c.textAlign = 'right'; c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('Ficha del vehículo', W - M, y + 34);
+  c.fillStyle = '#6f6f88'; c.fillText(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - M, y + 62); c.textAlign = 'left';
+  y += 102;
+  c.fillStyle = 'rgba(217,180,90,.35)'; c.fillRect(M, y, W - 2 * M, 2); y += 26;
 
-  // Medidas de lo de abajo para darle a la foto grande el espacio que sobra
+  // Datos para medir
   const detalles = [];
   const anio = (String(v.modelo || '').match(/(19|20)\d\d/) || [])[0];
   if(anio || v.modelo) detalles.push(['Modelo', anio || v.modelo]);
   if(o.km) detalles.push(['Kilometraje', /km/i.test(o.km) ? o.km : (o.km.replace(/\D/g,'') ? Number(o.km.replace(/\D/g,'')).toLocaleString('es-CO') + ' km' : o.km)]);
   if(v.color) detalles.push(['Color', v.color]);
   if(v.cilindraje) detalles.push(['Cilindraje', v.cilindraje]);
-  const papItems = o.pap === 'nuevos' ? [] : o.pap === 'no' ? [] : [['SOAT', o.soatTxt], ['Tecnomecánica', o.tecnoTxt]].filter(p=>p[1]);
-  const conPap = o.pap === 'nuevos' || papItems.length;
-  const peq = imgs.slice(1).filter(Boolean), nPeq = Math.min(4, peq.length);
-  c.font = `400 22px ${IN}`; const notaL = o.nota ? fvLineas(c, '“' + o.nota + '”', W - 2 * M - 60).slice(0, 3) : [];
-  const hTitulo = 150, hDet = detalles.length ? 132 : 0, hPap = conPap ? 128 : 0, hNota = notaL.length ? notaL.length * 32 + 44 : 0, hPie = 150;
-  const filas = nPeq ? 1 : 0, colsPeq = Math.max(nPeq, nPeq ? 3 : 0), gap = 16;
-  const thW = colsPeq ? (W - 2 * M - gap * (colsPeq - 1)) / colsPeq : 0;
-  let thH = Math.round(Math.min(thW * .75, 250));
-  const fijo = y + hTitulo + hDet + hPap + hNota + hPie + 30;
-  let hFoto = H - fijo - (filas ? filas * thH + (filas - 1) * gap + 24 : 0) - 24;
-  if(hFoto < 560 && filas){ const sobra = 560 - hFoto; thH = Math.max(150, thH - sobra / filas); hFoto = H - fijo - (filas * thH + (filas - 1) * gap + 24) - 24; }
-  hFoto = Math.max(460, Math.min(hFoto, 940));
+  const inc = fvIncluye(v, o, _fv.tipo);
+  const peq = imgs.slice(1).map((im, i)=>({im, i: i + 1})).filter(p=>p.im).slice(0, 4), nPeq = peq.length;
+  c.font = `400 21px ${IN}`; const notaL = o.nota ? fvLineas(c, '“' + o.nota + '”', W - 2 * M - 40).slice(0, 2) : [];
+  const gap = 14, hTitulo = 118, hDet = detalles.length ? 116 : 0, hInc = inc.length ? 214 : 0, hNota = notaL.length ? notaL.length * 30 + 30 : 0, hPie = 140;
+  const thW = nPeq ? (W - 2 * M - gap * (Math.max(nPeq, 3) - 1)) / Math.max(nPeq, 3) : 0, thH = nPeq ? Math.round(Math.min(thW * .72, 230)) : 0;
+  const hPeq = nPeq ? thH + 50 : 0;
+  let hFoto = H - (y + hTitulo + hDet + hInc + hNota + hPie + hPeq + 20) - 22;
+  hFoto = Math.max(440, Math.min(hFoto, 900));
 
-  // Foto principal
-  fvCubrir(c, imgs[0], M, y, W - 2 * M, hFoto, 26);
-  if(!imgs[0]){ c.fillStyle = '#4a4a60'; c.font = `600 26px ${IN}`; c.textAlign = 'center'; c.fillText('Agrega fotos del vehículo', W / 2, y + hFoto / 2); c.textAlign = 'left'; }
-  c.save(); fvRedondo(c, M, y, W - 2 * M, hFoto, 26); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; c.stroke(); c.restore();
-  y += hFoto + 24;
+  // Foto principal, completa
+  fvFoto(c, imgs[0], M, y, W - 2 * M, hFoto, 24);
+  if(!imgs[0]){ c.fillStyle = '#4a4a60'; c.font = `600 24px ${IN}`; c.textAlign = 'center'; c.fillText('Agrega fotos del vehículo', W / 2, y + hFoto / 2); c.textAlign = 'left'; }
+  else _fv.rects.push({x: M, y, w: W - 2 * M, h: hFoto, i: 0});
+  c.save(); fvRedondo(c, M, y, W - 2 * M, hFoto, 24); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; c.stroke(); c.restore();
+  y += hFoto + 14;
 
-  // Fotos pequeñas
+  // Fotos pequeñas, completas y centradas
   if(nPeq){
-    for(let i = 0; i < nPeq; i++){
-      // centradas: con 1 o 2 fotos no se estiran a todo el ancho
-      const total = nPeq * thW + (nPeq - 1) * gap, x0 = M + (W - 2 * M - total) / 2;
-      fvCubrir(c, peq[i], x0 + i * (thW + gap), y, thW, thH, 18);
-    }
-    y += filas * thH + (filas - 1) * gap + 24;
+    const total = nPeq * thW + (nPeq - 1) * gap, x0 = M + (W - 2 * M - total) / 2;
+    peq.forEach((p, k)=>{
+      const x = x0 + k * (thW + gap);
+      fvFoto(c, p.im, x, y, thW, thH, 16);
+      c.save(); fvRedondo(c, x, y, thW, thH, 16); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+      _fv.rects.push({x, y, w: thW, h: thH, i: p.i});
+    });
+    y += thH + 12;
+  }
+  if(imgs[0]){
+    c.fillStyle = '#7a7a94'; c.font = `500 17px ${IN}`; c.textAlign = 'center';
+    c.fillText('Toca cualquier foto para verla completa y en grande', W / 2, y + 22); c.textAlign = 'left';
+    y += 38;
   }
 
   // Nombre + placa
   const placa = v.placa ? String(v.placa).toUpperCase() : '';
-  const pw = placa ? 250 : 0;
-  const tNom = fvAjustar(c, v.nombre || 'Vehículo', W - 2 * M - pw - 30, 64, 700, SG);
-  c.fillStyle = FV.texto; c.font = `700 ${tNom}px ${SG}`; c.fillText(v.nombre || 'Vehículo', M, y + (detalles.length ? 84 : 66));
-  const sub = detalles.length ? '' : [v.modelo, v.color].filter(Boolean).join('  ·  ');
-  if(sub){ c.fillStyle = FV.suave; c.font = `500 26px ${IN}`; c.fillText(sub, M, y + 112); }
+  const pw = placa ? 236 : 0;
+  const tNom = fvAjustar(c, v.nombre || 'Vehículo', W - 2 * M - pw - 30, 60, 700, SG);
+  c.fillStyle = FV.texto; c.font = `700 ${tNom}px ${SG}`; c.fillText(v.nombre || 'Vehículo', M, y + 72);
   if(placa){
-    const px = W - M - pw, py = y + 14, ph = 96;
+    const px = W - M - pw, py = y + 12, ph = 90;
     c.save(); fvRedondo(c, px, py, pw, ph, 14); c.fillStyle = '#f5cf1a'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#151515'; c.stroke(); c.restore();
     c.fillStyle = '#151515'; c.textAlign = 'center';
-    const tP = fvAjustar(c, placa, pw - 34, 56, 700, "'JetBrains Mono', 'Space Grotesk', monospace"); c.font = `700 ${tP}px 'JetBrains Mono', 'Space Grotesk', monospace`; c.fillText(placa, px + pw / 2, py + 64);
-    c.font = `700 13px ${IN}`; c.fillText('COLOMBIA', px + pw / 2, py + 86); c.textAlign = 'left';
+    const tP = fvAjustar(c, placa, pw - 34, 54, 700, "'JetBrains Mono', 'Space Grotesk', monospace"); c.font = `700 ${tP}px 'JetBrains Mono', 'Space Grotesk', monospace`; c.fillText(placa, px + pw / 2, py + 60);
+    c.font = `700 12px ${IN}`; c.fillText('COLOMBIA', px + pw / 2, py + 81); c.textAlign = 'left';
   }
   y += hTitulo;
 
@@ -11118,75 +11180,97 @@ async function fvDibujar(){
     const n = detalles.length, w3 = (W - 2 * M - gap * (n - 1)) / n;
     detalles.forEach(([k, val], i)=>{
       const x = M + i * (w3 + gap);
-      c.save(); fvRedondo(c, x, y, w3, 108, 18); c.fillStyle = FV.panel; c.fill(); c.strokeStyle = FV.borde; c.lineWidth = 1.5; c.stroke(); c.restore();
-      c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText(k, x + 24, y + 40);
-      const t = fvAjustar(c, String(val), w3 - 48, 32, 700, SG); c.fillStyle = FV.texto; c.font = `700 ${t}px ${SG}`; c.fillText(String(val), x + 24, y + 84);
+      c.save(); fvRedondo(c, x, y, w3, 100, 18); c.fillStyle = FV.panel; c.fill(); c.strokeStyle = FV.borde; c.lineWidth = 1.5; c.stroke(); c.restore();
+      c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(k, x + 22, y + 38);
+      const t = fvAjustar(c, String(val), w3 - 44, 30, 700, SG); c.fillStyle = FV.texto; c.font = `700 ${t}px ${SG}`; c.fillText(String(val), x + 22, y + 78);
     });
     y += hDet;
   }
 
-  // Papeles
-  if(conPap){
-    c.save(); fvRedondo(c, M, y, W - 2 * M, 104, 18);
-    const gp = c.createLinearGradient(M, y, W - M, y); gp.addColorStop(0, 'rgba(63,211,160,.13)'); gp.addColorStop(1, 'rgba(63,211,160,.03)'); c.fillStyle = gp; c.fill();
-    c.strokeStyle = 'rgba(63,211,160,.35)'; c.lineWidth = 1.5; c.stroke(); c.restore();
-    // escudo con check
-    const cx = M + 52, cy = y + 52; c.save(); c.beginPath(); c.arc(cx, cy, 28, 0, Math.PI * 2); c.fillStyle = 'rgba(63,211,160,.18)'; c.fill();
-    c.strokeStyle = FV.verde; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - 11, cy + 1); c.lineTo(cx - 3, cy + 9); c.lineTo(cx + 12, cy - 8); c.stroke(); c.restore();
-    const x0 = M + 100;
-    if(o.pap === 'nuevos'){
-      c.fillStyle = FV.texto; c.font = `700 30px ${SG}`; c.fillText('Papeles nuevos', x0, y + 46);
-      c.fillStyle = '#a9e9d2'; c.font = `500 21px ${IN}`; c.fillText('SOAT y tecnomecánica se entregan nuevos con el vehículo', x0, y + 78);
-    } else {
-      const wcol = (W - M - x0 - 20) / papItems.length;
-      papItems.forEach(([k, t], i)=>{
-        const x = x0 + i * wcol;
-        c.fillStyle = '#a9e9d2'; c.font = `600 19px ${IN}`; c.fillText(k, x, y + 42);
-        const tt = fvAjustar(c, t, wcol - 24, 25, 600, SG); c.fillStyle = FV.texto; c.font = `600 ${tt}px ${SG}`; c.fillText(t, x, y + 76);
-      });
-    }
-    y += hPap;
+  // Incluye: tarjetas con personalidad
+  if(inc.length){
+    c.fillStyle = FV.oro2; c.font = `600 21px ${SG}`; c.fillText('Incluye', M, y + 22);
+    y += 38;
+    const n = inc.length, w4 = (W - 2 * M - gap * (n - 1)) / n, h4 = 160;
+    inc.forEach((it, i)=>{
+      const x = M + i * (w4 + gap);
+      c.save(); fvRedondo(c, x, y, w4, h4, 20);
+      const gg = c.createLinearGradient(x, y, x, y + h4); gg.addColorStop(0, it.fondo + '.16)'); gg.addColorStop(1, it.fondo + '.04)'); c.fillStyle = gg; c.fill();
+      c.strokeStyle = it.fondo + '.38)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+      // ícono en círculo
+      c.save(); c.beginPath(); c.arc(x + 46, y + 48, 26, 0, Math.PI * 2); c.fillStyle = it.fondo + '.18)'; c.fill(); c.restore();
+      fvIcono(c, it.ico, x + 46, y + 48, 30, it.col);
+      const tx2 = x + 86, anchoT = w4 - 86 - 18;
+      c.fillStyle = FV.texto; c.font = `700 ${fvAjustar(c, it.tit, anchoT, 24, 700, SG)}px ${SG}`; c.fillText(it.tit, tx2, y + 44);
+      if(it.est){ c.fillStyle = it.col; c.font = `700 19px ${IN}`; c.fillText(it.est, tx2, y + 72); }
+      c.fillStyle = '#b9b9cf'; c.font = `500 ${n === 1 ? 20 : 18}px ${IN}`;
+      const dl = fvLineas(c, it.det, w4 - 40).slice(0, 2);
+      dl.forEach((l, k)=>c.fillText(l, x + 22, y + (it.est ? 112 : 98) + k * 26));
+    });
+    y += h4 + 16;
   }
 
   // Nota
   if(notaL.length){
-    c.fillStyle = FV.oro; c.fillRect(M, y, 4, notaL.length * 32 + 12);
-    c.fillStyle = '#e8dcbc'; c.font = `400 22px ${IN}`;
-    notaL.forEach((l, i)=>c.fillText(l, M + 26, y + 28 + i * 32));
+    c.fillStyle = FV.oro; c.fillRect(M, y + 4, 4, notaL.length * 30 + 4);
+    c.fillStyle = '#e8dcbc'; c.font = `400 21px ${IN}`;
+    notaL.forEach((l, i)=>c.fillText(l, M + 24, y + 28 + i * 30));
     y += hNota;
   }
 
   // Pie: contacto
-  const py = H - 128;
-  c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(M, py - 26, W - 2 * M, 2);
+  const py = H - 122;
+  c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(M, py - 24, W - 2 * M, 2);
   const tel = o.telOn && o.tel ? o.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
   if(tel){
-    // ícono de WhatsApp sencillo
-    const ix = M + 34, iy = py + 38;
-    c.save(); c.beginPath(); c.arc(ix, iy, 32, 0, Math.PI * 2); c.fillStyle = '#25d366'; c.fill();
-    c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(ix, iy, 17, Math.PI * .75, Math.PI * 2.55); c.stroke();
-    c.beginPath(); c.moveTo(ix - 12, iy + 12); c.lineTo(ix - 18, iy + 20); c.lineTo(ix - 6, iy + 16); c.fillStyle = '#fff'; c.fill(); c.restore();
-    c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 84, py + 24);
-    c.fillStyle = FV.texto; c.font = `700 38px ${SG}`; c.fillText(tel, M + 84, py + 66);
+    const ix = M + 32, iy = py + 36;
+    c.save(); c.beginPath(); c.arc(ix, iy, 30, 0, Math.PI * 2); c.fillStyle = '#25d366'; c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(ix, iy, 16, Math.PI * .75, Math.PI * 2.55); c.stroke();
+    c.beginPath(); c.moveTo(ix - 11, iy + 11); c.lineTo(ix - 17, iy + 19); c.lineTo(ix - 5, iy + 15); c.fillStyle = '#fff'; c.fill(); c.restore();
+    c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 80, py + 22);
+    c.fillStyle = FV.texto; c.font = `700 36px ${SG}`; c.fillText(tel, M + 80, py + 62);
   } else {
-    c.fillStyle = FV.texto; c.font = `700 30px ${SG}`; c.fillText(MC_EMPRESA.nombre, M, py + 40);
-    c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText(MC_EMPRESA.linea, M, py + 70);
+    c.fillStyle = FV.texto; c.font = `700 28px ${SG}`; c.fillText(MC_EMPRESA.nombre, M, py + 38);
+    c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.linea, M, py + 66);
   }
   c.textAlign = 'right';
-  c.fillStyle = FV.oro2; c.font = `600 22px ${SG}`; c.fillText('Precio y forma de pago', W - M, py + 30);
-  c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText('a convenir directamente', W - M, py + 58);
-  c.textAlign = 'left';
-  c.fillStyle = '#55556c'; c.font = `500 15px ${IN}`; c.textAlign = 'center'; c.fillText(`${MC_EMPRESA.nombre} · ${MC_EMPRESA.linea}`, W / 2, H - 26); c.textAlign = 'left';
+  c.fillStyle = FV.oro2; c.font = `600 21px ${SG}`; c.fillText('Precio y forma de pago', W - M, py + 28);
+  c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('a convenir directamente', W - M, py + 54);
+  c.fillStyle = '#55556c'; c.font = `500 14px ${IN}`; c.textAlign = 'center'; c.fillText(`${MC_EMPRESA.nombre} · ${MC_EMPRESA.linea}`, W / 2, H - 24); c.textAlign = 'left';
   const cg = document.getElementById('fv-cargando'); if(cg) cg.hidden = true;
 }
 function fvArchivo(){ const v = fvVeh(_fv.tipo, _fv.id) || {}; return `${(v.nombre || 'Vehiculo')}${v.placa ? ' ' + String(v.placa).toUpperCase() : ''}`.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ-]/g, '').trim() + '.pdf'; }
+function fvJpeg(img, max){
+  const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return {data: c.toDataURL('image/jpeg', .88), w: c.width, h: c.height};
+}
 async function fvPdfBlob(){
   await fvDibujar();
   const {jsPDF} = await ccCargarPdf(), doc = new jsPDF({unit:'mm', format:'a4', compress:true});
-  const img = document.getElementById('fv-canvas').toDataURL('image/jpeg', .9);
+  const v = fvVeh(_fv.tipo, _fv.id) || {}, mm = 210 / 1240;
   doc.setFillColor(11, 11, 17); doc.rect(0, 0, 210, 297, 'F');
-  doc.addImage(img, 'JPEG', 0, 0, 210, 297);
-  const v = fvVeh(_fv.tipo, _fv.id) || {};
+  doc.addImage(document.getElementById('fv-canvas').toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297);
+  const fotos = (_fv.imgs || []).map((im, i)=>({im, i})).filter(p=>p.im);
+  const pagDe = {}; fotos.forEach((p, k)=>{ pagDe[p.i] = k + 2; });
+  (_fv.rects || []).forEach(r=>{ if(pagDe[r.i]) doc.link(r.x * mm, r.y * mm, r.w * mm, r.h * mm, {pageNumber: pagDe[r.i]}); });
+  // Una hoja por foto: completa, grande y con buena calidad para hacer zoom
+  fotos.forEach((p, k)=>{
+    doc.addPage('a4', 'portrait');
+    doc.setFillColor(11, 11, 17); doc.rect(0, 0, 210, 297, 'F');
+    doc.setTextColor(244, 244, 248); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+    doc.text(String(v.nombre || 'Vehículo'), 12, 18);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(155, 155, 179);
+    doc.text(`Foto ${k + 1} de ${fotos.length}${v.placa ? '   ·   Placa ' + String(v.placa).toUpperCase() : ''}`, 12, 25);
+    doc.setTextColor(217, 180, 90); doc.text(MC_EMPRESA.nombre, 198, 18, {align:'right'});
+    const j = fvJpeg(p.im, 2000), aw = 186, ah = 240, kk = Math.min(aw / j.w, ah / j.h), w = j.w * kk, h = j.h * kk;
+    doc.addImage(j.data, 'JPEG', 12 + (aw - w) / 2, 33 + (ah - h) / 2, w, h);
+    // navegación
+    doc.setDrawColor(217, 180, 90); doc.setLineWidth(.3); doc.roundedRect(12, 279, 52, 10, 2, 2, 'S');
+    doc.setTextColor(241, 212, 138); doc.setFontSize(10); doc.text('Volver a la ficha', 38, 285.6, {align:'center'});
+    doc.link(12, 279, 52, 10, {pageNumber: 1});
+    if(k < fotos.length - 1){ doc.roundedRect(146, 279, 52, 10, 2, 2, 'S'); doc.text('Siguiente foto', 172, 285.6, {align:'center'}); doc.link(146, 279, 52, 10, {pageNumber: k + 3}); }
+  });
   doc.setProperties({title: `${v.nombre || 'Vehículo'} · ${MC_EMPRESA.nombre}`, author: MC_EMPRESA.nombre});
   return doc.output('blob');
 }
