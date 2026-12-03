@@ -3111,6 +3111,51 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   html .rd-acc .in-si,html .rd-acc .in-no{flex:1 1 0;justify-content:center;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){.rd-radar span,.rd-barrido,.rd-foto{animation:none}}
+
+/* ===== Galería de fotos y ficha para el cliente ===== */
+.vc-foto-n{position:absolute;top:5px;right:5px;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.7);color:#fff;font:700 11px 'Inter',sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+.vc-acc .vc-ficha{display:inline-flex;align-items:center;gap:5px;color:#f1d48a;border-color:rgba(217,180,90,.4)}
+.vc-acc .vc-ficha:hover{background:rgba(217,180,90,.12)}
+.fv-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fv-th{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.fv-th img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.fv-th.portada{box-shadow:0 0 0 2px #d9b45a}
+.fv-tag{position:absolute;top:7px;left:7px;font:700 11px 'Inter',sans-serif;color:#1a1406;background:#f1d48a;padding:2px 8px;border-radius:999px}
+.fv-th-acc{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:4px;padding:6px;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+.fv-th-acc button{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:8px;padding:4px 8px;background:rgba(255,255,255,.16);color:#fff;font:600 11px 'Inter',sans-serif;cursor:pointer}
+.fv-th-acc .fv-quitar{background:rgba(255,61,107,.35)}
+.fv-mas{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#c9c9de;cursor:pointer;border-style:dashed;font:600 13px 'Inter',sans-serif}
+.fv-mas small{font-size:11px;color:#7a7a98;font-weight:500;text-align:center;padding:0 8px}
+.fv-mas:hover{background:rgba(255,255,255,.07)}
+.fv-gal-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#8a8aa8}
+#modal-cc.fv-modal .cc-modal{max-width:1000px}
+.fv-editor{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.fv-prev{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(0,0,0,.9);background:#0b0b11;border:1px solid rgba(255,255,255,.08)}
+.fv-prev canvas{display:block;width:100%;height:auto}
+.fv-cargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a8aa8;font-size:13px;background:#0b0b11}
+.fv-cargando[hidden]{display:none}
+.fv-ayuda{font-weight:500;color:#6f6f8e;text-transform:none;letter-spacing:0}
+.fv-sel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fv-sel button{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;padding:0;border:2px solid transparent;background:rgba(255,255,255,.04);cursor:pointer;opacity:.45;transition:opacity .15s,border-color .15s}
+.fv-sel button img{width:100%;height:100%;object-fit:cover;display:block}
+.fv-sel button.activo{opacity:1;border-color:#d9b45a}
+.fv-sel button i{position:absolute;top:4px;left:4px;min-width:18px;height:18px;border-radius:9px;background:#d9b45a;color:#1a1406;font:700 11px/18px 'Inter',sans-serif;font-style:normal;text-align:center}
+.fv-sel button:not(.activo) i{display:none}
+.fv-sel .fv-sel-mas{opacity:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9a9ab8;border:1px dashed rgba(255,255,255,.18);font:600 11px 'Inter',sans-serif}
+.fv-pap{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fv-pap button{min-height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#c9c9de;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+.fv-pap button.activo{color:#fff;border-color:rgba(63,211,160,.55);background:rgba(63,211,160,.12)}
+.fv-pap-mano{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.fv-pap-mano input[readonly]{opacity:.7}
+.fv-mini{font-size:11.5px;color:#8a8aa8;margin-top:4px}
+.fv-ctrl #fv-tel{margin-top:6px}
+.fv-acc{display:flex;gap:8px;margin:14px 0 8px}
+.fv-acc .btn-primary{flex:1;justify-content:center}
+@media (max-width:760px){
+  html .fv-editor{grid-template-columns:1fr}
+  html .fv-gal{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html .fv-acc .btn{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -5990,7 +6035,7 @@ function ccAbrirModal(titulo, html){
 }
 function ccCerrarModal(){
   document.getElementById('modal-cc').classList.add('modal-hidden');
-  document.getElementById('modal-cc').classList.remove('cth-modal');
+  document.getElementById('modal-cc').classList.remove('cth-modal', 'cum-modal', 'fv-modal');
   document.getElementById('cc-modal-cuerpo').innerHTML = '';
   _ccAj = null;
 }
@@ -9151,7 +9196,8 @@ function vcFicha(tipo, v){
   const fn = esCarro ? {gasto:'agregarGastoCarro', del:'elimGastoCarro', edit:'editarCarro', elim:'confirmarElimCarro', gn:'cgn-', gm:'cgm-'}
                      : {gasto:'agregarGasto', del:'elimGasto', edit:'editarMoto', elim:'confirmarElimMoto', gn:'gn-', gm:'gm-'};
   const foto = v.foto
-    ? `<img ${mcFotoAttr(v.foto)} onclick="abrirVisor(this.src)" title="Ver en grande" alt="">
+    ? `<img ${mcFotoAttr(v.foto)} onclick="fvGaleria('${p}','${v.id}')" title="Ver todas las fotos" alt="">
+       ${(v.fotos||[]).length ? `<span class="vc-foto-n" onclick="fvGaleria('${p}','${v.id}')">+${(v.fotos||[]).length}</span>` : ''}
        <div class="vc-foto-acc"><button onclick="abrirFoto('${p}','${v.id}')" title="Cambiar foto">${mcIco('lapiz',11)}</button><button onclick="borrarFoto('${p}','${v.id}')" title="Quitar foto">×</button></div>`
     : `<button class="vc-foto-vacia" onclick="abrirFoto('${p}','${v.id}')" title="Agregar foto">${mcIco(p,30)}<span>+ Foto</span></button>`;
   const detalle = [v.modelo, v.color, esCarro && v.km ? parseInt(v.km).toLocaleString('es-CO') + ' km' : '', esCarro && v.cilindraje ? v.cilindraje : ''].filter(Boolean).map(ccEsc).join(' · ');
@@ -9180,6 +9226,7 @@ function vcFicha(tipo, v){
     <div class="vc-acc">
       <button class="btn btn-primary btn-sm" onclick="sepVender('${p}','${v.id}')">Vender</button>
       <button class="btn btn-ghost btn-sm btn-sep${v.separacion?' activo':''}" onclick="sepAbrir('${p}','${v.id}')" title="${v.separacion ? 'Ver separación' : 'Separar'}">${v.separacion ? 'Separación' : 'Separar'}</button>
+      <button class="btn btn-ghost btn-sm vc-ficha" onclick="fvAbrir('${p}','${v.id}')" title="Ficha en PDF para el cliente">${mcIco('documento',14)}Ficha</button>
       <button class="btn btn-ghost btn-sm btn-icon" onclick="invCopiarPublicacion('${p}','${v.id}')" title="Copiar publicación">${mcIco('chat',14)}</button>
       <button class="btn btn-ghost btn-sm btn-icon" onclick="${fn.edit}('${v.id}')" title="Editar">${mcIco('lapiz',14)}</button>
       <button class="btn btn-ghost btn-sm btn-icon vc-borrar" onclick="${fn.elim}('${v.id}')" title="Eliminar">${mcIco('papelera',14)}</button>
@@ -9524,6 +9571,7 @@ Puedes cancelar y agregarlo en "Editar", o vender ahora y corregirlo después en
     papelesFaltantes, papelesResueltos:[],
     notaVehiculo: vehiculo?vehiculo.nota||'':'',  // la nota viaja con la venta
     fotoVehiculo: vehiculo?vehiculo.foto||'':'',  // la foto también viaja
+    fotosVehiculo: vehiculo && Array.isArray(vehiculo.fotos) ? vehiculo.fotos.slice() : [],  // y las demás fotos
     // Copia completa del vehículo tal como estaba al venderlo, para poder devolverlo
     // al inventario sin perder nada (la foto va aparte, en fotoVehiculo)
     vehiculoOriginal: vehiculo ? mcCopiaVehiculo(vehiculo) : null,
@@ -9871,6 +9919,7 @@ async function devolverAlInventario(id){
     veh.fechaCompra  = v.fechaCompra || veh.fechaCompra || '';
     veh.nota = ('notaVehiculo' in v) ? (v.notaVehiculo || '') : (veh.nota || '');
     veh.foto = v.fotoVehiculo || '';
+    if(Array.isArray(v.fotosVehiculo) && v.fotosVehiculo.length) veh.fotos = v.fotosVehiculo.slice();
     if(resuelto('SOAT')) veh.soatTiene = true;
     if(resuelto('Tecnomecánica')) veh.tecnoTiene = true;
     if(resuelto('Impuesto gubernamental')){ veh.impuestoPago = true; veh.impPagados = []; veh.impuesto = 'pagado'; }
@@ -10570,6 +10619,9 @@ function mcFotosPorSubir(){
   motos.forEach(o  => { if(mcEsFotoLocal(o.foto)) p.push({col:'motos', id:o.id, campo:'foto', valor:o.foto}); });
   carros.forEach(o => { if(mcEsFotoLocal(o.foto)) p.push({col:'carros', id:o.id, campo:'foto', valor:o.foto}); });
   ventas.forEach(o => { if(mcEsFotoLocal(o.fotoVehiculo)) p.push({col:'ventas', id:o.id, campo:'fotoVehiculo', valor:o.fotoVehiculo}); });
+  // Fotos adicionales de cada vehículo (galería)
+  [['motos', motos, 'fotos'], ['carros', carros, 'fotos'], ['ventas', ventas, 'fotosVehiculo']].forEach(([col, lista, campo])=>
+    lista.forEach(o=>{ (Array.isArray(o[campo]) ? o[campo] : []).forEach(f=>{ if(mcEsFotoLocal(f)) p.push({col, id:o.id, campo, valor:f, lista:true}); }); }));
   return p;
 }
 function mcSubirFotosPendientes(){
@@ -10587,7 +10639,10 @@ function mcSubirFotosPendientes(){
         subidas[p.valor] = ref;
         _mcFotoLocal[ref] = p.valor;
         const actual = listas[p.col]().find(x => x.id === p.id);
-        if(actual && actual[p.campo] === p.valor){ actual[p.campo] = ref; tocadas.add(p.col); n++; }
+        if(p.lista){
+          const arr = actual && Array.isArray(actual[p.campo]) ? actual[p.campo] : null, i = arr ? arr.indexOf(p.valor) : -1;
+          if(i >= 0){ arr[i] = ref; tocadas.add(p.col); n++; }
+        } else if(actual && actual[p.campo] === p.valor){ actual[p.campo] = ref; tocadas.add(p.col); n++; }
       } catch(e){
         console.log('No se pudo subir una foto:', e && e.message);
         if(_mcFotosNube === false || !navigator.onLine) break;
@@ -10761,6 +10816,387 @@ function borrarFoto(tipo, id){
   mcNotificar({tipo:'borrar', titulo:'Foto quitada', texto:(tipo==='carro'?carros:motos).find(x=>x.id===id)?.nombre||''});
 }
 
+
+// ── GALERÍA DE FOTOS Y FICHA PARA EL CLIENTE ─────────────────────────────────
+// Cada vehículo tiene su foto de portada (v.foto, la que se ve en Mis motos) y
+// fotos adicionales en v.fotos, que solo se ven al tocar la portada. La ficha es
+// un PDF de una sola hoja, estilo catálogo oscuro, sin precio.
+const FV_MAX = 12;
+function fvVeh(tipo, id){ return (tipo === 'carro' ? carros : motos).find(o=>o.id === id); }
+function fvGuardar(tipo){ if(tipo === 'carro') saveCarros(); else saveMotos(); }
+function fvTodas(v){ return [v.foto, ...(v.fotos||[])].filter(Boolean); }
+function fvGaleria(tipo, id){
+  const v = fvVeh(tipo, id); if(!v) return;
+  const todas = fvTodas(v);
+  ccAbrirModal(`Fotos de ${v.nombre || 'vehículo'}`, `
+    <div class="fv-gal">
+      ${todas.map((f, i)=>`<div class="fv-th${i === 0 ? ' portada' : ''}">
+        <img ${mcFotoAttr(f)} alt="" onclick="abrirVisor(this.src)">
+        ${i === 0 ? '<span class="fv-tag">Portada</span>' : `<div class="fv-th-acc">
+          <button onclick="fvPortada('${tipo}','${id}',${i-1})" title="Usar como portada">${mcIco('check',12)}Hacer portada</button>
+          <button class="fv-quitar" onclick="fvQuitar('${tipo}','${id}',${i-1})" title="Quitar foto">${mcIco('papelera',12)}</button></div>`}
+      </div>`).join('')}
+      ${(v.fotos||[]).length < FV_MAX ? `<button class="fv-th fv-mas" onclick="fvAgregar('${tipo}','${id}')">${mcIco('camara',26)}<span>Agregar fotos</span><small>${todas.length ? 'Puedes elegir varias a la vez' : 'La primera queda de portada'}</small></button>` : ''}
+    </div>
+    <div class="fv-gal-pie"><span>${todas.length} foto${todas.length !== 1 ? 's' : ''} · la portada es la que se ve en ${tipo === 'carro' ? 'Mis carros' : 'Mis motos'}. Las demás solo se ven aquí.</span>
+      <button class="btn btn-primary" onclick="fvAbrir('${tipo}','${id}')">${mcIco('documento',15)}Crear ficha</button></div>`);
+  mcHidratarFotos();
+}
+function fvRefrescarTodo(tipo, id){
+  try { if(tipo === 'carro') renderCarros(); else renderMotos(); } catch(e){}
+  if(document.querySelector('#cc-modal-cuerpo .fv-gal')) fvGaleria(tipo, id);
+  else if(document.querySelector('#cc-modal-cuerpo .fv-editor') && _fv && _fv.tipo === tipo && _fv.id === id){
+    // las fotos nuevas entran a la ficha
+    const v = fvVeh(tipo, id); if(v){ v.ficha = v.ficha || {}; v.ficha.fotos = [...new Set([...(_fv.fotos || []), ...fvTodas(v)])].slice(0, 5); fvGuardar(tipo); }
+    fvAbrir(tipo, id);
+  }
+}
+function fvPortada(tipo, id, i){
+  const v = fvVeh(tipo, id); if(!v || !v.fotos || !v.fotos[i]) return;
+  const nueva = v.fotos[i]; v.fotos[i] = v.foto; v.foto = nueva; v.fotos = v.fotos.filter(Boolean);
+  fvGuardar(tipo); fvRefrescarTodo(tipo, id);
+  mcNotificar({tipo:'foto', titulo:'Nueva portada', texto: v.nombre || ''});
+}
+function fvQuitar(tipo, id, i){
+  const v = fvVeh(tipo, id); if(!v || !v.fotos) return;
+  confirm2('Quitar foto', '¿Quitar esta foto de la galería del vehículo?', ()=>{
+    v.fotos.splice(i, 1); if(v.ficha && v.ficha.fotos) v.ficha.fotos = v.ficha.fotos.filter(f=>fvTodas(v).includes(f));
+    fvGuardar(tipo); fvRefrescarTodo(tipo, id);
+    mcNotificar({tipo:'borrar', titulo:'Foto quitada', texto: v.nombre || ''});
+  });
+}
+function fvLeerImagen(file){
+  return new Promise((ok, mal)=>{ const r = new FileReader(); r.onload = e=>{ const img = new Image(); img.onload = ()=>ok(img); img.onerror = mal; img.src = e.target.result; }; r.onerror = mal; r.readAsDataURL(file); });
+}
+function fvAgregar(tipo, id){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+  inp.onchange = async ()=>{
+    const v = fvVeh(tipo, id); if(!v) return;
+    const files = [...inp.files].filter(f=>f.type.startsWith('image/'));
+    if(!files.length) return;
+    if(!Array.isArray(v.fotos)) v.fotos = [];
+    const cupo = FV_MAX - v.fotos.length + (v.foto ? 0 : 1), usar = files.slice(0, Math.max(0, cupo));
+    if(files.length > usar.length) toast(`Solo caben ${FV_MAX} fotos adicionales por vehículo`, 'err');
+    toast(`Guardando ${usar.length} foto${usar.length !== 1 ? 's' : ''}…`);
+    let n = 0, local = 0;
+    for(const f of usar){
+      try {
+        const img = await fvLeerImagen(f);
+        let ref = null;
+        if(mcFotosNubeDisponible()){
+          try { const blob = await mcComprimirFoto(img, 1600, .84); ref = await mcSubirFotoBlob(blob); if(ref) _mcFotoLocal[ref] = URL.createObjectURL(blob); } catch(e){ ref = null; }
+        }
+        if(!ref){
+          const c = document.createElement('canvas'), k = Math.min(1, 900 / Math.max(img.width, img.height));
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          ref = c.toDataURL('image/jpeg', .66); local++;
+        }
+        if(!v.foto) v.foto = ref; else v.fotos.push(ref);
+        try { fvGuardar(tipo); n++; }
+        catch(e){ if(v.fotos[v.fotos.length-1] === ref) v.fotos.pop(); else if(v.foto === ref) v.foto = ''; toast('Sin espacio en este dispositivo. Inicia sesión para guardar las fotos en la nube.', 'err'); break; }
+      } catch(e){ console.log('No se pudo leer una foto', e); }
+    }
+    fvRefrescarTodo(tipo, id);
+    if(n) mcNotificar({tipo:'foto', titulo: n === 1 ? 'Foto agregada' : `${n} fotos agregadas`, texto: local ? 'Guardadas en este dispositivo · se suben a la nube cuando se pueda' : `Guardadas en la nube · ${v.nombre || ''}`});
+    if(local && typeof mcSubirFotosPendientes === 'function') setTimeout(()=>mcSubirFotosPendientes(), 1500);
+  };
+  inp.click();
+}
+
+// ── Ficha PDF ─────────────────────────────────────────────────────────────────
+let _fv = null;
+function fvTel(){ return (cfgData && cfgData.fichaTel) || ''; }
+function fvAbrir(tipo, id){
+  const v = fvVeh(tipo, id); if(!v) return;
+  const f = v.ficha || {}, todas = fvTodas(v);
+  const elegidas = (f.fotos && f.fotos.filter(x=>todas.includes(x)).length) ? f.fotos.filter(x=>todas.includes(x)).slice(0, 5) : todas.slice(0, 5);
+  _fv = {tipo, id, fotos: elegidas};
+  const tienePap = (v.soatTiene && v.soat) || (v.tecnoTiene && v.tecno);
+  const pap = f.pap || (tienePap ? 'fechas' : 'no');
+  const fechaTxt = d => d ? (d < hoyLocal() ? 'Vencido el ' : 'Vigente hasta el ') + new Date(d + 'T00:00:00').toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}) : '';
+  ccAbrirModal(`Ficha de ${v.nombre || 'vehículo'}`, `
+    <div class="fv-editor">
+      <div class="fv-prev"><canvas id="fv-canvas" width="1240" height="1754"></canvas><div class="fv-cargando" id="fv-cargando">Preparando la ficha…</div></div>
+      <div class="fv-ctrl">
+        <label class="form-label">Fotos <small class="fv-ayuda">hasta 5 · la 1 es la grande · toca para quitar o poner</small></label>
+        <div class="fv-sel" id="fv-sel">${todas.length ? todas.map(x=>`<button type="button" data-f="${ccEsc(x)}" onclick="fvElegirFoto(this)"><img ${mcFotoAttr(x)} alt=""><i></i></button>`).join('') : ''}
+          <button type="button" class="fv-sel-mas" onclick="fvAgregarDesdeFicha()">${mcIco('camara',18)}<span>Agregar</span></button></div>
+
+        <label class="form-label" style="margin-top:14px">Kilometraje</label>
+        <input type="text" id="fv-km" inputmode="numeric" placeholder="Ej: 12.500" value="${ccEsc(f.km || v.km || '')}" oninput="fvPronto()">
+
+        <label class="form-label" style="margin-top:14px">Papeles</label>
+        <div class="fv-pap" id="fv-pap">
+          ${[['fechas','Con fechas'],['mano','Escribirlos'],['nuevos','Salen nuevos'],['no','No mostrar']].map(([k,n])=>`<button type="button" data-p="${k}" class="${pap === k ? 'activo' : ''}" onclick="fvPap('${k}')">${n}</button>`).join('')}
+        </div>
+        <div class="fv-pap-mano" id="fv-pap-mano" ${pap === 'mano' || pap === 'fechas' ? '' : 'hidden'}>
+          <small class="fv-mini">SOAT</small><input type="text" id="fv-soat" placeholder="SOAT: ej. vigente hasta marzo 2027" value="${ccEsc(f.soatTxt != null && pap === 'mano' ? f.soatTxt : (v.soatTiene && v.soat ? fechaTxt(v.soat) : ''))}" oninput="fvPronto()">
+          <small class="fv-mini">Tecnomecánica</small><input type="text" id="fv-tecno" placeholder="Tecnomecánica: ej. al día" value="${ccEsc(f.tecnoTxt != null && pap === 'mano' ? f.tecnoTxt : (v.tecnoTiene && v.tecno ? fechaTxt(v.tecno) : ''))}" oninput="fvPronto()">
+        </div>
+
+        <label class="form-label" style="margin-top:14px">Nota <small class="fv-ayuda">opcional</small></label>
+        <textarea id="fv-nota" rows="2" maxlength="160" placeholder="Ej: Único dueño, mantenimientos al día" oninput="fvPronto()">${ccEsc(f.nota || '')}</textarea>
+
+        <label class="in-chk" style="margin-top:12px"><input type="checkbox" id="fv-tel-on" ${cfgData.fichaTelOn === false ? '' : 'checked'} onchange="fvPronto()"> Mostrar mi celular</label>
+        <input type="text" inputmode="tel" id="fv-tel" placeholder="Tu número de WhatsApp" value="${ccEsc(fvTel())}" oninput="fvPronto()">
+
+        <div class="fv-acc">
+          <button class="btn btn-primary" onclick="fvCompartir()">${mcIco('documento',15)}Compartir PDF</button>
+          <button class="btn btn-ghost" onclick="fvDescargar()">Descargar</button>
+        </div>
+        <div class="cc-pista">El precio no aparece. En el iPhone, "Compartir PDF" abre el menú para enviarlo por WhatsApp.</div>
+      </div>
+    </div>`);
+  document.getElementById('modal-cc').classList.add('fv-modal');
+  fvMarcarSel(); fvPap(pap, true);
+  fvDibujar();
+}
+function fvMarcarSel(){
+  document.querySelectorAll('#fv-sel button[data-f]').forEach(b=>{ const i = _fv.fotos.indexOf(b.dataset.f); b.classList.toggle('activo', i >= 0); b.querySelector('i').textContent = i >= 0 ? i + 1 : ''; });
+}
+function fvElegirFoto(b){
+  const f = b.dataset.f, i = _fv.fotos.indexOf(f);
+  if(i >= 0) _fv.fotos.splice(i, 1);
+  else { if(_fv.fotos.length >= 5){ toast('Máximo 5 fotos en la ficha: 1 grande y 4 pequeñas', 'err'); return; } _fv.fotos.push(f); }
+  fvMarcarSel(); fvDibujar();
+}
+function fvAgregarDesdeFicha(){ const {tipo, id} = _fv; fvGuardarOpciones(); fvAgregar(tipo, id); }
+function fvPap(k, sinDibujar){
+  if(!_fv) return; _fv.pap = k;
+  document.querySelectorAll('#fv-pap button').forEach(b=>b.classList.toggle('activo', b.dataset.p === k));
+  const m = document.getElementById('fv-pap-mano'); if(m) m.hidden = !(k === 'mano' || k === 'fechas');
+  ['fv-soat','fv-tecno'].forEach(i=>{ const e = document.getElementById(i); if(e) e.readOnly = k === 'fechas'; });
+  if(!sinDibujar) fvDibujar();
+}
+let _fvT = null;
+function fvPronto(){ clearTimeout(_fvT); _fvT = setTimeout(fvDibujar, 220); }
+function fvOpciones(){
+  const val = i => (document.getElementById(i)?.value || '').trim();
+  return {fotos: _fv.fotos.slice(), km: val('fv-km'), pap: _fv.pap, soatTxt: val('fv-soat'), tecnoTxt: val('fv-tecno'), nota: val('fv-nota'),
+    telOn: !!document.getElementById('fv-tel-on')?.checked, tel: val('fv-tel')};
+}
+function fvGuardarOpciones(){
+  const v = _fv && fvVeh(_fv.tipo, _fv.id); if(!v) return;
+  const o = fvOpciones();
+  v.ficha = {fotos: o.fotos, km: o.km, pap: o.pap, soatTxt: o.soatTxt, tecnoTxt: o.tecnoTxt, nota: o.nota};
+  if(o.km && !v.km) v.km = o.km.replace(/\D/g, '');
+  fvGuardar(_fv.tipo);
+  if(o.tel !== fvTel() || o.telOn !== (cfgData.fichaTelOn !== false)){ cfgData.fichaTel = o.tel; cfgData.fichaTelOn = o.telOn; saveCfg(); }
+}
+// Imagen lista para dibujar en el lienzo (las de la nube se bajan como archivo para no "ensuciar" el lienzo)
+const _fvImgCache = {};
+async function fvImg(ref){
+  if(!ref) return null;
+  if(_fvImgCache[ref]) return _fvImgCache[ref];
+  let src = mcFotoSrc(ref);
+  if(!src && mcEsFotoNube(ref) && _supa && _supa.storage){
+    try { const {data} = await _supa.storage.from(MC_FOTOS_BUCKET).createSignedUrl(ref.slice(3), 3600); src = data && data.signedUrl; } catch(e){}
+  }
+  if(!src) return null;
+  const p = (async ()=>{
+    let url = src;
+    if(!/^data:|^blob:/.test(src)){ const r = await fetch(src); if(!r.ok) throw new Error('foto'); url = URL.createObjectURL(await r.blob()); }
+    return await new Promise((ok, mal)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = mal; i.src = url; });
+  })().catch(()=>null);
+  _fvImgCache[ref] = p;
+  return p;
+}
+function fvRedondo(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fvCubrir(c, img, x, y, w, h, r){
+  c.save(); fvRedondo(c, x, y, w, h, r); c.clip();
+  if(img){
+    const k = Math.max(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k;
+    c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  } else {
+    const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#1b1b26'); g.addColorStop(1, '#101018'); c.fillStyle = g; c.fillRect(x, y, w, h);
+  }
+  c.restore();
+}
+function fvLineas(c, txt, maxW){
+  const pal = String(txt).split(/\s+/), L = []; let l = '';
+  pal.forEach(w=>{ const t = l ? l + ' ' + w : w; if(c.measureText(t).width > maxW && l){ L.push(l); l = w; } else l = t; });
+  if(l) L.push(l); return L;
+}
+function fvAjustar(c, txt, maxW, tam, peso, fam){
+  let t = tam; c.font = `${peso} ${t}px ${fam}`;
+  while(c.measureText(txt).width > maxW && t > 20){ t -= 2; c.font = `${peso} ${t}px ${fam}`; }
+  return t;
+}
+const FV = {fondo:'#0b0b11', panel:'rgba(255,255,255,.045)', borde:'rgba(255,255,255,.09)', texto:'#f4f4f8', suave:'#9b9bb3', oro:'#d9b45a', oro2:'#f1d48a', verde:'#3fd3a0'};
+async function fvDibujar(){
+  if(!_fv) return;
+  const cv = document.getElementById('fv-canvas'); if(!cv) return;
+  const v = fvVeh(_fv.tipo, _fv.id); if(!v) return;
+  const o = fvOpciones(), tok = (_fv.tok = (_fv.tok || 0) + 1);
+  const SG = "'Space Grotesk', 'Inter', sans-serif", IN = "'Inter', sans-serif";
+  try { await Promise.all(['700 80px "Space Grotesk"', '600 30px "Space Grotesk"', '400 30px Inter', '600 30px Inter', '700 30px Inter'].map(f=>document.fonts.load(f))); } catch(e){}
+  const [logo, ...imgs] = await Promise.all([cumLogo(), ...o.fotos.map(fvImg)]);
+  if(tok !== _fv.tok) return;
+  const W = 1240, H = 1754, M = 70, c = cv.getContext('2d');
+  c.clearRect(0, 0, W, H);
+  // Fondo con brillo dorado suave
+  c.fillStyle = FV.fondo; c.fillRect(0, 0, W, H);
+  let g = c.createRadialGradient(W * .85, -80, 40, W * .85, -80, 900); g.addColorStop(0, 'rgba(217,180,90,.16)'); g.addColorStop(1, 'rgba(217,180,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(0, H, 40, 0, H, 900); g.addColorStop(0, 'rgba(90,120,255,.08)'); g.addColorStop(1, 'rgba(90,120,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  // Encabezado: logo + nombre de la empresa
+  let y = 58;
+  if(logo){ c.save(); c.beginPath(); c.arc(M + 40, y + 40, 40, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); const k = Math.min(72 / logo.width, 72 / logo.height); c.drawImage(logo, M + 40 - logo.width * k / 2, y + 40 - logo.height * k / 2, logo.width * k, logo.height * k); c.restore(); }
+  const tx = M + (logo ? 100 : 0);
+  c.textBaseline = 'alphabetic'; c.fillStyle = FV.texto; c.font = `700 34px ${SG}`; c.fillText(MC_EMPRESA.nombre, tx, y + 36);
+  c.fillStyle = FV.oro; c.font = `500 19px ${IN}`; c.fillText(MC_EMPRESA.sub, tx, y + 66);
+  c.textAlign = 'right'; c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText('Ficha del vehículo', W - M, y + 36);
+  c.fillStyle = '#6f6f88'; c.fillText(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - M, y + 66); c.textAlign = 'left';
+  y += 112;
+  c.fillStyle = 'rgba(217,180,90,.35)'; c.fillRect(M, y, W - 2 * M, 2); y += 30;
+
+  // Medidas de lo de abajo para darle a la foto grande el espacio que sobra
+  const detalles = [];
+  const anio = (String(v.modelo || '').match(/(19|20)\d\d/) || [])[0];
+  if(anio || v.modelo) detalles.push(['Modelo', anio || v.modelo]);
+  if(o.km) detalles.push(['Kilometraje', /km/i.test(o.km) ? o.km : (o.km.replace(/\D/g,'') ? Number(o.km.replace(/\D/g,'')).toLocaleString('es-CO') + ' km' : o.km)]);
+  if(v.color) detalles.push(['Color', v.color]);
+  if(v.cilindraje) detalles.push(['Cilindraje', v.cilindraje]);
+  const papItems = o.pap === 'nuevos' ? [] : o.pap === 'no' ? [] : [['SOAT', o.soatTxt], ['Tecnomecánica', o.tecnoTxt]].filter(p=>p[1]);
+  const conPap = o.pap === 'nuevos' || papItems.length;
+  const peq = imgs.slice(1).filter(Boolean), nPeq = Math.min(4, peq.length);
+  c.font = `400 22px ${IN}`; const notaL = o.nota ? fvLineas(c, '“' + o.nota + '”', W - 2 * M - 60).slice(0, 3) : [];
+  const hTitulo = 150, hDet = detalles.length ? 132 : 0, hPap = conPap ? 128 : 0, hNota = notaL.length ? notaL.length * 32 + 44 : 0, hPie = 150;
+  const filas = nPeq ? 1 : 0, colsPeq = Math.max(nPeq, nPeq ? 3 : 0), gap = 16;
+  const thW = colsPeq ? (W - 2 * M - gap * (colsPeq - 1)) / colsPeq : 0;
+  let thH = Math.round(Math.min(thW * .75, 250));
+  const fijo = y + hTitulo + hDet + hPap + hNota + hPie + 30;
+  let hFoto = H - fijo - (filas ? filas * thH + (filas - 1) * gap + 24 : 0) - 24;
+  if(hFoto < 560 && filas){ const sobra = 560 - hFoto; thH = Math.max(150, thH - sobra / filas); hFoto = H - fijo - (filas * thH + (filas - 1) * gap + 24) - 24; }
+  hFoto = Math.max(460, Math.min(hFoto, 940));
+
+  // Foto principal
+  fvCubrir(c, imgs[0], M, y, W - 2 * M, hFoto, 26);
+  if(!imgs[0]){ c.fillStyle = '#4a4a60'; c.font = `600 26px ${IN}`; c.textAlign = 'center'; c.fillText('Agrega fotos del vehículo', W / 2, y + hFoto / 2); c.textAlign = 'left'; }
+  c.save(); fvRedondo(c, M, y, W - 2 * M, hFoto, 26); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; c.stroke(); c.restore();
+  y += hFoto + 24;
+
+  // Fotos pequeñas
+  if(nPeq){
+    for(let i = 0; i < nPeq; i++){
+      // centradas: con 1 o 2 fotos no se estiran a todo el ancho
+      const total = nPeq * thW + (nPeq - 1) * gap, x0 = M + (W - 2 * M - total) / 2;
+      fvCubrir(c, peq[i], x0 + i * (thW + gap), y, thW, thH, 18);
+    }
+    y += filas * thH + (filas - 1) * gap + 24;
+  }
+
+  // Nombre + placa
+  const placa = v.placa ? String(v.placa).toUpperCase() : '';
+  const pw = placa ? 250 : 0;
+  const tNom = fvAjustar(c, v.nombre || 'Vehículo', W - 2 * M - pw - 30, 64, 700, SG);
+  c.fillStyle = FV.texto; c.font = `700 ${tNom}px ${SG}`; c.fillText(v.nombre || 'Vehículo', M, y + (detalles.length ? 84 : 66));
+  const sub = detalles.length ? '' : [v.modelo, v.color].filter(Boolean).join('  ·  ');
+  if(sub){ c.fillStyle = FV.suave; c.font = `500 26px ${IN}`; c.fillText(sub, M, y + 112); }
+  if(placa){
+    const px = W - M - pw, py = y + 14, ph = 96;
+    c.save(); fvRedondo(c, px, py, pw, ph, 14); c.fillStyle = '#f5cf1a'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#151515'; c.stroke(); c.restore();
+    c.fillStyle = '#151515'; c.textAlign = 'center';
+    const tP = fvAjustar(c, placa, pw - 34, 56, 700, "'JetBrains Mono', 'Space Grotesk', monospace"); c.font = `700 ${tP}px 'JetBrains Mono', 'Space Grotesk', monospace`; c.fillText(placa, px + pw / 2, py + 64);
+    c.font = `700 13px ${IN}`; c.fillText('COLOMBIA', px + pw / 2, py + 86); c.textAlign = 'left';
+  }
+  y += hTitulo;
+
+  // Datos
+  if(detalles.length){
+    const n = detalles.length, w3 = (W - 2 * M - gap * (n - 1)) / n;
+    detalles.forEach(([k, val], i)=>{
+      const x = M + i * (w3 + gap);
+      c.save(); fvRedondo(c, x, y, w3, 108, 18); c.fillStyle = FV.panel; c.fill(); c.strokeStyle = FV.borde; c.lineWidth = 1.5; c.stroke(); c.restore();
+      c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText(k, x + 24, y + 40);
+      const t = fvAjustar(c, String(val), w3 - 48, 32, 700, SG); c.fillStyle = FV.texto; c.font = `700 ${t}px ${SG}`; c.fillText(String(val), x + 24, y + 84);
+    });
+    y += hDet;
+  }
+
+  // Papeles
+  if(conPap){
+    c.save(); fvRedondo(c, M, y, W - 2 * M, 104, 18);
+    const gp = c.createLinearGradient(M, y, W - M, y); gp.addColorStop(0, 'rgba(63,211,160,.13)'); gp.addColorStop(1, 'rgba(63,211,160,.03)'); c.fillStyle = gp; c.fill();
+    c.strokeStyle = 'rgba(63,211,160,.35)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+    // escudo con check
+    const cx = M + 52, cy = y + 52; c.save(); c.beginPath(); c.arc(cx, cy, 28, 0, Math.PI * 2); c.fillStyle = 'rgba(63,211,160,.18)'; c.fill();
+    c.strokeStyle = FV.verde; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - 11, cy + 1); c.lineTo(cx - 3, cy + 9); c.lineTo(cx + 12, cy - 8); c.stroke(); c.restore();
+    const x0 = M + 100;
+    if(o.pap === 'nuevos'){
+      c.fillStyle = FV.texto; c.font = `700 30px ${SG}`; c.fillText('Papeles nuevos', x0, y + 46);
+      c.fillStyle = '#a9e9d2'; c.font = `500 21px ${IN}`; c.fillText('SOAT y tecnomecánica se entregan nuevos con el vehículo', x0, y + 78);
+    } else {
+      const wcol = (W - M - x0 - 20) / papItems.length;
+      papItems.forEach(([k, t], i)=>{
+        const x = x0 + i * wcol;
+        c.fillStyle = '#a9e9d2'; c.font = `600 19px ${IN}`; c.fillText(k, x, y + 42);
+        const tt = fvAjustar(c, t, wcol - 24, 25, 600, SG); c.fillStyle = FV.texto; c.font = `600 ${tt}px ${SG}`; c.fillText(t, x, y + 76);
+      });
+    }
+    y += hPap;
+  }
+
+  // Nota
+  if(notaL.length){
+    c.fillStyle = FV.oro; c.fillRect(M, y, 4, notaL.length * 32 + 12);
+    c.fillStyle = '#e8dcbc'; c.font = `400 22px ${IN}`;
+    notaL.forEach((l, i)=>c.fillText(l, M + 26, y + 28 + i * 32));
+    y += hNota;
+  }
+
+  // Pie: contacto
+  const py = H - 128;
+  c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(M, py - 26, W - 2 * M, 2);
+  const tel = o.telOn && o.tel ? o.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
+  if(tel){
+    // ícono de WhatsApp sencillo
+    const ix = M + 34, iy = py + 38;
+    c.save(); c.beginPath(); c.arc(ix, iy, 32, 0, Math.PI * 2); c.fillStyle = '#25d366'; c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(ix, iy, 17, Math.PI * .75, Math.PI * 2.55); c.stroke();
+    c.beginPath(); c.moveTo(ix - 12, iy + 12); c.lineTo(ix - 18, iy + 20); c.lineTo(ix - 6, iy + 16); c.fillStyle = '#fff'; c.fill(); c.restore();
+    c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 84, py + 24);
+    c.fillStyle = FV.texto; c.font = `700 38px ${SG}`; c.fillText(tel, M + 84, py + 66);
+  } else {
+    c.fillStyle = FV.texto; c.font = `700 30px ${SG}`; c.fillText(MC_EMPRESA.nombre, M, py + 40);
+    c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText(MC_EMPRESA.linea, M, py + 70);
+  }
+  c.textAlign = 'right';
+  c.fillStyle = FV.oro2; c.font = `600 22px ${SG}`; c.fillText('Precio y forma de pago', W - M, py + 30);
+  c.fillStyle = FV.suave; c.font = `500 19px ${IN}`; c.fillText('a convenir directamente', W - M, py + 58);
+  c.textAlign = 'left';
+  c.fillStyle = '#55556c'; c.font = `500 15px ${IN}`; c.textAlign = 'center'; c.fillText(`${MC_EMPRESA.nombre} · ${MC_EMPRESA.linea}`, W / 2, H - 26); c.textAlign = 'left';
+  const cg = document.getElementById('fv-cargando'); if(cg) cg.hidden = true;
+}
+function fvArchivo(){ const v = fvVeh(_fv.tipo, _fv.id) || {}; return `${(v.nombre || 'Vehiculo')}${v.placa ? ' ' + String(v.placa).toUpperCase() : ''}`.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ-]/g, '').trim() + '.pdf'; }
+async function fvPdfBlob(){
+  await fvDibujar();
+  const {jsPDF} = await ccCargarPdf(), doc = new jsPDF({unit:'mm', format:'a4', compress:true});
+  const img = document.getElementById('fv-canvas').toDataURL('image/jpeg', .9);
+  doc.setFillColor(11, 11, 17); doc.rect(0, 0, 210, 297, 'F');
+  doc.addImage(img, 'JPEG', 0, 0, 210, 297);
+  const v = fvVeh(_fv.tipo, _fv.id) || {};
+  doc.setProperties({title: `${v.nombre || 'Vehículo'} · ${MC_EMPRESA.nombre}`, author: MC_EMPRESA.nombre});
+  return doc.output('blob');
+}
+async function fvCompartir(){
+  if(!_fv) return; fvGuardarOpciones();
+  let blob; try { blob = await fvPdfBlob(); } catch(e){ toast('No se pudo crear el PDF. Revisa tu conexión.', 'err'); return; }
+  const file = new File([blob], fvArchivo(), {type:'application/pdf'});
+  try { if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title: fvArchivo().replace('.pdf','')}); mcNotificar({tipo:'confirmar', titulo:'Ficha lista', texto: fvArchivo()}); return; } }
+  catch(e){ if(e && e.name === 'AbortError') return; }
+  fvBajar(blob);
+}
+async function fvDescargar(){
+  if(!_fv) return; fvGuardarOpciones();
+  try { fvBajar(await fvPdfBlob()); } catch(e){ toast('No se pudo crear el PDF. Revisa tu conexión.', 'err'); }
+}
+function fvBajar(blob){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fvArchivo(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  mcNotificar({tipo:'confirmar', titulo:'Ficha descargada', texto: fvArchivo() + ' · adjúntala en el chat del cliente'});
+}
+
 // ── GESTIÓN DE ESPACIO DE FOTOS ───────────────────────────────────────────────
 // ── BACKUP Y RESTAURACIÓN ─────────────────────────────────────────────────────
 // Fotos que están en la nube (referencias sb:) dentro de los datos del respaldo
@@ -10769,6 +11205,8 @@ function mcRefsFotosRespaldo(d){
   (d.motos||[]).forEach(o=>{ if(mcEsFotoNube(o.foto)) refs.add(o.foto); });
   (d.carros||[]).forEach(o=>{ if(mcEsFotoNube(o.foto)) refs.add(o.foto); });
   (d.ventas||[]).forEach(o=>{ if(mcEsFotoNube(o.fotoVehiculo)) refs.add(o.fotoVehiculo); });
+  [...(d.motos||[]), ...(d.carros||[])].forEach(o=>(o.fotos||[]).forEach(f=>{ if(mcEsFotoNube(f)) refs.add(f); }));
+  (d.ventas||[]).forEach(o=>(o.fotosVehiculo||[]).forEach(f=>{ if(mcEsFotoNube(f)) refs.add(f); }));
   return [...refs];
 }
 function mcBlobADataUrl(b){
@@ -10854,6 +11292,8 @@ async function mcReponerFotosRespaldo(data){
   (data.motos||[]).forEach(o=>{ if(set.has(o.foto)) o.foto = fotos[o.foto]; });
   (data.carros||[]).forEach(o=>{ if(set.has(o.foto)) o.foto = fotos[o.foto]; });
   (data.ventas||[]).forEach(o=>{ if(set.has(o.fotoVehiculo)) o.fotoVehiculo = fotos[o.fotoVehiculo]; });
+  [...(data.motos||[]), ...(data.carros||[])].forEach(o=>{ if(Array.isArray(o.fotos)) o.fotos = o.fotos.map(f=>set.has(f) ? fotos[f] : f); });
+  (data.ventas||[]).forEach(o=>{ if(Array.isArray(o.fotosVehiculo)) o.fotosVehiculo = o.fotosVehiculo.map(f=>set.has(f) ? fotos[f] : f); });
   return faltan.length;
 }
 
