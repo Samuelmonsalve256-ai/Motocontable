@@ -3151,6 +3151,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .fv-ctrl #fv-tel{margin-top:6px}
 .fv-acc{display:flex;gap:8px;margin:14px 0 8px}
 .fv-acc .btn-primary{flex:1;justify-content:center}
+.fv-copiar{width:100%;justify-content:center;margin-bottom:8px;min-height:40px}
 @media (max-width:760px){
   html .fv-editor{grid-template-columns:1fr}
   html .fv-gal{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -9227,7 +9228,6 @@ function vcFicha(tipo, v){
       <button class="btn btn-primary btn-sm" onclick="sepVender('${p}','${v.id}')">Vender</button>
       <button class="btn btn-ghost btn-sm btn-sep${v.separacion?' activo':''}" onclick="sepAbrir('${p}','${v.id}')" title="${v.separacion ? 'Ver separación' : 'Separar'}">${v.separacion ? 'Separación' : 'Separar'}</button>
       <button class="btn btn-ghost btn-sm vc-ficha" onclick="fvAbrir('${p}','${v.id}')" title="Ficha en PDF para el cliente">${mcIco('documento',14)}Ficha</button>
-      <button class="btn btn-ghost btn-sm btn-icon" onclick="invCopiarPublicacion('${p}','${v.id}')" title="Copiar publicación">${mcIco('chat',14)}</button>
       <button class="btn btn-ghost btn-sm btn-icon" onclick="${fn.edit}('${v.id}')" title="Editar">${mcIco('lapiz',14)}</button>
       <button class="btn btn-ghost btn-sm btn-icon vc-borrar" onclick="${fn.elim}('${v.id}')" title="Eliminar">${mcIco('papelera',14)}</button>
     </div>
@@ -10157,21 +10157,31 @@ function invVer(tipo, id){
 }
 function invFiltrar(f){ _invFiltro = f; renderInventario(); }
 // Texto listo para publicar en WhatsApp, Marketplace o Instagram
-async function invCopiarPublicacion(tipo, id){
-  const v = (tipo === 'carro' ? carros : motos).find(x=>x.id === id); if(!v) return;
-  const vig = f => f ? new Date(f+'T00:00:00').toLocaleDateString('es-CO', {day:'numeric', month:'short', year:'numeric'}) : '';
-  const l = [`${tipo === 'carro' ? '🚗' : '🏍️'} VENDO ${String(v.nombre||'').toUpperCase()}${v.modelo ? ' ' + v.modelo : ''}`, ''];
+// Texto para publicar (Marketplace, Instagram, Estados): usa lo mismo que la ficha
+function fvTexto(v, o, tipo){
+  const l = [`VENDO ${String(v.nombre || '').toUpperCase()}${(String(v.modelo || '').match(/(19|20)\d\d/) || [])[0] ? ' ' + (String(v.modelo).match(/(19|20)\d\d/) || [])[0] : ''}`, ''];
   if(v.placa) l.push(`• Placa: ${String(v.placa).toUpperCase()}`);
+  if(v.modelo) l.push(`• Modelo: ${v.modelo}`);
   if(v.color) l.push(`• Color: ${v.color}`);
-  if(v.km) l.push(`• Kilometraje: ${Number(v.km).toLocaleString('es-CO')} km`);
-  l.push(`• SOAT: ${v.soatTiene && v.soat ? 'vigente hasta ' + vig(v.soat) : 'por renovar'}`);
-  l.push(`• Tecnomecánica: ${v.tecnoTiene && v.tecno ? 'vigente hasta ' + vig(v.tecno) : 'por revisar'}`);
-  if(v.impuestoPago !== undefined) l.push(`• Impuestos: ${v.impuestoPago ? 'al día' : 'pendientes'}`);
-  l.push('', '✅ Papeles en regla y traspaso inmediato', '📲 Escríbeme para más información y precio');
-  const texto = l.join('\n');
-  try { await navigator.clipboard.writeText(texto); mcNotificar({tipo:'ok', titulo:'Publicación copiada', texto:'Pégala en WhatsApp, Marketplace o Instagram'}); }
-  catch(e){ prompt('Copia la publicación:', texto); }
+  const km = o.km || v.km || '';
+  if(km) l.push(`• Kilometraje: ${/km/i.test(km) ? km : (km.replace(/\D/g,'') ? Number(km.replace(/\D/g,'')).toLocaleString('es-CO') + ' km' : km)}`);
+  if(v.cilindraje) l.push(`• Cilindraje: ${v.cilindraje}`);
+  if(o.pap === 'nuevos') l.push('• Papeles: SOAT y tecnomecánica nuevos');
+  else if(o.pap !== 'no'){ if(o.soatTxt) l.push(`• SOAT: ${o.soatTxt.charAt(0).toLowerCase() + o.soatTxt.slice(1)}`); if(o.tecnoTxt) l.push(`• Tecnomecánica: ${o.tecnoTxt.charAt(0).toLowerCase() + o.tecnoTxt.slice(1)}`); }
+  if(o.nota) l.push('', o.nota);
+  const tel = o.telOn && o.tel ? o.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
+  l.push('', `Precio y forma de pago a convenir. Escríbeme${tel ? ' al ' + tel : ''} y te doy toda la información.`, `${MC_EMPRESA.nombre} · ${MC_EMPRESA.sub}`);
+  return l.join('\n');
 }
+async function fvCopiarTexto(){
+  if(!_fv) return; fvGuardarOpciones();
+  const v = fvVeh(_fv.tipo, _fv.id); if(!v) return;
+  const texto = fvTexto(v, fvOpciones(), _fv.tipo);
+  try { await navigator.clipboard.writeText(texto); mcNotificar({tipo:'ok', titulo:'Texto copiado', texto:'Pégalo en Marketplace, Instagram o en tu estado de WhatsApp'}); }
+  catch(e){ prompt('Copia el texto:', texto); }
+}
+// Compatibilidad: si algo viejo la llama, abre la ficha
+function invCopiarPublicacion(tipo, id){ fvAbrir(tipo, id); }
 function invFicha(x){
   const v = x.v, n = invNivel(x.dias), pct = x.dias == null ? 0 : Math.min(100, Math.round(x.dias / DIAS_ALERTA * 100));
   const foto = v.foto ? `<img ${mcFotoAttr(v.foto)} alt="">` : `<span>${mcIco(x.tipo === 'carro' ? 'carro' : 'moto', 26)}</span>`;
@@ -10188,7 +10198,7 @@ function invFicha(x){
         <div><small>Invertido</small><b>${fmt(x.total)}</b><em>${fmt(x.compra)} compra${x.gastos ? ' + ' + fmt(x.gastos) + ' gastos' : ''}</em></div>
         <div class="inv-acc">
           <button class="btn btn-ghost btn-sm" onclick="invVer('${x.tipo}','${v.id}')">Ver</button>
-          <button class="btn btn-ghost btn-sm" title="Copiar publicación" onclick="invCopiarPublicacion('${x.tipo}','${v.id}')">${mcIco('chat',14)}</button>
+          <button class="btn btn-ghost btn-sm" title="Ficha y texto para publicar" onclick="fvAbrir('${x.tipo}','${v.id}')">${mcIco('documento',14)}Ficha</button>
           <button class="btn btn-primary btn-sm" onclick="sepVender('${x.tipo}','${v.id}')">Vender</button>
         </div>
       </div>
@@ -10285,7 +10295,7 @@ function mcAvisoDormidos(items, clave){
         <span class="dorm-dias">${x.dias} días</span>
         <div class="dorm-acc">
           <button class="btn btn-ghost btn-sm" onclick="invVer('${x.tipo}','${x.v.id}')">Ver</button>
-          <button class="btn btn-ghost btn-sm" onclick="invCopiarPublicacion('${x.tipo}','${x.v.id}')">${mcIco('chat',14)}Publicar</button>
+          <button class="btn btn-ghost btn-sm" onclick="fvAbrir('${x.tipo}','${x.v.id}')">${mcIco('documento',14)}Publicar</button>
           <button class="btn btn-primary btn-sm" onclick="sepVender('${x.tipo}','${x.v.id}')">Vender</button>
         </div>
       </div>`; }).join('')}</div>
@@ -10944,7 +10954,8 @@ function fvAbrir(tipo, id){
           <button class="btn btn-primary" onclick="fvCompartir()">${mcIco('documento',15)}Compartir PDF</button>
           <button class="btn btn-ghost" onclick="fvDescargar()">Descargar</button>
         </div>
-        <div class="cc-pista">El precio no aparece. En el iPhone, "Compartir PDF" abre el menú para enviarlo por WhatsApp.</div>
+        <button class="btn btn-ghost fv-copiar" onclick="fvCopiarTexto()">${mcIco('chat',15)}Copiar texto para publicar</button>
+        <div class="cc-pista">El precio no aparece. En el iPhone, "Compartir PDF" abre el menú para enviarlo por WhatsApp. "Copiar texto" es para acompañar las fotos en Marketplace, Instagram o tus estados.</div>
       </div>
     </div>`);
   document.getElementById('modal-cc').classList.add('fv-modal');
