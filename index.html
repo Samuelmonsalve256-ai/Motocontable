@@ -3162,6 +3162,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .fv-tras input{width:18px;height:18px;accent-color:#d9b45a;flex:none}
 .fv-tras b{display:block;font-size:13px;color:#f1d48a}
 .fv-tras small{display:block;font-size:11.5px;color:#a9a9c4}
+
+.fv-fac{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fv-fac .fv-op{margin-top:0;border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.07)}
+.fv-fac .fv-op b{color:#d8ccff}
+.fv-fac .fv-op input{accent-color:#a78bfa}
 </style>
 </head>
 <body>
@@ -10174,6 +10179,9 @@ function fvTexto(v, o, tipo){
   if(o.pap === 'nuevos') l.push('• Papeles: SOAT y tecnomecánica nuevos');
   else if(o.pap !== 'no'){ if(o.soatTxt) l.push(`• SOAT: ${o.soatTxt.charAt(0).toLowerCase() + o.soatTxt.slice(1)}`); if(o.tecnoTxt) l.push(`• Tecnomecánica: ${o.tecnoTxt.charAt(0).toLowerCase() + o.tecnoTxt.slice(1)}`); }
   if(o.traspaso !== false) l.push(`• Traspaso incluido: sale a nombre del comprador`);
+  if(o.retoma || o.financia) l.push('', 'Facilidades para comprar:');
+  if(o.retoma) l.push('• Recibimos tu vehículo como parte de pago');
+  if(o.financia) l.push('• Financiamos una parte: pagas una parte y el resto a cuotas');
   if(o.nota) l.push('', o.nota);
   const tel = o.telOn && o.tel ? o.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
   l.push('', `Precio y forma de pago a convenir. Escríbeme${tel ? ' al ' + tel : ''} y te doy toda la información.`, `${MC_EMPRESA.nombre} · ${MC_EMPRESA.sub}`);
@@ -10951,6 +10959,11 @@ function fvAbrir(tipo, id){
         </div>
 
         <label class="fv-tras"><input type="checkbox" id="fv-tras" ${f.traspaso === false ? '' : 'checked'} onchange="fvDibujar()"><span><b>Traspaso incluido</b><small>Sale a nombre del comprador</small></span></label>
+        <label class="form-label" style="margin-top:14px">Facilidades para comprar</label>
+        <div class="fv-fac">
+          <label class="fv-tras fv-op"><input type="checkbox" id="fv-ret" ${(f.retoma != null ? f.retoma : cfgData.fichaRetoma !== false) ? 'checked' : ''} onchange="fvDibujar()"><span><b>Recibimos vehículos</b><small>En parte de pago</small></span></label>
+          <label class="fv-tras fv-op"><input type="checkbox" id="fv-fin" ${(f.financia != null ? f.financia : cfgData.fichaFinancia !== false) ? 'checked' : ''} onchange="fvDibujar()"><span><b>Financiación</b><small>De una parte del valor</small></span></label>
+        </div>
 
         <label class="form-label" style="margin-top:14px">Nota <small class="fv-ayuda">opcional</small></label>
         <textarea id="fv-nota" rows="2" maxlength="160" placeholder="Ej: Único dueño, mantenimientos al día" oninput="fvPronto()">${ccEsc(f.nota || '')}</textarea>
@@ -10992,12 +11005,14 @@ function fvPronto(){ clearTimeout(_fvT); _fvT = setTimeout(fvDibujar, 220); }
 function fvOpciones(){
   const val = i => (document.getElementById(i)?.value || '').trim();
   return {fotos: _fv.fotos.slice(), km: val('fv-km'), pap: _fv.pap, soatTxt: val('fv-soat'), tecnoTxt: val('fv-tecno'), nota: val('fv-nota'),
-    telOn: !!document.getElementById('fv-tel-on')?.checked, tel: val('fv-tel'), traspaso: !!document.getElementById('fv-tras')?.checked};
+    telOn: !!document.getElementById('fv-tel-on')?.checked, tel: val('fv-tel'), traspaso: !!document.getElementById('fv-tras')?.checked,
+    retoma: !!document.getElementById('fv-ret')?.checked, financia: !!document.getElementById('fv-fin')?.checked};
 }
 function fvGuardarOpciones(){
   const v = _fv && fvVeh(_fv.tipo, _fv.id); if(!v) return;
   const o = fvOpciones();
-  v.ficha = {fotos: o.fotos, km: o.km, pap: o.pap, soatTxt: o.soatTxt, tecnoTxt: o.tecnoTxt, nota: o.nota, traspaso: o.traspaso};
+  v.ficha = {fotos: o.fotos, km: o.km, pap: o.pap, soatTxt: o.soatTxt, tecnoTxt: o.tecnoTxt, nota: o.nota, traspaso: o.traspaso, retoma: o.retoma, financia: o.financia};
+  if(cfgData.fichaRetoma !== o.retoma || cfgData.fichaFinancia !== o.financia){ cfgData.fichaRetoma = o.retoma; cfgData.fichaFinancia = o.financia; saveCfg(); }
   if(o.km && !v.km) v.km = o.km.replace(/\D/g, '');
   fvGuardar(_fv.tipo);
   if(o.tel !== fvTel() || o.telOn !== (cfgData.fichaTelOn !== false)){ cfgData.fichaTel = o.tel; cfgData.fichaTelOn = o.telOn; saveCfg(); }
@@ -11064,6 +11079,8 @@ const FV_ICO = {
   traspaso: ['M7 3h7l4 4v14H7z', 'M14 3v4h4', 'M10 12h5', 'M10 16h3'],
   soat: ['M12 3l7 3v5c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V6z', 'M9 12l2 2 4-4.5'],
   tecno: ['M4 16a8 8 0 0 1 16 0', 'M12 16l4.2-4.8', 'M7 12.2l1 .8', 'M12 9v1.3', 'M17 12.2l-1 .8'],
+  retoma: ['M4 8.5h14', 'M14.5 5l3.5 3.5-3.5 3.5', 'M20 15.5H6', 'M9.5 12L6 15.5 9.5 19'],
+  financia: ['M3.5 6.5h17v11h-17z', 'M3.5 10.5h17', 'M7 14.5h4'],
 };
 function fvIcono(c, nombre, cx, cy, tam, color){
   c.save(); c.translate(cx - tam / 2, cy - tam / 2); c.scale(tam / 24, tam / 24);
@@ -11103,7 +11120,7 @@ async function fvDibujar(){
   try { await Promise.all(['700 80px "Space Grotesk"', '600 30px "Space Grotesk"', '400 30px Inter', '600 30px Inter', '700 30px Inter'].map(f=>document.fonts.load(f))); } catch(e){}
   const [logo, ...imgs] = await Promise.all([cumLogo(), ...o.fotos.map(fvImg)]);
   if(tok !== _fv.tok) return;
-  _fv.imgs = imgs; _fv.rects = [];
+  _fv.imgs = imgs; _fv.rects = []; _fv.wa = null;
   const W = 1240, H = 1754, M = 64, c = cv.getContext('2d');
   c.clearRect(0, 0, W, H);
   c.fillStyle = FV.fondo; c.fillRect(0, 0, W, H);
@@ -11131,10 +11148,12 @@ async function fvDibujar(){
   const inc = fvIncluye(v, o, _fv.tipo);
   const peq = imgs.slice(1).map((im, i)=>({im, i: i + 1})).filter(p=>p.im).slice(0, 4), nPeq = peq.length;
   c.font = `400 21px ${IN}`; const notaL = o.nota ? fvLineas(c, '“' + o.nota + '”', W - 2 * M - 40).slice(0, 2) : [];
+  const fac = [o.retoma && {ico:'retoma', tit:'Recibimos tu vehículo', det:`Tu moto o carro como parte de pago`}, o.financia && {ico:'financia', tit:'Financiamos una parte', det:'Pagas una parte y el resto a cuotas'}].filter(Boolean);
+  const hFac = fac.length ? 128 : 0;
   const gap = 14, hTitulo = 118, hDet = detalles.length ? 116 : 0, hInc = inc.length ? 214 : 0, hNota = notaL.length ? notaL.length * 30 + 30 : 0, hPie = 140;
   const thW = nPeq ? (W - 2 * M - gap * (Math.max(nPeq, 3) - 1)) / Math.max(nPeq, 3) : 0, thH = nPeq ? Math.round(Math.min(thW * .72, 230)) : 0;
   const hPeq = nPeq ? thH + 50 : 0;
-  let hFoto = H - (y + hTitulo + hDet + hInc + hNota + hPie + hPeq + 20) - 22;
+  let hFoto = H - (y + hTitulo + hDet + hInc + hFac + hNota + hPie + hPeq + 20) - 22;
   hFoto = Math.max(440, Math.min(hFoto, 900));
 
   // Foto principal, completa
@@ -11210,6 +11229,25 @@ async function fvDibujar(){
     y += h4 + 16;
   }
 
+  // Facilidades para comprar: franja con borde degradado
+  if(fac.length){
+    const hb = 108, wb = W - 2 * M;
+    c.save(); fvRedondo(c, M, y, wb, hb, 20);
+    const gf = c.createLinearGradient(M, y, M + wb, y + hb); gf.addColorStop(0, 'rgba(167,139,250,.14)'); gf.addColorStop(1, 'rgba(217,180,90,.12)'); c.fillStyle = gf; c.fill();
+    const gb = c.createLinearGradient(M, y, M + wb, y); gb.addColorStop(0, 'rgba(167,139,250,.55)'); gb.addColorStop(1, 'rgba(217,180,90,.55)'); c.strokeStyle = gb; c.lineWidth = 1.6; c.stroke(); c.restore();
+    const wc = wb / fac.length;
+    fac.forEach((it, i)=>{
+      const x = M + i * wc, col = it.ico === 'retoma' ? '#c4b5fd' : '#f1d48a', fondo = it.ico === 'retoma' ? 'rgba(167,139,250,.2)' : 'rgba(217,180,90,.2)';
+      if(i){ c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x, y + 22, 1.5, hb - 44); }
+      c.save(); c.beginPath(); c.arc(x + 54, y + hb / 2, 27, 0, Math.PI * 2); c.fillStyle = fondo; c.fill(); c.restore();
+      fvIcono(c, it.ico, x + 54, y + hb / 2, 30, col);
+      const anchoT = wc - 100 - 20;
+      c.fillStyle = FV.texto; c.font = `700 ${fvAjustar(c, it.tit, anchoT, 25, 700, SG)}px ${SG}`; c.fillText(it.tit, x + 96, y + 48);
+      c.fillStyle = '#b9b9cf'; c.font = `500 ${fvAjustar(c, it.det, anchoT, 19, 500, IN)}px ${IN}`; c.fillText(it.det, x + 96, y + 78);
+    });
+    y += hFac;
+  }
+
   // Nota
   if(notaL.length){
     c.fillStyle = FV.oro; c.fillRect(M, y + 4, 4, notaL.length * 30 + 4);
@@ -11229,6 +11267,8 @@ async function fvDibujar(){
     c.beginPath(); c.moveTo(ix - 11, iy + 11); c.lineTo(ix - 17, iy + 19); c.lineTo(ix - 5, iy + 15); c.fillStyle = '#fff'; c.fill(); c.restore();
     c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 80, py + 22);
     c.fillStyle = FV.texto; c.font = `700 36px ${SG}`; c.fillText(tel, M + 80, py + 62);
+    c.fillStyle = '#25d366'; c.font = `600 16px ${IN}`; c.fillText('Toca para escribirnos', M + 80, py + 88);
+    _fv.wa = {x: M, y: py - 6, w: 520, h: 104, tel: o.tel.replace(/\D/g, '')};
   } else {
     c.fillStyle = FV.texto; c.font = `700 28px ${SG}`; c.fillText(MC_EMPRESA.nombre, M, py + 38);
     c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.linea, M, py + 66);
@@ -11254,6 +11294,11 @@ async function fvPdfBlob(){
   const fotos = (_fv.imgs || []).map((im, i)=>({im, i})).filter(p=>p.im);
   const pagDe = {}; fotos.forEach((p, k)=>{ pagDe[p.i] = k + 2; });
   (_fv.rects || []).forEach(r=>{ if(pagDe[r.i]) doc.link(r.x * mm, r.y * mm, r.w * mm, r.h * mm, {pageNumber: pagDe[r.i]}); });
+  if(_fv.wa && _fv.wa.tel){
+    const t = _fv.wa.tel.length === 10 ? '57' + _fv.wa.tel : _fv.wa.tel;
+    const msg = `Hola, vi la ficha de ${v.nombre || 'el vehículo'}${v.placa ? ' (' + String(v.placa).toUpperCase() + ')' : ''} y me interesa. ¿Me das más información?`;
+    doc.link(_fv.wa.x * mm, _fv.wa.y * mm, _fv.wa.w * mm, _fv.wa.h * mm, {url: `https://wa.me/${t}?text=${encodeURIComponent(msg)}`});
+  }
   // Una hoja por foto: completa, grande y con buena calidad para hacer zoom
   fotos.forEach((p, k)=>{
     doc.addPage('a4', 'portrait');
