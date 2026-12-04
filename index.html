@@ -11150,7 +11150,7 @@ async function fvDibujar(){
   const r = await fvPintar(cv, v, _fv.tipo, o, ()=>_fv && tok === _fv.tok);
   if(!r) return;
   _fv.imgs = r.imgs; _fv.rects = r.rects; _fv.wa = r.wa;
-  return R;
+  const cg = document.getElementById('fv-cargando'); if(cg) cg.hidden = true;
 }
 // Dibuja la hoja de un vehículo. o.cat = {n, total} en el catálogo (sin hojas de fotos ni franja de facilidades)
 async function fvPintar(cv, v, tipo, o, sigue){
