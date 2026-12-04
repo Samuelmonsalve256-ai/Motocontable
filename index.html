@@ -3,10 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0e0e1a">
+<meta name="theme-color" content="#080810">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>MotoContable – Control Financiero</title>
+<meta name="apple-mobile-web-app-title" content="MotoContable">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="motocontable.webmanifest">
+<link rel="apple-touch-icon" href="img/mc-icono-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/mc-icono-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/mc-icono-192.png">
+<title>MotoContable</title>
+<style>html,body{background:#080810}
+#mc-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(600px 420px at 50% 38%,rgba(245,184,0,.10),transparent 70%),#080810;transition:opacity .45s ease,visibility .45s}
+#mc-splash.fuera{opacity:0;visibility:hidden}
+#mc-splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 24px 60px -18px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);animation:mcSplashIn .7s cubic-bezier(.2,1.2,.3,1) both}
+#mc-splash b{font:700 22px/1 'Space Grotesk',system-ui,-apple-system,sans-serif;color:#f4f4f8;letter-spacing:-.01em;animation:mcSplashTxt .6s .15s both}
+#mc-splash small{font:500 12.5px/1 system-ui,-apple-system,sans-serif;color:#8a8aa8;margin-top:-10px;animation:mcSplashTxt .6s .25s both}
+#mc-splash i{width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;position:relative;margin-top:8px}
+#mc-splash i::after{content:'';position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,#f5b800,#ffd84d);animation:mcSplashBarra 1.1s ease-in-out infinite}
+@keyframes mcSplashIn{from{opacity:0;transform:scale(.82)}}
+@keyframes mcSplashTxt{from{opacity:0;transform:translateY(6px)}}
+@keyframes mcSplashBarra{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#mc-splash img,#mc-splash b,#mc-splash small{animation:none}#mc-splash i::after{animation-duration:2.4s}}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&family=Great+Vibes&family=Lora:ital@0;1&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
@@ -3199,40 +3220,124 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   html .cat-lista{grid-template-columns:1fr;max-height:300px}
   html #page-inventario .page-header{flex-wrap:wrap}
 }
+
+/* Ícono propio de la app */
+.mc-logo-mark{background:none!important;box-shadow:none!important;padding:0!important;overflow:hidden}
+.mc-logo-img{width:100%;height:100%;display:block;border-radius:inherit;object-fit:cover}
+.mt-logo .mc-logo-img{width:100%;height:100%;border-radius:10px}
+html .mt-logo:has(.mc-logo-img){background:none;box-shadow:none;overflow:hidden}
+
+/* ===== Sensación de app nativa (iPhone) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:none}
+button,a,.btn,[onclick],[role=button],label,select,summary{touch-action:manipulation}
+button,.btn,.nav-item,.mtab,.ct-btn,.ct-ic,.fp-chip,.in-tab,.inv-tab,.vm-cab,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-touch-callout:none}
+:focus-visible{outline:2px solid rgba(var(--accent-rgb),.75);outline-offset:2px}
+@media (hover:none) and (pointer:coarse){
+  .btn,.ct-btn,.ct-ic,.mtab,.nav-item,.fp-chip,.av-papel,.cat-fila,.fv-sel button,.fv-pap button,.in-row,.btn-add-gasto{transition:transform .12s ease,opacity .12s ease,background .15s}
+  .btn:active,.ct-btn:active,.ct-ic:active,.fp-chip:active,.av-papel:active,.fv-pap button:active,.btn-add-gasto:active{transform:scale(.96)}
+  .mtab:active,.nav-item:active,.in-row:active,.cat-fila:active,.fv-sel button:active{transform:scale(.98);opacity:.85}
+}
+html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
+
+/* ===== Notificaciones: diseño limpio ===== */
+#mc-notifs{top:16px;right:16px;gap:8px;width:min(380px,calc(100vw - 24px))}
+.mcn{--c:#2ee6a6;--c2:rgba(46,230,166,.14);gap:12px;align-items:center;padding:12px 40px 12px 12px;border-radius:18px;
+  background:rgba(20,20,32,.86);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 22px 50px -18px rgba(0,0,0,.85);
+  transform:translateY(-14px) scale(.96);opacity:0;transition:transform .42s cubic-bezier(.2,1.25,.35,1),opacity .25s;touch-action:none;cursor:default}
+.mcn.show{transform:none;opacity:1}
+.mcn.salir{transform:translateY(-10px) scale(.96);opacity:0;transition:transform .28s ease,opacity .22s}
+.mcn.salir-der{transform:translateX(120%)}.mcn.salir-izq{transform:translateX(-120%)}.mcn.salir-arriba{transform:translateY(-120%)}
+.mcn-agregar{--c:#7cb6ff;--c2:rgba(77,159,255,.15)}
+.mcn-borrar,.mcn-error{--c:#ff7a96;--c2:rgba(255,61,107,.15)}
+.mcn-foto{--c:#c4b5fd;--c2:rgba(167,139,250,.16)}
+.mcn-restaurar{--c:#7dd3fc;--c2:rgba(56,189,248,.15)}
+.mcn-info{--c:#c9c9de;--c2:rgba(255,255,255,.08)}
+.mcn-ico{width:36px;height:36px;border-radius:12px;background:var(--c2);color:var(--c);font-size:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+.mcn-txt strong{font-family:'Inter',sans-serif;font-weight:650;font-size:13.5px;letter-spacing:-.005em}
+.mcn-txt span{font-size:12.5px;color:#a3a3bd;margin-top:1px}
+.mcn-acc button{border-radius:10px;padding:7px 12px;font-weight:650}
+.mcn-x{top:50%;right:8px;transform:translateY(-50%);width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:#7a7a98;opacity:.8}
+.mcn-x:hover{background:rgba(255,255,255,.08);color:#fff}
+.mcn-barra{height:2px;opacity:.55;left:14px;right:14px;width:auto;bottom:0;border-radius:2px}
+.mcn.pausa .mcn-barra{animation-play-state:paused}
+@media (max-width:760px){
+  html #mc-notifs{top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;width:auto}
+  html .mcn{border-radius:20px;padding:12px 38px 12px 12px}
+}
+
+/* ===== Aviso de cómo va el mes ===== */
+.mca-card{border-radius:28px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,color-mix(in srgb,var(--m1) 10%,transparent),transparent 220px),var(--bg2)}
+.mca-hero{background:none;color:var(--text);padding:30px 24px 10px}
+.mca-hero::before,.mca-hero::after{display:none}
+.mca-ico{width:58px;height:58px;margin:0 auto 14px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(135deg,var(--m1),var(--m2));box-shadow:0 16px 34px -12px var(--m1),inset 0 1px 0 rgba(255,255,255,.3)}
+.mca-kicker{color:#a3a3bd;font-weight:500;opacity:1}
+.mca-titulo{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#fff}
+.mca-mes{display:flex;align-items:center;gap:10px;margin:16px auto 0;max-width:330px;font-size:11.5px;color:#8a8aa8;font-weight:600}
+.mca-mes i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.mca-mes b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--m1),var(--m2))}
+.mca-x{background:rgba(255,255,255,.06);color:#a3a3bd;width:36px;height:36px}
+.mca-x:hover{background:rgba(255,255,255,.12);color:#fff}
+.mca-cuerpo{padding:14px 22px 22px}
+.mca-texto{font-size:14px;line-height:1.6;color:#d4d4e6;text-align:center}
+.mca-datos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mca-dato{border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);padding:11px 13px}
+.mca-dato strong{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
+.mca-dato span{font-size:11.5px;color:#8a8aa8}
+.mca-extra{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);color:#c9c9de}
+.mca-btn{border-radius:14px;min-height:46px}
+.mca-ir{box-shadow:0 14px 28px -14px var(--m1)}
+.mca-btn:focus:not(:focus-visible){outline:none}
+.mca-ir:focus{outline:none}
 </style>
 </head>
 <body>
+<div id="mc-splash" aria-hidden="true"><img src="img/mc-icono-180.png" alt=""><b>MotoContable</b><small>Compraventa SID</small><i></i></div>
+<script>
+// Pantalla de carga: se ve al abrir y se va sola cuando la app está lista (máximo 4 s)
+(function(){
+  var ini = Date.now();
+  function quitar(){ var el = document.getElementById('mc-splash'); if(!el || el.classList.contains('fuera')) return; var espera = Math.max(0, 650 - (Date.now() - ini)); setTimeout(function(){ el.classList.add('fuera'); setTimeout(function(){ el.remove(); }, 500); }, espera); }
+  window.mcQuitarSplash = quitar;
+  window.addEventListener('load', function(){ setTimeout(quitar, 250); });
+  setTimeout(quitar, 4000);
+})();
+</script>
 <div class="shell">
 
 <!-- SIDEBAR -->
 <div class="sidebar">
   <div class="logo">
-    <div class="logo-mark" id="logo-icon-el" onclick="editLogoIcon()" title="Clic para cambiar icono" style="cursor:pointer;font-size:20px">🏍️</div>
+    <div class="logo-mark mc-logo-mark" id="logo-icon-el" onclick="go('resumen')" style="cursor:pointer"><img src="img/mc-icono-180.png" alt="" class="mc-logo-img"></div>
     <div class="logo-name" id="logo-name-el" onclick="editLogoName()" title="Clic para editar nombre" style="cursor:pointer;user-select:none">MotoContable</div>
-    <div class="logo-sub">// control financiero</div>
+    <div class="logo-sub">Compraventa SID</div>
   </div>
   <nav class="nav">
     <div class="nav-label">Panel</div>
-    <div class="nav-item active" onclick="go('resumen')"><span class="nav-ico">📊</span>Resumen general<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('motos')"><span class="nav-ico">🏍️</span>Mis motos<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('carros')"><span class="nav-ico">🚗</span>Mis carros<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('ventas')"><span class="nav-ico">🤝</span>Ventas<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('cobros')"><span class="nav-ico">💰</span>Por cobrar<span class="nav-count cc-nav-n" id="nav-cobros-n"></span><div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item active" onclick="go('resumen')"><span class="nav-ico"></span>Resumen general<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('motos')"><span class="nav-ico"></span>Mis motos<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('carros')"><span class="nav-ico"></span>Mis carros<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('ventas')"><span class="nav-ico"></span>Ventas<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('cobros')"><span class="nav-ico"></span>Por cobrar<span class="nav-count cc-nav-n" id="nav-cobros-n"></span><div class="nav-dot" style="margin-left:auto"></div></div>
     <div class="nav-item" onclick="go('interesados')"><span class="nav-ico"></span>Interesados<span class="nav-count in-nav-n" id="nav-int-n"></span><div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('inventario')"><span class="nav-ico">📦</span>Inventario<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('inventario')"><span class="nav-ico"></span>Inventario<div class="nav-dot" style="margin-left:auto"></div></div>
     <div class="nav-item" onclick="go('papeles')"><span class="nav-ico"></span>Papeles<span class="nav-count" id="nav-pap-n"></span><div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('analisis')"><span class="nav-ico">📈</span>Análisis<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('analisis')"><span class="nav-ico"></span>Análisis<div class="nav-dot" style="margin-left:auto"></div></div>
     <div class="nav-label">Registrar</div>
-    <div class="nav-item" onclick="go('nueva-moto')"><span class="nav-ico">🏍️</span>Nueva moto<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('nuevo-carro')"><span class="nav-ico">🚗</span>Nuevo carro<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('nueva-venta')"><span class="nav-ico">💵</span>Registrar venta<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('nueva-moto')"><span class="nav-ico"></span>Nueva moto<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('nuevo-carro')"><span class="nav-ico"></span>Nuevo carro<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('nueva-venta')"><span class="nav-ico"></span>Registrar venta<div class="nav-dot" style="margin-left:auto"></div></div>
     <div class="nav-label">Configuración</div>
-    <div class="nav-item" onclick="go('metas')"><span class="nav-ico">🎯</span>Mis metas<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('contactos')"><span class="nav-ico">👥</span>Contactos<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('ajustes')"><span class="nav-ico">🎨</span>Personalizar paneles<div class="nav-dot" style="margin-left:auto"></div></div>
-    <div class="nav-item" onclick="go('papelera')"><span class="nav-ico">🗑</span>Papelera<span class="nav-count" id="nav-papelera-n"></span><div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('metas')"><span class="nav-ico"></span>Mis metas<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('contactos')"><span class="nav-ico"></span>Contactos<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('ajustes')"><span class="nav-ico"></span>Personalizar paneles<div class="nav-dot" style="margin-left:auto"></div></div>
+    <div class="nav-item" onclick="go('papelera')"><span class="nav-ico"></span>Papelera<span class="nav-count" id="nav-papelera-n"></span><div class="nav-dot" style="margin-left:auto"></div></div>
   </nav>
-  <div class="sidebar-footer"><p id="sync-cuenta">Datos guardados en la nube.</p><div id="sync-indicator" style="font-size:11px;color:var(--text3);margin-top:2px;cursor:pointer" onclick="sincronizarAhora()" title="Toca para sincronizar">☁️ Nube</div></div>
+  <div class="sidebar-footer"><p id="sync-cuenta">Datos guardados en la nube.</p><div id="sync-indicator" style="font-size:11px;color:var(--text3);margin-top:2px;cursor:pointer" onclick="sincronizarAhora()" title="Toca para sincronizar">Nube</div></div>
 </div>
 
 <!-- MAIN -->
@@ -3389,7 +3494,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       </div>
       <input type="hidden" id="nc-edit-id">
       <div style="display:flex;gap:10px;margin-top:.5rem">
-        <button class="btn btn-primary" onclick="guardarCarro()">✓ Guardar carro</button>
+        <button class="btn btn-primary" onclick="guardarCarro()">Guardar carro</button>
         <button class="btn btn-ghost" onclick="go('carros')">Cancelar</button>
       </div>
     </div>
@@ -3433,9 +3538,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 
   <!-- PESTAÑAS -->
   <div class="an-tabs" role="tablist">
-    <button class="an-tab" data-tab="mensual" onclick="anTab('mensual')" role="tab"><span>📊</span>Mensual</button>
-    <button class="an-tab" data-tab="diario" onclick="anTab('diario')" role="tab"><span>📅</span>Diario</button>
-    <button class="an-tab" data-tab="pago" onclick="anTab('pago')" role="tab"><span>💳</span>Contado / Financiado</button>
+    <button class="an-tab" data-tab="mensual" onclick="anTab('mensual')" role="tab"><span></span>Mensual</button>
+    <button class="an-tab" data-tab="diario" onclick="anTab('diario')" role="tab"><span></span>Diario</button>
+    <button class="an-tab" data-tab="pago" onclick="anTab('pago')" role="tab"><span></span>Contado / Financiado</button>
   </div>
 
   <div class="an-panel" data-panel="mensual">
@@ -3564,7 +3669,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 
       <input type="hidden" id="nm-edit-id">
       <div style="display:flex;gap:10px;margin-top:.5rem">
-        <button class="btn btn-primary" onclick="guardarMoto()">✓ Guardar moto</button>
+        <button class="btn btn-primary" onclick="guardarMoto()">Guardar moto</button>
         <button class="btn btn-ghost" onclick="go('motos')">Cancelar</button>
       </div>
     </div>
@@ -3627,7 +3732,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
           <p style="font-size:11px;color:var(--text3);margin-top:10px">Ganancia = Precio venta − Precio de compra − Gastos del vehículo</p>
           <div id="vp-aviso-compra" style="display:none;margin-top:.6rem;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.35);border-radius:10px;padding:.6rem .85rem;font-size:12.5px;color:var(--amber);line-height:1.5"></div>
           <div class="fx-botones">
-            <button class="btn btn-primary" onclick="guardarVenta()">✓ Registrar venta</button>
+            <button class="btn btn-primary" onclick="guardarVenta()">Registrar venta</button>
             <button class="btn btn-ghost" onclick="go('ventas')">Cancelar</button>
           </div>
         </div>
@@ -3705,7 +3810,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
         <div class="aj-card-tit">Nombre de la aplicación</div>
         <div class="aj-fila aj-nombre">
           <div class="form-group"><label class="form-label">Nombre o marca</label><input type="text" id="cfg-appname" placeholder="MotoContable"></div>
-          <div class="form-group aj-icono"><label class="form-label">Ícono (emoji)</label><input type="text" id="cfg-appicon" placeholder="🏍️" maxlength="4"></div>
+          
         </div>
         <button class="btn btn-primary btn-sm" onclick="guardarNombreApp()">Guardar nombre</button>
       </div>
@@ -3823,8 +3928,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 <div id="modal-edit-venta" class="modal-hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:center;justify-content:center;z-index:200;padding:1rem">
   <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:1.75rem;width:100%;max-width:560px;max-height:90vh;overflow-y:auto">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
-      <div style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700">✏️ Editar venta</div>
-      <button class="btn btn-ghost btn-sm" onclick="cerrarModalEditVenta()">✕ Cerrar</button>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700">Editar venta</div>
+      <button class="btn btn-ghost btn-sm" onclick="cerrarModalEditVenta()">Cerrar</button>
     </div>
     <div class="form-section">
       <div class="form-section-title">Datos principales</div>
@@ -3839,8 +3944,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       <div class="form-group fp-grupo">
           <label class="form-label">Forma de pago </label>
           <div class="fp-sel" id="ev-fp">
-            <button type="button" data-fp="contado" onclick="elegirFormaPago('ev','contado')"><b>💵</b><span><strong>De contado</strong><small>Pagó el total</small></span></button>
-            <button type="button" data-fp="financiado" onclick="elegirFormaPago('ev','financiado')"><b>🏦</b><span><strong>Financiado</strong><small>Yamaboy S.A.S.</small></span></button>
+            <button type="button" data-fp="contado" onclick="elegirFormaPago('ev','contado')"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6.5 10v4M17.5 10v4"/></svg></b><span><strong>De contado</strong><small>Pagó el total</small></span></button>
+            <button type="button" data-fp="financiado" onclick="elegirFormaPago('ev','financiado')"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18M7 15h4"/></svg></b><span><strong>Financiado</strong><small>Yamaboy S.A.S.</small></span></button>
           </div>
           <input type="hidden" id="ev-forma-pago">
         </div>
@@ -3881,7 +3986,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       </div>
     </div>
     <div style="display:flex;gap:10px">
-      <button class="btn btn-primary" onclick="guardarEditVenta()">✓ Guardar cambios</button>
+      <button class="btn btn-primary" onclick="guardarEditVenta()">Guardar cambios</button>
       <button class="btn btn-ghost" onclick="cerrarModalEditVenta()">Cancelar</button>
     </div>
     <input type="hidden" id="ev-id">
@@ -3895,7 +4000,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 <!-- INICIO DE SESIÓN -->
 <div id="mc-login" class="modal-hidden" style="position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;z-index:900;padding:1rem;overflow-y:auto">
   <div class="modal" style="width:100%;max-width:380px">
-    <div style="font-size:34px;text-align:center;margin-bottom:.5rem">🏍️</div>
+    <div style="text-align:center;margin-bottom:.7rem"><img src="img/mc-icono-180.png" alt="" style="width:64px;height:64px;border-radius:16px;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)"></div>
     <div class="modal-title" id="mc-login-titulo" style="text-align:center">Inicia sesión</div>
     <div class="modal-sub" id="mc-login-sub" style="text-align:center">Tus datos se guardan en la nube y los verás en cualquier dispositivo.</div>
     <form id="mc-login-form" onsubmit="event.preventDefault();mcLoginEnviar()">
@@ -3919,7 +4024,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 
 <div id="modal-cc" class="modal-hidden cc-modal-fondo" onclick="if(event.target===this)ccCerrarModal()">
   <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="cc-modal-titulo">
-    <div class="cc-modal-cab"><div class="cc-modal-tit" id="cc-modal-titulo"></div><button class="btn btn-ghost btn-sm" onclick="ccCerrarModal()">✕</button></div>
+    <div class="cc-modal-cab"><div class="cc-modal-tit" id="cc-modal-titulo"></div><button class="btn btn-ghost btn-sm" onclick="ccCerrarModal()" aria-label="Cerrar">✕</button></div>
     <div id="cc-modal-cuerpo"></div>
   </div>
 </div>
@@ -3939,42 +4044,42 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 
 <!-- ── INTERFAZ DEL IPHONE (solo se ve en pantallas pequeñas) ── -->
 <header id="mc-top">
-  <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo">🏍️</span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
+  <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo"><img src="img/mc-icono-180.png" alt="" class="mc-logo-img"></span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
   <button class="mt-btn mt-sync" id="mc-top-sync" onclick="sincronizarAhora()" aria-label="Estado de la nube"><i></i><span id="mc-top-sync-txt">Nube</span></button>
-  <button class="mt-btn" onclick="mcMostrarAviso()" aria-label="Ver aviso del día">🔔</button>
+  <button class="mt-btn" onclick="mcMostrarAviso()" aria-label="Ver aviso del día"></button>
 </header>
 <nav id="mc-tabs" aria-label="Menú principal">
-  <button class="mtab" data-tab="resumen" onclick="go('resumen')"><span>📊</span>Inicio</button>
-  <button class="mtab" data-tab="motos" onclick="go('motos')"><span>🏍️</span>Motos</button>
+  <button class="mtab" data-tab="resumen" onclick="go('resumen')"><span></span>Inicio</button>
+  <button class="mtab" data-tab="motos" onclick="go('motos')"><span></span>Motos</button>
   <button class="mtab mtab-mas-nuevo" onclick="mcAbrirHoja('mc-hoja-nuevo')" aria-label="Agregar"><b>＋</b></button>
-  <button class="mtab" data-tab="ventas" onclick="go('ventas')"><span>🤝</span>Ventas</button>
-  <button class="mtab" data-tab="mas" onclick="mcAbrirHoja('mc-hoja-mas')"><span>☰</span>Más<i class="mtab-n" id="mc-mas-papelera-n"></i></button>
+  <button class="mtab" data-tab="ventas" onclick="go('ventas')"><span></span>Ventas</button>
+  <button class="mtab" data-tab="mas" onclick="mcAbrirHoja('mc-hoja-mas')"><span></span>Más<i class="mtab-n" id="mc-mas-papelera-n"></i></button>
 </nav>
 <div class="mc-hoja-fondo" id="mc-hoja-fondo" onclick="mcCerrarHojas()"></div>
 <div class="mc-hoja" id="mc-hoja-nuevo" role="dialog" aria-label="Agregar">
   <div class="mh-asa"></div>
   <div class="mh-titulo">¿Qué quieres registrar?</div>
-  <button class="mh-fila" onclick="mcCerrarHojas();document.getElementById('nm-edit-id').value='';go('nueva-moto')"><span class="mh-ico" style="background:rgba(42,127,255,.16)">🏍️</span><span><strong>Nueva moto</strong><small>Ingresar una moto al inventario</small></span></button>
-  <button class="mh-fila" onclick="mcCerrarHojas();document.getElementById('nc-edit-id').value='';go('nuevo-carro')"><span class="mh-ico" style="background:rgba(77,159,255,.16)">🚗</span><span><strong>Nuevo carro</strong><small>Ingresar un carro al inventario</small></span></button>
-  <button class="mh-fila" onclick="mcCerrarHojas();go('nueva-venta')"><span class="mh-ico" style="background:rgba(0,214,143,.15)">💵</span><span><strong>Registrar venta</strong><small>Vender un vehículo del inventario</small></span></button>
+  <button class="mh-fila" onclick="mcCerrarHojas();document.getElementById('nm-edit-id').value='';go('nueva-moto')"><span class="mh-ico" style="background:rgba(42,127,255,.16)"></span><span><strong>Nueva moto</strong><small>Ingresar una moto al inventario</small></span></button>
+  <button class="mh-fila" onclick="mcCerrarHojas();document.getElementById('nc-edit-id').value='';go('nuevo-carro')"><span class="mh-ico" style="background:rgba(77,159,255,.16)"></span><span><strong>Nuevo carro</strong><small>Ingresar un carro al inventario</small></span></button>
+  <button class="mh-fila" onclick="mcCerrarHojas();go('nueva-venta')"><span class="mh-ico" style="background:rgba(0,214,143,.15)"></span><span><strong>Registrar venta</strong><small>Vender un vehículo del inventario</small></span></button>
   <button class="mh-fila" onclick="mcCerrarHojas();go('interesados');intAbrir()"><span class="mh-ico" style="background:rgba(45,212,191,.15)"></span><span><strong>Cliente interesado</strong><small>Anotar un negocio pendiente para hacerle seguimiento</small></span></button>
 </div>
 <div class="mc-hoja" id="mc-hoja-mas" role="dialog" aria-label="Más opciones">
   <div class="mh-asa"></div>
   <div class="mh-titulo">Más</div>
   <div class="mh-grid">
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('cobros')"><span>💰</span>Por cobrar<i class="mtab-n" id="mc-mas-cobros-n"></i></button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('cobros')"><span></span>Por cobrar<i class="mtab-n" id="mc-mas-cobros-n"></i></button>
     <button class="mh-cuadro" onclick="mcCerrarHojas();go('interesados')"><span></span>Interesados<i class="mtab-n" id="mc-mas-int-n"></i></button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('carros')"><span>🚗</span>Mis carros</button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('inventario')"><span>📦</span>Inventario</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('carros')"><span></span>Mis carros</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('inventario')"><span></span>Inventario</button>
     <button class="mh-cuadro" onclick="mcCerrarHojas();go('papeles')"><span></span>Papeles<i class="mtab-n" id="mc-mas-pap-n"></i></button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('analisis')"><span>📈</span>Análisis</button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('metas')"><span>🎯</span>Metas</button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('contactos')"><span>👥</span>Contactos</button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('papelera')"><span>🗑</span>Papelera<i class="mtab-n" id="mc-mas-papelera-n2"></i></button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();go('ajustes')"><span>⚙️</span>Ajustes</button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();mcMostrarAviso()"><span>🔔</span>Aviso del día</button>
-    <button class="mh-cuadro" onclick="mcCerrarHojas();sincronizarAhora()"><span>☁️</span>Sincronizar</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('analisis')"><span></span>Análisis</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('metas')"><span></span>Metas</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('contactos')"><span></span>Contactos</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('papelera')"><span></span>Papelera<i class="mtab-n" id="mc-mas-papelera-n2"></i></button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();go('ajustes')"><span></span>Ajustes</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();mcMostrarAviso()"><span></span>Aviso del día</button>
+    <button class="mh-cuadro" onclick="mcCerrarHojas();sincronizarAhora()"><span></span>Sincronizar</button>
   </div>
   <div class="mh-cuenta" id="mh-cuenta"></div>
 </div>
@@ -3984,11 +4089,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   <div class="mca-card mca-info" id="mc-aviso-card">
     <button class="mca-x" onclick="mcCerrarAviso()" aria-label="Cerrar">✕</button>
     <div class="mca-hero">
-      <div class="mca-campana" aria-hidden="true"><span class="mca-onda"></span><span class="mca-onda o2"></span>
-        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
-      </div>
+      <div class="mca-ico" id="mc-aviso-ico" aria-hidden="true"></div>
       <div class="mca-kicker" id="mc-aviso-kicker">Samuel</div>
       <div class="mca-titulo" id="mc-aviso-titulo"></div>
+      <div class="mca-mes" id="mc-aviso-mes"></div>
     </div>
     <div class="mca-cuerpo">
       <p class="mca-texto" id="mc-aviso-texto"></p>
@@ -3996,7 +4100,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       <div class="mca-extra" id="mc-aviso-extra"></div>
       <div class="mca-botones">
         <button class="mca-btn mca-cerrar" onclick="mcCerrarAviso()">Cerrar</button>
-        <button class="mca-btn mca-ir" id="mc-aviso-ir" onclick="mcIrAlAviso()">Ver mi resumen →</button>
+        <button class="mca-btn mca-ir" id="mc-aviso-ir" onclick="mcIrAlAviso()">Ver mi resumen</button>
       </div>
     </div>
   </div>
@@ -4294,7 +4398,7 @@ async function mcEnviarPendientes(){
   if(masivos.length){
     const detalle = masivos.map(m=>`• ${m.cantidad} de ${m.total} registros de "${m.coleccion}"`).join('\n');
     const ok = await mcPreguntar({
-      titulo: '⚠️ Confirmar eliminación',
+      titulo: 'Confirmar eliminación',
       texto:  `Se van a eliminar de la nube, y por lo tanto de todos tus dispositivos:\n${detalle}\n\nSi esto no es lo que querías, pulsa "Recuperar" y se volverán a descargar de la nube. Aunque confirmes, quedarán guardados en el historial de Supabase.`,
       si: 'Sí, eliminar', no: 'Recuperar'
     });
@@ -4458,20 +4562,20 @@ function mcIndicador(estado, n){
   if(!ind) return;
   const cambios = n===1 ? '1 cambio' : n+' cambios';
   const e = {
-    'guardando':     ['☁️ Guardando…',                                  'var(--accent)', 'Enviando tus cambios a la nube'],
-    'guardado':      ['☁️ Guardado en la nube',                         'var(--green)',  'Todo está guardado en la nube. Toca para sincronizar ahora'],
-    'error':         ['☁️ Error al guardar — toca para reintentar',     'var(--red)',    cambios+' guardado(s) solo en este dispositivo. Se reintentará automáticamente'],
-    'sin-nube':      ['☁️ Sin conexión con la nube — toca para reintentar', 'var(--amber)', 'Tus datos ya están guardados; no se pudieron traer cambios de otros dispositivos'],
-    'sin-conexion':  [n ? '☁️ Sin conexión — '+cambios+' en este dispositivo' : '☁️ Sin conexión',
+    'guardando':     ['Guardando…',                                  'var(--accent)', 'Enviando tus cambios a la nube'],
+    'guardado':      ['Guardado en la nube',                         'var(--green)',  'Todo está guardado en la nube. Toca para sincronizar ahora'],
+    'error':         ['Error al guardar — toca para reintentar',     'var(--red)',    cambios+' guardado(s) solo en este dispositivo. Se reintentará automáticamente'],
+    'sin-nube':      ['Sin conexión con la nube — toca para reintentar', 'var(--amber)', 'Tus datos ya están guardados; no se pudieron traer cambios de otros dispositivos'],
+    'sin-conexion':  [n ? 'Sin conexión — '+cambios+' en este dispositivo' : 'Sin conexión',
                                                                         'var(--amber)',  'Se guardarán en la nube automáticamente cuando vuelva internet'],
-    'sin-sesion':    ['☁️ Sin sesión',                                  'var(--amber)',  'Toca para iniciar sesión y guardar en la nube'],
-    'cargando':      ['☁️ Cargando…',                                   'var(--accent)', ''],
-  }[estado] || ['☁️ Nube','var(--text3)',''];
+    'sin-sesion':    ['Sin sesión',                                  'var(--amber)',  'Toca para iniciar sesión y guardar en la nube'],
+    'cargando':      ['Cargando…',                                   'var(--accent)', ''],
+  }[estado] || ['Nube','var(--text3)',''];
   ind.textContent = e[0]; ind.style.color = e[1]; ind.title = e[2];
   const top = document.getElementById('mc-top-sync');
   if(top){
     top.dataset.estado = estado;
-    top.title = e[0].replace('☁️ ', '');
+    top.title = e[0];
     const t = document.getElementById('mc-top-sync-txt');
     if(t) t.textContent = {guardando:'Guardando…', guardado:'Guardado', error:'Error', 'sin-nube':'Sin nube', 'sin-conexion':'Sin conexión', 'sin-sesion':'Sin sesión', cargando:'Cargando…'}[estado] || 'Nube';
   }
@@ -4629,7 +4733,7 @@ async function mcCerrarSesion(){
   const n = _mcEstado ? mcCalcularPendientes().length : 0;
   if(n){
     await mcPreguntar({titulo:'Hay cambios sin subir',
-      texto:`Tienes ${n} cambio${n>1?'s':''} que todavía no llegan a la nube. Conéctate a internet y espera a que el indicador diga "Guardado ✓" antes de cerrar sesión.`,
+      texto:`Tienes ${n} cambio${n>1?'s':''} que todavía no llegan a la nube. Conéctate a internet y espera a que el indicador diga "Guardado " antes de cerrar sesión.`,
       si:'Entendido', no:null});
     return;
   }
@@ -4730,7 +4834,7 @@ async function mcMigrarDispositivo(uid){
     aplicarConfigInicial();
     mcRefrescarUI(new Set(MC_COLECCIONES));
     if(subidos || historial){
-      await mcPreguntar({titulo:'✅ Datos unidos con la nube',
+      await mcPreguntar({titulo:'Datos unidos con la nube',
         texto:`Subidos desde este dispositivo: ${subidos}\nGuardados en el historial (la nube tenía otra versión): ${historial}\n\nDesde ahora todo lo que guardes se sincroniza con tus otros dispositivos.`,
         si:'Entendido', no:null});
     } else toast('Datos sincronizados con la nube');
@@ -4817,7 +4921,7 @@ async function sincronizarAhora(){
   if(!_supa){ toast('Sin conexión con la nube','err'); return; }
   if(!_mcSesion){ mcMostrarLogin('login'); return; }
   const ok = await mcGuardarAhora('manual');
-  if(ok) toast('✅ Datos sincronizados con la nube');
+  if(ok) toast('Datos sincronizados con la nube');
   else if(!navigator.onLine) toast('Sin conexión: los cambios se enviarán al volver internet','err');
   else toast('No se pudo sincronizar. Se reintentará automáticamente','err');
 }
@@ -4845,7 +4949,7 @@ function nomVeh(tipo, forma='singular'){
   if(forma==='singular')  return esCarro ? 'carro'   : 'moto';
   if(forma==='plural')    return esCarro ? 'carros'  : 'motos';
   if(forma==='articulo')  return esCarro ? 'el carro': 'la moto';
-  if(forma==='ico')       return esCarro ? '🚗'      : '🏍️';
+  if(forma==='ico')       return '';
   if(forma==='Singular')  return esCarro ? 'Carro'   : 'Moto';
   if(forma==='Plural')    return esCarro ? 'Carros'  : 'Motos';
   return esCarro ? 'carro' : 'moto';
@@ -4924,7 +5028,6 @@ function go(page){
   if(typeof mcTabActiva === 'function') mcTabActiva(page);
   if(page==='ajustes')    { renderPaletaColores(); renderPanelesEditor(); mcRenderRespaldos();
     document.getElementById('cfg-appname').value=cfgData.appName||'';
-    document.getElementById('cfg-appicon').value=cfgData.appIcon||'';
     if(cfgData.fontSize) document.getElementById('cfg-fontsize').value=cfgData.fontSize;
   }
 }
@@ -4992,33 +5095,48 @@ function mcProbarSonido(t){ const antes = mcSonidosActivos(); if(!antes){ toast(
 // ── NOTIFICACIONES EN PANTALLA ───────────────────────────────────────────────
 // Tarjeta que aparece arriba con ícono, título, detalle y (opcional) botones,
 // y se va sola en unos segundos. Suena según el tipo de acción.
-const MC_NOTIF_ICO = {ok:'✓', agregar:'＋', guardar:'✓', confirmar:'✓', borrar:'🗑', foto:'📷', restaurar:'↩'};
+const MC_NOTIF_ICO = {ok:'check', agregar:'mas', guardar:'check', confirmar:'check', borrar:'papelera', foto:'camara', restaurar:'retoma', error:'alerta', info:'info'};
+// Avisos de cada acción: tarjeta flotante limpia. Se cierra sola, con la X,
+// tocándola (en el iPhone) o deslizándola hacia un lado o hacia arriba.
 function mcNotificar({tipo='ok', titulo='', texto='', acciones=[], sonido, ms}){
   if(sonido !== false) mcSonido(sonido || tipo);
   const cont = document.getElementById('mc-notifs');
-  if(!cont){ toast(titulo); return; }
+  if(!cont){ const t = document.getElementById('toast'); if(t){ t.textContent = titulo; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2800); } return; }
   const n = document.createElement('div');
   n.className = 'mcn mcn-' + tipo;
-  n.setAttribute('role', 'status');
-  n.innerHTML = `<div class="mcn-ico">${MC_NOTIF_ICO[tipo]||'✓'}</div><div class="mcn-txt"><strong></strong><span></span><div class="mcn-acc"></div></div><button class="mcn-x" aria-label="Cerrar">✕</button><i class="mcn-barra"></i>`;
+  n.setAttribute('role', tipo === 'error' ? 'alert' : 'status');
+  n.innerHTML = `<div class="mcn-ico">${mcIco(MC_NOTIF_ICO[tipo] || 'check', 18)}</div><div class="mcn-txt"><strong></strong><span></span><div class="mcn-acc"></div></div><button class="mcn-x" aria-label="Cerrar">${mcIco('cerrar', 14)}</button><i class="mcn-barra"></i>`;
   n.querySelector('strong').textContent = titulo;
   n.querySelector('.mcn-txt span').textContent = texto;
   if(!texto) n.querySelector('.mcn-txt span').remove();
-  const dur = ms || (acciones.length ? 7000 : 3800);
+  const dur = ms || (acciones.length ? 7000 : tipo === 'error' ? 4800 : 3600);
   n.querySelector('.mcn-barra').style.animationDuration = dur + 'ms';
-  let cerrada = false;
-  const cerrar = ()=>{ if(cerrada) return; cerrada = true; n.classList.add('salir'); setTimeout(()=>n.remove(), 300); };
+  let cerrada = false, timer = null, resta = dur, desde = Date.now();
+  const cerrar = (dir)=>{ if(cerrada) return; cerrada = true; clearTimeout(timer); n.style.transition = ''; n.style.transform = ''; n.classList.add('salir'); if(dir) n.classList.add('salir-' + dir); setTimeout(()=>n.remove(), 320); };
+  const programar = ()=>{ clearTimeout(timer); desde = Date.now(); timer = setTimeout(()=>cerrar(), resta); n.classList.remove('pausa'); };
+  const pausar = ()=>{ clearTimeout(timer); resta = Math.max(800, resta - (Date.now() - desde)); n.classList.add('pausa'); };
   acciones.forEach(a=>{
     const b = document.createElement('button');
     b.textContent = a.label;
-    b.onclick = ()=>{ cerrar(); a.fn(); };
+    b.onclick = e=>{ e.stopPropagation(); cerrar(); a.fn(); };
     n.querySelector('.mcn-acc').appendChild(b);
   });
-  n.querySelector('.mcn-x').onclick = cerrar;
+  n.querySelector('.mcn-x').onclick = e=>{ e.stopPropagation(); cerrar(); };
+  n.addEventListener('mouseenter', pausar); n.addEventListener('mouseleave', programar);
+  // Deslizar para quitar
+  let x0 = null, y0 = 0, dx = 0, dy = 0;
+  n.addEventListener('pointerdown', e=>{ if(e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; n.style.transition = 'none'; pausar(); });
+  n.addEventListener('pointermove', e=>{ if(x0 == null) return; dx = e.clientX - x0; dy = Math.min(0, e.clientY - y0); n.style.transform = `translate(${dx}px, ${dy}px)`; n.style.opacity = String(Math.max(.2, 1 - (Math.abs(dx) + Math.abs(dy)) / 260)); });
+  const soltar = e=>{ if(x0 == null) return; x0 = null; n.style.transition = ''; n.style.opacity = '';
+    if(Math.abs(dx) > 70) cerrar(dx > 0 ? 'der' : 'izq');
+    else if(dy < -40) cerrar('arriba');
+    else if(Math.abs(dx) < 6 && Math.abs(dy) < 6 && !acciones.length && matchMedia('(pointer:coarse)').matches) cerrar('arriba');
+    else { n.style.transform = ''; programar(); } };
+  n.addEventListener('pointerup', soltar); n.addEventListener('pointercancel', soltar);
   cont.prepend(n);
-  [...cont.children].slice(3).forEach(x=>x.remove());
+  [...cont.children].slice(matchMedia('(max-width:760px)').matches ? 2 : 3).forEach(x=>x.remove());
   requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('show')));
-  setTimeout(cerrar, dur);
+  programar();
 }
 function mcDescVeh(o){ return [o.modelo, o.placa].filter(Boolean).join(' · '); }
 
@@ -5032,9 +5150,9 @@ function elegirFormaPago(pre, fp){
   if(pre === 'vta') ccResumenForm('vta');
 }
 function mcEtiquetaFormaPago(v){
-  if(v.formaPago === 'contado') return `<div class="fp-tag fp-c">💵 De contado</div>`;
-  if(v.formaPago === 'financiado') return `<div class="fp-tag fp-f">🏦 Financiado · ${FP_FINANCIERA}</div>`;
-  return `<div class="fp-tag fp-nd" onclick="abrirEditVenta('${v.id}')" title="Toca para definirla">❔ Forma de pago sin definir · Definir</div>`;
+  if(v.formaPago === 'contado') return `<div class="fp-tag fp-c">De contado</div>`;
+  if(v.formaPago === 'financiado') return `<div class="fp-tag fp-f">Financiado · ${FP_FINANCIERA}</div>`;
+  return `<div class="fp-tag fp-nd" onclick="abrirEditVenta('${v.id}')" title="Toca para definirla">Forma de pago sin definir · Definir</div>`;
 }
 function mcFijarFormaPago(id, fp){
   const v = ventas.find(x=>x.id===id); if(!v) return;
@@ -5194,7 +5312,7 @@ function renderAnalisisVentas(){
         <div class="fp-card-fila"><span>Ganancia por venta</span><strong>${n ? fmt(Math.round(gan/n)) : '—'}</strong></div>
       </div>`;
     };
-    html += `<div class="fp-cards">${tarjeta('contado', 'De contado', '💵', '', g.contado)}${tarjeta('financiado', 'Financiado', '🏦', FP_FINANCIERA, g.financiado)}</div>`;
+    html += `<div class="fp-cards">${tarjeta('contado', 'De contado', '', '', g.contado)}${tarjeta('financiado', 'Financiado', '', FP_FINANCIERA, g.financiado)}</div>`;
     if(nD){
       html += `<div class="card fp-sec fp-nd-card"><div class="card-head"><span class="card-head-title">Falta marcar ${nD} venta${nD!==1?'s':''}</span><span class="fp-sub">Toca cómo te pagaron</span></div><div class="fp-nd-lista">` +
         g.nd.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).map(v=>`<div class="fp-nd-fila">
@@ -5386,20 +5504,20 @@ function ccBannerVentas(){
 function ccEtiquetasVenta(v){
   const k = ccCuenta(v);
   let h = '';
-  if(k.retoma) h += `<div class="cc-tag cc-rt">🔁 Recibiste en parte de pago: ${nomVeh(k.retoma.tipo,'ico')} ${ccEsc(k.retoma.nombre)}${k.retoma.placa ? ' · '+ccEsc(k.retoma.placa) : ''} por ${fmt(k.rv)}</div>`;
-  if(k.estado === 'pendiente') h += `<div class="cc-tag cc-pend" onclick="ccIr('${v.id}')" title="Ver la cuenta por cobrar">💰 ${FP_FINANCIERA} te debe ${fmt(k.falta)}${k.pagado ? ` · ya abonó ${fmt(k.pagado)}` : ''} · Ver cuenta</div>`;
-  else if(k.estado === 'cobrada') h += `<div class="cc-tag cc-ok" onclick="ccIr('${v.id}')">✅ Cobrada a ${FP_FINANCIERA}${k.ultimo && !k.ultimo.antes ? ' el '+mcFechaCorta(k.ultimo.fecha) : ''}</div>`;
-  else if(k.estado === 'revisar') h += `<div class="cc-tag cc-rev" onclick="ccIr('${v.id}')">❔ ¿${FP_FINANCIERA} ya te pagó esta venta? · Revisar</div>`;
-  else if(k.retoma) h += `<div class="cc-tag cc-efe">💵 El cliente pagó en efectivo ${fmt(k.efectivo)}</div>`;
-  if(v.separacion) h += `<div class="cc-tag cc-efe">📌 Estaba separada por ${ccEsc(v.separacion.cliente)} · anticipo ${fmt(ccNum(v.separacion.valor))}${k.anticipo ? ' (descontado)' : ''}</div>`;
+  if(k.retoma) h += `<div class="cc-tag cc-rt">Recibiste en parte de pago: ${ccEsc(k.retoma.nombre)}${k.retoma.placa ? ' · '+ccEsc(k.retoma.placa) : ''} por ${fmt(k.rv)}</div>`;
+  if(k.estado === 'pendiente') h += `<div class="cc-tag cc-pend" onclick="ccIr('${v.id}')" title="Ver la cuenta por cobrar">${FP_FINANCIERA} te debe ${fmt(k.falta)}${k.pagado ? ` · ya abonó ${fmt(k.pagado)}` : ''} · Ver cuenta</div>`;
+  else if(k.estado === 'cobrada') h += `<div class="cc-tag cc-ok" onclick="ccIr('${v.id}')">Cobrada a ${FP_FINANCIERA}${k.ultimo && !k.ultimo.antes ? ' el '+mcFechaCorta(k.ultimo.fecha) : ''}</div>`;
+  else if(k.estado === 'revisar') h += `<div class="cc-tag cc-rev" onclick="ccIr('${v.id}')">¿${FP_FINANCIERA} ya te pagó esta venta? · Revisar</div>`;
+  else if(k.retoma) h += `<div class="cc-tag cc-efe">El cliente pagó en efectivo ${fmt(k.efectivo)}</div>`;
+  if(v.separacion) h += `<div class="cc-tag cc-efe">Estaba separada por ${ccEsc(v.separacion.cliente)} · anticipo ${fmt(ccNum(v.separacion.valor))}${k.anticipo ? ' (descontado)' : ''}</div>`;
   const orig = v.vehiculoOriginal && v.vehiculoOriginal.retoma;
-  if(orig) h += `<div class="cc-tag cc-rt">🔁 ${nomVeh(v.tipoVehiculo,'articulo').replace(/^./, c=>c.toUpperCase())} la habías recibido en retoma por ${ccEsc(orig.vendido)}</div>`;
+  if(orig) h += `<div class="cc-tag cc-rt">${nomVeh(v.tipoVehiculo,'articulo').replace(/^./, c=>c.toUpperCase())} la habías recibido en retoma por ${ccEsc(orig.vendido)}</div>`;
   return h;
 }
 // Marca en la ficha del vehículo que entró como retoma
 function ccSelloRetoma(veh){
   const r = veh && veh.retoma; if(!r) return '';
-  return `<div class="rt-sello" onclick="ccIr('${r.ventaId}')" title="Ver la venta"><span>🔁</span><span>Recibida en retoma por <b>${ccEsc(r.vendido)}</b> · ${mcFechaCorta(r.fecha)} · ${fmt(ccNum(r.valor))}</span></div>`;
+  return `<div class="rt-sello" onclick="ccIr('${r.ventaId}')" title="Ver la venta"><span></span><span>Recibida en retoma por <b>${ccEsc(r.vendido)}</b> · ${mcFechaCorta(r.fecha)} · ${fmt(ccNum(r.valor))}</span></div>`;
 }
 function ccAvisoDevolver(v){
   const k = ccCuenta(v);
@@ -5442,7 +5560,7 @@ function ccCamposHTML(pre){
     <input type="hidden" id="${pre}-rt" value="no">
     <div class="rt-campos" id="${pre}-rt-campos" hidden>
       <div class="form-grid" style="margin-bottom:10px">
-        <div class="form-group"><label class="form-label">Tipo</label><select id="${pre}-rt-tipo"><option value="moto">🏍️ Moto</option><option value="carro">🚗 Carro</option></select></div>
+        <div class="form-group"><label class="form-label">Tipo</label><select id="${pre}-rt-tipo"><option value="moto">Moto</option><option value="carro">Carro</option></select></div>
         <div class="form-group"><label class="form-label">¿Qué vehículo recibiste? <span>*</span></label><input type="text" id="${pre}-rt-nombre" placeholder="Ej: Boxer CT 100" oninput="ccResumenForm('${pre}')"></div>
       </div>
       <div class="form-grid" style="margin-bottom:10px">
@@ -5507,15 +5625,15 @@ function ccResumenForm(pre){
   const ini = d.fp === 'financiado' ? ccNum(document.getElementById(pre+'-inicial')?.value) : 0;
   const ant = ccNum(d.anticipo);
   const saldo = d.precio - rv - ini - ant;
-  let h = `<div class="cc-cuentas-tit">🧾 Cuentas de esta venta</div>
+  let h = `<div class="cc-cuentas-tit">Cuentas de esta venta</div>
     <div class="cc-fila"><span>Precio de venta</span><b>${fmt(d.precio)}</b></div>`;
-  if(si) h += `<div class="cc-fila cc-menos"><span>🔁 Recibiste en retoma: ${ccEsc(nom)}</span><b>− ${fmt(rv)}</b></div>`;
-  if(ant) h += `<div class="cc-fila cc-menos"><span>📌 Anticipo de la separación</span><b>− ${fmt(ant)}</b></div>`;
-  if(ini) h += `<div class="cc-fila cc-menos"><span>💵 Cuota inicial en efectivo</span><b>− ${fmt(ini)}</b></div>`;
-  if(saldo < 0){ box.innerHTML = h + `<div class="cc-mal">⚠️ ${ant ? 'La retoma, la cuota inicial y el anticipo suman' : 'La retoma y la cuota inicial suman'} más que el precio de venta.</div>`; box.hidden = false; return; }
+  if(si) h += `<div class="cc-fila cc-menos"><span>Recibiste en retoma: ${ccEsc(nom)}</span><b>− ${fmt(rv)}</b></div>`;
+  if(ant) h += `<div class="cc-fila cc-menos"><span>Anticipo de la separación</span><b>− ${fmt(ant)}</b></div>`;
+  if(ini) h += `<div class="cc-fila cc-menos"><span>Cuota inicial en efectivo</span><b>− ${fmt(ini)}</b></div>`;
+  if(saldo < 0){ box.innerHTML = h + `<div class="cc-mal">${ant ? 'La retoma, la cuota inicial y el anticipo suman' : 'La retoma y la cuota inicial suman'} más que el precio de venta.</div>`; box.hidden = false; return; }
   if(d.fp === 'financiado'){
     h += `<div class="cc-fila cc-total"><span>${FP_FINANCIERA} te debe</span><b>${fmt(saldo)}</b></div>`;
-    if(d.pagado) h += `<div class="cc-fila cc-pago"><span>✅ Pagos ya registrados</span><b>− ${fmt(d.pagado)}</b></div><div class="cc-fila cc-total"><span>Falta por cobrar</span><b>${fmt(Math.max(0, saldo - d.pagado))}</b></div>`;
+    if(d.pagado) h += `<div class="cc-fila cc-pago"><span>Pagos ya registrados</span><b>− ${fmt(d.pagado)}</b></div><div class="cc-fila cc-total"><span>Falta por cobrar</span><b>${fmt(Math.max(0, saldo - d.pagado))}</b></div>`;
   } else {
     h += `<div class="cc-fila cc-total cc-efectivo"><span>${ant ? 'Falta que el cliente te pague en efectivo' : 'El cliente te paga en efectivo'}</span><b>${fmt(saldo)}</b></div>`;
   }
@@ -5591,7 +5709,7 @@ function renderCobros(){
     h += `<div class="cc-revisar"><h3>${mcIco('reloj',17)}${rev.length} venta${rev.length!==1?'s':''} financiada${rev.length!==1?'s':''} de antes</h3>
       <p>Se registraron antes de tener cuentas por cobrar. Dime si ${FP_FINANCIERA} ya te las pagó para que tus cuentas queden en orden. Si te debe, después puedes agregar la retoma o la cuota inicial con Ajustar.</p>
       ${rev.map(v=>`<div class="cc-rev-fila" id="ccr-${v.id}">
-        <div class="cc-rev-info"><strong>${nomVeh(v.tipoVehiculo,'ico')} ${ccEsc(v.motoNombre||'Venta')}</strong><span>${mcFechaCorta(v.fecha)} · ${fmt(ccNum(v.precioVenta))}${v.comprador ? ' · '+ccEsc(v.comprador) : ''}</span></div>
+        <div class="cc-rev-info"><strong>${ccEsc(v.motoNombre||'Venta')}</strong><span>${mcFechaCorta(v.fecha)} · ${fmt(ccNum(v.precioVenta))}${v.comprador ? ' · '+ccEsc(v.comprador) : ''}</span></div>
         <div class="cc-rev-acc"><button class="btn btn-ghost btn-sm" onclick="ccMarcarRevisada('${v.id}',true)">${mcIco('check',14)}Ya me pagó</button><button class="btn btn-ghost btn-sm" style="color:var(--amber);border-color:rgba(245,166,35,.4)" onclick="ccMarcarRevisada('${v.id}',false)">${mcIco('reloj',14)}Todavía me debe</button></div>
       </div>`).join('')}
       ${rev.length > 1 ? `<div style="padding-top:.6rem;border-top:1px solid var(--border)"><button class="btn btn-ghost btn-sm" onclick="ccTodasPagadas()">${mcIco('check',14)}Ya me pagó todas estas</button></div>` : ''}
@@ -5626,7 +5744,7 @@ function renderCobros(){
   meses.sort().reverse();
   if(_ccMes && !meses.includes(_ccMes)) _ccMes = '';
   h += `<div class="cc-meses" role="tablist" aria-label="Ver por mes">
-    <button class="cc-mes ${!_ccMes ? 'activo' : ''}" onclick="ccElegirMes('')">📅 Todos los meses</button>
+    <button class="cc-mes ${!_ccMes ? 'activo' : ''}" onclick="ccElegirMes('')">Todos los meses</button>
     ${meses.map(m=>{ const pend = (grupos[m]||[]).filter(x=>x.k.estado === 'pendiente').length;
       return `<button class="cc-mes ${_ccMes === m ? 'activo' : ''}" onclick="ccElegirMes('${m}')">${fpMesNombre(m)}${pend ? `<i title="${pend} por cobrar">${pend}</i>` : ''}</button>`; }).join('')}
   </div>
@@ -5645,11 +5763,11 @@ function ccRenderLista(){
     const delMes = lista.filter(x=>String(x.v.fecha||'').startsWith(_ccMes));
     const r = ccResumenMes(_ccMes, delMes), pct = r.saldo ? Math.round(r.cobrado / r.saldo * 100) : 0;
     cabMes = `<div class="cc-mes-res">
-      <div class="cc-mes-tit">📅 ${fpMesNombre(_ccMes)}</div>
+      <div class="cc-mes-tit">${fpMesNombre(_ccMes)}</div>
       <div class="cc-mes-datos">
         <div><small>Ventas financiadas</small><strong>${r.n}</strong><span>${fmt(r.saldo)} en total</span></div>
         <div><small>Ya cobrado</small><strong class="cc-c-ok">${fmt(r.cobrado)}</strong><span>${r.n - r.pendientes} cuenta${r.n - r.pendientes !== 1 ? 's' : ''} completa${r.n - r.pendientes !== 1 ? 's' : ''}</span></div>
-        <div><small>Falta por cobrar</small><strong class="${r.falta ? 'cc-c-debe' : 'cc-c-ok'}">${fmt(r.falta)}</strong><span>${r.pendientes ? `${r.pendientes} cuenta${r.pendientes!==1?'s':''} pendiente${r.pendientes!==1?'s':''}` : 'Todo cobrado ✅'}</span></div>
+        <div><small>Falta por cobrar</small><strong class="${r.falta ? 'cc-c-debe' : 'cc-c-ok'}">${fmt(r.falta)}</strong><span>${r.pendientes ? `${r.pendientes} cuenta${r.pendientes!==1?'s':''} pendiente${r.pendientes!==1?'s':''}` : 'Todo cobrado '}</span></div>
         <div><small>Pagos que entraron</small><strong>${fmt(r.entro)}</strong><span>en ${fpMesSolo(_ccMes)}, de cualquier venta</span></div>
       </div>
       ${r.saldo ? `<div class="cc-prog" title="${pct}% cobrado"><i style="width:${pct}%"></i></div><div class="cc-mes-pct">${pct}% cobrado de las ventas de ${fpMesSolo(_ccMes)}</div>` : ''}
@@ -5667,7 +5785,7 @@ function ccRenderLista(){
     : String((b.k.ultimo||{}).fecha||b.v.fecha).localeCompare(String((a.k.ultimo||{}).fecha||a.v.fecha)));
   if(!lista.length){
     const enMes = _ccMes ? ' en ' + fpMesSolo(_ccMes) : '';
-    wrap.innerHTML = cabMes + `<div class="cc-vacio"><div class="grande">${q ? '🔍' : _ccFiltro === 'cobradas' ? '🧾' : '🎉'}</div>${
+    wrap.innerHTML = cabMes + `<div class="cc-vacio"><div class="grande">${mcIco(q ? 'buscar' : _ccFiltro === 'cobradas' ? 'recibo' : 'check', 34)}</div>${
       q ? 'Ninguna cuenta coincide con la búsqueda.'
       : _ccMes ? (_ccFiltro === 'cobradas' ? `No hay cuentas cobradas de ventas${enMes}.` : _ccFiltro === 'pendientes' ? `<strong>Nada pendiente de las ventas${enMes}.</strong>` : `No hay ventas financiadas${enMes}.`)
       : _ccFiltro === 'cobradas' ? 'Todavía no hay cuentas cobradas.'
@@ -5690,9 +5808,9 @@ function ccTarjeta(v, k){
   const dCls = !pend ? 'cc-d-ok' : k.dias > 30 ? 'cc-d-alta' : k.dias > 15 ? 'cc-d-med' : '';
   const dTxt = !pend ? `Cobrada${k.ultimo && !k.ultimo.antes ? ' el '+mcFechaCorta(k.ultimo.fecha) : ''}` : k.dias === 0 ? 'Vendida hoy' : `Hace ${k.dias} día${k.dias!==1?'s':''}`;
   let filas = `<div class="cc-fila"><span>Precio de venta · ${mcFechaCorta(v.fecha)}</span><b>${fmt(k.precio)}</b></div>`;
-  if(k.retoma) filas += `<div class="cc-fila cc-menos"><span>🔁 Retoma: ${nomVeh(k.retoma.tipo,'ico')} ${ccEsc(k.retoma.nombre)}${k.retoma.placa ? ' · '+ccEsc(k.retoma.placa) : ''}</span><b>− ${fmt(k.rv)}</b></div>`;
-  if(k.anticipo) filas += `<div class="cc-fila cc-menos"><span>📌 Anticipo de la separación${v.separacion ? ' ('+ccEsc(v.separacion.cliente)+')' : ''}</span><b>− ${fmt(k.anticipo)}</b></div>`;
-  if(k.inicial) filas += `<div class="cc-fila cc-menos"><span>💵 Cuota inicial en efectivo</span><b>− ${fmt(k.inicial)}</b></div>`;
+  if(k.retoma) filas += `<div class="cc-fila cc-menos"><span>Retoma: ${ccEsc(k.retoma.nombre)}${k.retoma.placa ? ' · '+ccEsc(k.retoma.placa) : ''}</span><b>− ${fmt(k.rv)}</b></div>`;
+  if(k.anticipo) filas += `<div class="cc-fila cc-menos"><span>Anticipo de la separación${v.separacion ? ' ('+ccEsc(v.separacion.cliente)+')' : ''}</span><b>− ${fmt(k.anticipo)}</b></div>`;
+  if(k.inicial) filas += `<div class="cc-fila cc-menos"><span>Cuota inicial en efectivo</span><b>− ${fmt(k.inicial)}</b></div>`;
   filas += `<div class="cc-fila cc-total"><span>Saldo que te debe ${FP_FINANCIERA}</span><b>${fmt(k.saldo)}</b></div>`;
   k.pagos.slice().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))).forEach(p=>{
     filas += `<div class="cc-fila cc-pago"><span>${p.antes ? 'Ya estaba pagada' : 'Pago del '+mcFechaCorta(p.fecha)}${p.nota && !p.antes ? ' · '+ccEsc(p.nota) : ''}</span><b>− ${fmt(ccNum(p.monto))}</b></div>`;
@@ -5708,7 +5826,7 @@ function ccTarjeta(v, k){
     <div class="cc-tabla">${filas}</div>
     ${pend ? `<div class="cc-falta"><span>Falta por cobrar</span><strong>${fmt(k.falta)}</strong></div>${k.pagado ? `<div class="cc-prog" title="${pct}% cobrado"><i style="width:${pct}%"></i></div>` : ''}`
            : `<div class="cc-sello">${mcIco('check',16)}COBRADA${k.saldo === 0 ? ' · no quedó saldo por cobrar' : ''}</div>${ccEnvioHtml(v, k)}`}
-    ${k.deMas ? `<div class="cc-alerta">⚠️ Hay ${fmt(k.deMas)} registrados de más. Revisa si un pago quedó repetido y quítalo con "Deshacer último pago".</div>` : ''}
+    ${k.deMas ? `<div class="cc-alerta">Hay ${fmt(k.deMas)} registrados de más. Revisa si un pago quedó repetido y quítalo con "Deshacer último pago".</div>` : ''}
     <div class="cc-acc">
       ${pend ? `<button class="btn btn-primary btn-sm" onclick="ccAbrirPago('${v.id}')">${mcIco('check',14)}Registrar pago</button>`
              : `<button class="btn ${ccEnvios(v).length ? 'btn-ghost' : 'btn-primary'} btn-sm" onclick="ccEnviarCobrada('${v.id}')">${mcIco('recibo',14)}${ccEnvios(v).length ? 'Reenviar PDF' : 'Enviar a ' + ccEsc(ccPagadorCorto()) + ' (PDF)'}</button>`}
@@ -6089,9 +6207,9 @@ function ccAbrirPago(id){
   const v = ventas.find(x=>x.id === id); if(!v) return;
   const k = ccCuenta(v);
   if(k.estado !== 'pendiente'){ toast('Esta cuenta ya está cobrada', 'err'); return; }
-  ccAbrirModal(`✅ Pago de ${FP_FINANCIERA}`, `
+  ccAbrirModal(`Pago de ${FP_FINANCIERA}`, `
     <div class="cc-tabla">
-      <div class="cc-fila"><span>${nomVeh(v.tipoVehiculo,'ico')} ${ccEsc(v.motoNombre||'Venta')}${v.comprador ? ' · '+ccEsc(v.comprador) : ''}</span><b>${mcFechaCorta(v.fecha)}</b></div>
+      <div class="cc-fila"><span>${ccEsc(v.motoNombre||'Venta')}${v.comprador ? ' · '+ccEsc(v.comprador) : ''}</span><b>${mcFechaCorta(v.fecha)}</b></div>
       <div class="cc-fila"><span>Saldo que te debe</span><b>${fmt(k.saldo)}</b></div>
       ${k.pagado ? `<div class="cc-fila cc-pago"><span>Ya te pagó (${k.pagos.length} pago${k.pagos.length!==1?'s':''})</span><b>− ${fmt(k.pagado)}</b></div>` : ''}
       <div class="cc-fila cc-total"><span>Falta por cobrar</span><b>${fmt(k.falta)}</b></div>
@@ -6104,7 +6222,7 @@ function ccAbrirPago(id){
     <div class="cc-pista" id="cc-pago-pista"></div>
     <div class="cc-modal-acc">
       <button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button>
-      <button class="btn btn-primary" id="cc-pago-ok" onclick="ccGuardarPago('${id}')">✅ Guardar pago</button>
+      <button class="btn btn-primary" id="cc-pago-ok" onclick="ccGuardarPago('${id}')">Guardar pago</button>
     </div>`);
   ccPistaPago(id);
 }
@@ -6115,8 +6233,8 @@ function ccPistaPago(id){
   const repetido = m > 0 && k.pagos.some(p=>p.fecha === fecha && ccNum(p.monto) === m);
   let cls = '', txt;
   if(!(m > 0)) txt = 'Escribe cuánto te pagaron.';
-  else if(m > k.falta){ cls = 'mal'; txt = `⚠️ Eso es más de lo que falta (${fmt(k.falta)}). Si ya lo habías registrado, no lo registres otra vez.`; }
-  else if(m === k.falta){ cls = 'ok'; txt = '✅ Con este pago la cuenta queda COBRADA completa.'; }
+  else if(m > k.falta){ cls = 'mal'; txt = `Eso es más de lo que falta (${fmt(k.falta)}). Si ya lo habías registrado, no lo registres otra vez.`; }
+  else if(m === k.falta){ cls = 'ok'; txt = 'Con este pago la cuenta queda COBRADA completa.'; }
   else txt = `Abono parcial: quedarán pendientes ${fmt(k.falta - m)}.`;
   if(repetido && m <= k.falta){ cls = 'mal'; txt += ` Ojo: ya registraste un pago de ${fmt(m)} con esta misma fecha.`; }
   el.className = 'cc-pista ' + cls; el.textContent = txt;
@@ -6135,7 +6253,7 @@ async function ccGuardarPago(id){
   if(!fecha){ toast('Elige la fecha del pago', 'err'); return; }
   if(k.pagos.some(p=>p.fecha === fecha && ccNum(p.monto) === m)){
     _ccGuardando = true;
-    const seguir = await mcPreguntar({titulo:'⚠️ ¿Pago repetido?', texto:`Ya registraste un pago de ${fmt(m)} el ${mcFechaCorta(fecha)} en esta cuenta.\n\n¿Es otro pago distinto?`, si:'Sí, es otro pago', no:'No, cancelar'});
+    const seguir = await mcPreguntar({titulo:'¿Pago repetido?', texto:`Ya registraste un pago de ${fmt(m)} el ${mcFechaCorta(fecha)} en esta cuenta.\n\n¿Es otro pago distinto?`, si:'Sí, es otro pago', no:'No, cancelar'});
     _ccGuardando = false;
     if(!seguir) return;
     k = ccCuenta(v);
@@ -6168,12 +6286,12 @@ function ccAbrirAjustar(id){
   const v = ventas.find(x=>x.id === id); if(!v) return;
   const k = ccCuenta(v);
   _ccAj = {id, precio: k.precio, fp: v.formaPago, pagado: k.pagado, anticipo: k.anticipo};
-  ccAbrirModal('✏️ Ajustar cuenta', `
-    <div class="cc-pista" style="margin:0 0 4px">${nomVeh(v.tipoVehiculo,'ico')} <b>${ccEsc(v.motoNombre||'Venta')}</b> · vendida en ${fmt(k.precio)} el ${mcFechaCorta(v.fecha)}. Si el precio está mal, corrígelo en Ventas con ✏️.</div>
+  ccAbrirModal('Ajustar cuenta', `
+    <div class="cc-pista" style="margin:0 0 4px"><b>${ccEsc(v.motoNombre||'Venta')}</b> · vendida en ${fmt(k.precio)} el ${mcFechaCorta(v.fecha)}. Si el precio está mal, corrígelo en Ventas con .</div>
     ${ccCamposHTML('cb')}
     <div class="cc-modal-acc">
       <button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button>
-      <button class="btn btn-primary" onclick="ccGuardarAjuste('${id}')">✓ Guardar cambios</button>
+      <button class="btn btn-primary" onclick="ccGuardarAjuste('${id}')">Guardar cambios</button>
     </div>`);
   if(k.retoma){
     const set = (c, x) => { const el = document.getElementById('cb-'+c); if(el) el.value = x == null ? '' : x; };
@@ -6233,12 +6351,12 @@ function ccMarcarRevisada(id, pagada, silencio){
   saveVentas();
   ccRefrescar();
   mcNotificar(pagada ? {tipo:'confirmar', titulo:'Marcada como pagada', texto: v.motoNombre||''}
-                     : {tipo:'guardar', titulo:'Agregada a por cobrar', texto:`${v.motoNombre||''} · si recibiste una retoma o cuota inicial, toca ✏️ Ajustar`, ms: 6000});
+                     : {tipo:'guardar', titulo:'Agregada a por cobrar', texto:`${v.motoNombre||''} · si recibiste una retoma o cuota inicial, toca Ajustar`, ms: 6000});
 }
 async function ccTodasPagadas(){
   const rev = ventas.filter(v=>ccCuenta(v).estado === 'revisar');
   if(!rev.length) return;
-  const ok = await mcPreguntar({titulo:'✅ Marcar todas como pagadas', texto:`¿${FP_FINANCIERA} ya te pagó estas ${rev.length} ventas financiadas de antes? Quedarán como cobradas.`, si:'Sí, todas', no:'Cancelar'});
+  const ok = await mcPreguntar({titulo:'Marcar todas como pagadas', texto:`¿${FP_FINANCIERA} ya te pagó estas ${rev.length} ventas financiadas de antes? Quedarán como cobradas.`, si:'Sí, todas', no:'Cancelar'});
   if(!ok) return;
   rev.forEach(v=>ccMarcarRevisada(v.id, true, true));
   saveVentas();
@@ -6350,7 +6468,7 @@ async function mcRespaldoSemanal(){
 }
 async function respaldarAhora(){
   if(!mcRespDisponible()){ toast(_mcSesion ? 'Sin conexión: el respaldo se hará cuando vuelva internet' : 'Inicia sesión para guardar respaldos en la nube', 'err'); return; }
-  const b = document.getElementById('btn-respaldar'); if(b){ b.disabled = true; b.textContent = '⏳ Guardando…'; }
+  const b = document.getElementById('btn-respaldar'); if(b){ b.disabled = true; b.textContent = 'Guardando…'; }
   try {
     await mcHacerRespaldo('manual');
     mcNotificar({tipo:'confirmar', titulo:'Respaldo guardado en la nube', texto:'Copia completa de tus datos de hoy'});
@@ -6362,13 +6480,13 @@ async function respaldarAhora(){
 async function mcRenderRespaldos(){
   const el = document.getElementById('resp-contenido'); if(!el) return;
   const pintar = (estado, lista) => {
-    const b = `<button class="btn btn-primary" id="btn-respaldar" onclick="respaldarAhora()" ${mcRespDisponible() && _mcRespNube !== false ? '' : 'disabled'}>☁️ Hacer respaldo ahora</button>`;
+    const b = `<button class="btn btn-primary" id="btn-respaldar" onclick="respaldarAhora()" ${mcRespDisponible() && _mcRespNube !== false ? '' : 'disabled'}>Hacer respaldo ahora</button>`;
     let filas = '';
     if(lista && lista.length){
       filas = `<div class="resp-lista">${lista.map(f=>{ const i = mcRespInfo(f.name), kb = f.metadata && f.metadata.size ? Math.max(1, Math.round(f.metadata.size/1024)) : 0;
         return `<div class="resp-fila">
-          <div class="resp-info"><strong>${mcFechaCorta(i.fecha)} · ${i.hora}</strong><span>${i.tipo === 'auto' ? '🔁 Semanal automático' : '👆 Hecho a mano'}${kb ? ' · '+kb+' KB' : ''}${i.dias === 0 ? ' · hoy' : i.dias === 1 ? ' · ayer' : ' · hace '+i.dias+' días'}</span></div>
-          <div class="resp-acc"><button class="btn btn-ghost btn-sm" onclick="mcRecuperarRespaldo('${f.name}')">↩ Recuperar lo borrado</button><button class="btn btn-ghost btn-sm" onclick="mcDescargarRespaldo('${f.name}')">⬇️ Descargar</button></div>
+          <div class="resp-info"><strong>${mcFechaCorta(i.fecha)} · ${i.hora}</strong><span>${i.tipo === 'auto' ? 'Semanal automático' : 'Hecho a mano'}${kb ? ' · '+kb+' KB' : ''}${i.dias === 0 ? ' · hoy' : i.dias === 1 ? ' · ayer' : ' · hace '+i.dias+' días'}</span></div>
+          <div class="resp-acc"><button class="btn btn-ghost btn-sm" onclick="mcRecuperarRespaldo('${f.name}')">↩ Recuperar lo borrado</button><button class="btn btn-ghost btn-sm" onclick="mcDescargarRespaldo('${f.name}')">Descargar</button></div>
         </div>`; }).join('')}</div>`;
     }
     el.innerHTML = `<div class="resp-estado ${estado.cls||''}">${estado.txt}</div><div style="margin:.75rem 0">${b}</div>${filas}`;
@@ -6381,10 +6499,10 @@ async function mcRenderRespaldos(){
     if(!lista.length){ pintar({txt:'Todavía no hay respaldos. El primero se hace solo al abrir la app, o tócalo abajo.'}, lista); return; }
     const u = mcRespInfo(lista[0].name), prox = new Date(u.fecha+'T00:00:00'); prox.setDate(prox.getDate() + MC_RESP_DIAS);
     const cuando = u.dias === 0 ? 'hoy' : u.dias === 1 ? 'ayer' : `hace ${u.dias} días`;
-    pintar({cls:'ok', txt:`✅ Último respaldo: <b>${cuando}</b> (${mcFechaCorta(u.fecha)} · ${u.hora}). El próximo automático: ${u.dias >= MC_RESP_DIAS ? 'al abrir la app' : mcFechaCorta(hoyLocal(prox))}. Se guardan los últimos ${MC_RESP_GUARDAR}.`}, lista);
+    pintar({cls:'ok', txt:`Último respaldo: <b>${cuando}</b> (${mcFechaCorta(u.fecha)} · ${u.hora}). El próximo automático: ${u.dias >= MC_RESP_DIAS ? 'al abrir la app' : mcFechaCorta(hoyLocal(prox))}. Se guardan los últimos ${MC_RESP_GUARDAR}.`}, lista);
   } catch(e){
     pintar(_mcRespNube === false
-      ? {cls:'mal', txt:'⚠️ Falta activar los respaldos en Supabase: ejecuta una sola vez el archivo <b>supabase/08_respaldos.sql</b> (SQL Editor → pegar el contenido → Run).'}
+      ? {cls:'mal', txt:'Falta activar los respaldos en Supabase: ejecuta una sola vez el archivo <b>supabase/08_respaldos.sql</b> (SQL Editor → pegar el contenido → Run).'}
       : {cls:'mal', txt:'No se pudieron leer los respaldos. Intenta de nuevo en un momento.'}, _mcRespLista);
   }
 }
@@ -6402,7 +6520,7 @@ async function mcDescargarRespaldo(nombre){
     const url = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], {type:'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = 'MotoContable_respaldo_' + nombre.replace(/_(auto|manual)\.json$/, '') + '.json';
     document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    toast('✅ Respaldo descargado');
+    toast('Respaldo descargado');
   } catch(e){ toast('No se pudo descargar el respaldo', 'err'); }
 }
 // Lo que está en el respaldo y ya no está hoy (sin lo que está en la papelera,
@@ -6428,14 +6546,14 @@ async function mcRecuperarRespaldo(nombre){
   let d;
   try { d = await mcBajarRespaldo(nombre); } catch(e){ toast('No se pudo abrir el respaldo', 'err'); return; }
   const f = mcFaltantesDeRespaldo(d), i = mcRespInfo(nombre);
-  const grupos = [['motos','🏍️ Motos', x=>x.nombre], ['carros','🚗 Carros', x=>x.nombre], ['ventas','🤝 Ventas', x=>`${x.motoNombre||'Venta'} · ${mcFechaCorta(x.fecha)}`],
-                  ['contactos','👥 Contactos', x=>x.nombre], ['metas','🎯 Metas', x=>x.nombre]];
+  const grupos = [['motos','Motos', x=>x.nombre], ['carros','Carros', x=>x.nombre], ['ventas','Ventas', x=>`${x.motoNombre||'Venta'} · ${mcFechaCorta(x.fecha)}`],
+                  ['contactos','Contactos', x=>x.nombre], ['metas','Metas', x=>x.nombre]];
   const n = grupos.reduce((a,[k])=>a + f[k].length, 0);
   _mcRespFaltan = n ? f : null;
   ccAbrirModal('↩ Recuperar lo borrado', `
     <div class="cc-pista" style="margin:0 0 12px">Respaldo del <b>${mcFechaCorta(i.fecha)} · ${i.hora}</b>. Se compara con lo que tienes hoy: solo se <b>agrega</b> lo que falta, nada se cambia ni se borra.</div>
     ${n ? grupos.filter(([k])=>f[k].length).map(([k, t, nom])=>`<div class="resp-grupo"><strong>${t} (${f[k].length})</strong><span>${f[k].map(x=>ccEsc(nom(x)||'—')).join(' · ')}</span></div>`).join('')
-        : `<div class="cc-vacio" style="padding:1.4rem 1rem"><div class="grande">✅</div><strong>No falta nada.</strong><br>Todo lo de este respaldo sigue en tu sistema.</div>`}
+        : `<div class="cc-vacio" style="padding:1.4rem 1rem"><div class="grande">${mcIco('check',34)}</div><strong>No falta nada.</strong><br>Todo lo de este respaldo sigue en tu sistema.</div>`}
     <div class="cc-modal-acc">
       <button class="btn btn-ghost" onclick="ccCerrarModal()">${n ? 'Cancelar' : 'Cerrar'}</button>
       ${n ? `<button class="btn btn-primary" onclick="mcAplicarRecuperacion()">↩ Recuperar ${n} ${n === 1 ? 'cosa' : 'cosas'}</button>` : ''}
@@ -6478,7 +6596,7 @@ function sepCinta(tipo, veh){
   const s = veh && veh.separacion; if(!s) return '';
   const venc = sepVencida(s);
   return `<div class="sep-cinta${venc ? ' sep-vencida' : ''}" onclick="sepAbrir('${tipo}','${veh.id}')" role="button" title="Ver la separación">
-    <div class="sep-cinta-top"><strong>📌 SEPARADA</strong><span>${sepHace(sepDias(s))}${s.hasta ? (venc ? ' · ⚠️ venció el '+mcFechaCorta(s.hasta) : ' · hasta el '+mcFechaCorta(s.hasta)) : ''}</span></div>
+    <div class="sep-cinta-top"><strong>SEPARADA</strong><span>${sepHace(sepDias(s))}${s.hasta ? (venc ? ' · venció el '+mcFechaCorta(s.hasta) : ' · hasta el '+mcFechaCorta(s.hasta)) : ''}</span></div>
     <div class="sep-cinta-txt">Por <b>${ccEsc(s.cliente)}</b>${s.cel ? ' · '+ccEsc(s.cel) : ''} · anticipo <b>${fmt(ccNum(s.valor))}</b></div>
   </div>`;
 }
@@ -6489,7 +6607,7 @@ function sepResumen(tipo){
   if(!sep.length){ el.innerHTML = ''; return; }
   const total = sep.reduce((a,x)=>a + ccNum(x.separacion.valor), 0);
   el.innerHTML = `<div class="sep-resumen">
-    <div class="sep-resumen-tit">📌 ${sep.length} ${tipo === 'carro' ? 'carro' : 'moto'}${sep.length !== 1 ? 's' : ''} separad${tipo === 'carro' ? 'o' : 'a'}${sep.length !== 1 ? 's' : ''} · <b>${fmt(total)}</b> en anticipos</div>
+    <div class="sep-resumen-tit">${sep.length} ${tipo === 'carro' ? 'carro' : 'moto'}${sep.length !== 1 ? 's' : ''} separad${tipo === 'carro' ? 'o' : 'a'}${sep.length !== 1 ? 's' : ''} · <b>${fmt(total)}</b> en anticipos</div>
     <div class="sep-chips">${sep.map(x=>`<button class="sep-chip${sepVencida(x.separacion) ? ' sep-vencida' : ''}" onclick="sepIrA('${tipo}','${x.id}')">${ccEsc(x.nombre)} · ${ccEsc(x.separacion.cliente)} · ${fmt(ccNum(x.separacion.valor))}</button>`).join('')}</div>
   </div>`;
 }
@@ -6498,21 +6616,21 @@ function sepIrA(tipo, id){ ccResaltar(document.getElementById(`veh-${tipo}-${id}
 function sepAbrir(tipo, id, modo){
   const veh = sepVeh(tipo, id); if(!veh) return;
   const s = veh.separacion;
-  const nom = `${nomVeh(tipo,'ico')} <b>${ccEsc(veh.nombre)}</b>${veh.modelo ? ' · '+ccEsc(veh.modelo) : ''}${veh.placa ? ' · '+ccEsc(veh.placa) : ''}`;
+  const nom = `<b>${ccEsc(veh.nombre)}</b>${veh.modelo ? ' · '+ccEsc(veh.modelo) : ''}${veh.placa ? ' · '+ccEsc(veh.placa) : ''}`;
   if(s && modo !== 'editar'){
     if(modo === 'cancelar'){
-      ccAbrirModal('✕ Cancelar separación', `
+      ccAbrirModal('Cancelar separación', `
         <div class="cc-pista" style="margin:0 0 12px">${nom} · separada por <b>${ccEsc(s.cliente)}</b> con <b>${fmt(ccNum(s.valor))}</b>. Vuelve a quedar libre en el inventario.</div>
         <p style="font-size:13.5px;margin:0 0 10px">¿Qué pasó con el anticipo?</p>
         <div class="sep-opciones">
-          <button class="btn btn-ghost" onclick="sepCancelar('${tipo}','${id}','devuelto')">💵 Se lo devolví</button>
-          <button class="btn btn-ghost" onclick="sepCancelar('${tipo}','${id}','retenido')">🔒 No se lo devolví</button>
+          <button class="btn btn-ghost" onclick="sepCancelar('${tipo}','${id}','devuelto')">Se lo devolví</button>
+          <button class="btn btn-ghost" onclick="sepCancelar('${tipo}','${id}','retenido')">No se lo devolví</button>
         </div>
         <div class="cc-modal-acc"><button class="btn btn-ghost" onclick="sepAbrir('${tipo}','${id}')">← Volver</button></div>`);
       return;
     }
     const venc = sepVencida(s);
-    ccAbrirModal('📌 Vehículo separado', `
+    ccAbrirModal('Vehículo separado', `
       <div class="cc-pista" style="margin:0 0 12px">${nom}</div>
       <div class="cc-tabla sep-tabla">
         <div class="cc-fila"><span>Separada por</span><b>${ccEsc(s.cliente)}</b></div>
@@ -6524,14 +6642,14 @@ function sepAbrir(tipo, id, modo){
         ${s.nota ? `<div class="cc-fila"><span>Nota</span><b style="white-space:normal;text-align:right">${ccEsc(s.nota)}</b></div>` : ''}
       </div>
       <div class="cc-modal-acc sep-acc">
-        <button class="btn btn-ghost" onclick="sepAbrir('${tipo}','${id}','cancelar')">✕ Cancelar separación</button>
-        <button class="btn btn-ghost" onclick="sepAbrir('${tipo}','${id}','editar')">✏️ Editar</button>
-        <button class="btn btn-primary" onclick="sepVender('${tipo}','${id}')">💵 Vender</button>
+        <button class="btn btn-ghost" onclick="sepAbrir('${tipo}','${id}','cancelar')">Cancelar separación</button>
+        <button class="btn btn-ghost" onclick="sepAbrir('${tipo}','${id}','editar')">Editar</button>
+        <button class="btn btn-primary" onclick="sepVender('${tipo}','${id}')">Vender</button>
       </div>`);
     return;
   }
   const e = s || {};
-  ccAbrirModal(s ? '✏️ Editar separación' : '📌 Separar vehículo', `
+  ccAbrirModal(s ? 'Editar separación' : 'Separar vehículo', `
     <div class="cc-pista" style="margin:0 0 12px">${nom}${Number(veh.precioCompra) > 0 ? '' : ''}</div>
     <div class="form-grid" style="margin-bottom:10px">
       <div class="form-group"><label class="form-label">¿Quién la separa? <span>*</span></label><input type="text" id="sep-cliente" placeholder="Nombre del cliente" value="${ccEsc(e.cliente||'')}"></div>
@@ -6548,7 +6666,7 @@ function sepAbrir(tipo, id, modo){
     <div class="form-group"><label class="form-label">Nota (opcional)</label><input type="text" id="sep-nota" placeholder="Ej: paga el resto el viernes" value="${ccEsc(e.nota||'')}"></div>
     <div class="cc-modal-acc">
       <button class="btn btn-ghost" onclick="${s ? `sepAbrir('${tipo}','${id}')` : 'ccCerrarModal()'}">Cancelar</button>
-      <button class="btn btn-primary" onclick="sepGuardar('${tipo}','${id}')">📌 ${s ? 'Guardar cambios' : 'Separar'}</button>
+      <button class="btn btn-primary" onclick="sepGuardar('${tipo}','${id}')">${s ? 'Guardar cambios' : 'Separar'}</button>
     </div>`);
   setTimeout(()=>document.getElementById('sep-cliente')?.focus(), 50);
 }
@@ -6602,7 +6720,7 @@ function sepFormVenta(){
   }
   const usa = ccNum(h.value) > 0;
   box.hidden = false;
-  box.innerHTML = `<div class="sep-aviso-txt">📌 <b>Separada por ${ccEsc(s.cliente)}</b> · anticipo de <b>${fmt(ccNum(s.valor))}</b> el ${mcFechaCorta(s.fecha)}.</div>
+  box.innerHTML = `<div class="sep-aviso-txt"><b>Separada por ${ccEsc(s.cliente)}</b> · anticipo de <b>${fmt(ccNum(s.valor))}</b> el ${mcFechaCorta(s.fecha)}.</div>
     <label class="sep-aviso-chk"><input type="checkbox" ${usa ? 'checked' : ''} onchange="document.getElementById('vta-anticipo').value=this.checked?'${ccNum(s.valor)}':'';sepFormVenta();ccResumenForm('vta')"> Descontar el anticipo de esta venta</label>`;
 }
 function sepAvisoEliminar(veh){
@@ -8005,7 +8123,9 @@ function intDescartar(id, k){
 // Pantalla grande, con sonido, cuando entra (o se corrige) un vehículo que un
 // cliente estaba buscando. No se quita sola: solo con la X o "Listo". Si cierras
 // la app sin verla, vuelve a salir al abrirla.
-Object.assign(MC_ICONOS, {cerrar: '<path d="M6 6l12 12M18 6L6 18"/>'});
+Object.assign(MC_ICONOS, {cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  alerta: '<path d="M12 4.2l8.6 15H3.4z"/><path d="M12 10v4.2"/><path d="M12 17v.2"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8v.2"/>'});
 const RADAR_KEY = 'mc_radar_pend';
 let _radar = null;
 function radarPend(){ try { return JSON.parse(localStorage.getItem(RADAR_KEY) || '[]'); } catch(e){ return []; } }
@@ -8862,7 +8982,7 @@ function mcContadorPapelera(){
   const el = document.getElementById('nav-papelera-n'); if(el) el.textContent = n || '';
   ['mc-mas-papelera-n','mc-mas-papelera-n2'].forEach(id=>{ const m = document.getElementById(id); if(m) m.textContent = n || ''; });
 }
-const MC_PAP_TIPO = {motos:{nombre:'Moto', ico:'🏍️'}, carros:{nombre:'Carro', ico:'🚗'}, ventas:{nombre:'Venta', ico:'🤝'}};
+const MC_PAP_TIPO = {motos:{nombre:'Moto', ico:'moto'}, carros:{nombre:'Carro', ico:'carro'}, ventas:{nombre:'Venta', ico:''}};
 function mcHaceCuanto(iso){
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
   return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`;
@@ -8873,7 +8993,7 @@ function renderPapelera(){
   const lista = mcPapelera();
   const btnV = document.getElementById('btn-vaciar-papelera'); if(btnV) btnV.style.display = lista.length ? '' : 'none';
   if(!lista.length){
-    cont.innerHTML = `<div class="pap-vacia"><div class="grande">🗑</div><strong>La papelera está vacía</strong><br>Cuando elimines una moto, un carro o una venta, quedará aquí para que puedas recuperarla.</div>`;
+    cont.innerHTML = `<div class="pap-vacia"><div class="grande">${mcIco('papelera',34)}</div><strong>La papelera está vacía</strong><br>Cuando elimines una moto, un carro o una venta, quedará aquí para que puedas recuperarla.</div>`;
     return;
   }
   cont.innerHTML = '<div class="pap-lista">' + lista.map(e=>{
@@ -8886,9 +9006,9 @@ function renderPapelera(){
       : [t.nombre, mcDescVeh(o), Number(o.precioCompra) > 0 ? 'compra '+fmt(Number(o.precioCompra)) : ''].filter(Boolean).join(' · ');
     const extra = !esVenta && (o.gastos||[]).length ? ` · ${(o.gastos||[]).length} gasto${(o.gastos||[]).length!==1?'s':''}` : '';
     return `<div class="pap-item">
-      ${foto ? `<img class="pap-foto" ${mcFotoAttr(foto)} alt="">` : `<div class="pap-foto">${t.ico}</div>`}
+      ${foto ? `<img class="pap-foto" ${mcFotoAttr(foto)} alt="">` : `<div class="pap-foto">${MC_ICONOS[t.ico] ? mcIco(t.ico, 22) : ''}</div>`}
       <div class="pap-info">
-        <div class="pap-nombre">${t.ico} ${escPap(nombre)}</div>
+        <div class="pap-nombre">${escPap(nombre)}</div>
         <div class="pap-sub">${escPap(sub)}${extra}</div>
         <div class="pap-cuando">Eliminada ${mcHaceCuanto(e.fecha)} · ${new Date(e.fecha).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div>
       </div>
@@ -8944,6 +9064,17 @@ function vaciarPapelera(){
   });
 }
 
+
+// Mientras hay una ventana abierta, la página de atrás no se desplaza (como en una app)
+(function(){
+  const ids = ['modal-cc','modal-overlay','mc-pregunta','modal-edit-venta','visor-foto','modal-contacto','modal-buscar-contacto','modal-celebracion','mc-aviso','mc-radar'];
+  const abierto = el => el && el.style.display !== 'none' && !el.classList.contains('modal-hidden') && getComputedStyle(el).display !== 'none';
+  const revisar = ()=>{ document.documentElement.classList.toggle('mc-bloqueo', ids.some(id=>abierto(document.getElementById(id)))); };
+  const vistos = new Set();
+  const obs = new MutationObserver(()=>{ clearTimeout(obs._t); obs._t = setTimeout(()=>{ enganchar(); revisar(); }, 30); });
+  const enganchar = ()=>ids.forEach(id=>{ const el = document.getElementById(id); if(el && !vistos.has(el)){ vistos.add(el); obs.observe(el, {attributes:true, attributeFilter:['class','style']}); } });
+  document.addEventListener('DOMContentLoaded', ()=>{ obs.observe(document.body, {childList:true}); enganchar(); revisar(); });
+})();
 // ── INTERFAZ DEL IPHONE ──────────────────────────────────────────────────────
 // Barra de pestañas abajo, botón "+" y menú "Más". En el Mac no se ve.
 const MC_TAB_DE = {resumen:'resumen', motos:'motos', 'nueva-moto':'motos', ventas:'ventas', 'nueva-venta':'ventas', cobros:'ventas'};
@@ -8972,11 +9103,8 @@ document.addEventListener('keydown', e=>{ if(e.key === 'Escape') mcCerrarHojas()
 
 // ── TOAST & MODAL ─────────────────────────────────────────────────────────────
 function toast(msg, tipo='ok'){
-  const el = document.getElementById('toast');
-  el.innerHTML = (tipo==='ok'?'✓':'✗') + ' ' + msg;
-  el.style.borderColor = tipo==='ok'?'rgba(34,201,138,.3)':'rgba(255,69,96,.3)';
-  el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'), 2800);
+  const limpio = String(msg == null ? '' : msg).replace(/<[^>]*>/g, '').replace(/^[\s✓✗✕]+/, '').trim();
+  mcNotificar({tipo: tipo === 'err' ? 'error' : 'info', titulo: limpio, sonido: tipo === 'err' ? undefined : false});
 }
 function confirm2(title, sub, cb){
   document.getElementById('modal-title').textContent = title;
@@ -9031,8 +9159,8 @@ function renderResumen(){
   const vtaMesCantMotos  = ventasMes.filter(v=>v.tipoVehiculo!=='carro').length;
   const vtaMesCantCarros = ventasMes.filter(v=>v.tipoVehiculo==='carro').length;
   const vtaMesSubtexto = [
-    vtaMesCantMotos>0  ? `🏍️ ${vtaMesCantMotos} moto${vtaMesCantMotos!==1?'s':''}`   : '',
-    vtaMesCantCarros>0 ? `🚗 ${vtaMesCantCarros} carro${vtaMesCantCarros!==1?'s':''}` : '',
+    vtaMesCantMotos>0  ? `${vtaMesCantMotos} moto${vtaMesCantMotos!==1?'s':''}`   : '',
+    vtaMesCantCarros>0 ? `${vtaMesCantCarros} carro${vtaMesCantCarros!==1?'s':''}` : '',
   ].filter(Boolean).join(' · ') || '0 vehículos';
   const mesNombre   = MESES[mesAct];
 
@@ -9056,8 +9184,8 @@ function renderResumen(){
     + ventas.filter(v=>{ if(!v.fechaCompra||v.tipoVehiculo!=='carro') return false; const d=new Date(v.fechaCompra+'T00:00:00'); return d.getMonth()===mesAct&&d.getFullYear()===anioAct; }).length;
   const comprasMesCant = comprasMesCantMotos + comprasMesCantCarros;
   const comprasMesSubtexto = [
-    comprasMesCantMotos>0 ? `🏍️ ${comprasMesCantMotos} moto${comprasMesCantMotos!==1?'s':''}` : '',
-    comprasMesCantCarros>0 ? `🚗 ${comprasMesCantCarros} carro${comprasMesCantCarros!==1?'s':''}` : '',
+    comprasMesCantMotos>0 ? `${comprasMesCantMotos} moto${comprasMesCantMotos!==1?'s':''}` : '',
+    comprasMesCantCarros>0 ? `${comprasMesCantCarros} carro${comprasMesCantCarros!==1?'s':''}` : '',
   ].filter(Boolean).join(' · ') || '0 vehículos';
 
   // Capital activo: motos sin vender + carros sin vender
@@ -9087,7 +9215,7 @@ function renderResumen(){
     <div class="metric-card accent">
       <div class="metric-label">Vehículos activos</div>
       <div class="metric-value accent">${motos.length + carros.length}</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px">🏍️ ${motos.length} moto${motos.length!==1?'s':''} · 🚗 ${carros.length} carro${carros.length!==1?'s':''}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">${motos.length} moto${motos.length!==1?'s':''} · ${carros.length} carro${carros.length!==1?'s':''}</div>
     </div>
 
     <div class="mc-sec" style="margin-top:14px">${mcIco('historia',16)}Totales históricos · todos los tiempos</div>
@@ -9099,7 +9227,7 @@ function renderResumen(){
   `;
 
   if(!motos.length && !ventas.length){
-    document.getElementById('resumen-tabla').innerHTML=`<div class="empty-state"><div class="empty-icon">🏍️</div><div class="empty-title">Sin motos aún</div><div class="empty-sub">Ve a "Nueva moto" para comenzar.</div></div>`;
+    document.getElementById('resumen-tabla').innerHTML=`<div class="empty-state"><div class="empty-icon">${mcIco('moto',38)}</div><div class="empty-title">Sin motos aún</div><div class="empty-sub">Ve a "Nueva moto" para comenzar.</div></div>`;
     return;
   }
   renderDesempeno();
@@ -9191,7 +9319,7 @@ function renderAlertasResumen(){
   },0);
   const filas = todosDormidos.map(v=>{
     const dias=diasEnInventario(v.fechaCompra);
-    const ico=v._tipo==='carro'?'🚗':'🏍️';
+    const ico='';
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,69,96,.12)">
       <span style="font-size:13px;color:var(--text2)">${ico} <strong style="color:var(--text)">${v.nombre}</strong> ${v.modelo?'('+v.modelo+')':''}</span>
       <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--red);font-weight:600">${dias} días parado</span>
@@ -9200,7 +9328,7 @@ function renderAlertasResumen(){
   cont.innerHTML=`
     <div style="background:rgba(255,69,96,.08);border:1px solid rgba(255,69,96,.35);border-left:4px solid var(--red);border-radius:var(--r2);padding:1rem 1.25rem;margin-bottom:1.25rem">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:.6rem">
-        <span style="font-size:22px">🚨</span>
+        <span style="display:inline-flex;color:var(--red)">${mcIco('reloj',22)}</span>
         <div>
           <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--red)">
             ${todosDormidos.length} vehículo${todosDormidos.length!==1?'s':''} con más de ${DIAS_ALERTA} días parado${todosDormidos.length!==1?'s':''}
@@ -9318,7 +9446,7 @@ function renderMotos(){
   sepResumen('moto');
   const cont = document.getElementById('lista-motos');
   if(!motos.length){
-    cont.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏍️</div><div class="empty-title">No hay motos registradas</div><div class="empty-sub">Clic en "+ Nueva moto".</div></div>`;
+    cont.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${mcIco('moto',38)}</div><div class="empty-title">No hay motos registradas</div><div class="empty-sub">Clic en "+ Nueva moto".</div></div>`;
     return;
   }
   cont.innerHTML = motos.map(mo=>vcFicha('moto', mo)).join('');
@@ -9387,7 +9515,7 @@ function avisoPlacaForm(tipo){
   if(!el) return;
   const {inventario, vendidas} = placaCoincidencias(document.getElementById(pre+'-placa').value, document.getElementById(pre+'-edit-id').value);
   let html = '';
-  if(inventario.length) html += `<div class="rep">⚠️ Ya tienes en el inventario ${inventario.map(x=>`${nomVeh(x.tipo,'ico')} "${x.nombre}"`).join(', ')} con esta placa.</div>`;
+  if(inventario.length) html += `<div class="rep">Ya tienes en el inventario ${inventario.map(x=>`"${x.nombre}"`).join(', ')} con esta placa.</div>`;
   if(vendidas.length) html += `<div class="info">ℹ️ Esta placa ya la vendiste el ${new Date(vendidas[0].fecha+'T00:00:00').toLocaleDateString('es-CO')}${vendidas[0].comprador ? ' a '+vendidas[0].comprador : ''}.</div>`;
   el.innerHTML = html;
 }
@@ -9395,7 +9523,7 @@ async function confirmarPlacaRepetida(placa, excluirId){
   const {inventario} = placaCoincidencias(placa, excluirId);
   if(!inventario.length) return true;
   return mcPreguntar({
-    titulo: '⚠️ Placa repetida',
+    titulo: 'Placa repetida',
     texto: `Ya tienes ${inventario.map(x=>`"${x.nombre}"`).join(', ')} en el inventario con la placa ${String(placa).toUpperCase()}.\n\n¿Guardar de todas formas?`,
     si: 'Guardar igual', no: 'Revisar'
   });
@@ -9487,9 +9615,9 @@ function confirmarElimMoto(id){
 
 // ── VENTAS ────────────────────────────────────────────────────────────────────
 function populateVentaSelect(){
-  const sepTxt = x => x.separacion ? ` · 📌 separada (${x.separacion.cliente})` : '';
-  const optsMotos = motos.map(m=>`<option value="moto:${m.id}">🏍️ ${m.nombre} – ${m.modelo||''}${sepTxt(m)}</option>`).join('');
-  const optsCarros= carros.map(c=>`<option value="carro:${c.id}">🚗 ${c.nombre} – ${c.modelo||''}${sepTxt(c)}</option>`).join('');
+  const sepTxt = x => x.separacion ? ` · separada (${x.separacion.cliente})` : '';
+  const optsMotos = motos.map(m=>`<option value="moto:${m.id}">${m.nombre} – ${m.modelo||''}${sepTxt(m)}</option>`).join('');
+  const optsCarros= carros.map(c=>`<option value="carro:${c.id}">${c.nombre} – ${c.modelo||''}${sepTxt(c)}</option>`).join('');
   document.getElementById('vta-moto').innerHTML = '<option value="">Seleccionar vehículo…</option>'+optsMotos+optsCarros;
   ['vp-inversion','vp-gastos','vp-total'].forEach(id=>document.getElementById(id).textContent='$0');
   document.getElementById('vp-ganancia').textContent='—';
@@ -9516,8 +9644,7 @@ function calcularVenta(){
   const vehiculo = tipo==='carro' ? carros.find(c=>c.id===id) : motos.find(m=>m.id===id);
   if(!vehiculo) return;
   // Actualizar labels dinámicamente
-  const ico=nomVeh(tipo,'ico');
-  const lblT=document.getElementById('lbl-vta-tipo'); if(lblT) lblT.innerHTML=`${ico} ${nomVeh(tipo,'Singular')} <span style="color:var(--accent)">*</span>`;
+  const lblT=document.getElementById('lbl-vta-tipo'); if(lblT) lblT.innerHTML=`${nomVeh(tipo,'Singular')} <span style="color:var(--accent)">*</span>`;
   const lblG=document.getElementById('lbl-vp-gastos'); if(lblG) lblG.textContent=`Gastos en ${nomVeh(tipo,'singular')}`;
   const compraBase = parseFloat(vehiculo.precioCompra)||0;
   const gastosCard = (vehiculo.gastos||[]).reduce((a,g)=>a+g.monto,0);
@@ -9527,7 +9654,7 @@ function calcularVenta(){
   const avisoC = document.getElementById('vp-aviso-compra');
   if(avisoC){
     avisoC.style.display = compraBase > 0 ? 'none' : 'block';
-    avisoC.innerHTML = compraBase > 0 ? '' : `⚠️ <strong>${vehiculo.nombre}</strong> no tiene precio de compra registrado. La ganancia saldría igual al precio de venta. Agrégalo en <strong>Editar</strong> antes de vender, o corrígelo después en la venta (✏️).`;
+    avisoC.innerHTML = compraBase > 0 ? '' : `<strong>${vehiculo.nombre}</strong> no tiene precio de compra registrado. La ganancia saldría igual al precio de venta. Agrégalo en <strong>Editar</strong> antes de vender, o corrígelo después en la venta ().`;
   }
   document.getElementById('vp-gastos').textContent    = fmt(gastosCard);
   document.getElementById('vp-total').textContent     = fmt(total);
@@ -9569,10 +9696,10 @@ async function guardarVenta(){
     _mcGuardandoVenta = true;
     const nombreV = (esCarro ? carros : motos).find(x=>x.id===vid).nombre;
     const seguir = await mcPreguntar({
-      titulo: '⚠️ Falta el precio de compra',
+      titulo: 'Falta el precio de compra',
       texto: `"${nombreV}" no tiene precio de compra registrado, así que la ganancia quedaría igual al precio de venta (${fmt(precio)}).
 
-Puedes cancelar y agregarlo en "Editar", o vender ahora y corregirlo después en la venta (✏️).`,
+Puedes cancelar y agregarlo en "Editar", o vender ahora y corregirlo después en la venta ().`,
       si: 'Vender de todas formas', no: 'Cancelar'
     });
     _mcGuardandoVenta = false;
@@ -9780,7 +9907,7 @@ function renderVentas(){
   }
 
   if(!ventas.length){
-    cont.innerHTML=`<div class="empty-state"><div class="empty-icon">🤝</div><div class="empty-title">Sin ventas registradas</div><div class="empty-sub">Usa "Registrar venta" para añadir.</div></div>`;
+    cont.innerHTML=`<div class="empty-state"><div class="empty-icon">${mcIco('llave',38)}</div><div class="empty-title">Sin ventas registradas</div><div class="empty-sub">Usa "Registrar venta" para añadir.</div></div>`;
     return;
   }
 
@@ -10021,7 +10148,7 @@ function renderEvGastos(){
   }
   cont.innerHTML = _evGastos.map((g,i)=>`
     <div class="gasto-item"${g.origen==='traspasos' ? ' title="Se actualiza solo con el costo del trámite en Traspasos"' : ''}>
-      <span class="gasto-nombre">${g.origen==='traspasos' ? '🚦' : '📌'} ${g.nombre}${g.origen==='traspasos' ? ' <span style="font-size:10px;color:var(--text3)">(automático · Traspasos)</span>' : ''}</span>
+      <span class="gasto-nombre">${g.origen==='traspasos' ? '' : ''} ${g.nombre}${g.origen==='traspasos' ? ' <span style="font-size:10px;color:var(--text3)">(automático · Traspasos)</span>' : ''}</span>
       <span>
         <span class="gasto-monto">${fmt(g.monto)}</span>
         ${g.origen==='traspasos' ? '' : `<button class="gasto-del" onclick="elimEvGasto(${i})">✕</button>`}
@@ -10430,7 +10557,7 @@ function renderAnalisis(){
     mcGraficaMeses(datos, mejor, anio);
   } else {
     if(_anMesChart){ try { _anMesChart.destroy(); } catch(e){} _anMesChart = null; }
-    anChartBox.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Sin ventas en ${anio}</div></div>`;
+    anChartBox.innerHTML = `<div class="empty-state"><div class="empty-icon">${mcIco('barras',38)}</div><div class="empty-title">Sin ventas en ${anio}</div></div>`;
   }
 
   mcRanking(datos, anio);
@@ -10716,7 +10843,7 @@ async function subirFotosAhora(){
   if(!_mcSesion){ toast('Inicia sesión para subir las fotos a la nube','err'); return; }
   if(!navigator.onLine){ toast('Sin conexión: las fotos se subirán cuando vuelva el internet','err'); return; }
   const antes = mcFotosPorSubir().length;
-  if(!antes){ toast('✓ Todas las fotos ya están en la nube'); verEspacioFotos(); return; }
+  if(!antes){ toast('Todas las fotos ya están en la nube'); verEspacioFotos(); return; }
   _mcFotosFalloEn = 0;
   if(_mcFotosNube === false) _mcFotosNube = null;
   toast('Subiendo ' + antes + ' foto' + (antes !== 1 ? 's' : '') + '…');
@@ -10724,26 +10851,13 @@ async function subirFotosAhora(){
   const faltan = mcFotosPorSubir().length;
   if(_mcFotosNube === false) toast('Falta activar las fotos en Supabase (archivo 07_fotos.sql)','err');
   else if(faltan) toast(`Se subieron ${n}; faltan ${faltan}. Se reintentará solo.`,'err');
-  else toast('✓ ' + antes + ' foto' + (antes !== 1 ? 's' : '') + ' subida' + (antes !== 1 ? 's' : '') + ' a la nube');
+  else toast('' + antes + ' foto' + (antes !== 1 ? 's' : '') + ' subida' + (antes !== 1 ? 's' : '') + ' a la nube');
   verEspacioFotos();
 }
 
 // ── FOTOS DE VEHÍCULO ─────────────────────────────────────────────────────────
 let _fotoTipo = '', _fotoId = '';
 
-function fotoHtml(tipo, id, foto, avatarIco){
-  if(foto){
-    return `<div class="foto-wrap" id="fw-${tipo}-${id}">
-      <img class="foto-img" ${mcFotoAttr(foto)} alt="foto">
-      <button class="foto-btn-cambiar" onclick="abrirFoto('${tipo}','${id}')">📷 Cambiar foto</button>
-      <button class="foto-btn-quitar" onclick="borrarFoto('${tipo}','${id}')">🗑</button>
-    </div>`;
-  }
-  return `<div class="foto-wrap foto-placeholder" id="fw-${tipo}-${id}" onclick="abrirFoto('${tipo}','${id}')">
-    <span>${avatarIco}</span>
-    <p>📷 Toca para agregar foto</p>
-  </div>`;
-}
 
 function abrirVisor(src){
   const v=document.getElementById('visor-foto');
@@ -10793,18 +10907,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             }
           } catch(e){ return false; }
         };
-        const pintar = (valor) => {
-          const wrap=document.getElementById(`fw-${tipo}-${id}`);
-          if(!wrap) return;
-          const borde=tipo==='carro'?'var(--blue)':'var(--accent)';
-          wrap.innerHTML=`<div style="position:relative">
-            <img ${mcFotoAttr(valor)} ondblclick="abrirVisor(this.src)" title="Doble clic para ver en grande"
-              style="width:90px;height:90px;border-radius:12px;object-fit:cover;cursor:zoom-in;border:2px solid ${borde};display:block">
-            <div style="position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:3px">
-              <button onclick="abrirFoto('${tipo}','${id}')" style="background:rgba(0,0,0,.7);border:none;border-radius:5px;color:#fff;font-size:10px;padding:2px 6px;cursor:pointer;font-family:inherit">📷</button>
-              <button onclick="borrarFoto('${tipo}','${id}')" style="background:rgba(255,69,96,.8);border:none;border-radius:5px;color:#fff;font-size:10px;padding:2px 6px;cursor:pointer;font-family:inherit">✕</button>
-            </div></div>`;
-        };
+        const pintar = () => { try { if(tipo === 'carro') renderCarros(); else renderMotos(); } catch(e){} };
         // Respaldo: si no hay nube, se guarda pequeña en este dispositivo
         // (como antes) y se sube sola apenas haya conexión.
         const guardarLocal = () => {
@@ -10860,15 +10963,7 @@ function borrarFoto(tipo, id){
     const mo=motos.find(m=>m.id===id); if(!mo) return;
     mo.foto=''; saveMotos();
   }
-  const wrap = document.getElementById(`fw-${tipo}-${id}`);
-  if(wrap){
-    const avatarBg = tipo==='carro'?'background:linear-gradient(135deg,#4d9fff 0%,#1a3f70 100%)':'';
-    const ico = tipo==='carro'?'🚗':'🏍️';
-    wrap.innerHTML = `<div class="moto-avatar" onclick="abrirFoto('${tipo}','${id}')" title="Agregar foto"
-      style="cursor:pointer;position:relative;${avatarBg}">${ico}
-      <span style="position:absolute;bottom:-3px;right:-3px;background:var(--accent);border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff">📷</span>
-    </div>`;
-  }
+  try { if(tipo === 'carro') renderCarros(); else renderMotos(); } catch(e){}
   mcNotificar({tipo:'borrar', titulo:'Foto quitada', texto:(tipo==='carro'?carros:motos).find(x=>x.id===id)?.nombre||''});
 }
 
@@ -11700,7 +11795,7 @@ async function exportarDatos(){
   URL.revokeObjectURL(url);
 
   if(sinIncluir) toast(`Backup descargado · ${sinIncluir} foto${sinIncluir!==1?'s':''} no se pudieron incluir (sin conexión o sin sesión). Siguen guardadas en la nube.`, 'err');
-  else toast(refs.length ? `✅ Backup descargado con ${refs.length} foto${refs.length!==1?'s':''}` : '✅ Backup descargado correctamente');
+  else toast(refs.length ? `Backup descargado con ${refs.length} foto${refs.length!==1?'s':''}` : 'Backup descargado correctamente');
 }
 
 // Al restaurar: las fotos del respaldo que ya no estén en la nube vuelven a los
@@ -11739,7 +11834,7 @@ function importarDatos(input){
       const data = JSON.parse(e.target.result);
 
       if(data.app !== 'MotoContable'){
-        if(status){ status.style.display='block'; status.style.color='var(--red)'; status.textContent='❌ Archivo no válido de MotoContable.'; }
+        if(status){ status.style.display='block'; status.style.color='var(--red)'; status.textContent='Archivo no válido de MotoContable.'; }
         return;
       }
 
@@ -11747,7 +11842,7 @@ function importarDatos(input){
       const nFotos = data.fotos ? Object.keys(data.fotos).length : 0;
       const fechaBk = data.fecha ? new Date(data.fecha).toLocaleString('es-CO') : 'fecha desconocida';
       const ok = await mcPreguntar({
-        titulo: '📥 ¿Restaurar este backup?',
+        titulo: '¿Restaurar este backup?',
         texto:  `Backup del ${fechaBk}:\n• ${cant('motos')} motos · ${cant('carros')} carros\n• ${cant('ventas')} ventas · ${cant('movimientos')} movimientos\n• ${cant('contactos')} contactos · ${cant('metas')} metas${nFotos ? `\n• ${nFotos} foto${nFotos!==1?'s':''}` : ''}\n\nEsto REEMPLAZA los datos actuales en este dispositivo y en la nube (todos tus dispositivos). Lo que se reemplace o elimine quedará guardado en el historial de Supabase.`,
         si: 'Sí, restaurar', no: 'Cancelar'
       });
@@ -11770,12 +11865,12 @@ function importarDatos(input){
       if(data.configApp)   localStorage.setItem(KEY_CFG,             JSON.stringify(data.configApp));
 
       // Al recargar, la sincronización sube a la nube las diferencias con este backup
-      if(status){ status.style.display='block'; status.style.color='var(--green)'; status.textContent='✅ Datos restaurados. Recargando...'; }
+      if(status){ status.style.display='block'; status.style.color='var(--green)'; status.textContent='Datos restaurados. Recargando...'; }
 
       setTimeout(()=>window.location.reload(), 1500);
 
     } catch(err){
-      if(status){ status.style.display='block'; status.style.color='var(--red)'; status.textContent='❌ Error al leer el archivo.'; }
+      if(status){ status.style.display='block'; status.style.color='var(--red)'; status.textContent='Error al leer el archivo.'; }
       console.log('Import error:', err);
     }
   };
@@ -11803,16 +11898,16 @@ function verEspacioFotos(){
   const enNube = [...motos, ...carros].filter(o=>mcEsFotoNube(o.foto)).length;
   const estadoNube = !_mcSesion ? 'Inicia sesión para guardar las fotos en la nube.'
     : _mcFotosNube === false ? '<span style="color:var(--red);font-weight:600">Falta activar las fotos en Supabase (archivo 07_fotos.sql).</span>'
-    : cantFotos ? 'Las fotos de este dispositivo se subirán solas a la nube.' : 'Todo al día ✓';
+    : cantFotos ? 'Las fotos de este dispositivo se subirán solas a la nube.' : 'Todo al día ';
   const el = document.getElementById('espacio-info');
   if(el) el.innerHTML =
-    '☁️ <strong>'+enNube+' foto'+(enNube!==1?'s':'')+'</strong> en la nube · 📱 <strong>'+cantFotos+'</strong> solo en este dispositivo ('+kb+' KB). '+estadoNube+'<br>'+
-    '💾 Total usado en sistema: <strong>'+totalKb+' KB</strong> de ~5120 KB'+
-    (totalKb>4500?'<br><span style="color:var(--red);font-weight:600">⚠️ Almacenamiento casi lleno — libera espacio.</span>':'');
+    '<strong>'+enNube+' foto'+(enNube!==1?'s':'')+'</strong> en la nube · <strong>'+cantFotos+'</strong> solo en este dispositivo ('+kb+' KB). '+estadoNube+'<br>'+
+    'Total usado en sistema: <strong>'+totalKb+' KB</strong> de ~5120 KB'+
+    (totalKb>4500?'<br><span style="color:var(--red);font-weight:600">Almacenamiento casi lleno — libera espacio.</span>':'');
 }
 
 function liberarEspacioFotos(){
-  confirm2('🗑 Borrar fotos que no están en la nube','¿Eliminar las fotos que todavía no se han subido a la nube? Las fotos que ya están en la nube y los datos de motos, ventas y gastos NO se borran.',()=>{
+  confirm2('Borrar fotos que no están en la nube','¿Eliminar las fotos que todavía no se han subido a la nube? Las fotos que ya están en la nube y los datos de motos, ventas y gastos NO se borran.',()=>{
     let borradas=0;
     // Borrar fotos embebidas en motos
     motos.forEach(mo=>{ if(mo.foto?.startsWith('data:image')){ mo.foto=''; borradas++; } });
@@ -11823,7 +11918,7 @@ function liberarEspacioFotos(){
     Object.keys(localStorage).forEach(k=>{
       if(localStorage.getItem(k)?.startsWith('data:image')){ localStorage.removeItem(k); borradas++; }
     });
-    toast(`✓ ${borradas} foto${borradas!==1?'s':''} eliminada${borradas!==1?'s':''}. Ya puedes agregar nuevas.`);
+    toast(`${borradas} foto${borradas!==1?'s':''} eliminada${borradas!==1?'s':''}. Ya puedes agregar nuevas.`);
     verEspacioFotos();
     renderMotos();
     renderCarros();
@@ -11886,7 +11981,7 @@ async function exportarATrapasos(ventaId){
         cola = cola.filter(t=>t.id!==traspaso.id);
         cola.push(traspaso);
         localStorage.setItem(MC_KEY, JSON.stringify(cola));
-        toast('✓ Actualizado en Traspasos Vehiculares');
+        toast('Actualizado en Traspasos Vehiculares');
         mcEnviarATraspasosNube(traspaso);
       }
     );
@@ -11895,7 +11990,7 @@ async function exportarATrapasos(ventaId){
 
   cola.push(traspaso);
   localStorage.setItem(MC_KEY, JSON.stringify(cola));
-  toast('✓ Enviado a Traspasos — ábrelo y acepta el trámite');
+  toast('Enviado a Traspasos — ábrelo y acepta el trámite');
   mcEnviarATraspasosNube(traspaso);
 }
 
@@ -11953,11 +12048,11 @@ function mcEtiquetaTraspaso(v){
   let cls, texto;
   if(t){
     const dias = t.fecha ? Math.max(0, Math.floor((new Date().setHours(0,0,0,0) - new Date(t.fecha+'T00:00:00')) / 86400000)) : 0;
-    if(t.estado === 'Completado'){ cls='ok'; texto = '✅ Traspaso completado' + (t.fechaCompletado ? ' el '+mcFechaCorta(t.fechaCompletado) : ''); }
-    else if(t.fechaEnvio){ cls='enviado'; texto = `📤 Traspaso enviado el ${mcFechaCorta(t.fechaEnvio)} · ${dias} día${dias===1?'':'s'}`; }
-    else { cls = dias>=30 ? 'urgente' : dias>=15 ? 'alerta' : 'pend'; texto = `🚦 Traspaso pendiente · ${dias} día${dias===1?'':'s'}`; }
+    if(t.estado === 'Completado'){ cls='ok'; texto = 'Traspaso completado' + (t.fechaCompletado ? ' el '+mcFechaCorta(t.fechaCompletado) : ''); }
+    else if(t.fechaEnvio){ cls='enviado'; texto = `Traspaso enviado el ${mcFechaCorta(t.fechaEnvio)} · ${dias} día${dias===1?'':'s'}`; }
+    else { cls = dias>=30 ? 'urgente' : dias>=15 ? 'alerta' : 'pend'; texto = `Traspaso pendiente · ${dias} día${dias===1?'':'s'}`; }
     if(Number(t.costo) > 0) texto += ' · ' + fmt(Number(t.costo));
-  } else if(mcTraspasos.b['mc_'+v.id]){ cls='recibido'; texto='📥 En Traspasos · falta confirmarlo'; }
+  } else if(mcTraspasos.b['mc_'+v.id]){ cls='recibido'; texto='En Traspasos · falta confirmarlo'; }
   else return '';
   return `<div class="mc-tras mc-tras-${cls}" title="Estado en Traspasos de Vehículos">${texto}</div>`;
 }
@@ -12023,7 +12118,7 @@ async function mcEnviarATraspasosNube(traspaso){
     mcTraspasos.b[traspaso.id] = traspaso;
     mcGuardarTraspasosCache();
     if(((document.querySelector('.page.active')||{}).id||'') === 'page-ventas') renderVentas();
-    if(!(data.conflictos||[]).length) toast('✓ Enviado a Traspasos en la nube: llegará a todos tus dispositivos');
+    if(!(data.conflictos||[]).length) toast('Enviado a Traspasos en la nube: llegará a todos tus dispositivos');
   } catch(e){
     console.log('No se pudo enviar a Traspasos por la nube:', e);
     toast(/coleccion_check/.test((e&&e.message)||'')
@@ -12915,8 +13010,7 @@ function aplicarConfigInicial(){
     document.getElementById('logo-name-el').textContent=cfgData.appName;
     document.title=cfgData.appName+' – Control Financiero';
   }
-  if(cfgData.appIcon) document.getElementById('logo-icon-el').textContent=cfgData.appIcon;
-  else document.getElementById('logo-icon-el').innerHTML=mcIco('moto',22);
+  // El ícono de la app es siempre el propio (ya no se cambia por un emoji)
   if(cfgData.paleta && MC_PALETAS.some(p=>p.id===cfgData.paleta)) aplicarPaleta(cfgData.paleta, false);
   else if(cfgData.accentColor) _aplicarAccent(cfgData.accentColor);
   if(cfgData.fontSize) document.body.style.fontSize=cfgData.fontSize;
@@ -13008,10 +13102,8 @@ function resetPaneles(){
 
 function guardarNombreApp(){
   const nombre=document.getElementById('cfg-appname').value.trim();
-  const icono=document.getElementById('cfg-appicon').value.trim();
-  if(nombre){ cfgData.appName=nombre; document.getElementById('logo-name-el').textContent=nombre; document.title=nombre+' – Control Financiero'; }
-  if(icono){  cfgData.appIcon=icono;  document.getElementById('logo-icon-el').textContent=icono; }
-  saveCfg(); toast('Nombre e icono guardados');
+  if(nombre){ cfgData.appName=nombre; document.getElementById('logo-name-el').textContent=nombre; document.title=nombre; }
+  saveCfg(); toast('Nombre guardado');
 }
 
 function aplicarFuente(){
@@ -13026,17 +13118,8 @@ function editLogoName(){
   const nuevo=prompt('Nuevo nombre de la app:',actual);
   if(nuevo&&nuevo.trim()){
     el.textContent=nuevo.trim();
-    document.title=nuevo.trim()+' – Control Financiero';
+    document.title=nuevo.trim();
     cfgData.appName=nuevo.trim(); saveCfg(); toast('Nombre guardado');
-  }
-}
-
-function editLogoIcon(){
-  const el=document.getElementById('logo-icon-el');
-  const nuevo=prompt('Nuevo icono (emoji):',el.textContent);
-  if(nuevo&&nuevo.trim()){
-    el.textContent=nuevo.trim()[0]||nuevo.trim();
-    cfgData.appIcon=nuevo.trim(); saveCfg(); toast('Icono guardado');
   }
 }
 
@@ -13067,10 +13150,10 @@ function initImpuesto(tipo, añosDebidos){
           color:${debe?'var(--red)':'var(--green)'};
           font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;
           font-family:'JetBrains Mono',monospace">
-          ${debe?'❌':'✅'} ${a}
+          <i style="font-style:normal;display:inline-flex">${mcIco(debe ? 'no' : 'check', 13)}</i> ${a}
         </button>
         ${a!==anioActual?`<button type="button" onclick="quitarAnioDebido(this,${a},'${tipo}')"
-          style="font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 4px">✕</button>`:''}
+          style="font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 4px" aria-label="Quitar año">✕</button>`:''}
       </div>`;
     }).join('');
     actualizarResumenImpNuevo(tipo, debidos);
@@ -13111,10 +13194,10 @@ function actualizarResumenImpNuevo(tipo, debidos){
   const res = document.getElementById(`imp-resumen-${tipo}`);
   if(!res) return;
   if(!debidos || debidos.size===0){
-    res.innerHTML=`<span style="color:var(--green);font-weight:600">✅ Impuesto al día</span>`;
+    res.innerHTML=`<span style="color:var(--green);font-weight:600">Impuesto al día</span>`;
   } else {
     const años = Array.from(debidos).sort().join(', ');
-    res.innerHTML=`<span style="color:var(--red);font-weight:600">🚨 Debe impuesto: ${años}</span>`;
+    res.innerHTML=`<span style="color:var(--red);font-weight:600">Debe impuesto: ${años}</span>`;
   }
 }
 
@@ -13130,17 +13213,17 @@ function impTextoFromDebidos(debidos){
 }
 
 function vigenciaImpuesto(impuesto){
-  if(!impuesto || impuesto==='pagado') return {label:'✅ Impuesto al día', cls:'vig-ok'};
+  if(!impuesto || impuesto==='pagado') return {label:'Impuesto al día', cls:'vig-ok'};
   if(impuesto.startsWith('debe:')){
     const años = impuesto.replace('debe:','');
-    return {label:`🚨 Debe: ${años}`, cls:'vig-venc'};
+    return {label:`Debe: ${años}`, cls:'vig-venc'};
   }
   // Compatibilidad registros viejos
-  if(impuesto==='debe1') return {label:'⚠️ Debe este año', cls:'vig-warn'};
-  if(impuesto==='debe2') return {label:'🔴 Debe 1 año atrás', cls:'vig-venc'};
-  if(impuesto==='debe3') return {label:'🚨 Debe 2+ años', cls:'vig-venc'};
-  if(impuesto==='si'||impuesto==='pagado') return {label:'✅ Impuesto al día', cls:'vig-ok'};
-  return {label:'⚠️ Pendiente', cls:'vig-warn'};
+  if(impuesto==='debe1') return {label:'Debe este año', cls:'vig-warn'};
+  if(impuesto==='debe2') return {label:'Debe 1 año atrás', cls:'vig-venc'};
+  if(impuesto==='debe3') return {label:'Debe 2+ años', cls:'vig-venc'};
+  if(impuesto==='si'||impuesto==='pagado') return {label:'Impuesto al día', cls:'vig-ok'};
+  return {label:'Pendiente', cls:'vig-warn'};
 }
 
 // ── CARROS ────────────────────────────────────────────────────────────────────
@@ -13153,7 +13236,7 @@ function renderCarros(){
   sepResumen('carro');
   const cont = document.getElementById('lista-carros');
   if(!carros.length){
-    cont.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🚗</div><div class="empty-title">No hay carros registrados</div><div class="empty-sub">Clic en "+ Nuevo carro".</div></div>`;
+    cont.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${mcIco('carro',38)}</div><div class="empty-title">No hay carros registrados</div><div class="empty-sub">Clic en "+ Nuevo carro".</div></div>`;
     return;
   }
   cont.innerHTML = carros.map(ca=>vcFicha('carro', ca)).join('');
@@ -13359,15 +13442,15 @@ function getMensajeNotif(){
   // ── Sin ventas ──────────────────────────────────────────────────────────────
   if(cntMes===0){
     const msgs=[
-      [`MotoContable ⚡`, `Día ${diaHoy} de ${nomMes} y cero ventas. ${nomMejor?`Tu mejor mes fue ${nomMejor} — ¿qué estabas haciendo diferente?`:'El negocio no se mueve solo.'} Quedan ${diasDelMes-diaHoy} días. Actúa.`],
-      [`MotoContable 🔴`, `${nomMes} sin cierres hasta ahora. Cada día sin venta es capital quieto. ${nomMejor?`En ${nomMejor} cerraste ${mejorMes.cnt} — necesitas ese ritmo.`:''} ${diasDelMes-diaHoy} días para revertirlo.`],
-      [`MotoContable ⚠️`, `Sin ventas en ${nomMes}. Seré directo: si no empiezas a mover inventario hoy, este mes va a doler. ${diasDelMes-diaHoy} días quedan. Arranca.`],
+      [`MotoContable `, `Día ${diaHoy} de ${nomMes} y cero ventas. ${nomMejor?`Tu mejor mes fue ${nomMejor} — ¿qué estabas haciendo diferente?`:'El negocio no se mueve solo.'} Quedan ${diasDelMes-diaHoy} días. Actúa.`],
+      [`MotoContable `, `${nomMes} sin cierres hasta ahora. Cada día sin venta es capital quieto. ${nomMejor?`En ${nomMejor} cerraste ${mejorMes.cnt} — necesitas ese ritmo.`:''} ${diasDelMes-diaHoy} días para revertirlo.`],
+      [`MotoContable `, `Sin ventas en ${nomMes}. Seré directo: si no empiezas a mover inventario hoy, este mes va a doler. ${diasDelMes-diaHoy} días quedan. Arranca.`],
     ];
     return {titulo:msgs[0][0], cuerpo:msgs[Math.floor(Math.random()*msgs.length)][1], tono:'mal', corto:`${nomMes} sin ventas todavía`};
   }
 
   if(!promGan){
-    return {titulo:`MotoContable 📊`, cuerpo:`${cntMes} venta${cntMes!==1?'s':''} en ${nomMes}. Ganancia: ${fmt(ganMes)}. Sigue registrando para tener comparativas mes a mes.`, tono:'info', corto:`Así va ${nomMes}`};
+    return {titulo:`MotoContable `, cuerpo:`${cntMes} venta${cntMes!==1?'s':''} en ${nomMes}. Ganancia: ${fmt(ganMes)}. Sigue registrando para tener comparativas mes a mes.`, tono:'info', corto:`Así va ${nomMes}`};
   }
 
   const difPct = Math.round(((ganProy-promGan)/Math.abs(promGan))*100);
@@ -13375,40 +13458,40 @@ function getMensajeNotif(){
   // ── Mes excepcional ─────────────────────────────────────────────────────────
   if(ganProy >= promGan*1.2){
     const msgs=[
-      `🚀 ${nomMes} va EXCEPCIONAL — +${difPct}% sobre tu promedio. ${nomMejor && ganProy>=ganMejor*0.9?`Vas a igualar o superar ${nomMejor}, tu mejor mes.`:`${nomMejor?`Tu mejor mes fue ${nomMejor} (${fmt(ganMejor)}). Vas por ese nivel.`:''}`} ${cntMes} ventas en ${diaHoy} días. No bajes el ritmo.`,
-      `💰 ${cntMes} ventas y proyectado a +${difPct}% sobre el promedio en ${nomMes}. ${nomMejor?`Si mantienes este ritmo puedes acercarte a ${nomMejor}.`:''} El GT3 y el SVJ se acercan. 🏎️🐂`,
-      `🔥 Así se trabaja. ${nomMes} va por encima de todo tu historial. ${cntMes} cierres en ${diaHoy} días — proyección de ${fmt(ganProy)} al cierre. No pares ahora.`,
+      `${nomMes} va EXCEPCIONAL — +${difPct}% sobre tu promedio. ${nomMejor && ganProy>=ganMejor*0.9?`Vas a igualar o superar ${nomMejor}, tu mejor mes.`:`${nomMejor?`Tu mejor mes fue ${nomMejor} (${fmt(ganMejor)}). Vas por ese nivel.`:''}`} ${cntMes} ventas en ${diaHoy} días. No bajes el ritmo.`,
+      `${cntMes} ventas y proyectado a +${difPct}% sobre el promedio en ${nomMes}. ${nomMejor?`Si mantienes este ritmo puedes acercarte a ${nomMejor}.`:''} El GT3 y el SVJ se acercan. `,
+      `Así se trabaja. ${nomMes} va por encima de todo tu historial. ${cntMes} cierres en ${diaHoy} días — proyección de ${fmt(ganProy)} al cierre. No pares ahora.`,
     ];
-    return {titulo:`MotoContable 🚀 — ¡Mes excepcional!`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'top', corto:'¡Mes excepcional!'};
+    return {titulo:`MotoContable — ¡Mes excepcional!`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'top', corto:'¡Mes excepcional!'};
   }
 
   // ── Ritmo normal ────────────────────────────────────────────────────────────
   if(ganProy >= promGan*0.85){
     const msgs=[
-      `✅ ${nomMes} va en ritmo normal. ${cntMes} venta${cntMes!==1?'s':''}. ${nomMejor?`Tu mejor mes fue ${nomMejor} con ${fmt(ganMejor)} — vas al ${pctVsMejor}% de ese nivel.`:''} Quedan ${diasDelMes-diaHoy} días para subir.`,
-      `📈 Vas bien en ${nomMes} — cerca de tu promedio de ${fmt(promGan)}. ${nomMejor?`Para superar ${nomMejor} necesitas acelerar en los ${diasDelMes-diaHoy} días que quedan.`:'Aprovecha el tiempo que queda.'}`,
-      `👍 Sólido pero mejorable. ${cntMes} ventas en ${nomMes}. ${nomMejor?`Tu techo lo pusiste en ${nomMejor} — todavía no lo has superado.`:'El mejor mes aún está por escribirse.'}`,
+      `${nomMes} va en ritmo normal. ${cntMes} venta${cntMes!==1?'s':''}. ${nomMejor?`Tu mejor mes fue ${nomMejor} con ${fmt(ganMejor)} — vas al ${pctVsMejor}% de ese nivel.`:''} Quedan ${diasDelMes-diaHoy} días para subir.`,
+      `Vas bien en ${nomMes} — cerca de tu promedio de ${fmt(promGan)}. ${nomMejor?`Para superar ${nomMejor} necesitas acelerar en los ${diasDelMes-diaHoy} días que quedan.`:'Aprovecha el tiempo que queda.'}`,
+      `Sólido pero mejorable. ${cntMes} ventas en ${nomMes}. ${nomMejor?`Tu techo lo pusiste en ${nomMejor} — todavía no lo has superado.`:'El mejor mes aún está por escribirse.'}`,
     ];
-    return {titulo:`MotoContable ✅ — Vas bien`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'bien', corto:'Vas bien este mes'};
+    return {titulo:`MotoContable — Vas bien`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'bien', corto:'Vas bien este mes'};
   }
 
   // ── Por debajo del ritmo ────────────────────────────────────────────────────
   if(ganProy >= promGan*0.5){
     const msgs=[
-      `⚠️ ${nomMes} va ${Math.abs(difPct)}% por debajo de tu promedio. ${cntMes} venta${cntMes!==1?'s':''} en ${diaHoy} días. ${nomMejor?`En ${nomMejor} cerraste ${fmt(ganMejor)} — este mes estás lejos de eso.`:''} ${diasDelMes-diaHoy} días para recuperar.`,
-      `📉 Hay que ser directo: el ritmo de ${nomMes} no está donde debe estar. ${nomMejor?`Tu mejor marca es ${nomMejor} — ¿qué hacías diferente ese mes?`:''} Quedan ${diasDelMes-diaHoy} días. Muévete.`,
-      `⚡ ${nomMes} por debajo del promedio. ${cntMes} venta${cntMes!==1?'s':''} no alcanza. Identifica qué vehículos puedes mover antes del ${diasDelMes} y activa esas ventas hoy.`,
+      `${nomMes} va ${Math.abs(difPct)}% por debajo de tu promedio. ${cntMes} venta${cntMes!==1?'s':''} en ${diaHoy} días. ${nomMejor?`En ${nomMejor} cerraste ${fmt(ganMejor)} — este mes estás lejos de eso.`:''} ${diasDelMes-diaHoy} días para recuperar.`,
+      `Hay que ser directo: el ritmo de ${nomMes} no está donde debe estar. ${nomMejor?`Tu mejor marca es ${nomMejor} — ¿qué hacías diferente ese mes?`:''} Quedan ${diasDelMes-diaHoy} días. Muévete.`,
+      `${nomMes} por debajo del promedio. ${cntMes} venta${cntMes!==1?'s':''} no alcanza. Identifica qué vehículos puedes mover antes del ${diasDelMes} y activa esas ventas hoy.`,
     ];
-    return {titulo:`MotoContable ⚠️ — Mes por debajo`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'debajo', corto:'Mes por debajo del promedio'};
+    return {titulo:`MotoContable — Mes por debajo`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'debajo', corto:'Mes por debajo del promedio'};
   }
 
   // ── Mes muy difícil ─────────────────────────────────────────────────────────
   const msgs=[
-    `🔴 Sin tapujos: ${nomMes} va muy mal. ${Math.abs(difPct)}% por debajo del promedio, ${cntMes} venta${cntMes!==1?'s':''} en ${diaHoy} días. ${nomMejor?`Tu mejor mes fue ${nomMejor} con ${fmt(ganMejor)} — estás muy lejos.`:''} ${diasDelMes-diaHoy} días. O actúas o este mes va a ser el peor del año.`,
-    `🚨 Hay que hablar claro: ${nomMes} está siendo tu peor mes. ${cntMes} cierre${cntMes!==1?'s':''} y proyectado ${fmt(ganProy)}. ${nomMejor?`En ${nomMejor} demostraste que puedes hacer ${fmt(ganMejor)}.`:''} Quedan ${diasDelMes-diaHoy} días — usálos todos.`,
-    `💪 No voy a endulzarlo: ${nomMes} va mal. Pero no está terminado — quedan ${diasDelMes-diaHoy} días y tú has demostrado que puedes hacer grandes meses. ${nomMejor?`${nomMejor} fue prueba de eso.`:''} El GT3 y el SVJ no esperan para siempre. 🏎️`,
+    `Sin tapujos: ${nomMes} va muy mal. ${Math.abs(difPct)}% por debajo del promedio, ${cntMes} venta${cntMes!==1?'s':''} en ${diaHoy} días. ${nomMejor?`Tu mejor mes fue ${nomMejor} con ${fmt(ganMejor)} — estás muy lejos.`:''} ${diasDelMes-diaHoy} días. O actúas o este mes va a ser el peor del año.`,
+    `Hay que hablar claro: ${nomMes} está siendo tu peor mes. ${cntMes} cierre${cntMes!==1?'s':''} y proyectado ${fmt(ganProy)}. ${nomMejor?`En ${nomMejor} demostraste que puedes hacer ${fmt(ganMejor)}.`:''} Quedan ${diasDelMes-diaHoy} días — usálos todos.`,
+    `No voy a endulzarlo: ${nomMes} va mal. Pero no está terminado — quedan ${diasDelMes-diaHoy} días y tú has demostrado que puedes hacer grandes meses. ${nomMejor?`${nomMejor} fue prueba de eso.`:''} El GT3 y el SVJ no esperan para siempre. `,
   ];
-  return {titulo:`MotoContable 🔴 — Hay que acelerar YA`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'mal', corto:'Hay que acelerar YA'};
+  return {titulo:`MotoContable — Hay que acelerar YA`, cuerpo:msgs[Math.floor(Math.random()*msgs.length)], tono:'mal', corto:'Hay que acelerar YA'};
 }
 
 // ── AVISO DEL DÍA (dentro de la app, ya no con notificaciones de Safari) ─────
@@ -13454,6 +13537,10 @@ function mcMostrarAviso(){
   document.getElementById('mc-aviso-card').className = 'mca-card mca-' + (m.tono || 'info');
   document.getElementById('mc-aviso-kicker').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', Samuel';
   document.getElementById('mc-aviso-titulo').textContent = m.corto || 'Así va el mes';
+  const icoTono = {top:'rayo', bien:'check', info:'telemetria', debajo:'alerta', mal:'alerta'}[m.tono || 'info'] || 'telemetria';
+  document.getElementById('mc-aviso-ico').innerHTML = mcIco(icoTono, 26);
+  const diasMes = new Date(anioAct, mesAct + 1, 0).getDate(), dia = ahora.getDate();
+  document.getElementById('mc-aviso-mes').innerHTML = `<span>${MESES[mesAct]}</span><i><b style="width:${Math.round(dia / diasMes * 100)}%"></b></i><span>Día ${dia} de ${diasMes}</span>`;
   document.getElementById('mc-aviso-texto').textContent = m.cuerpo;
   const dato = (valor, etiqueta) => `<div class="mca-dato"><strong>${valor}</strong><span>${etiqueta}</span></div>`;
   document.getElementById('mc-aviso-datos').innerHTML =
@@ -13466,7 +13553,7 @@ function mcMostrarAviso(){
   const _cumHoy = cumFechas(0).filter(f=>!f.enviada);
   const _intCo = intExactas();
   document.getElementById('mc-aviso-extra').innerHTML = quieto && diasEnInventario(quieto.fechaCompra) >= 30
-    ? `${nomVeh(quieto._t,'ico')} <strong>${quieto.nombre}</strong> lleva <strong>${diasEnInventario(quieto.fechaCompra)} días</strong> en el inventario: es el que más capital tiene quieto.`
+    ? `<strong>${quieto.nombre}</strong> lleva <strong>${diasEnInventario(quieto.fechaCompra)} días</strong> en el inventario: es el que más capital tiene quieto.`
     : '';
   if(_cumHoy.length) document.getElementById('mc-aviso-extra').innerHTML = `<strong>Hoy ${_cumHoy[0].tipo === 'aniv' ? 'es el aniversario de compra de' : 'cumple años'} ${ccEsc(_cumHoy[0].p.nombre)}</strong>${_cumHoy.length > 1 ? ` y ${_cumHoy.length - 1} más` : ''}: mándale su carta desde el Plan de hoy.` + (document.getElementById('mc-aviso-extra').innerHTML ? '<br>' + document.getElementById('mc-aviso-extra').innerHTML : '');
   if(_intCo.length) document.getElementById('mc-aviso-extra').innerHTML = `<strong>Posible venta:</strong> ${ccEsc(_intCo[0].x.nombre)} buscaba ${ccEsc(_intCo[0].x.vehTexto)} y en tu inventario está <strong>${ccEsc(intNomV(_intCo[0].v))}</strong>.${_intCo.length > 1 ? ` Y ${_intCo.length - 1} coincidencia${_intCo.length > 2 ? 's' : ''} más en Interesados.` : ''}` + (document.getElementById('mc-aviso-extra').innerHTML ? '<br>' + document.getElementById('mc-aviso-extra').innerHTML : '');
@@ -13543,7 +13630,7 @@ document.querySelector('.sidebar-footer').insertAdjacentHTML('beforeend', `
     display:flex;align-items:center;gap:6px;transition:all .15s"
     onmouseover="this.style.background='var(--bg4)'"
     onmouseout="this.style.background='var(--bg3)'">
-    🔔 Ver aviso del día
+    Ver aviso del día
   </button>`);
 setInterval(mcRevisarAviso, 60 * 1000);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') setTimeout(mcRevisarAviso, 800); });
@@ -13735,12 +13822,12 @@ function guardarContactoDesdeForm(form){
     if(tel&&!existe.tel) existe.tel=tel;
     if(typeof nac!=='undefined'&&nac&&!existe.nac) existe.nac=nac;
     saveContactos();
-    toast('✓ '+nombre+' ya estaba — datos actualizados');
+    toast(''+nombre+' ya estaba — datos actualizados');
     return;
   }
   contactos.unshift({id:uid(),nombre,cc,tel,nota:'',tipo,historial:1,...(typeof nac!=='undefined'&&nac?{nac}:{})});
   saveContactos();
-  toast('✓ '+nombre+' guardado en Contactos');
+  toast(''+nombre+' guardado en Contactos');
 }
 function seleccionarContacto(id){
   const c=contactos.find(x=>x.id===id); if(!c) return;
@@ -14175,11 +14262,11 @@ mcIniciar();
   <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:1.75rem;width:100%;max-width:420px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
       <div style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700" id="modal-contacto-title">Nuevo contacto</div>
-      <button class="btn btn-ghost btn-sm" onclick="cerrarModalContacto()">✕</button>
+      <button class="btn btn-ghost btn-sm" onclick="cerrarModalContacto()" aria-label="Cerrar">✕</button>
     </div>
     <div style="display:flex;margin-bottom:1.25rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden">
-      <button id="ctipo-vendedor" onclick="setTipoContactoModal('vendedor')" style="flex:1;padding:.5rem;font-size:12px;font-weight:600;border:none;cursor:pointer;background:var(--accent);color:#fff;font-family:inherit">📥 Vendedor</button>
-      <button id="ctipo-comprador" onclick="setTipoContactoModal('comprador')" style="flex:1;padding:.5rem;font-size:12px;font-weight:600;border:none;cursor:pointer;background:transparent;color:var(--text2);font-family:inherit">📤 Comprador</button>
+      <button id="ctipo-vendedor" onclick="setTipoContactoModal('vendedor')" style="flex:1;padding:.5rem;font-size:12px;font-weight:600;border:none;cursor:pointer;background:var(--accent);color:#fff;font-family:inherit">Vendedor</button>
+      <button id="ctipo-comprador" onclick="setTipoContactoModal('comprador')" style="flex:1;padding:.5rem;font-size:12px;font-weight:600;border:none;cursor:pointer;background:transparent;color:var(--text2);font-family:inherit">Comprador</button>
     </div>
     <div class="form-group"><label class="form-label">Nombre completo *</label><input type="text" id="c-nombre" placeholder="Nombre completo"></div>
     <div class="form-group"><label class="form-label">Cédula</label><input type="text" id="c-cc" placeholder="Número de cédula"></div>
@@ -14187,7 +14274,7 @@ mcIniciar();
     <div class="form-group"><label class="form-label">Cumpleaños (opcional)</label><div class="nac-sel" id="c-nac" data-nac></div></div>
     <div class="form-group"><label class="form-label">Nota (opcional)</label><input type="text" id="c-nota" placeholder="Ej: proveedor confiable..."></div>
     <div style="display:flex;gap:10px;margin-top:1.25rem">
-      <button class="btn btn-primary" onclick="guardarContacto()">✓ Guardar</button>
+      <button class="btn btn-primary" onclick="guardarContacto()">Guardar</button>
       <button class="btn btn-ghost" onclick="cerrarModalContacto()">Cancelar</button>
     </div>
     <input type="hidden" id="c-edit-id">
