@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="MotoContable">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="motocontable.webmanifest">
-<link rel="apple-touch-icon" href="img/mc-icono-180.png">
-<link rel="icon" type="image/png" sizes="32x32" href="img/mc-icono-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="img/mc-icono-192.png">
+<link rel="apple-touch-icon" href="img/mc-app-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/mc-app-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/mc-app-192.png">
 <title>MotoContable</title>
 <style>html,body{background:#080810}
 #mc-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(600px 420px at 50% 38%,rgba(245,184,0,.10),transparent 70%),#080810;transition:opacity .45s ease,visibility .45s}
@@ -3296,7 +3296,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 </style>
 </head>
 <body>
-<div id="mc-splash" aria-hidden="true"><img src="img/mc-icono-180.png" alt=""><b>MotoContable</b><small>Compraventa SID</small><i></i></div>
+<div id="mc-splash" aria-hidden="true"><img src="img/mc-app-180.png" alt=""><b>MotoContable</b><small>Compraventa SID</small><i></i></div>
 <script>
 // Pantalla de carga: se ve al abrir y se va sola cuando la app está lista (máximo 4 s)
 (function(){
@@ -3312,7 +3312,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <!-- SIDEBAR -->
 <div class="sidebar">
   <div class="logo">
-    <div class="logo-mark mc-logo-mark" id="logo-icon-el" onclick="go('resumen')" style="cursor:pointer"><img src="img/mc-icono-180.png" alt="" class="mc-logo-img"></div>
+    <div class="logo-mark mc-logo-mark" id="logo-icon-el" onclick="go('resumen')" style="cursor:pointer"><img src="img/mc-app-180.png" alt="" class="mc-logo-img"></div>
     <div class="logo-name" id="logo-name-el" onclick="editLogoName()" title="Clic para editar nombre" style="cursor:pointer;user-select:none">MotoContable</div>
     <div class="logo-sub">Compraventa SID</div>
   </div>
@@ -4000,7 +4000,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <!-- INICIO DE SESIÓN -->
 <div id="mc-login" class="modal-hidden" style="position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;z-index:900;padding:1rem;overflow-y:auto">
   <div class="modal" style="width:100%;max-width:380px">
-    <div style="text-align:center;margin-bottom:.7rem"><img src="img/mc-icono-180.png" alt="" style="width:64px;height:64px;border-radius:16px;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)"></div>
+    <div style="text-align:center;margin-bottom:.7rem"><img src="img/mc-app-180.png" alt="" style="width:64px;height:64px;border-radius:16px;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)"></div>
     <div class="modal-title" id="mc-login-titulo" style="text-align:center">Inicia sesión</div>
     <div class="modal-sub" id="mc-login-sub" style="text-align:center">Tus datos se guardan en la nube y los verás en cualquier dispositivo.</div>
     <form id="mc-login-form" onsubmit="event.preventDefault();mcLoginEnviar()">
@@ -4044,7 +4044,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 
 <!-- ── INTERFAZ DEL IPHONE (solo se ve en pantallas pequeñas) ── -->
 <header id="mc-top">
-  <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo"><img src="img/mc-icono-180.png" alt="" class="mc-logo-img"></span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
+  <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo"><img src="img/mc-app-180.png" alt="" class="mc-logo-img"></span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
   <button class="mt-btn mt-sync" id="mc-top-sync" onclick="sincronizarAhora()" aria-label="Estado de la nube"><i></i><span id="mc-top-sync-txt">Nube</span></button>
   <button class="mt-btn" onclick="mcMostrarAviso()" aria-label="Ver aviso del día"></button>
 </header>
