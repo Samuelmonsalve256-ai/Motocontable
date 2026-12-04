@@ -3167,6 +3167,36 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .fv-fac .fv-op{margin-top:0;border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.07)}
 .fv-fac .fv-op b{color:#d8ccff}
 .fv-fac .fv-op input{accent-color:#a78bfa}
+
+/* ===== Catálogo ===== */
+.pg-acc{display:flex;gap:8px;align-items:center}
+.cat-abrir{color:#f1d48a;border-color:rgba(217,180,90,.4)}
+.cat-abrir:hover{background:rgba(217,180,90,.12)}
+.cat-ed{display:flex;flex-direction:column;gap:12px}
+.cat-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cat-fil{grid-template-columns:repeat(3,auto);flex:1}
+.cat-fil button{padding:0 14px}
+.cat-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:340px;overflow-y:auto;padding:2px}
+.cat-fila{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);cursor:pointer;opacity:.6;transition:opacity .15s,border-color .15s}
+.cat-fila.activo{opacity:1;border-color:rgba(217,180,90,.45);background:rgba(217,180,90,.06)}
+.cat-fila input{width:18px;height:18px;accent-color:#d9b45a;flex:none}
+.cat-mini{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#7a7a98}
+.cat-mini img{width:100%;height:100%;object-fit:cover}
+.cat-txt{min-width:0}
+.cat-txt b{display:block;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-txt small{display:block;font-size:11.5px;color:#8a8aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-txt em{color:#5eead4;font-style:normal}
+.cat-ops{display:flex;flex-direction:column;gap:8px}
+.cat-ops .fv-tras{margin-top:0}
+.cat-prog{position:relative;height:30px;border-radius:999px;background:rgba(255,255,255,.05);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cat-prog[hidden]{display:none}
+.cat-prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(217,180,90,.5),rgba(167,139,250,.5));transition:width .3s}
+.cat-prog span{position:relative;font-size:12px;font-weight:600;color:#fff}
+@media (max-width:760px){
+  html .pg-acc{flex-direction:column-reverse;align-items:stretch;gap:6px}
+  html .cat-lista{grid-template-columns:1fr;max-height:300px}
+  html #page-inventario .page-header{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -3268,7 +3298,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 <div class="page" id="page-motos">
   <div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
     <div><div class="page-title">Mis motos</div><div class="page-sub">Fichas con gastos, documentos y finanzas por vehículo</div></div>
-    <button class="btn btn-primary" onclick="go('nueva-moto')">+ Nueva moto</button>
+    <div class="pg-acc"><button class="btn btn-ghost cat-abrir" onclick="catAbrir('moto')">Catálogo</button><button class="btn btn-primary" onclick="go('nueva-moto')">+ Nueva moto</button></div>
   </div>
   <div id="sep-resumen-motos"></div>
   <div id="alertas-inventario-motos"></div>
@@ -3279,7 +3309,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 <div class="page" id="page-carros">
   <div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
     <div><div class="page-title">Mis carros</div><div class="page-sub">Fichas con gastos, documentos y finanzas por vehículo</div></div>
-    <button class="btn btn-primary" onclick="go('nuevo-carro')">+ Nuevo carro</button>
+    <div class="pg-acc"><button class="btn btn-ghost cat-abrir" onclick="catAbrir('carro')">Catálogo</button><button class="btn btn-primary" onclick="go('nuevo-carro')">+ Nuevo carro</button></div>
   </div>
   <div id="sep-resumen-carros"></div>
   <div id="alertas-inventario-carros"></div>
@@ -3377,7 +3407,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 
 <!-- INVENTARIO -->
 <div class="page" id="page-inventario">
-  <div class="page-header"><div class="page-title">Inventario</div><div class="page-sub">Tu capital en vehículos: cuánto, cuánto tiempo lleva y qué mover primero</div></div>
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div class="page-title">Inventario</div><div class="page-sub">Tu capital en vehículos: cuánto, cuánto tiempo lleva y qué mover primero</div></div><button class="btn btn-ghost cat-abrir" onclick="catAbrir()">Catálogo para clientes</button></div>
   <div class="inv-tabs">
     <button class="inv-tab active" onclick="switchInv('activas',this)">En inventario</button>
     <button class="inv-tab" onclick="switchInv('vendidas',this)">Vendidas por mes</button>
@@ -10180,7 +10210,7 @@ function fvTexto(v, o, tipo){
   else if(o.pap !== 'no'){ if(o.soatTxt) l.push(`• SOAT: ${o.soatTxt.charAt(0).toLowerCase() + o.soatTxt.slice(1)}`); if(o.tecnoTxt) l.push(`• Tecnomecánica: ${o.tecnoTxt.charAt(0).toLowerCase() + o.tecnoTxt.slice(1)}`); }
   if(o.traspaso !== false) l.push(`• Traspaso incluido: sale a nombre del comprador`);
   if(o.retoma || o.financia) l.push('', 'Facilidades para comprar:');
-  if(o.retoma) l.push('• Recibimos tu vehículo como parte de pago');
+  if(o.retoma) l.push(`• Recibimos tu ${tipo === 'carro' ? 'vehículo' : 'moto'} como parte de pago`);
   if(o.financia) l.push('• Financiamos una parte: pagas una parte y el resto a cuotas');
   if(o.nota) l.push('', o.nota);
   const tel = o.telOn && o.tel ? o.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
@@ -11102,7 +11132,8 @@ function fvIncluye(v, o, tipo){
     L.push({ico:'soat', col:'#3fd3a0', fondo:'rgba(63,211,160,', tit:'SOAT', est:'Nuevo', det:`Se entrega con ${art} ${tipo === 'carro' ? 'carro' : 'moto'}`});
     L.push({ico:'tecno', col:'#7cb6ff', fondo:'rgba(94,160,255,', tit:'Tecnomecánica', est:'Nueva', det:'Revisión al día al entregar'});
   } else if(o.pap === 'fechas'){
-    const s1 = fecha(v.soatTiene, v.soat), t1 = fecha(v.tecnoTiene, v.tecno);
+    let s1 = fecha(v.soatTiene, v.soat), t1 = fecha(v.tecnoTiene, v.tecno);
+    if(o.cat){ if(s1 && s1.mal) s1 = null; if(t1 && t1.mal) t1 = null; }   // en el catálogo solo lo vigente
     if(s1) L.push({ico:'soat', col: s1.mal ? '#f5b547' : '#3fd3a0', fondo: s1.mal ? 'rgba(245,181,71,' : 'rgba(63,211,160,', tit:'SOAT', est:s1.est, det:s1.det});
     if(t1) L.push({ico:'tecno', col: t1.mal ? '#f5b547' : '#7cb6ff', fondo: t1.mal ? 'rgba(245,181,71,' : 'rgba(94,160,255,', tit:'Tecnomecánica', est:t1.est, det:t1.det});
   } else if(o.pap === 'mano'){
@@ -11116,11 +11147,18 @@ async function fvDibujar(){
   const cv = document.getElementById('fv-canvas'); if(!cv) return;
   const v = fvVeh(_fv.tipo, _fv.id); if(!v) return;
   const o = fvOpciones(), tok = (_fv.tok = (_fv.tok || 0) + 1);
+  const r = await fvPintar(cv, v, _fv.tipo, o, ()=>_fv && tok === _fv.tok);
+  if(!r) return;
+  _fv.imgs = r.imgs; _fv.rects = r.rects; _fv.wa = r.wa;
+  return R;
+}
+// Dibuja la hoja de un vehículo. o.cat = {n, total} en el catálogo (sin hojas de fotos ni franja de facilidades)
+async function fvPintar(cv, v, tipo, o, sigue){
   const SG = "'Space Grotesk', 'Inter', sans-serif", IN = "'Inter', sans-serif";
   try { await Promise.all(['700 80px "Space Grotesk"', '600 30px "Space Grotesk"', '400 30px Inter', '600 30px Inter', '700 30px Inter'].map(f=>document.fonts.load(f))); } catch(e){}
   const [logo, ...imgs] = await Promise.all([cumLogo(), ...o.fotos.map(fvImg)]);
-  if(tok !== _fv.tok) return;
-  _fv.imgs = imgs; _fv.rects = []; _fv.wa = null;
+  if(sigue && !sigue()) return null;
+  const R = {imgs, rects: [], wa: null};
   const W = 1240, H = 1754, M = 64, c = cv.getContext('2d');
   c.clearRect(0, 0, W, H);
   c.fillStyle = FV.fondo; c.fillRect(0, 0, W, H);
@@ -11133,8 +11171,10 @@ async function fvDibujar(){
   const tx = M + (logo ? 96 : 0);
   c.textBaseline = 'alphabetic'; c.fillStyle = FV.texto; c.font = `700 32px ${SG}`; c.fillText(MC_EMPRESA.nombre, tx, y + 34);
   c.fillStyle = FV.oro; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.sub, tx, y + 62);
-  c.textAlign = 'right'; c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('Ficha del vehículo', W - M, y + 34);
-  c.fillStyle = '#6f6f88'; c.fillText(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - M, y + 62); c.textAlign = 'left';
+  c.textAlign = 'right'; c.fillStyle = FV.suave; c.font = `500 18px ${IN}`;
+  if(o.cat){ c.fillText(`Vehículo ${o.cat.n} de ${o.cat.total}`, W - M, y + 34); c.fillStyle = FV.oro2; c.font = `600 18px ${IN}`; c.fillText('Ver todo el catálogo', W - M, y + 62); R.indice = {x: W - M - 260, y: y + 10, w: 260, h: 64}; }
+  else { c.fillText('Ficha del vehículo', W - M, y + 34); c.fillStyle = '#6f6f88'; c.fillText(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - M, y + 62); }
+  c.textAlign = 'left';
   y += 102;
   c.fillStyle = 'rgba(217,180,90,.35)'; c.fillRect(M, y, W - 2 * M, 2); y += 26;
 
@@ -11145,21 +11185,21 @@ async function fvDibujar(){
   if(o.km) detalles.push(['Kilometraje', /km/i.test(o.km) ? o.km : (o.km.replace(/\D/g,'') ? Number(o.km.replace(/\D/g,'')).toLocaleString('es-CO') + ' km' : o.km)]);
   if(v.color) detalles.push(['Color', v.color]);
   if(v.cilindraje) detalles.push(['Cilindraje', v.cilindraje]);
-  const inc = fvIncluye(v, o, _fv.tipo);
+  const inc = fvIncluye(v, o, tipo);
   const peq = imgs.slice(1).map((im, i)=>({im, i: i + 1})).filter(p=>p.im).slice(0, 4), nPeq = peq.length;
   c.font = `400 21px ${IN}`; const notaL = o.nota ? fvLineas(c, '“' + o.nota + '”', W - 2 * M - 40).slice(0, 2) : [];
-  const fac = [o.retoma && {ico:'retoma', tit:'Recibimos tu vehículo', det:`Tu moto o carro como parte de pago`}, o.financia && {ico:'financia', tit:'Financiamos una parte', det:'Pagas una parte y el resto a cuotas'}].filter(Boolean);
+  const fac = o.cat ? [] : [o.retoma && {ico:'retoma', tit: tipo === 'carro' ? 'Recibimos tu vehículo' : 'Recibimos tu moto', det:'Como parte de pago'}, o.financia && {ico:'financia', tit:'Financiamos una parte', det:'Pagas una parte y el resto a cuotas'}].filter(Boolean);
   const hFac = fac.length ? 128 : 0;
   const gap = 14, hTitulo = 118, hDet = detalles.length ? 116 : 0, hInc = inc.length ? 214 : 0, hNota = notaL.length ? notaL.length * 30 + 30 : 0, hPie = 140;
   const thW = nPeq ? (W - 2 * M - gap * (Math.max(nPeq, 3) - 1)) / Math.max(nPeq, 3) : 0, thH = nPeq ? Math.round(Math.min(thW * .72, 230)) : 0;
-  const hPeq = nPeq ? thH + 50 : 0;
+  const hPeq = nPeq ? thH + (o.cat ? 14 : 50) : 0;
   let hFoto = H - (y + hTitulo + hDet + hInc + hFac + hNota + hPie + hPeq + 20) - 22;
   hFoto = Math.max(440, Math.min(hFoto, 900));
 
   // Foto principal, completa
   fvFoto(c, imgs[0], M, y, W - 2 * M, hFoto, 24);
   if(!imgs[0]){ c.fillStyle = '#4a4a60'; c.font = `600 24px ${IN}`; c.textAlign = 'center'; c.fillText('Agrega fotos del vehículo', W / 2, y + hFoto / 2); c.textAlign = 'left'; }
-  else _fv.rects.push({x: M, y, w: W - 2 * M, h: hFoto, i: 0});
+  else R.rects.push({x: M, y, w: W - 2 * M, h: hFoto, i: 0});
   c.save(); fvRedondo(c, M, y, W - 2 * M, hFoto, 24); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; c.stroke(); c.restore();
   y += hFoto + 14;
 
@@ -11170,11 +11210,11 @@ async function fvDibujar(){
       const x = x0 + k * (thW + gap);
       fvFoto(c, p.im, x, y, thW, thH, 16);
       c.save(); fvRedondo(c, x, y, thW, thH, 16); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1.5; c.stroke(); c.restore();
-      _fv.rects.push({x, y, w: thW, h: thH, i: p.i});
+      R.rects.push({x, y, w: thW, h: thH, i: p.i});
     });
     y += thH + 12;
   }
-  if(imgs[0]){
+  if(imgs[0] && !o.cat){
     c.fillStyle = '#7a7a94'; c.font = `500 17px ${IN}`; c.textAlign = 'center';
     c.fillText('Toca cualquier foto para verla completa y en grande', W / 2, y + 22); c.textAlign = 'left';
     y += 38;
@@ -11268,7 +11308,7 @@ async function fvDibujar(){
     c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 80, py + 22);
     c.fillStyle = FV.texto; c.font = `700 36px ${SG}`; c.fillText(tel, M + 80, py + 62);
     c.fillStyle = '#25d366'; c.font = `600 16px ${IN}`; c.fillText('Toca para escribirnos', M + 80, py + 88);
-    _fv.wa = {x: M, y: py - 6, w: 520, h: 104, tel: o.tel.replace(/\D/g, '')};
+    R.wa = {x: M, y: py - 6, w: 520, h: 104, tel: o.tel.replace(/\D/g, '')};
   } else {
     c.fillStyle = FV.texto; c.font = `700 28px ${SG}`; c.fillText(MC_EMPRESA.nombre, M, py + 38);
     c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.linea, M, py + 66);
@@ -11277,7 +11317,7 @@ async function fvDibujar(){
   c.fillStyle = FV.oro2; c.font = `600 21px ${SG}`; c.fillText('Precio y forma de pago', W - M, py + 28);
   c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('a convenir directamente', W - M, py + 54);
   c.fillStyle = '#55556c'; c.font = `500 14px ${IN}`; c.textAlign = 'center'; c.fillText(`${MC_EMPRESA.nombre} · ${MC_EMPRESA.linea}`, W / 2, H - 24); c.textAlign = 'left';
-  const cg = document.getElementById('fv-cargando'); if(cg) cg.hidden = true;
+  return R;
 }
 function fvArchivo(){ const v = fvVeh(_fv.tipo, _fv.id) || {}; return `${(v.nombre || 'Vehiculo')}${v.placa ? ' ' + String(v.placa).toUpperCase() : ''}`.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ-]/g, '').trim() + '.pdf'; }
 function fvJpeg(img, max){
@@ -11335,6 +11375,236 @@ function fvBajar(blob){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fvArchivo(); document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   mcNotificar({tipo:'confirmar', titulo:'Ficha descargada', texto: fvArchivo() + ' · adjúntala en el chat del cliente'});
+}
+
+// ── CATÁLOGO DE TODO EL INVENTARIO ───────────────────────────────────────────
+// Un PDF: portada SID con las facilidades y el contacto, índice tocable y una
+// hoja por vehículo con el mismo diseño de la ficha. Sin precios.
+let _cat = null;
+function catVehiculos(){
+  const L = [...motos.map(v=>({v, tipo:'moto'})), ...carros.map(v=>({v, tipo:'carro'}))];
+  return L.sort((a,b)=>(a.tipo === b.tipo ? 0 : a.tipo === 'moto' ? -1 : 1) || String(a.v.nombre||'').localeCompare(String(b.v.nombre||''), 'es'));
+}
+function catAbrir(filtro){
+  const L = catVehiculos();
+  if(!L.length){ toast('No tienes vehículos en inventario', 'err'); return; }
+  const prev = cfgData.catalogo || {};
+  _cat = {filtro: filtro || 'todos', sel: new Set(L.filter(x=>!x.v.separacion).map(x=>x.tipo + ':' + x.v.id))};
+  if(_cat.filtro !== 'todos') L.forEach(x=>{ if(x.tipo !== _cat.filtro) _cat.sel.delete(x.tipo + ':' + x.v.id); });
+  ccAbrirModal('Catálogo de vehículos', `
+    <div class="cat-ed">
+      <div class="cat-top">
+        <div class="fv-pap cat-fil" id="cat-fil">${[['todos','Todos'],['moto','Motos'],['carro','Carros']].map(([k,n])=>`<button type="button" data-f="${k}" class="${_cat.filtro === k ? 'activo' : ''}" onclick="catFiltro('${k}')">${n}</button>`).join('')}</div>
+        <button type="button" class="in-despues" onclick="catTodos()">Marcar todos</button>
+      </div>
+      <div class="cat-lista" id="cat-lista"></div>
+      <div class="cat-ops">
+        <label class="fv-tras"><input type="checkbox" id="cat-tras" ${prev.traspaso === false ? '' : 'checked'}><span><b>Traspaso incluido</b><small>Sale a nombre del comprador</small></span></label>
+        <div class="fv-fac">
+          <label class="fv-tras fv-op"><input type="checkbox" id="cat-ret" ${cfgData.fichaRetoma === false ? '' : 'checked'}><span><b>Recibimos vehículos</b><small>En parte de pago</small></span></label>
+          <label class="fv-tras fv-op"><input type="checkbox" id="cat-fin" ${cfgData.fichaFinancia === false ? '' : 'checked'}><span><b>Financiación</b><small>De una parte del valor</small></span></label>
+        </div>
+        <label class="in-chk"><input type="checkbox" id="cat-tel-on" ${cfgData.fichaTelOn === false ? '' : 'checked'}> Mostrar mi celular</label>
+        <input type="text" inputmode="tel" id="cat-tel" placeholder="Tu número de WhatsApp" value="${ccEsc(fvTel())}">
+      </div>
+      <div class="cc-pista">Cada vehículo usa lo que dejaste en su ficha (fotos, kilometraje, papeles y nota). Si no tiene ficha, se usan sus fotos y las fechas de SOAT y tecno que estén vigentes. Las separadas no se marcan solas.</div>
+      <div class="cat-prog" id="cat-prog" hidden><i id="cat-barra"></i><span id="cat-ptxt"></span></div>
+      <div class="fv-acc">
+        <button class="btn btn-primary" id="cat-btn" onclick="catGenerar(true)">${mcIco('documento',15)}Compartir catálogo</button>
+        <button class="btn btn-ghost" onclick="catGenerar(false)">Descargar</button>
+      </div>
+    </div>`);
+  document.getElementById('modal-cc').classList.add('fv-modal');
+  catLista();
+}
+function catLista(){
+  const box = document.getElementById('cat-lista'); if(!box || !_cat) return;
+  const L = catVehiculos().filter(x=>_cat.filtro === 'todos' || x.tipo === _cat.filtro);
+  box.innerHTML = L.map(x=>{ const k = x.tipo + ':' + x.v.id, v = x.v;
+    return `<label class="cat-fila${_cat.sel.has(k) ? ' activo' : ''}"><input type="checkbox" ${_cat.sel.has(k) ? 'checked' : ''} onchange="catMarcar('${k}', this.checked)">
+      <span class="cat-mini">${v.foto ? `<img ${mcFotoAttr(v.foto)} alt="">` : mcIco(x.tipo, 18)}</span>
+      <span class="cat-txt"><b>${ccEsc(v.nombre || 'Vehículo')}</b><small>${[v.modelo, v.placa ? String(v.placa).toUpperCase() : '', fvTodas(v).length ? fvTodas(v).length + ' foto' + (fvTodas(v).length !== 1 ? 's' : '') : 'sin fotos'].filter(Boolean).map(ccEsc).join(' · ')}${v.separacion ? ' · <em>separada</em>' : ''}</small></span></label>`; }).join('') || '<div class="vc-vacio">No hay vehículos aquí.</div>';
+  const n = [..._cat.sel].length, btn = document.getElementById('cat-btn');
+  if(btn) btn.innerHTML = `${mcIco('documento',15)}Compartir catálogo (${n})`;
+  mcHidratarFotos();
+}
+function catMarcar(k, on){ if(on) _cat.sel.add(k); else _cat.sel.delete(k); catLista(); }
+function catFiltro(f){
+  _cat.filtro = f;
+  document.querySelectorAll('#cat-fil button').forEach(b=>b.classList.toggle('activo', b.dataset.f === f));
+  catVehiculos().forEach(x=>{ const k = x.tipo + ':' + x.v.id; if(f !== 'todos' && x.tipo !== f) _cat.sel.delete(k); else if(!x.v.separacion) _cat.sel.add(k); });
+  catLista();
+}
+function catTodos(){ catVehiculos().forEach(x=>{ if(_cat.filtro === 'todos' || x.tipo === _cat.filtro) _cat.sel.add(x.tipo + ':' + x.v.id); }); catLista(); }
+// Opciones de la hoja de un vehículo dentro del catálogo
+function catOpciones(v, gen){
+  const f = v.ficha || {}, todas = fvTodas(v);
+  const fotos = (f.fotos && f.fotos.filter(x=>todas.includes(x)).length ? f.fotos.filter(x=>todas.includes(x)) : todas).slice(0, 5);
+  const vig = (t, d)=>t && d && d >= hoyLocal();
+  const pap = f.pap || ((vig(v.soatTiene, v.soat) || vig(v.tecnoTiene, v.tecno)) ? 'fechas' : 'no');
+  return {fotos, km: f.km || v.km || '', pap, soatTxt: f.soatTxt || '', tecnoTxt: f.tecnoTxt || '', nota: f.nota || '',
+    traspaso: gen.traspaso && f.traspaso !== false, retoma: false, financia: false, telOn: gen.telOn, tel: gen.tel};
+}
+function catProgreso(n, t, txt){
+  const p = document.getElementById('cat-prog'); if(!p) return; p.hidden = false;
+  document.getElementById('cat-barra').style.width = Math.round(n / t * 100) + '%';
+  document.getElementById('cat-ptxt').textContent = txt;
+}
+// Portada del catálogo
+async function catPortada(cv, items, gen){
+  const SG = "'Space Grotesk', 'Inter', sans-serif", IN = "'Inter', sans-serif";
+  try { await Promise.all(['700 80px "Space Grotesk"', '600 30px "Space Grotesk"', '500 30px Inter', '700 30px Inter'].map(f=>document.fonts.load(f))); } catch(e){}
+  const W = 1240, H = 1754, M = 64, c = cv.getContext('2d');
+  const conFoto = items.filter(x=>x.v.foto).slice(0, 3);
+  const [logo, ...fotos] = await Promise.all([cumLogo(), ...conFoto.map(x=>fvImg(x.v.foto))]);
+  c.fillStyle = FV.fondo; c.fillRect(0, 0, W, H);
+  let g = c.createRadialGradient(W / 2, 0, 40, W / 2, 0, 1000); g.addColorStop(0, 'rgba(217,180,90,.22)'); g.addColorStop(1, 'rgba(217,180,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(W, H, 40, W, H, 900); g.addColorStop(0, 'rgba(167,139,250,.12)'); g.addColorStop(1, 'rgba(167,139,250,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  let y = 96;
+  if(logo){ c.save(); c.beginPath(); c.arc(W / 2, y + 78, 78, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.clip(); const k = Math.min(140 / logo.width, 140 / logo.height); c.drawImage(logo, W / 2 - logo.width * k / 2, y + 78 - logo.height * k / 2, logo.width * k, logo.height * k); c.restore();
+    c.save(); c.beginPath(); c.arc(W / 2, y + 78, 84, 0, Math.PI * 2); c.strokeStyle = 'rgba(217,180,90,.6)'; c.lineWidth = 3; c.stroke(); c.restore(); }
+  y += 200;
+  c.textAlign = 'center';
+  c.fillStyle = FV.oro; c.font = `600 22px ${IN}`; c.fillText(`${MC_EMPRESA.nombre}  ·  ${MC_EMPRESA.sub}`, W / 2, y);
+  c.fillStyle = FV.texto; c.font = `700 86px ${SG}`; c.fillText('Catálogo de vehículos', W / 2, y + 100);
+  const nM = items.filter(x=>x.tipo === 'moto').length, nC = items.length - nM;
+  const mes = new Date().toLocaleDateString('es-CO', {month:'long', year:'numeric'});
+  c.fillStyle = FV.suave; c.font = `500 26px ${IN}`;
+  c.fillText(`${[nM ? nM + ' moto' + (nM !== 1 ? 's' : '') : '', nC ? nC + ' carro' + (nC !== 1 ? 's' : '') : ''].filter(Boolean).join(' y ')} disponible${items.length !== 1 ? 's' : ''}  ·  ${mes.charAt(0).toUpperCase() + mes.slice(1)}`, W / 2, y + 150);
+  c.textAlign = 'left';
+  y += 200;
+  // Mosaico de fotos: usa el espacio que queda libre
+  const nBen = [gen.traspaso, gen.retoma, gen.financia].filter(Boolean).length;
+  const fv = fotos.filter(Boolean), hM = Math.max(380, Math.min(720, (H - 170) - y - (nBen ? 244 : 0) - 90));
+  if(fv.length){
+    const gap = 14, n = fv.length, wM = W - 2 * M;
+    if(n === 1) fvFoto(c, fv[0], M, y, wM, hM, 24);
+    else if(n === 2){ const w = (wM - gap) / 2; fvFoto(c, fv[0], M, y, w, hM, 24); fvFoto(c, fv[1], M + w + gap, y, w, hM, 24); }
+    else { const w1 = wM * .58, w2 = wM - w1 - gap, h2 = (hM - gap) / 2; fvFoto(c, fv[0], M, y, w1, hM, 24); fvFoto(c, fv[1], M + w1 + gap, y, w2, h2, 20); fvFoto(c, fv[2], M + w1 + gap, y + h2 + gap, w2, h2, 20); }
+    y += hM + 40;
+  }
+  // Por qué comprar con nosotros
+  const soloMotos = !nC;
+  const ben = [gen.traspaso && {ico:'traspaso', col:'#f1d48a', fondo:'rgba(217,180,90,', tit:'Traspaso incluido', det:'Sale a nombre del comprador. Nosotros hacemos el trámite.'},
+    gen.retoma && {ico:'retoma', col:'#c4b5fd', fondo:'rgba(167,139,250,', tit: soloMotos ? 'Recibimos tu moto' : 'Recibimos tu vehículo', det:'Como parte de pago.'},
+    gen.financia && {ico:'financia', col:'#7cb6ff', fondo:'rgba(94,160,255,', tit:'Financiamos una parte', det:'Pagas una parte y el resto a cuotas.'}].filter(Boolean);
+  if(ben.length){
+    c.fillStyle = FV.oro2; c.font = `600 24px ${SG}`; c.fillText('Por qué comprar con nosotros', M, y); y += 24;
+    const gap = 14, w = (W - 2 * M - gap * (ben.length - 1)) / ben.length, h = 190;
+    ben.forEach((it, i)=>{
+      const x = M + i * (w + gap);
+      c.save(); fvRedondo(c, x, y, w, h, 20); const gg = c.createLinearGradient(x, y, x, y + h); gg.addColorStop(0, it.fondo + '.16)'); gg.addColorStop(1, it.fondo + '.04)'); c.fillStyle = gg; c.fill(); c.strokeStyle = it.fondo + '.38)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+      c.save(); c.beginPath(); c.arc(x + 48, y + 52, 28, 0, Math.PI * 2); c.fillStyle = it.fondo + '.18)'; c.fill(); c.restore();
+      fvIcono(c, it.ico, x + 48, y + 52, 32, it.col);
+      c.fillStyle = FV.texto; c.font = `700 ${fvAjustar(c, it.tit, w - 44, 26, 700, SG)}px ${SG}`; c.fillText(it.tit, x + 22, y + 116);
+      c.fillStyle = '#b9b9cf'; c.font = `500 18px ${IN}`; fvLineas(c, it.det, w - 44).slice(0, 2).forEach((l, k)=>c.fillText(l, x + 22, y + 146 + k * 24));
+    });
+    y += h + 30;
+  }
+  c.textAlign = 'center'; c.fillStyle = '#8a8aa8'; c.font = `500 20px ${IN}`;
+  c.fillText('En la siguiente página está el índice: toca un vehículo para ver su ficha.', W / 2, Math.min(y + 10, H - 190)); c.textAlign = 'left';
+  const R = {wa: catPie(c, gen, W, H, M, SG, IN)};
+  return R;
+}
+// Pie con el contacto (portada e índice)
+function catPie(c, gen, W, H, M, SG, IN){
+  const py = H - 122;
+  c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(M, py - 24, W - 2 * M, 2);
+  const tel = gen.telOn && gen.tel ? gen.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
+  let wa = null;
+  if(tel){
+    const ix = M + 32, iy = py + 36;
+    c.save(); c.beginPath(); c.arc(ix, iy, 30, 0, Math.PI * 2); c.fillStyle = '#25d366'; c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(ix, iy, 16, Math.PI * .75, Math.PI * 2.55); c.stroke();
+    c.beginPath(); c.moveTo(ix - 11, iy + 11); c.lineTo(ix - 17, iy + 19); c.lineTo(ix - 5, iy + 15); c.fillStyle = '#fff'; c.fill(); c.restore();
+    c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 80, py + 22);
+    c.fillStyle = FV.texto; c.font = `700 36px ${SG}`; c.fillText(tel, M + 80, py + 62);
+    c.fillStyle = '#25d366'; c.font = `600 16px ${IN}`; c.fillText('Toca para escribirnos', M + 80, py + 88);
+    wa = {x: M, y: py - 6, w: 520, h: 104, tel: gen.tel.replace(/\D/g, '')};
+  } else {
+    c.fillStyle = FV.texto; c.font = `700 28px ${SG}`; c.fillText(MC_EMPRESA.nombre, M, py + 38);
+    c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.linea, M, py + 66);
+  }
+  c.textAlign = 'right';
+  c.fillStyle = FV.oro2; c.font = `600 21px ${SG}`; c.fillText('Precio y forma de pago', W - M, py + 28);
+  c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('a convenir directamente', W - M, py + 54);
+  c.textAlign = 'left';
+  return wa;
+}
+// Índice: 3 columnas x 4 filas por hoja, cada tarjeta lleva a la ficha
+async function catIndice(cv, items, desde, pagIni, gen){
+  const SG = "'Space Grotesk', 'Inter', sans-serif", IN = "'Inter', sans-serif";
+  const W = 1240, H = 1754, M = 64, c = cv.getContext('2d'), POR = 12;
+  const lote = items.slice(desde, desde + POR);
+  const imgs = await Promise.all(lote.map(x=>fvImg(x.v.foto || (x.v.fotos || [])[0])));
+  c.fillStyle = FV.fondo; c.fillRect(0, 0, W, H);
+  const g = c.createRadialGradient(W * .85, -80, 40, W * .85, -80, 900); g.addColorStop(0, 'rgba(217,180,90,.14)'); g.addColorStop(1, 'rgba(217,180,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = FV.texto; c.font = `700 44px ${SG}`; c.fillText('Vehículos disponibles', M, 112);
+  c.fillStyle = FV.suave; c.font = `500 20px ${IN}`; c.fillText('Toca cualquiera para ver su ficha completa', M, 148);
+  c.textAlign = 'right'; c.fillStyle = FV.oro; c.font = `600 20px ${IN}`; c.fillText(MC_EMPRESA.nombre, W - M, 112); c.textAlign = 'left';
+  c.fillStyle = 'rgba(217,180,90,.35)'; c.fillRect(M, 176, W - 2 * M, 2);
+  const gap = 18, cols = 3, w = (W - 2 * M - gap * (cols - 1)) / cols, top = 204;
+  const hF = Math.round(Math.min(w * .68, ((H - 160) - top - gap * 3) / 4 - 100)), h = hF + 100;
+  const links = [];
+  lote.forEach((x, i)=>{
+    const col = i % cols, fila = Math.floor(i / cols), px = M + col * (w + gap), py = top + fila * (h + gap), v = x.v;
+    c.save(); fvRedondo(c, px, py, w, h, 20); c.fillStyle = FV.panel; c.fill(); c.strokeStyle = FV.borde; c.lineWidth = 1.5; c.stroke(); c.restore();
+    fvFoto(c, imgs[i], px + 8, py + 8, w - 16, hF - 8, 15);
+    if(!imgs[i]){ c.fillStyle = '#4a4a60'; c.font = `600 18px ${IN}`; c.textAlign = 'center'; c.fillText('Sin foto', px + w / 2, py + hF / 2 + 6); c.textAlign = 'left'; }
+    const nom = v.nombre || 'Vehículo';
+    c.fillStyle = FV.texto; c.font = `700 ${fvAjustar(c, nom, w - 32, 25, 700, SG)}px ${SG}`; c.fillText(nom, px + 16, py + hF + 40);
+    c.fillStyle = FV.suave; c.font = `500 17px ${IN}`; c.fillText([((String(v.modelo || '').match(/(19|20)\d\d/) || [])[0] || v.modelo || ''), v.color].filter(Boolean).join('  ·  ') || ' ', px + 16, py + hF + 70);
+    if(v.placa){ const pl = String(v.placa).toUpperCase(); c.font = `700 16px 'JetBrains Mono', monospace`; const pw = c.measureText(pl).width + 18;
+      c.save(); fvRedondo(c, px + w - 16 - pw, py + hF + 52, pw, 26, 5); c.fillStyle = '#f5cf1a'; c.fill(); c.restore(); c.fillStyle = '#151515'; c.fillText(pl, px + w - 16 - pw + 9, py + hF + 71); }
+    links.push({x: px, y: py, w, h, pagina: pagIni + desde + i});
+  });
+  const wa = catPie(c, gen, W, H, M, SG, IN);
+  return {links, wa};
+}
+async function catGenerar(compartir){
+  if(!_cat) return;
+  const items = catVehiculos().filter(x=>_cat.sel.has(x.tipo + ':' + x.v.id));
+  if(!items.length){ toast('Marca al menos un vehículo', 'err'); return; }
+  const chk = i => !!document.getElementById(i)?.checked;
+  const gen = {traspaso: chk('cat-tras'), retoma: chk('cat-ret'), financia: chk('cat-fin'), telOn: chk('cat-tel-on'), tel: (document.getElementById('cat-tel')?.value || '').trim()};
+  cfgData.catalogo = {traspaso: gen.traspaso}; cfgData.fichaRetoma = gen.retoma; cfgData.fichaFinancia = gen.financia; cfgData.fichaTel = gen.tel; cfgData.fichaTelOn = gen.telOn; saveCfg();
+  const btns = document.querySelectorAll('.cat-ed .fv-acc .btn'); btns.forEach(b=>b.disabled = true);
+  try {
+    const {jsPDF} = await ccCargarPdf(), doc = new jsPDF({unit:'mm', format:'a4', compress:true}), mm = 210 / 1240;
+    const cv = document.createElement('canvas'); cv.width = 1240; cv.height = 1754;
+    const nIdx = Math.ceil(items.length / 12), pagIni = 2 + nIdx, total = items.length + 1 + nIdx;
+    const waLink = (wa, txt)=>{ if(!wa || !wa.tel) return; const t = wa.tel.length === 10 ? '57' + wa.tel : wa.tel; doc.link(wa.x * mm, wa.y * mm, wa.w * mm, wa.h * mm, {url: `https://wa.me/${t}?text=${encodeURIComponent(txt)}`}); };
+    const pagina = (primera)=>{ if(!primera) doc.addPage('a4', 'portrait'); doc.setFillColor(11, 11, 17); doc.rect(0, 0, 210, 297, 'F'); doc.addImage(cv.toDataURL('image/jpeg', .86), 'JPEG', 0, 0, 210, 297); };
+    catProgreso(0, total, 'Preparando la portada…');
+    const rp = await catPortada(cv, items, gen); pagina(true);
+    waLink(rp.wa, 'Hola, vi su catálogo de vehículos y me interesa uno. ¿Me das más información?');
+    doc.link(0, 250 * mm, 210, 30, {pageNumber: 2});
+    for(let k = 0; k < nIdx; k++){
+      catProgreso(1 + k, total, 'Armando el índice…');
+      const ri = await catIndice(cv, items, k * 12, pagIni, gen); pagina(false);
+      ri.links.forEach(l=>doc.link(l.x * mm, l.y * mm, l.w * mm, l.h * mm, {pageNumber: l.pagina}));
+      waLink(ri.wa, 'Hola, vi su catálogo de vehículos y me interesa uno. ¿Me das más información?');
+    }
+    for(let i = 0; i < items.length; i++){
+      const x = items[i];
+      catProgreso(1 + nIdx + i, total, `Vehículo ${i + 1} de ${items.length}: ${x.v.nombre || ''}`);
+      const o = catOpciones(x.v, gen); o.cat = {n: i + 1, total: items.length};
+      const r = await fvPintar(cv, x.v, x.tipo, o); pagina(false);
+      if(r && r.indice) doc.link(r.indice.x * mm, r.indice.y * mm, r.indice.w * mm, r.indice.h * mm, {pageNumber: 2 + Math.floor(i / 12)});
+      waLink(r && r.wa, `Hola, vi en el catálogo ${x.v.nombre || 'un vehículo'}${x.v.placa ? ' (' + String(x.v.placa).toUpperCase() + ')' : ''} y me interesa. ¿Me das más información?`);
+    }
+    catProgreso(total, total, 'Listo');
+    doc.setProperties({title: `Catálogo · ${MC_EMPRESA.nombre}`, author: MC_EMPRESA.nombre});
+    const blob = doc.output('blob'), nombre = `Catalogo ${MC_EMPRESA.nombre} ${new Date().toLocaleDateString('es-CO', {month:'long', year:'numeric'})}.pdf`;
+    const file = new File([blob], nombre, {type:'application/pdf'});
+    if(compartir){
+      try { if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title: 'Catálogo ' + MC_EMPRESA.nombre}); mcNotificar({tipo:'confirmar', titulo:'Catálogo listo', texto:`${items.length} vehículo${items.length !== 1 ? 's' : ''}`}); return; } }
+      catch(e){ if(e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    mcNotificar({tipo:'confirmar', titulo:'Catálogo descargado', texto:`${items.length} vehículo${items.length !== 1 ? 's' : ''} · adjúntalo en el chat del cliente`});
+  } catch(e){ console.log('catalogo', e); toast('No se pudo crear el catálogo. Revisa tu conexión.', 'err'); }
+  finally { btns.forEach(b=>b.disabled = false); }
 }
 
 // ── GESTIÓN DE ESPACIO DE FOTOS ───────────────────────────────────────────────
