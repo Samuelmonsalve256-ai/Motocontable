@@ -1391,7 +1391,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(var(--accent-rgb),.75)
 .mt-card{border-radius:20px;overflow:hidden;background:var(--bg2);border:1px solid rgba(255,255,255,.07);transition:transform .22s var(--ease),box-shadow .22s,border-color .22s;box-shadow:0 18px 40px -26px rgba(0,0,0,.9)}
 .mt-card:hover{transform:translateY(-3px);border-color:rgba(var(--mrgb),.4);box-shadow:0 24px 48px -24px rgba(0,0,0,.9),0 0 36px -14px rgba(var(--mrgb),.6)}
 .mt-portada{position:relative;height:118px;padding:12px 14px;background:radial-gradient(220px 120px at 85% 10%,rgba(var(--mrgb),.45),transparent 70%),linear-gradient(135deg,rgba(var(--mrgb),.22),rgba(10,10,18,.6));background-size:cover;background-position:center}
-.mt-marca{position:absolute;left:10px;bottom:-16px;color:rgba(255,255,255,.07)}
+.mt-card .mt-marca{position:absolute;left:10px;bottom:-16px;color:rgba(255,255,255,.07)}
 .mt-card-anillo{position:absolute;right:14px;bottom:-30px;width:74px;height:74px;border-radius:50%;background:var(--bg2);box-shadow:0 8px 20px -6px rgba(0,0,0,.8)}
 .mt-card-anillo span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 17px 'Space Grotesk',sans-serif}
 .mt-cuerpo{padding:16px 16px 14px}
@@ -3293,6 +3293,62 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 .mca-ir{box-shadow:0 14px 28px -14px var(--m1)}
 .mca-btn:focus:not(:focus-visible){outline:none}
 .mca-ir:focus{outline:none}
+
+/* ===== Panel de subida al volver internet ===== */
+#mc-subida{position:fixed;inset:auto 0 0 0;z-index:9000;display:none;justify-content:center;padding:0 14px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+@media (min-width:761px){ #mc-subida{inset:auto 22px 22px auto;padding:0;justify-content:flex-end} }
+.ms-caja{pointer-events:auto;width:min(420px,100%);border-radius:24px;padding:16px;background:rgba(18,18,30,.92);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 70px -20px rgba(0,0,0,.9);transform:translateY(30px) scale(.97);opacity:0;transition:transform .45s cubic-bezier(.2,1.2,.35,1),opacity .3s}
+#mc-subida.show .ms-caja{transform:none;opacity:1}
+#mc-subida.fuera .ms-caja{transform:translateY(30px);opacity:0}
+.ms-cab{display:flex;align-items:center;gap:12px}
+.ms-ico{position:relative;width:50px;height:50px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#2a7fff,#7c5cff);box-shadow:0 12px 26px -10px #2a7fff}
+.ms-ico .ms-flecha{position:absolute;bottom:9px;left:50%;transform:translateX(-50%) rotate(-90deg);display:flex;animation:msSube 1s ease-in-out infinite;font-style:normal}
+.ms-anillo{position:absolute;inset:-5px;border-radius:20px;border:2px solid rgba(124,92,255,.5);animation:msOnda 1.6s ease-out infinite}
+#mc-subida.listo .ms-ico{background:linear-gradient(135deg,#10b981,#22d3ee);box-shadow:0 12px 26px -10px #10b981}
+#mc-subida.listo .ms-anillo{border-color:rgba(16,185,129,.5);animation-iteration-count:2}
+#mc-subida.parcial .ms-ico{background:linear-gradient(135deg,#f59e0b,#f97316)}
+@keyframes msSube{0%,100%{transform:translateX(-50%) translateY(2px) rotate(-90deg);opacity:.6}50%{transform:translateX(-50%) translateY(-3px) rotate(-90deg);opacity:1}}
+@keyframes msOnda{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.ms-txt{flex:1;min-width:0}
+.ms-txt b{display:block;font:700 16px 'Space Grotesk',sans-serif;color:#fff;text-transform:none;letter-spacing:-.01em}
+.ms-txt span{display:block;font-size:12.5px;color:#a3a3bd;margin-top:2px;line-height:1.4;text-transform:none;letter-spacing:0;font-weight:500}
+@media (max-width:760px){ html #mc-subida{padding-bottom:calc(92px + env(safe-area-inset-bottom))} }
+.ms-x{width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,255,255,.06);color:#a3a3bd;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ms-barra{height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;margin:14px 0 10px}
+.ms-barra i{display:block;height:100%;width:8%;border-radius:5px;background:linear-gradient(90deg,#2a7fff,#7c5cff);transition:width .35s ease}
+#mc-subida.listo .ms-barra i{background:linear-gradient(90deg,#10b981,#22d3ee)}
+#mc-subida.parcial .ms-barra i{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.ms-lista{display:flex;flex-direction:column;gap:4px;max-height:44vh;overflow-y:auto}
+.ms-fila{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);animation:msEntra .4s both}
+@keyframes msEntra{from{opacity:0;transform:translateY(6px)}}
+.ms-fico{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(124,182,255,.12);color:#7cb6ff}
+.ms-fila.nuevo .ms-fico{background:rgba(16,185,129,.13);color:#34d399}
+.ms-fila.borrar .ms-fico{background:rgba(255,61,107,.13);color:#ff7a96}
+.ms-ftxt{flex:1;min-width:0}
+.ms-ftxt b{display:block;font-size:13px;color:#fff;font-weight:600}
+.ms-ftxt small{display:block;font-size:11.5px;color:#8a8aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-est{width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.ms-gira{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:#7c9cff;animation:msGira .8s linear infinite}
+@keyframes msGira{to{transform:rotate(360deg)}}
+.ms-fila.hecho .ms-est{background:#10b981;color:#fff;animation:msPop .35s cubic-bezier(.2,1.6,.4,1)}
+.ms-fila.falta .ms-est{background:rgba(245,158,11,.2);color:#f5b547}
+@keyframes msPop{from{transform:scale(.4)}}
+.ms-mas{font-size:12px;color:#8a8aa8;text-align:center;padding:6px}
+@media (prefers-reduced-motion:reduce){.ms-anillo,.ms-flecha,.ms-gira{animation:none}}
+
+/* ===== Gestos: volver y sincronizar ===== */
+#mc-gesto-atras,#mc-gesto-tirar{position:fixed;z-index:9500;pointer-events:none;opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,1.2,.35,1)}
+#mc-gesto-atras{left:0;top:50%;transform:translate(-50px,-50%)}
+#mc-gesto-tirar{left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-60px)}
+#mc-gesto-atras i,#mc-gesto-tirar i{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;
+  background:rgba(30,30,46,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 28px -10px rgba(0,0,0,.9);transition:background .2s,transform .2s}
+#mc-gesto-atras i svg{transform:rotate(180deg)}
+#mc-gesto-atras.listo i,#mc-gesto-tirar.listo i{background:linear-gradient(135deg,#2a7fff,#7c5cff);transform:scale(1.08)}
+#mc-gesto-tirar.cargando{opacity:1;transform:translate(-50%,0)}
+#mc-gesto-tirar.cargando i{background:linear-gradient(135deg,#2a7fff,#7c5cff)}
+#mc-gesto-tirar.cargando i svg{animation:msGira .8s linear infinite}
+@media (min-width:761px){ #mc-gesto-atras,#mc-gesto-tirar{display:none} }
 </style>
 </head>
 <body>
@@ -4848,6 +4904,85 @@ async function mcMigrarDispositivo(uid){
   }
 }
 
+// ── SIN INTERNET Y SUBIDA DE CAMBIOS ─────────────────────────────────────────
+// La app queda guardada en el dispositivo (sw.js) y abre aunque no haya señal.
+// Al volver internet (o al abrir la app con cambios guardados solo aquí) sale un
+// panel con cada cambio y cómo se va subiendo a la nube.
+if('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(e=>console.log('Sin modo offline:', e && e.message)); });
+}
+const MC_SUB_NOM = {motos:['Moto','a'], carros:['Carro','o'], ventas:['Venta','a'], contactos:['Contacto','o'], metas:['Meta','a'], movimientos:['Movimiento','o'], config:['Ajustes e interesados','o']};
+const MC_SUB_ICO = {motos:'moto', carros:'carro', ventas:'llave', contactos:'personas', metas:'bandera', movimientos:'billete', config:'ajustes'};
+function mcSubFila(c){
+  const [nom, g] = MC_SUB_NOM[c.coleccion] || ['Registro','o'];
+  const d = c.data || {};
+  const nombre = c.coleccion === 'config' ? 'Interesados, fichas y preferencias' : (d.nombre || d.motoNombre || d.titulo || d.concepto || '');
+  const accion = c.eliminar ? (g === 'a' ? 'eliminada' : 'eliminado') : c.base_version == null ? (g === 'a' ? 'nueva' : 'nuevo') : (g === 'a' ? 'editada' : 'editado');
+  return {k: c.coleccion + '|' + c.id, ico: MC_SUB_ICO[c.coleccion] || 'nube', tit: c.coleccion === 'config' ? 'Ajustes actualizados' : `${nom} ${accion}`, sub: nombre, tipo: c.eliminar ? 'borrar' : c.base_version == null ? 'nuevo' : 'editar'};
+}
+function mcPanelSubida(cambios, motivo){
+  const filas = cambios.map(mcSubFila);
+  let el = document.getElementById('mc-subida');
+  if(!el){ el = document.createElement('div'); el.id = 'mc-subida'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  const max = 7, vis = filas.slice(0, max), resto = filas.length - vis.length;
+  el.innerHTML = `<div class="ms-caja">
+    <div class="ms-cab">
+      <div class="ms-ico" id="ms-ico"><span class="ms-anillo"></span>${mcIco('nube', 26)}<i class="ms-flecha">${mcIco('flecha', 14)}</i></div>
+      <div class="ms-txt"><b id="ms-tit">${motivo === 'online' ? 'Volvió el internet' : 'Tienes cambios sin subir'}</b><span id="ms-sub">Subiendo ${filas.length} cambio${filas.length !== 1 ? 's' : ''} que hiciste sin conexión</span></div>
+      <button class="ms-x" onclick="mcPanelSubidaCerrar()" aria-label="Cerrar">${mcIco('cerrar', 16)}</button>
+    </div>
+    <div class="ms-barra"><i id="ms-barra"></i></div>
+    <div class="ms-lista">${vis.map((f, i)=>`<div class="ms-fila ${f.tipo}" data-k="${ccEsc(f.k)}" style="animation-delay:${i * 45}ms">
+      <span class="ms-fico">${mcIco(f.ico, 16)}</span>
+      <span class="ms-ftxt"><b>${ccEsc(f.tit)}</b>${f.sub ? `<small>${ccEsc(f.sub)}</small>` : ''}</span>
+      <span class="ms-est"><i class="ms-gira"></i></span></div>`).join('')}
+      ${resto > 0 ? `<div class="ms-mas" data-resto="${resto}">y ${resto} cambio${resto !== 1 ? 's' : ''} más</div>` : ''}
+    </div>
+  </div>`;
+  el.classList.remove('fuera', 'listo'); el.style.display = 'flex';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  const total = filas.length;
+  return {
+    async terminar(){
+      let pend = []; try { pend = mcCalcularPendientes(); } catch(e){}
+      const quedan = new Set(pend.map(c=>c.coleccion + '|' + c.id));
+      const ok = filas.filter(f=>!quedan.has(f.k)).length;
+      const filasEl = [...el.querySelectorAll('.ms-fila')];
+      for(let i = 0; i < filasEl.length; i++){
+        const f = filasEl[i], bien = !quedan.has(f.dataset.k);
+        f.classList.add(bien ? 'hecho' : 'falta');
+        f.querySelector('.ms-est').innerHTML = bien ? mcIco('check', 14) : mcIco('reloj', 14);
+        document.getElementById('ms-barra').style.width = Math.round((i + 1) / Math.max(1, filasEl.length) * (ok / total) * 100) + '%';
+        await new Promise(r=>setTimeout(r, 110));
+      }
+      document.getElementById('ms-barra').style.width = Math.round(ok / total * 100) + '%';
+      const tit = document.getElementById('ms-tit'), sub = document.getElementById('ms-sub');
+      if(ok === total){
+        el.classList.add('listo');
+        document.getElementById('ms-ico').innerHTML = `<span class="ms-anillo"></span>${mcIco('check', 26)}`;
+        tit.textContent = 'Todo guardado en la nube';
+        sub.textContent = `${total} cambio${total !== 1 ? 's' : ''} subido${total !== 1 ? 's' : ''}. Ya los ves en todos tus dispositivos.`;
+        try { mcSonido('confirmar'); } catch(e){}
+        clearTimeout(el._t); el._t = setTimeout(mcPanelSubidaCerrar, 3800);
+      } else {
+        el.classList.add('parcial');
+        tit.textContent = ok ? `Se subieron ${ok} de ${total}` : 'Todavía no se pudo subir';
+        sub.textContent = 'Lo que falta queda guardado en este dispositivo y se reintenta solo.';
+      }
+    }
+  };
+}
+function mcPanelSubidaCerrar(){
+  const el = document.getElementById('mc-subida'); if(!el) return;
+  el.classList.remove('show'); el.classList.add('fuera');
+  setTimeout(()=>{ if(el.classList.contains('fuera')) el.style.display = 'none'; }, 350);
+}
+// Cambios guardados solo aquí que vale la pena mostrar
+function mcPendientesVisibles(){
+  if(!_mcSesion || !_mcEstadoListo || !navigator.onLine) return [];
+  try { return mcCalcularPendientes(); } catch(e){ return []; }
+}
+
 // ── Arranque ──────────────────────────────────────────────────────────────────
 async function mcConSesion(session){
   _mcSesion = session;
@@ -4864,7 +4999,10 @@ async function mcConSesion(session){
   mcSuscribirTiempoReal(uid);
   mcRegistrarEventos();
   if(_mcRecuperacion) mcMostrarLogin('nueva');
+  const _pendInicio = mcPendientesVisibles();
+  const _panelInicio = _pendInicio.length ? mcPanelSubida(_pendInicio, 'inicio') : null;
   await mcSincronizar('inicio', {reconciliar:true});
+  if(_panelInicio) _panelInicio.terminar();
   mcCargarTraspasos();
   mcSubirFotosPendientes();
   mcHidratarFotos();
@@ -4883,8 +5021,17 @@ function mcSuscribirTiempoReal(uid){
 function mcRegistrarEventos(){
   if(_mcEventosListos) return;
   _mcEventosListos = true;
-  window.addEventListener('online',  ()=>{ _mcFallos = 0; mcGuardarAhora('online'); setTimeout(mcSubirFotosPendientes, 1500); });
-  window.addEventListener('offline', ()=>mcActualizarIndicador());
+  window.addEventListener('online',  ()=>{
+    _mcFallos = 0;
+    const pend = mcPendientesVisibles(), panel = pend.length ? mcPanelSubida(pend, 'online') : null;
+    if(!panel) mcNotificar({tipo:'ok', titulo:'Volvió el internet', texto:'Todo está al día en la nube', sonido:false});
+    Promise.resolve(mcGuardarAhora('online')).catch(()=>{}).then(()=>{ if(panel) panel.terminar(); });
+    setTimeout(mcSubirFotosPendientes, 1500);
+  });
+  window.addEventListener('offline', ()=>{
+    mcActualizarIndicador();
+    mcNotificar({tipo:'info', titulo:'Sin internet', texto:'Puedes seguir trabajando: todo se guarda en este dispositivo y se sube solo cuando vuelva la conexión.', ms:6000, sonido:false});
+  });
   document.addEventListener('visibilitychange', ()=>{
     if(document.visibilityState==='hidden') mcGuardarAhora('oculta');
     else mcSincronizar('visible');
@@ -9065,6 +9212,92 @@ function vaciarPapelera(){
 }
 
 
+
+// ── GESTOS DEL IPHONE ────────────────────────────────────────────────────────
+// Deslizar desde el borde izquierdo: volver a la pantalla anterior (o cerrar la
+// ventana abierta). Arrastrar hacia abajo estando arriba del todo: sincronizar.
+const _mcHist = []; let _mcHistVolviendo = false;
+(function(){
+  const goOriginal = go;
+  go = function(page){
+    const actual = (document.querySelector('.page.active') || {}).id;
+    const ant = actual ? actual.replace('page-', '') : '';
+    if(!_mcHistVolviendo && ant && ant !== page){ _mcHist.push(ant); if(_mcHist.length > 30) _mcHist.shift(); }
+    _mcHistVolviendo = false;
+    return goOriginal.apply(this, arguments);
+  };
+})();
+function mcVentanaAbierta(){ return document.documentElement.classList.contains('mc-bloqueo') || !!document.querySelector('.mc-hoja.abierta'); }
+function mcAtras(){
+  if(document.querySelector('.mc-hoja.abierta')){ mcCerrarHojas(); return true; }
+  if(document.documentElement.classList.contains('mc-bloqueo')){
+    try { if(_radar){ radarCerrar(); return true; } } catch(e){}
+    const v = document.getElementById('visor-foto'); if(v && !v.classList.contains('modal-hidden') && v.style.display !== 'none'){ cerrarVisor(); return true; }
+    const cc = document.getElementById('modal-cc'); if(cc && !cc.classList.contains('modal-hidden')){ ccCerrarModal(); return true; }
+    const mo = document.getElementById('modal-overlay'); if(mo && !mo.classList.contains('modal-hidden')){ closeModal(); return true; }
+    const av = document.getElementById('mc-aviso'); if(av && av.style.display !== 'none'){ mcCerrarAviso(); return true; }
+    return false;
+  }
+  const actual = ((document.querySelector('.page.active') || {}).id || '').replace('page-', '');
+  let destino = _mcHist.pop();
+  while(destino && destino === actual) destino = _mcHist.pop();
+  if(!destino && actual !== 'resumen') destino = 'resumen';
+  if(!destino) return false;
+  _mcHistVolviendo = true; go(destino);
+  return true;
+}
+async function mcTirarSincronizar(){
+  if(!_supa || !_mcSesion){ sincronizarAhora(); return false; }
+  if(!navigator.onLine){ mcNotificar({tipo:'info', titulo:'Sin internet', texto:'Tus cambios están guardados en este dispositivo y se suben solos al volver la conexión.', sonido:false}); return false; }
+  const ok = await mcGuardarAhora('manual');
+  try { const pg = ((document.querySelector('.page.active') || {}).id || '').replace('page-', ''); if(pg){ _mcHistVolviendo = true; go(pg); } } catch(e){}
+  mcNotificar(ok ? {tipo:'ok', titulo:'Todo al día', texto:'Sincronizado con la nube', sonido:false} : {tipo:'error', titulo:'No se pudo sincronizar', texto:'Se reintentará automáticamente'});
+  return ok;
+}
+(function(){
+  const movil = ()=>matchMedia('(max-width:760px)').matches;
+  const ignorar = t => t.closest && t.closest('input,textarea,select,.m3d,canvas,.mcn,#mc-subida,.fv-editor,.cat-lista,[data-sin-gesto]');
+  let modo = null, x0 = 0, y0 = 0, dx = 0, dy = 0;
+  const atras = document.createElement('div'); atras.id = 'mc-gesto-atras'; atras.innerHTML = `<i>${mcIco('flecha', 20)}</i>`;
+  const tirar = document.createElement('div'); tirar.id = 'mc-gesto-tirar'; tirar.innerHTML = `<i>${mcIco('retoma', 20)}</i>`;
+  document.addEventListener('DOMContentLoaded', ()=>{ document.body.append(atras, tirar); });
+  document.addEventListener('touchstart', e=>{
+    if(!movil() || e.touches.length !== 1 || ignorar(e.target)) { modo = null; return; }
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = dy = 0;
+    if(x0 < 24) modo = 'atras';
+    else if(window.scrollY <= 0 && !mcVentanaAbierta() && !tirar.classList.contains('cargando')) modo = 'tirar';
+    else modo = null;
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!modo) return;
+    const t = e.touches[0]; dx = t.clientX - x0; dy = t.clientY - y0;
+    if(modo === 'atras'){
+      if(Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(dy) > 14){ modo = null; atras.style.cssText = ''; return; }
+      const p = Math.max(0, Math.min(1, dx / 110));
+      atras.style.transform = `translate(${Math.min(dx, 110) * .55 - 50}px, -50%)`; atras.style.opacity = String(p);
+      atras.classList.toggle('listo', dx > 90);
+    } else {
+      if(dy < 0 || window.scrollY > 0 || Math.abs(dx) > dy){ if(dy < -4 || Math.abs(dx) > 20){ modo = null; tirar.style.cssText = ''; } return; }
+      const d = Math.min(dy, 140) * .6;
+      tirar.style.transform = `translate(-50%, ${d - 60}px) rotate(${dy * 2.2}deg)`; tirar.style.opacity = String(Math.min(1, dy / 90));
+      tirar.classList.toggle('listo', dy > 95);
+    }
+  }, {passive:true});
+  const soltar = ()=>{
+    if(modo === 'atras'){
+      const ir = dx > 90; atras.style.cssText = ''; atras.classList.remove('listo');
+      if(ir){ if(mcAtras()) try { navigator.vibrate && navigator.vibrate(8); } catch(e){} }
+    } else if(modo === 'tirar'){
+      if(dy > 95){
+        tirar.classList.add('cargando'); tirar.classList.remove('listo'); tirar.style.cssText = '';
+        Promise.resolve(mcTirarSincronizar()).catch(()=>{}).finally(()=>{ tirar.classList.remove('cargando'); });
+      } else { tirar.style.cssText = ''; tirar.classList.remove('listo'); }
+    }
+    modo = null;
+  };
+  document.addEventListener('touchend', soltar, {passive:true});
+  document.addEventListener('touchcancel', soltar, {passive:true});
+})();
 // Mientras hay una ventana abierta, la página de atrás no se desplaza (como en una app)
 (function(){
   const ids = ['modal-cc','modal-overlay','mc-pregunta','modal-edit-venta','visor-foto','modal-contacto','modal-buscar-contacto','modal-celebracion','mc-aviso','mc-radar'];
