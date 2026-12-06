@@ -3358,6 +3358,9 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 .gc-tag{display:inline-flex;align-items:center;gap:5px;margin-right:7px;padding:1px 6px 1px 0;border:none;border-radius:6px;background:none;color:var(--gc);font:600 11px/1.6 'Inter',sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}
 .gc-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--gc);flex-shrink:0}
 .gc-tag:hover{text-decoration:underline;text-underline-offset:3px}
+.gc-tag.fija{cursor:default}.gc-tag.fija:hover{text-decoration:none}
+.gasto-eq{font-weight:600;color:#facc15}
+.gasto-candado{display:inline-flex;align-items:center;justify-content:center;width:26px;color:#7a7a98}
 .gasto-2l{display:flex;flex-direction:column;gap:1px;min-width:0}
 .gasto-meta{display:flex;align-items:center;flex-wrap:wrap;font-size:11px;color:#7a7a98}
 .gasto-meta .gc-tag{margin-right:0}
@@ -9584,7 +9587,9 @@ function mcCatsSync(){
   const propias = mcCatsPropias();
   Object.keys(GC).forEach(k=>{ if(!GC_BASE.includes(k) && k !== 'sin') delete GC[k]; });
   propias.forEach(c=>{ GC[c.k] = {n:c.n, c:c.c, rgb:gcRgb(c.c), ico:'etiqueta', txt:'Categoría creada por ti', propia:true}; });
-  GC_ORDEN.length = 0; GC_ORDEN.push(...GC_BASE, ...propias.map(c=>c.k), 'sin');
+  GC.equipo = {n:'Comisiones del equipo', c:'#facc15', rgb:'250,204,21', ico:'personas', txt:'Automáticas desde Mi equipo', fija:true};
+  const conEquipo = typeof eqCatComision === 'function' && eqCatComision() === 'equipo' && (window._gcHayEquipo !== undefined ? window._gcHayEquipo : (window._gcHayEquipo = eqHayGastosEquipo()));
+  GC_ORDEN.length = 0; GC_ORDEN.push(...GC_BASE, ...propias.map(c=>c.k), ...(conEquipo ? ['equipo'] : []), 'sin');
 }
 function mcCatAuto(nombre){
   const n = String(nombre || '');
@@ -9594,10 +9599,11 @@ function mcCatAuto(nombre){
   if(propia) return propia.k;
   if(GC_TRAM.test(n)) return 'tramites'; if(GC_ARR.test(n)) return 'arreglos'; return 'sin';
 }
-function mcGastoCat(g){ if(!g) return 'sin'; mcCatsSync(); if(GC[g.cat]) return g.cat; if(g.origen === 'traspasos') return 'tramites'; return mcCatAuto(g.nombre); }
+function mcGastoCat(g){ if(!g) return 'sin'; mcCatsSync(); if(g.origen === 'equipo'){ const k = eqCatComision(); return GC[k] ? k : 'sin'; } if(GC[g.cat]) return g.cat; if(g.origen === 'traspasos') return 'tramites'; return mcCatAuto(g.nombre); }
 // Etiqueta en cada gasto: tocarla cambia la categoría
 function mcCatTag(col, id, i, g){
   const k = mcGastoCat(g), c = GC[k];
+  if(g && g.origen === 'equipo') return `<span class="gc-tag fija" style="--gc:${c.c};--gcr:${c.rgb}" title="Viene de Mi equipo: no se cambia aquí">${c.n}</span>`;
   return `<button type="button" class="gc-tag" style="--gc:${c.c};--gcr:${c.rgb}" onclick="event.stopPropagation();mcCatMenu(this,{col:'${col}',id:'${id}',i:${i}})" title="Cambiar la categoría">${k === 'sin' ? 'Sin cat.' : c.n}</button>`;
 }
 function mcCatChips(gid){
@@ -9648,7 +9654,7 @@ function mcCatMenuPintar(vista){
     return;
   }
   M.el.innerHTML = `<div class="gc-m-tit">Categoría del gasto</div>
-    ${GC_ORDEN.map(k=>{ const c = GC[k]; return `<div class="gc-m-fila${k === M.actual ? ' activa' : ''}">
+    ${GC_ORDEN.filter(k=>!GC[k].fija).map(k=>{ const c = GC[k]; return `<div class="gc-m-fila${k === M.actual ? ' activa' : ''}">
       <button type="button" class="gc-m-op" role="menuitemradio" aria-checked="${k === M.actual}" onclick="mcCatMenuElegir('${k}')" style="--gc:${c.c}">
         <i></i><span><b>${ccEsc(k === 'sin' ? 'Sin categoría' : c.n)}</b>${k === 'sin' ? '' : `<small>${ccEsc(c.txt)}</small>`}</span>${k === M.actual ? mcIco('check', 15) : ''}</button>
       ${c.propia ? `<button type="button" class="gc-m-ed" onclick="mcCatMenuPintar({editar:'${k}'})" aria-label="Editar ${ccEsc(c.n)}">${mcIco('lapiz', 14)}</button>` : ''}</div>`; }).join('')}
@@ -9709,6 +9715,7 @@ function mcGastoCambiarCat(col, id, i, elegida){
   const lista = col === 'motos' ? motos : col === 'carros' ? carros : ventas;
   const o = lista.find(x=>x.id === id); if(!o) return;
   const arr = col === 'ventas' ? o.gastosList : o.gastos; const g = arr && arr[i]; if(!g) return;
+  if(eqEsGastoEquipo(g)){ eqAvisoGastoEquipo(); return; }
   mcCatsSync();
   const sig = GC[elegida] ? elegida : GC_ORDEN[(GC_ORDEN.indexOf(mcGastoCat(g)) + 1) % GC_ORDEN.length];
   if(sig === mcGastoCat(g) && g.cat === sig) return;
@@ -10249,7 +10256,7 @@ function vcFicha(tipo, v){
         ${v.vendedorTel ? `<div class="vc-linea"><span>Teléfono</span><b>${ccEsc(v.vendedorTel)}</b></div>` : ''}
       </div>
       <div class="vc-sec"><div class="vc-sec-tit">Gastos del vehículo <b>${fmt(totG)}</b></div>
-        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre gasto-2l">${ccEsc(g.nombre)}<small class="gasto-meta">${mcCatTag(esCarro ? 'carros' : 'motos', v.id, i, g)}${g.fecha ? ` · ${mcFechaCorta(g.fecha)}` : ''}</small></span><span><span class="gasto-monto">${fmt(g.monto)}</span><button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button></span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
+        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre gasto-2l">${ccEsc(g.nombre)}<small class="gasto-meta">${mcCatTag(esCarro ? 'carros' : 'motos', v.id, i, g)}${g.fecha ? ` · ${mcFechaCorta(g.fecha)}` : ''}${eqEsGastoEquipo(g) ? ' · <b class="gasto-eq">desde Mi equipo</b>' : ''}</small></span><span><span class="gasto-monto">${fmt(g.monto)}</span>${eqEsGastoEquipo(g) ? '<span class="gasto-candado" title="Se cambia desde Mi equipo">' + mcIco('candado', 13) + '</span>' : `<button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button>`}</span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
         <div class="add-gasto-form">
           <input type="text" id="${fn.gn}${v.id}" placeholder="Ej: cambio de aceite, lavada, traspaso…" oninput="mcCatSugerir(this,'gcat-${fn.gn}${v.id}')">
           <input type="number" id="${fn.gm}${v.id}" placeholder="$ Valor" min="0">
@@ -10305,6 +10312,7 @@ function agregarGasto(id){
 function elimGasto(id, idx){
   const mo = motos.find(m=>m.id===id);
   if(!mo||!mo.gastos) return;
+  if(eqEsGastoEquipo(mo.gastos[idx])){ eqAvisoGastoEquipo(); return; }
   const g = mo.gastos.splice(idx,1)[0];
   saveMotos(); renderMotos();
   mcNotificar({tipo:'borrar', titulo:'Gasto eliminado', texto:`${g ? g.nombre+' · '+fmt(g.monto) : ''} — ${mo.nombre}`});
@@ -10628,7 +10636,12 @@ function vtTarjeta(v){
   const totGV  = gList.reduce((a,g)=>a+g.monto,0) + (v.gastos||0);
   const ganReal= v.precioVenta - v.inversionCompra - totGV;
   const gHtml  = gList.length
-    ? gList.map((g,i)=> g.origen==='traspasos'
+    ? gList.map((g,i)=> eqEsGastoEquipo(g)
+      ? `<div class="gasto-item vt-g auto" title="Viene de Mi equipo: se cambia desde Mi equipo → Nómina">
+          <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('personas',13)}</i>${mcCatTag('ventas', v.id, i, g)}${ccEsc(g.nombre)} <small>automático · Mi equipo</small></span>
+          <span><span class="gasto-monto">${fmt(g.monto)}</span></span>
+        </div>`
+      : g.origen==='traspasos'
       ? `<div class="gasto-item vt-g auto" title="Se actualiza solo con el costo del trámite en Traspasos">
           <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('documento',13)}</i>${mcCatTag('ventas', v.id, i, g)}${ccEsc(g.nombre)} <small>automático · Traspasos</small></span>
           <span><span class="gasto-monto">${fmt(g.monto)}</span></span>
@@ -10933,7 +10946,7 @@ async function devolverAlInventario(id){
     if(resuelto('Impuesto gubernamental')){ veh.impuestoPago = true; veh.impPagados = []; veh.impuesto = 'pagado'; }
     // Gastos: los de la venta (los de antes de vender y los que agregaste después),
     // sin el gasto automático del trámite en Traspasos, que pertenece a la venta.
-    veh.gastos = (v.gastosList||[]).filter(g=>g && g.origen!=='traspasos').map(g=>({...g}));
+    veh.gastos = (v.gastosList||[]).filter(g=>g && g.origen!=='traspasos' && !(g.origen==='equipo' && g.comTipo==='venta')).map(g=>({...g}));
     if(Number(v.gastos) > 0) veh.gastos.push({nombre:'Gastos registrados en la venta', monto:Number(v.gastos), fecha:v.fecha || hoyLocal()});
     // Mismo número interno de antes, si está libre
     const lista = esCarro ? carros : motos;
@@ -10986,16 +10999,17 @@ function renderEvGastos(){
     return;
   }
   cont.innerHTML = _evGastos.map((g,i)=>`
-    <div class="gasto-item"${g.origen==='traspasos' ? ' title="Se actualiza solo con el costo del trámite en Traspasos"' : ''}>
-      <span class="gasto-nombre">${g.origen==='traspasos' ? '' : ''} ${g.nombre}${g.origen==='traspasos' ? ' <span style="font-size:10px;color:var(--text3)">(automático · Traspasos)</span>' : ''}</span>
+    <div class="gasto-item"${g.origen==='traspasos' ? ' title="Se actualiza solo con el costo del trámite en Traspasos"' : g.origen==='equipo' ? ' title="Viene de Mi equipo"' : ''}>
+      <span class="gasto-nombre"> ${ccEsc(g.nombre)}${g.origen==='traspasos' ? ' <span style="font-size:10px;color:var(--text3)">(automático · Traspasos)</span>' : g.origen==='equipo' ? ' <span style="font-size:10px;color:var(--text3)">(automático · Mi equipo)</span>' : ''}</span>
       <span>
         <span class="gasto-monto">${fmt(g.monto)}</span>
-        ${g.origen==='traspasos' ? '' : `<button class="gasto-del" onclick="elimEvGasto(${i})">✕</button>`}
+        ${g.origen==='traspasos' || g.origen==='equipo' ? '' : `<button class="gasto-del" onclick="elimEvGasto(${i})">✕</button>`}
       </span>
     </div>`).join('');
 }
 
 function elimEvGasto(idx){
+  if(_evGastos[idx] && (_evGastos[idx].origen === 'equipo' || _evGastos[idx].origen === 'traspasos')) return;
   _evGastos.splice(idx,1);
   renderEvGastos();
   recalcEditVenta();
@@ -11529,6 +11543,7 @@ function agregarGastoVenta(id){
 function elimGastoVenta(id,idx){
   const v=ventas.find(v=>v.id===id);
   if(!v||!v.gastosList) return;
+  if(eqEsGastoEquipo(v.gastosList[idx])){ eqAvisoGastoEquipo(); return; }
   const g = v.gastosList.splice(idx,1)[0];
   const totGExtra=v.gastosList.reduce((a,g)=>a+g.monto,0);
   v.gananciaNeta=v.precioVenta-v.inversionCompra-v.gastos-totGExtra;
@@ -14101,6 +14116,7 @@ function agregarGastoCarro(id){
 function elimGastoCarro(id,idx){
   const ca=carros.find(c=>c.id===id);
   if(!ca||!ca.gastos) return;
+  if(eqEsGastoEquipo(ca.gastos[idx])){ eqAvisoGastoEquipo(); return; }
   const g = ca.gastos.splice(idx,1)[0];
   saveCarros(); renderCarros();
   mcNotificar({tipo:'borrar', titulo:'Gasto eliminado', texto:`${g ? g.nombre+' · '+fmt(g.monto) : ''} — ${ca.nombre}`});
@@ -15702,8 +15718,9 @@ async function eqDuenoCargar(){
       else { const t = await _supa.from('mc_config_equipo').select('metas').limit(1); EQ.sqlMetas = !t.error; }
       if(co.data && co.data.length) EQ.sqlValor = 'valor' in co.data[0];
       else { const t = await _supa.from('mc_comisiones').select('valor').limit(1); EQ.sqlValor = !t.error; }
+      EQ._comListas = !co.error; EQ._comDesde = desde;
       eqAvisarNuevas();
-      eqCurarComisiones();
+      Promise.resolve(eqCurarComisiones()).then(()=>{ if(eqSincronizarGastosComision()) window._gcHayEquipo = undefined; });
       eqRevisarMetas();
     }
   } catch(e){ EQ.error = navigator.onLine ? 'No se pudo cargar el equipo. Inténtalo de nuevo.' : 'Sin internet: el equipo se ve cuando vuelva la conexión.'; }
@@ -16217,6 +16234,7 @@ async function eqRegistrarComision(s, valor, fecha){
   const {error} = await _supa.from('mc_comisiones').upsert(fila);
   if(error) throw error;
   EQ.com = EQ.com.filter(c=>c.id !== fila.id).concat([fila]);
+  setTimeout(()=>{ eqSincronizarGastosComision(); window._gcHayEquipo = undefined; }, 0);
 }
 
 // Avisos en vivo
@@ -16356,6 +16374,7 @@ function eqIrRegistrarVenta(id){
 function eqVentaVendedor(vid){
   const p = _eqVentaPend; if(!p || p.vid !== vid) return {};
   _eqVentaPend = null;
+  setTimeout(()=>{ eqSincronizarGastosComision(); window._gcHayEquipo = undefined; }, 50);
   return {vendedorEquipo: {miembroId: p.miembroId, nombre: p.nombre, solicitudId: p.solicitudId, comision: p.comision}};
 }
 async function eqIrIngresarCompra(id){
@@ -16378,6 +16397,7 @@ let _eqCompraPend = null;
 function eqCompraDe(tipo){
   const p = _eqCompraPend; if(!p || p.tipo !== tipo) return {};
   _eqCompraPend = null;
+  setTimeout(()=>{ eqSincronizarGastosComision(); window._gcHayEquipo = undefined; }, 50);
   return {compraEquipo: {miembroId: p.miembroId, nombre: p.nombre, solicitudId: p.solicitudId, comision: p.comision}};
 }
 function eqCompraIngresada(id){
@@ -16493,6 +16513,7 @@ async function eqComBorrar(id){
   const {error} = await _supa.from('mc_comisiones').delete().eq('empresa_id', _mcSesion.user.id).eq('id', id);
   if(error){ toast('No se pudo quitar: ' + error.message, 'err'); return; }
   EQ.com = EQ.com.filter(x=>x.id !== id);
+  eqSincronizarGastosComision(); window._gcHayEquipo = undefined;
   // Si venía de una solicitud, se anota para que no se vuelva a crear sola
   const s = c.solicitud_id && EQ.sol.find(x=>x.id === c.solicitud_id);
   if(s){ cfgData.comisionesQuitadas = Array.isArray(cfgData.comisionesQuitadas) ? cfgData.comisionesQuitadas : []; if(!cfgData.comisionesQuitadas.includes(s.id)) cfgData.comisionesQuitadas.push(s.id); saveCfg(); }
@@ -16770,13 +16791,16 @@ function ngGananciaVentas(mes){
 }
 // Lo que pagas al equipo ese mes (sale de la nómina de Mi equipo)
 function ngNomina(mes){
-  if(typeof EQ === 'undefined' || EQ.sql !== true || !EQ.miembros.length) return {tuyo: 0, comisiones: 0, bonos: 0, sueldos: 0, hay: false};
-  const N = eqNomina(mes);
-  return {tuyo: N.reduce((a, r)=>a + r.tuyo, 0), comisiones: N.reduce((a, r)=>a + r.comision, 0), bonos: N.reduce((a, r)=>a + r.bono, 0), sueldos: N.reduce((a, r)=>a + (r.paga === 'yo' ? r.sueldo : 0), 0), hay: true};
+  if(typeof EQ === 'undefined' || EQ.sql !== true || !EQ.miembros.length) return {tuyo: 0, comisiones: 0, bonos: 0, sueldos: 0, enGastos: 0, hay: false};
+  const N = eqNomina(mes), dentro = eqComisionesEnGastos();
+  // Las comisiones que ya son gasto de un vehículo se cuentan en la ganancia de su venta, no aquí
+  const enGastos = eqComDe(mes, mes).filter(c=>dentro.has(c.id)).reduce((a, c)=>a + (Number(c.comision) || 0), 0);
+  const comisiones = N.reduce((a, r)=>a + r.comision, 0) - enGastos;
+  return {tuyo: N.reduce((a, r)=>a + r.tuyo, 0) - enGastos, comisiones, bonos: N.reduce((a, r)=>a + r.bono, 0), sueldos: N.reduce((a, r)=>a + (r.paga === 'yo' ? r.sueldo : 0), 0), enGastos, hay: true};
 }
 // Gastos de vehículos que parecen comisiones (para avisar si se contarían dos veces)
 function ngComisionesEnVehiculos(mes){
-  try { return mcTodosGastos().filter(g=>String(g.fecha || '').slice(0, 7) === mes && (/comisi/i.test(g.nombre || '') || /comisi/i.test(((GC[mcGastoCat(g)] || {}).n) || ''))).reduce((a, g)=>a + (Number(g.monto) || 0), 0); } catch(e){ return 0; }
+  try { return mcTodosGastos().filter(x=>String(x.fecha || '').slice(0, 7) === mes && !(x.g && x.g.origen === 'equipo') && (/comisi/i.test(x.nombre || '') || /comisi/i.test(((GC[x.cat] || {}).n) || ''))).reduce((a, x)=>a + (Number(x.monto) || 0), 0); } catch(e){ return 0; }
 }
 function ngUtilidad(mes){
   const v = ngGananciaVentas(mes), G = ngGastosMes(mes), gastos = G.reduce((a, g)=>a + g.valor, 0), nom = ngNomina(mes);
@@ -16790,7 +16814,7 @@ function renderNegocio(){
   const nomMes = MESES[Number(mes.slice(5, 7)) - 1], nomAnt = MESES[Number(eqMesMas(mes, -1).slice(5, 7)) - 1].toLowerCase();
   const delta = U.utilidad - A.utilidad, hayAnt = A.v.n || A.gastos || A.nom.tuyo;
   const pend = U.G.filter(g=>!g.pagado), dobles = ngComisionesEnVehiculos(mes);
-  const fila = (lbl, val, signo, sub, cls)=>`<div class="ng-fila ${cls || ''}"><span><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</span><em>${signo}${fmt(Math.abs(val))}</em></div>`;
+  const fila = (lbl, val, signo, sub, cls)=>`<div class="ng-fila ${cls || ''}"><span><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</span><em>${val ? signo : ''}${fmt(Math.abs(val))}</em></div>`;
   // 6 meses
   const meses = [5, 4, 3, 2, 1, 0].map(n=>eqMesMas(mes, -n)), us = meses.map(m=>ngUtilidad(m).utilidad), maxAbs = Math.max(1, ...us.map(Math.abs));
   const porCat = Object.keys(NG_CATS).map(k=>({k, v: U.G.filter(g=>(NG_CATS[g.cat] ? g.cat : 'otros') === k).reduce((a, g)=>a + g.valor, 0)})).filter(x=>x.v > 0);
@@ -16804,7 +16828,7 @@ function renderNegocio(){
       <div class="ng-cuenta">
         ${fila('Ganancia de las ventas', U.v.gan, U.v.gan < 0 ? '−' : '+', `${U.v.n} venta${U.v.n === 1 ? '' : 's'} · ya descontados compra y gastos de cada vehículo`, 'mas')}
         ${fila('Gastos del negocio', U.gastos, '−', U.G.length ? `${U.G.length} gasto${U.G.length === 1 ? '' : 's'}${pend.length ? ` · ${pend.length} sin pagar` : ' · todo pagado'}` : 'Agrega arriendo, servicios, publicidad…', 'menos')}
-        ${U.nom.hay ? fila('Equipo (lo que pagas tú)', U.nom.tuyo, '−', `${fmt(U.nom.comisiones)} comisiones${U.nom.bonos ? ' + ' + fmt(U.nom.bonos) + ' bonos' : ''}${U.nom.sueldos ? ' + ' + fmt(U.nom.sueldos) + ' sueldos' : ''}`, 'menos') : ''}
+        ${U.nom.hay ? fila('Equipo (lo que pagas tú)', U.nom.tuyo, '−', ([U.nom.comisiones ? fmt(U.nom.comisiones) + ' comisiones' : '', U.nom.bonos ? fmt(U.nom.bonos) + ' bonos' : '', U.nom.sueldos ? fmt(U.nom.sueldos) + ' sueldos' : ''].filter(Boolean).join(' + ') || 'Nada aparte este mes') + (U.nom.enGastos ? ` · ${fmt(U.nom.enGastos)} en comisiones ya van en los gastos de cada vehículo` : ''), 'menos') : ''}
         <div class="ng-fila total"><span><b>Te queda</b></span><em>${U.utilidad < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad))}</em></div>
       </div>
     </div>
@@ -16903,6 +16927,69 @@ function ngPagar(id){
   else { const a = m.ajustes[id] = m.ajustes[id] || {}; a.pagado = !a.pagado; a.fecha = a.pagado ? hoyLocal() : ''; }
   saveCfg(); renderNegocio();
 }
+
+
+// ══ COMISIONES DEL EQUIPO COMO GASTOS (una sola vez, sin duplicar) ═════════
+// Cada comisión de Mi equipo queda como gasto del vehículo, marcada "desde Mi
+// equipo" y sin poderse cambiar desde gastos: venta → gasto de esa venta;
+// compra → gasto del vehículo comprado (viaja con él cuando se vende).
+// La utilidad real ya no la resta aparte en "Equipo": se cuenta una sola vez.
+function eqCatComision(){ try { const c = mcCatsPropias().find(x=>/comisi/i.test(mcSinTildes(x.n))); return c ? c.k : 'equipo'; } catch(e){ return 'equipo'; } }
+function eqEsGastoEquipo(g){ return !!(g && g.origen === 'equipo'); }
+function eqComisionesEnGastos(){
+  const ids = new Set(), ver = l=>(l || []).forEach(g=>{ if(eqEsGastoEquipo(g) && g.comId) ids.add(g.comId); });
+  ventas.forEach(v=>ver(v.gastosList)); motos.forEach(m=>ver(m.gastos)); carros.forEach(c=>ver(c.gastos));
+  return ids;
+}
+function eqHayGastosEquipo(){
+  const hay = l=>(l || []).some(eqEsGastoEquipo);
+  return ventas.some(v=>hay(v.gastosList)) || motos.some(m=>hay(m.gastos)) || carros.some(c=>hay(c.gastos));
+}
+function eqSincronizarGastosComision(){
+  if(typeof EQ === 'undefined' || EQ.modo !== 'dueno' || EQ.sql !== true || !EQ._comListas) return false;
+  const desde = EQ._comDesde || '0000-00-00', cat = eqCatComision();
+  const porSol = new Map(); EQ.com.forEach(c=>{ if(c.solicitud_id && Number(c.comision) > 0) porSol.set(c.solicitud_id + ':' + c.tipo, c); });
+  const item = c=>({nombre: `Comisión de ${c.tipo === 'venta' ? 'venta' : 'compra'} · ${eqMiembro(c.miembro_id).nombre.split(' ')[0]}`, monto: Number(c.comision) || 0,
+    fecha: String(c.fecha).slice(0, 10), origen: 'equipo', comId: c.id, comTipo: c.tipo, cat});
+  // Ajusta una lista de gastos para que tenga exactamente las comisiones que le tocan
+  const ajustar = (lista, quiero)=>{
+    lista = Array.isArray(lista) ? lista : [];
+    let cambio = false;
+    const fuera = lista.filter(g=>{
+      if(!eqEsGastoEquipo(g)) return true;
+      const q = quiero.find(c=>c.id === g.comId);
+      if(q) return true;
+      // Solo se quita si su comisión está dentro de lo cargado (las más viejas no se tocan)
+      if(String(g.fecha || '') < desde) return true;
+      cambio = true; return false;
+    }).map(g=>{
+      if(!eqEsGastoEquipo(g)) return g;
+      const q = quiero.find(c=>c.id === g.comId); if(!q) return g;
+      const n = item(q); if(g.monto !== n.monto || g.nombre !== n.nombre || g.fecha !== n.fecha || g.cat !== n.cat){ cambio = true; return n; }
+      return g;
+    });
+    quiero.forEach(c=>{ if(!fuera.some(g=>eqEsGastoEquipo(g) && g.comId === c.id)){ fuera.push(item(c)); cambio = true; } });
+    return {lista: fuera, cambio};
+  };
+  let cv = false, cm = false, cc = false;
+  ventas.forEach(v=>{
+    const quiero = [];
+    const ve = v.vendedorEquipo, vo = v.vehiculoOriginal && v.vehiculoOriginal.compraEquipo;
+    if(ve && ve.solicitudId && porSol.get(ve.solicitudId + ':venta')) quiero.push(porSol.get(ve.solicitudId + ':venta'));
+    if(vo && vo.solicitudId && porSol.get(vo.solicitudId + ':compra')) quiero.push(porSol.get(vo.solicitudId + ':compra'));
+    const r = ajustar(v.gastosList, quiero);
+    if(r.cambio){ v.gastosList = r.lista; const extra = r.lista.reduce((a, g)=>a + (Number(g.monto) || 0), 0);
+      v.gananciaNeta = (Number(v.precioVenta) || 0) - (Number(v.inversionCompra) || 0) - (Number(v.gastos) || 0) - extra; cv = true; }
+  });
+  [[motos, ()=>{ cm = true; }], [carros, ()=>{ cc = true; }]].forEach(([lista, marcar])=>lista.forEach(o=>{
+    const ce = o.compraEquipo, quiero = ce && ce.solicitudId && porSol.get(ce.solicitudId + ':compra') ? [porSol.get(ce.solicitudId + ':compra')] : [];
+    const r = ajustar(o.gastos, quiero); if(r.cambio){ o.gastos = r.lista; marcar(); }
+  }));
+  if(cv) saveVentas(); if(cm) saveMotos(); if(cc) saveCarros();
+  if(cv || cm || cc){ try { const pg = ((document.querySelector('.page.active') || {}).id || '').replace('page-', ''); if(pg === 'motos') renderMotos(); else if(pg === 'carros') renderCarros(); else if(pg === 'ventas') renderVentas(); } catch(e){} }
+  return cv || cm || cc;
+}
+function eqAvisoGastoEquipo(){ mcNotificar({tipo:'info', titulo:'Viene de Mi equipo', texto:'Esta comisión se cambia o se quita desde Mi equipo → Nómina, no desde los gastos.', sonido:false, ms:4200}); }
 
 // ── Ayudante: pedir venta y compra ─────────────────────────────────────────
 function eqABotonVenta(x){
