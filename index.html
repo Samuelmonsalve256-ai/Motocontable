@@ -15348,6 +15348,16 @@ html.mc-modo-ayudante body{padding:0!important}
 .eqa-mm-txt{font-size:13px;color:#c9c9dd;line-height:1.5}.eqa-mm-txt b{color:#fff}
 .eq-nm-tuyo{font-size:10.5px;color:#8a8aa8;margin-top:-4px}
 .eq-nm-lin.bono span{color:#f5c86f;display:flex;align-items:center;gap:6px}
+.eq-mt.carrera{background:linear-gradient(180deg,rgba(245,181,71,.08),transparent 120px),var(--bg2);border-color:rgba(245,181,71,.25)}
+.eq-mt.carrera .eq-mt-ico{background:rgba(245,181,71,.16);color:#f5b547}
+.eq-mt-gano{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:rgba(0,214,143,.09);color:#8fe3c3;font-size:12.5px;margin-bottom:10px}.eq-mt-gano b{color:#fff}.eq-mt-gano svg{color:#f5b547}
+.eq-mt-fila.gano{background:linear-gradient(90deg,rgba(245,181,71,.14),transparent)}.eq-mt-fila.gano .eq-mt-cnt svg{color:#f5b547}
+.eq-mt-cnt.ancho{width:70px}
+.eq-opc3,.eq-opc4{flex-wrap:wrap}.eq-opc3 button,.eq-opc4 button{flex:1 1 30%;padding:6px 8px;line-height:1.25}.eq-opc4 button{flex-basis:22%}
+.eqa-mm-tipo{margin-left:auto;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:#b5b5cc;white-space:nowrap}
+.eqa-mm.cerrada{opacity:.75}
+.eqa-mm-txt small{color:#9a9ab8}
+@media (max-width:760px){ .eq-opc4 button{flex-basis:45%} }
 .eq-pend{background:rgba(245,181,71,.22)!important;color:#f5b547}
 .eq-sols{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 .eq-sol{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(245,181,71,.06),transparent 140px),var(--bg2);border:1px solid rgba(245,181,71,.22)}
@@ -15642,6 +15652,8 @@ async function eqDuenoCargar(){
       EQ.sol = so.error ? EQ.sol : (so.data || []); EQ.com = co.error ? EQ.com : (co.data || []);
       if(cf.data) EQ.sqlMetas = 'metas' in cf.data;
       else { const t = await _supa.from('mc_config_equipo').select('metas').limit(1); EQ.sqlMetas = !t.error; }
+      if(co.data && co.data.length) EQ.sqlValor = 'valor' in co.data[0];
+      else { const t = await _supa.from('mc_comisiones').select('valor').limit(1); EQ.sqlValor = !t.error; }
       eqAvisarNuevas();
       eqCurarComisiones();
       eqRevisarMetas();
@@ -15961,7 +15973,8 @@ async function eqCargarAyudante(){
         _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra,metas').eq('empresa_id', E).maybeSingle()
           .then(r=>r.error && /metas/.test(r.error.message || '') ? _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra').eq('empresa_id', E).maybeSingle() : r),
         _supa.from('mc_solicitudes').select('*').eq('empresa_id', E).order('creado', {ascending:false}).limit(100),
-        _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id').eq('empresa_id', E).gte('fecha', desde)]), 15000);
+        _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id,creado,valor').eq('empresa_id', E).gte('fecha', desde)
+          .then(r=>r.error && /valor/.test(r.error.message || '') ? _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id,creado').eq('empresa_id', E).gte('fecha', desde) : r)]), 15000);
       if(inv.error || mi.error) throw (inv.error || mi.error);
       const antes = new Set(EQ.inv.map(x=>x.coleccion + ':' + x.id)), habia = EQ._firma !== undefined;
       EQ.inv = inv.data || []; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null;
@@ -16152,6 +16165,7 @@ async function eqRegistrarComision(s, valor, fecha){
   const d = s.datos || {};
   const fila = {empresa_id: _mcSesion.user.id, id: 'sol-' + s.id, miembro_id: s.miembro_id, tipo: s.tipo, fecha: fecha || hoyLocal(),
     vehiculo: eqSolVeh(s).slice(0, 120), placa: String(d.placa || '').slice(0, 20), comision: Math.max(0, Number(valor) || 0), solicitud_id: s.id};
+  if(EQ.sqlValor) fila.valor = eqSolPrecio(s);
   const {error} = await _supa.from('mc_comisiones').upsert(fila);
   if(error) throw error;
   EQ.com = EQ.com.filter(c=>c.id !== fila.id).concat([fila]);
@@ -16462,6 +16476,7 @@ async function eqComManualGuardar(){
   if(!veh){ toast('Escribe el vehículo', 'err'); mcMarcarFalta('eq-cm-v'); return; }
   if(val === '' || Number(val) < 0){ toast('Escribe la comisión', 'err'); mcMarcarFalta('eq-cm-c'); return; }
   const fila = {empresa_id: _mcSesion.user.id, id: 'man-' + uid(), miembro_id: g('eq-cm-m').value, tipo: EQ.cmTipo === 'compra' ? 'compra' : 'venta', fecha, vehiculo: veh.slice(0, 120), placa: '', comision: Math.round(Number(val)), solicitud_id: null};
+  if(EQ.sqlValor) fila.valor = Math.max(0, Math.round(Number(g('eq-cm-p').value) || 0));
   const b = g('eq-cm-btn'); b.disabled = true;
   const {error} = await _supa.from('mc_comisiones').insert(fila);
   if(error){ b.disabled = false; toast('No se pudo guardar: ' + error.message, 'err'); return; }
@@ -16490,24 +16505,47 @@ function eqAMisComisiones(){
 // Cada meta guarda desde qué mes rige (y hasta cuál), así cambiarla no altera
 // lo que ya se ganó en meses anteriores. El avance sale de las comisiones
 // aprobadas, igual que el ranking: una sola fuente, siempre cuadra.
-const EQ_MEDIDAS = {ventas:['venta', 'ventas'], compras:['compra', 'compras'], negocios:['venta o compra', 'ventas o compras']};
+//   alcance: 'persona' (cada uno que llegue) · 'primero' (solo el primero que
+//            llegue) · 'equipo' (entre todos)
+//   medida:  'ventas' · 'compras' · 'negocios' (ventas y compras) ·
+//            'valor' (dinero vendido; necesita 13_metas_valor.sql)
+const EQ_MEDIDAS = {ventas:['venta', 'ventas'], compras:['compra', 'compras'], negocios:['venta o compra', 'ventas o compras'], valor:['vendido', 'vendidos']};
 function eqMetas(){ return Array.isArray(EQ.cfg && EQ.cfg.metas) ? EQ.cfg.metas.filter(m=>m && m.id && Number(m.objetivo) > 0) : []; }
 function eqMetasDelMes(mes){ return eqMetas().filter(m=>String(m.desde || '') <= mes && (!m.hasta || m.hasta >= mes)); }
-function eqConteo(L, medida){ return L.filter(c=>medida === 'negocios' || c.tipo === (medida === 'compras' ? 'compra' : 'venta')).length; }
+// Cuánto suma una comisión para la meta (1 por negocio, o el valor de la venta)
+function eqAporte(c, medida){
+  if(medida === 'valor') return c.tipo === 'venta' ? Math.max(0, Number(c.valor) || 0) : 0;
+  return medida === 'negocios' || c.tipo === (medida === 'compras' ? 'compra' : 'venta') ? 1 : 0;
+}
+function eqConteo(L, medida){ return L.reduce((a, c)=>a + eqAporte(c, medida), 0); }
+function eqOrdenCom(a, b){ return String(a.fecha).localeCompare(String(b.fecha)) || String(a.creado || '').localeCompare(String(b.creado || '')) || String(a.id).localeCompare(String(b.id)); }
+// Carrera: quién llegó primero a la meta (por fecha y hora de la venta aprobada)
+function eqCarrera(meta, mes){
+  const obj = Number(meta.objetivo) || 1, L = eqComDe(mes, mes).slice().sort(eqOrdenCom), acum = {};
+  for(const c of L){ const v = eqAporte(c, meta.medida); if(!v) continue; acum[c.miembro_id] = (acum[c.miembro_id] || 0) + v; if(acum[c.miembro_id] >= obj) return {ganador: c.miembro_id, fecha: String(c.fecha).slice(0, 10)}; }
+  return {ganador: null};
+}
 function eqMetaAvance(meta, mes, miembroId){
   const L = eqComDe(mes, mes).filter(c=>meta.alcance === 'equipo' || c.miembro_id === miembroId);
   const n = eqConteo(L, meta.medida), obj = Number(meta.objetivo) || 1;
-  return {n, obj, pct: Math.min(100, Math.round(n / obj * 100)), logro: n >= obj, faltan: Math.max(0, obj - n)};
+  const r = {n, obj, pct: Math.min(100, Math.round(n / obj * 100)), logro: n >= obj, faltan: Math.max(0, obj - n)};
+  if(meta.alcance === 'primero'){ const k = eqCarrera(meta, mes); r.ganador = k.ganador; r.fechaGano = k.fecha; r.logro = !!k.ganador && k.ganador === miembroId; r.cerrada = !!k.ganador; }
+  return r;
 }
 function eqBonos(mes, miembroId){ return eqMetasDelMes(mes).filter(m=>Number(m.bono) > 0 && eqMetaAvance(m, mes, miembroId).logro).map(m=>({meta: m, bono: Number(m.bono)})); }
 function eqMedidaTxt(m, n){ const t = EQ_MEDIDAS[m.medida] || EQ_MEDIDAS.ventas; return n === 1 ? t[0] : t[1]; }
+// "5 ventas" o "$100.000.000 vendidos"
+function eqCant(m, n){ return m.medida === 'valor' ? fmt(n) + ' en ventas' : n + ' ' + eqMedidaTxt(m, n); }
+function eqCorto(m, n){ return m.medida === 'valor' ? (n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' M' : fmt(n)) : String(n); }
 function eqPremioTxt(m){ return [m.premio, Number(m.bono) > 0 ? 'bono de ' + fmt(m.bono) : ''].filter(Boolean).join(' + ') || 'Sin premio'; }
+function eqAlcanceTxt(m){ return m.alcance === 'equipo' ? 'Todo el equipo junto' : m.alcance === 'primero' ? 'Solo el primero que llegue' : 'Cada uno que llegue'; }
 
-// Avisos en vivo cuando alguien cumple una meta
+// Avisos en vivo cuando alguien cumple una meta o gana una carrera
 function eqRevisarMetas(){
   const mes = eqMesActual(), ya = new Set();
   eqMetasDelMes(mes).forEach(m=>{
     if(m.alcance === 'equipo'){ if(eqMetaAvance(m, mes).logro) ya.add(m.id + ':equipo:' + mes); }
+    else if(m.alcance === 'primero'){ const k = eqCarrera(m, mes); if(k.ganador) ya.add(m.id + ':' + k.ganador + ':' + mes); }
     else EQ.miembros.filter(x=>x.activo).forEach(x=>{ if(eqMetaAvance(m, mes, x.id).logro) ya.add(m.id + ':' + x.id + ':' + mes); });
   });
   const antes = EQ._logros; EQ._logros = ya;
@@ -16515,45 +16553,56 @@ function eqRevisarMetas(){
   ya.forEach(k=>{
     if(antes.has(k)) return;
     const [mid, quien] = k.split(':'), m = eqMetas().find(x=>x.id === mid); if(!m) return;
-    const mio = EQ.modo === 'ayudante' && quien === EQ.rol.miembro_id;
-    const titulo = quien === 'equipo' ? '¡El equipo cumplió la meta!' : mio ? '¡Cumpliste tu meta!' : `¡${eqMiembro(quien).nombre.split(' ')[0]} cumplió la meta!`;
-    mcNotificar({tipo:'ok', titulo, texto:`${m.nombre || 'Meta'} · premio: ${eqPremioTxt(m)}`, ms:12000});
+    const mio = EQ.modo === 'ayudante' && quien === EQ.rol.miembro_id, nom = quien === 'equipo' ? '' : eqMiembro(quien).nombre.split(' ')[0];
+    const titulo = quien === 'equipo' ? '¡El equipo cumplió la meta!'
+      : m.alcance === 'primero' ? (mio ? '¡Ganaste! Llegaste de primero' : `¡${nom} llegó de primero!`)
+      : mio ? '¡Cumpliste tu meta!' : `¡${nom} cumplió la meta!`;
+    mcNotificar({tipo: EQ.modo === 'ayudante' && m.alcance === 'primero' && !mio ? 'info' : 'ok', titulo, texto:`${m.nombre || 'Meta'} · premio: ${eqPremioTxt(m)}`, ms:12000});
   });
 }
 
 // Tablero de metas (dueño y equipo lo ven igual; el ayudante se ve resaltado)
 function eqMetasTablero(){
   const mes = eqMesActual(), M = eqMetasDelMes(mes), yo = EQ.modo === 'ayudante' ? EQ.rol.miembro_id : null;
-  if(!M.length) return EQ.modo === 'dueno' ? '' : '';
-  const act = EQ.miembros.filter(x=>x.activo);
+  if(!M.length) return '';
+  const act = EQ.miembros.filter(x=>x.activo), nomMes = MESES[Number(mes.slice(5, 7)) - 1].toLowerCase();
   return M.map(m=>{
-    let cuerpo;
+    let cuerpo, estado = '';
     if(m.alcance === 'equipo'){
       const a = eqMetaAvance(m, mes);
       cuerpo = `<div class="eq-mt-barra grande${a.logro ? ' ok' : ''}"><i style="width:${a.pct}%"></i></div>
-        <div class="eq-mt-num"><b>${a.n} de ${a.obj}</b> ${eqMedidaTxt(m, a.obj)} entre todos${a.logro ? ' · <span class="ok">lograda</span>' : ` · faltan ${a.faltan}`}</div>`;
+        <div class="eq-mt-num"><b>${eqCorto(m, a.n)} de ${eqCorto(m, a.obj)}</b>${m.medida === 'valor' ? ' en ventas' : ' ' + eqMedidaTxt(m, a.obj)} entre todos${a.logro ? ' · <span class="ok">lograda</span>' : ` · faltan ${eqCorto(m, a.faltan)}`}</div>`;
     } else {
-      const filas = act.map(x=>({x, a: eqMetaAvance(m, mes, x.id)})).sort((p, q)=>q.a.n - p.a.n);
-      cuerpo = filas.map(({x, a})=>`<div class="eq-mt-fila${x.id === yo ? ' yo' : ''}">${eqAvatar(x, 28)}<span class="eq-mt-nom">${ccEsc(x.nombre.split(' ')[0])}${x.id === yo ? ' <small>(tú)</small>' : ''}</span>
-        <div class="eq-mt-barra${a.logro ? ' ok' : ''}"><i style="width:${a.pct}%"></i></div><span class="eq-mt-cnt">${a.logro ? mcIco('check', 14) : ''}${a.n}/${a.obj}</span></div>`).join('');
+      const k = m.alcance === 'primero' ? eqCarrera(m, mes) : null;
+      const filas = act.map(x=>({x, a: eqMetaAvance(m, mes, x.id)})).sort((p, q)=>(q.a.logro - p.a.logro) || q.a.n - p.a.n);
+      if(k && k.ganador) estado = `<div class="eq-mt-gano">${mcIco('trofeo', 15)}<span>Ganó <b>${ccEsc(eqMiembro(k.ganador).nombre.split(' ')[0])}</b> el ${mcFechaCorta(k.fecha)}. La carrera de ${nomMes} terminó.</span></div>`;
+      cuerpo = filas.map(({x, a})=>`<div class="eq-mt-fila${x.id === yo ? ' yo' : ''}${a.logro && m.alcance === 'primero' ? ' gano' : ''}">${eqAvatar(x, 28)}<span class="eq-mt-nom">${ccEsc(x.nombre.split(' ')[0])}${x.id === yo ? ' <small>(tú)</small>' : ''}</span>
+        <div class="eq-mt-barra${a.logro ? ' ok' : ''}"><i style="width:${a.pct}%"></i></div><span class="eq-mt-cnt${m.medida === 'valor' ? ' ancho' : ''}">${a.logro ? mcIco(m.alcance === 'primero' ? 'trofeo' : 'check', 14) : ''}${eqCorto(m, a.n)}${m.medida === 'valor' ? '' : '/' + a.obj}</span></div>`).join('');
     }
-    return `<div class="eq-mt">
-      <div class="eq-mt-cab"><span class="eq-mt-ico">${mcIco('objetivo', 18)}</span><div><b>${ccEsc(m.nombre || 'Meta del mes')}</b>
-        <span>${m.alcance === 'equipo' ? 'Meta de todo el equipo' : 'Cada persona'}: ${m.objetivo} ${eqMedidaTxt(m, Number(m.objetivo))} en ${MESES[Number(mes.slice(5, 7)) - 1].toLowerCase()}</span></div>
+    return `<div class="eq-mt${m.alcance === 'primero' ? ' carrera' : ''}">
+      <div class="eq-mt-cab"><span class="eq-mt-ico">${mcIco(m.alcance === 'primero' ? 'bandera' : 'objetivo', 18)}</span><div><b>${ccEsc(m.nombre || 'Meta del mes')}</b>
+        <span>${eqAlcanceTxt(m)}: ${eqCant(m, Number(m.objetivo))} en ${nomMes}</span></div>
         ${EQ.modo === 'dueno' ? `<button class="btn btn-ghost btn-sm btn-icon" onclick="eqMetaEditar('${m.id}')" aria-label="Editar meta">${mcIco('lapiz', 14)}</button>` : ''}</div>
-      <div class="eq-mt-premio">${mcIco('regalo', 15)}<span>Premio${m.alcance === 'equipo' && Number(m.bono) > 0 ? ' para cada uno' : ''}: <b>${ccEsc(eqPremioTxt(m))}</b></span></div>
-      ${cuerpo}</div>`;
+      <div class="eq-mt-premio">${mcIco('regalo', 15)}<span>Premio${m.alcance === 'equipo' && Number(m.bono) > 0 ? ' para cada uno' : m.alcance === 'primero' ? ' para el primero' : ''}: <b>${ccEsc(eqPremioTxt(m))}</b></span></div>
+      ${estado}${cuerpo}</div>`;
   }).join('');
 }
 // Ayudante: su avance personal, grande
 function eqAMisMetas(){
   const mes = eqMesActual(), yo = EQ.rol.miembro_id, M = eqMetasDelMes(mes);
   if(!M.length) return '';
-  return `<div class="eqa-mismetas">${M.map(m=>{ const a = eqMetaAvance(m, mes, yo), eqp = m.alcance === 'equipo';
-    return `<div class="eqa-mm${a.logro ? ' ok' : ''}"><div class="eqa-mm-cab">${mcIco(a.logro ? 'trofeo' : 'objetivo', 18)}<b>${ccEsc(m.nombre || 'Meta del mes')}</b></div>
-      <div class="eqa-mm-num"><b>${a.n}</b> / ${a.obj} ${eqMedidaTxt(m, a.obj)}${eqp ? ' del equipo' : ''}</div>
+  return `<div class="eqa-mismetas">${M.map(m=>{ const a = eqMetaAvance(m, mes, yo), eqp = m.alcance === 'equipo', car = m.alcance === 'primero';
+    let txt;
+    if(car && a.cerrada && !a.logro) txt = `Ganó <b>${ccEsc(eqMiembro(a.ganador).nombre.split(' ')[0])}</b> el ${mcFechaCorta(a.fechaGano)}. ¡El próximo mes vas tú!`;
+    else if(a.logro) txt = `${car ? '¡Llegaste de primero!' : 'Lograda.'} Premio: <b>${ccEsc(eqPremioTxt(m))}</b>`;
+    else txt = `Te falta${a.faltan === 1 ? '' : 'n'} <b>${eqCant(m, a.faltan)}</b>${eqp ? ' entre todos' : ''} para: <b>${ccEsc(eqPremioTxt(m))}</b>${car ? '. ¡Gana solo el primero que llegue!' : ''}`;
+    if(car && !a.cerrada){ const lider = EQ.miembros.filter(x=>x.activo && x.id !== yo).map(x=>({x, n: eqMetaAvance(m, mes, x.id).n})).sort((p, q)=>q.n - p.n)[0];
+      if(lider && lider.n > a.n) txt += `<br><small>Va adelante ${ccEsc(lider.x.nombre.split(' ')[0])} con ${eqCorto(m, lider.n)}.</small>`;
+      else if(a.n > 0) txt += `<br><small>Vas de primero.</small>`; }
+    return `<div class="eqa-mm${a.logro ? ' ok' : car && a.cerrada ? ' cerrada' : ''}"><div class="eqa-mm-cab">${mcIco(a.logro ? 'trofeo' : car ? 'bandera' : 'objetivo', 18)}<b>${ccEsc(m.nombre || 'Meta del mes')}</b><span class="eqa-mm-tipo">${eqAlcanceTxt(m)}</span></div>
+      <div class="eqa-mm-num"><b>${eqCorto(m, a.n)}</b> / ${eqCant(m, a.obj)}${eqp ? ' del equipo' : ''}</div>
       <div class="eq-mt-barra grande${a.logro ? ' ok' : ''}"><i style="width:${a.pct}%"></i></div>
-      <div class="eqa-mm-txt">${a.logro ? `Lograda. Premio: <b>${ccEsc(eqPremioTxt(m))}</b>` : `Te falta${a.faltan === 1 ? '' : 'n'} <b>${a.faltan} ${eqMedidaTxt(m, a.faltan)}</b>${eqp ? ' entre todos' : ''} para: <b>${ccEsc(eqPremioTxt(m))}</b>`}</div></div>`; }).join('')}</div>`;
+      <div class="eqa-mm-txt">${txt}</div></div>`; }).join('')}</div>`;
 }
 
 // ── Dueño: pestaña Metas ──
@@ -16564,23 +16613,36 @@ function eqMetasHTML(){
     <button class="btn btn-primary" onclick="EQ.sqlMetas=null;eqDuenoCargar().then(()=>eqRenderDueno(true))">Ya lo ejecuté</button></div>`;
   const t = eqMetasTablero();
   return `<div class="eq-mt-top"><p>Tu equipo ve las metas y su avance en vivo. Cuentan las ventas y compras aprobadas del mes. Los bonos en dinero se suman solos a la nómina.</p><button class="btn btn-primary" onclick="eqMetaEditar()">${mcIco('mas', 14)}Nueva meta</button></div>
-    ${t ? `<div class="eq-mts">${t}</div>` : `<div class="eq-vacio">${mcIco('objetivo', 34)}<h3>Sin metas este mes</h3><p>Ej: "5 ventas en el mes → bono de $200.000" para cada persona, o "15 ventas entre todos → asado para el equipo".</p><button class="btn btn-primary" onclick="eqMetaEditar()">Crear la primera meta</button></div>`}`;
+    ${t ? `<div class="eq-mts">${t}</div>` : `<div class="eq-vacio">${mcIco('objetivo', 34)}<h3>Sin metas este mes</h3><p>Ej: "el primero que venda $100 millones gana $500.000", "5 ventas → bono de $200.000" para cada uno, o "15 ventas entre todos → asado".</p><button class="btn btn-primary" onclick="eqMetaEditar()">Crear la primera meta</button></div>`}`;
 }
 function eqMetaEditar(id){
   const m = id ? eqMetas().find(x=>x.id === id) : null;
   EQ.mtEd = {alcance: m ? m.alcance || 'persona' : 'persona', medida: m ? m.medida || 'ventas' : 'ventas'};
-  const opc = (grupo, val, txt)=>`<button type="button" class="${EQ.mtEd[grupo] === val ? 'sel' : ''}" onclick="EQ.mtEd.${grupo}='${val}';eqAOpc(this,'${val}')">${txt}</button>`;
+  const opc = (grupo, val, txt)=>`<button type="button" class="${EQ.mtEd[grupo] === val ? 'sel' : ''}" onclick="EQ.mtEd.${grupo}='${val}';eqAOpc(this,'${val}');eqMtForm()">${txt}</button>`;
   ccAbrirModal(m ? 'Editar meta' : 'Nueva meta', `
     <div class="eq-form">
-      <div class="form-group eq-full"><label class="form-label">Nombre</label><input type="text" id="eq-mt-n" maxlength="60" value="${m ? ccEsc(m.nombre || '') : 'Meta del mes'}" placeholder="Ej: Meta de diciembre"></div>
-      <div class="form-group eq-full"><label class="form-label">¿Para quién?</label><div class="eq-opc">${opc('alcance', 'persona', 'Cada persona')}${opc('alcance', 'equipo', 'Todo el equipo junto')}</div></div>
-      <div class="form-group eq-full"><label class="form-label">¿Qué cuenta?</label><div class="eq-opc">${opc('medida', 'ventas', 'Ventas')}${opc('medida', 'compras', 'Compras')}${opc('medida', 'negocios', 'Ventas y compras')}</div></div>
-      <div class="form-group"><label class="form-label">Cuántas en el mes <span>*</span></label><input type="number" id="eq-mt-o" min="1" step="1" inputmode="numeric" value="${m ? m.objetivo : ''}" placeholder="Ej: 5"></div>
+      <div class="form-group eq-full"><label class="form-label">Nombre</label><input type="text" id="eq-mt-n" maxlength="60" value="${m ? ccEsc(m.nombre || '') : 'Meta del mes'}" placeholder="Ej: La carrera de diciembre"></div>
+      <div class="form-group eq-full"><label class="form-label">¿Quién gana?</label><div class="eq-opc eq-opc3">${opc('alcance', 'persona', 'Cada uno que llegue')}${opc('alcance', 'primero', 'Solo el primero que llegue')}${opc('alcance', 'equipo', 'Todo el equipo junto')}</div></div>
+      <div class="form-group eq-full"><label class="form-label">¿Qué cuenta?</label><div class="eq-opc eq-opc4">${opc('medida', 'ventas', 'Ventas')}${opc('medida', 'compras', 'Compras')}${opc('medida', 'negocios', 'Ventas y compras')}${opc('medida', 'valor', 'Dinero vendido')}</div></div>
+      <div class="form-group"><label class="form-label" id="eq-mt-ol">Cuántas en el mes <span>*</span></label><input type="number" id="eq-mt-o" min="1" step="1" inputmode="numeric" value="${m ? m.objetivo : ''}" placeholder="Ej: 5"></div>
       <div class="form-group"><label class="form-label">Bono en dinero</label><input type="number" id="eq-mt-b" min="0" step="10000" value="${m && Number(m.bono) > 0 ? m.bono : ''}" placeholder="Opcional"></div>
       <div class="form-group eq-full"><label class="form-label">Premio (opcional)</label><input type="text" id="eq-mt-p" maxlength="80" value="${m ? ccEsc(m.premio || '') : ''}" placeholder="Ej: día libre, almuerzo, casco nuevo"></div>
-      <div class="form-hint eq-full">Rige desde este mes y se repite cada mes hasta que la termines. Si es para todo el equipo, el bono es para cada persona.</div>
+      <div class="form-hint eq-full" id="eq-mt-ayuda"></div>
     </div>
     <div class="eq-botones">${m ? `<button class="btn btn-danger" onclick="eqMetaTerminar('${m.id}')">Terminar meta</button>` : ''}<button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-primary" id="eq-mt-btn" onclick="eqMetaGuardar('${m ? m.id : ''}')">${m ? 'Guardar' : 'Crear meta'}</button></div>`);
+  eqMtForm();
+}
+// Ajusta el formulario según lo elegido (dinero → valor en pesos; explicación de quién gana)
+function eqMtForm(){
+  const e = EQ.mtEd, o = document.getElementById('eq-mt-o'), ol = document.getElementById('eq-mt-ol'), ay = document.getElementById('eq-mt-ayuda'); if(!o) return;
+  const dinero = e.medida === 'valor';
+  ol.innerHTML = (dinero ? 'Cuánto dinero vendido en el mes' : 'Cuántas en el mes') + ' <span>*</span>';
+  o.step = dinero ? '1000000' : '1'; o.placeholder = dinero ? 'Ej: 100000000' : 'Ej: 5';
+  try { mcEcoMonto(o); } catch(x){}
+  const quien = e.alcance === 'primero' ? 'Gana solo la primera persona que llegue (por la fecha y hora en que se aprobó su venta). Cuando alguien gana, la carrera de ese mes se cierra.'
+    : e.alcance === 'equipo' ? 'Cuenta lo de todos juntos. Si pones bono, es para cada persona.' : 'Gana cada persona que llegue, sin importar el orden.';
+  const sinValor = dinero && EQ.sqlValor === false ? ' <b style="color:#f5c86f">Para contar dinero vendido falta ejecutar supabase/13_metas_valor.sql en Supabase.</b>' : '';
+  ay.innerHTML = quien + (dinero ? ' Cuenta el precio de las ventas aprobadas.' : '') + ' Rige desde este mes y se repite cada mes hasta que la termines.' + sinValor;
 }
 async function eqMetasGuardarTodas(lista){
   const {error} = await _supa.from('mc_config_equipo').upsert({empresa_id: _mcSesion.user.id, metas: lista, actualizado: new Date().toISOString()});
@@ -16590,10 +16652,12 @@ async function eqMetasGuardarTodas(lista){
 async function eqMetaGuardar(id){
   const g = k=>document.getElementById(k);
   const obj = Math.round(Number(g('eq-mt-o').value) || 0);
-  if(obj < 1){ toast('Escribe cuántas debe lograr en el mes', 'err'); mcMarcarFalta('eq-mt-o'); return; }
+  if(obj < 1){ toast(EQ.mtEd.medida === 'valor' ? 'Escribe cuánto dinero deben vender' : 'Escribe cuántas debe lograr en el mes', 'err'); mcMarcarFalta('eq-mt-o'); return; }
+  if(EQ.mtEd.medida === 'valor' && obj < 100000){ toast('Escribe el valor completo en pesos, ej: 100000000', 'err'); mcMarcarFalta('eq-mt-o'); return; }
+  if(EQ.mtEd.medida === 'valor' && EQ.sqlValor === false){ toast('Primero ejecuta supabase/13_metas_valor.sql en Supabase', 'err'); return; }
   const mes = eqMesActual();
-  const nueva = {id: 'mt' + Date.now().toString(36), nombre: g('eq-mt-n').value.trim() || 'Meta del mes', alcance: EQ.mtEd.alcance === 'equipo' ? 'equipo' : 'persona',
-    medida: ['ventas', 'compras', 'negocios'].includes(EQ.mtEd.medida) ? EQ.mtEd.medida : 'ventas', objetivo: obj, bono: Math.max(0, Math.round(Number(g('eq-mt-b').value) || 0)),
+  const nueva = {id: 'mt' + Date.now().toString(36), nombre: g('eq-mt-n').value.trim() || 'Meta del mes', alcance: ['equipo', 'primero'].includes(EQ.mtEd.alcance) ? EQ.mtEd.alcance : 'persona',
+    medida: ['ventas', 'compras', 'negocios', 'valor'].includes(EQ.mtEd.medida) ? EQ.mtEd.medida : 'ventas', objetivo: obj, bono: Math.max(0, Math.round(Number(g('eq-mt-b').value) || 0)),
     premio: g('eq-mt-p').value.trim(), desde: mes, hasta: null};
   let lista = eqMetas().slice();
   if(id){

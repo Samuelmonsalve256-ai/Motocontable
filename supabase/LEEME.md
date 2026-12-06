@@ -473,3 +473,14 @@ Agrega un solo campo (`metas`) a la configuración del equipo, para que tu equip
 3. Debe salir una fila: `metas | jsonb`.
 
 Luego, en la app: **Mi equipo → Metas → Nueva meta**. Cada meta rige desde el mes en que la creas y se repite cada mes hasta que la termines; si la cambias, los meses anteriores quedan como estaban. Los bonos en dinero se suman solos a la nómina del mes en que se cumplen.
+
+---
+
+## FASE 16: Metas por dinero vendido (`13_metas_valor.sql`)
+
+Agrega el campo `valor` (precio de la venta o compra) a las comisiones del equipo, para metas como "el primero que venda $100 millones gana un bono". Llena el valor de las comisiones que ya existen con el precio de su solicitud aprobada. No borra nada y se puede ejecutar más de una vez. Requiere `11_equipo.sql`.
+
+1. En Supabase abre **SQL Editor**, borra lo que haya (Cmd + A, Borrar) y pega todo el archivo `supabase/13_metas_valor.sql`.
+2. Pulsa **Run**. Debe salir una fila: `valor | numeric`.
+
+Tipos de meta en la app (Mi equipo → Metas): **cada uno que llegue**, **solo el primero que llegue** (carrera: gana quien llegue antes según la fecha y hora en que se aprobó su venta) o **todo el equipo junto**; y cuenta **ventas**, **compras**, **ventas y compras** o **dinero vendido**.
