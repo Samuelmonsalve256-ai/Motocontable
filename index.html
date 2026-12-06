@@ -3349,6 +3349,143 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 #mc-gesto-tirar.cargando i{background:linear-gradient(135deg,#2a7fff,#7c5cff)}
 #mc-gesto-tirar.cargando i svg{animation:msGira .8s linear infinite}
 @media (min-width:761px){ #mc-gesto-atras,#mc-gesto-tirar{display:none} }
+
+/* ===== Gastos por categoría ===== */
+.gc-tag{display:inline-flex;align-items:center;margin-right:7px;padding:1px 8px;border-radius:999px;border:1px solid rgba(var(--gcr),.35);background:rgba(var(--gcr),.12);color:var(--gc);font:600 10.5px/1.6 'Inter',sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}
+.gc-tag:hover{background:rgba(var(--gcr),.22)}
+.gc-sel{display:flex;gap:5px;flex:1 1 100%;order:3}
+.gc-sel button{flex:1;min-height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#9a9ab8;font:600 12px 'Inter',sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.gc-sel button.activo{color:#fff;border-color:rgba(var(--gcr),.6);background:rgba(var(--gcr),.18)}
+.add-gasto-form{flex-wrap:wrap}
+.add-gasto-form .btn-add-gasto{order:4}
+
+/* ===== Análisis: Gastos ===== */
+.gx{display:flex;flex-direction:column;gap:16px}
+.gx .an-card{margin-bottom:0}
+.gx-nav{display:flex;align-items:center;justify-content:center;gap:12px}
+.gx-nav-txt{text-align:center;min-width:180px}
+.gx-nav-txt strong{display:block;font:700 18px 'Space Grotesk',sans-serif}
+.gx-nav-txt span{font-size:11.5px;color:#8a8aa8}
+.gx-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center;padding:22px 24px;border-radius:22px;
+  background:radial-gradient(500px 200px at 0% 0%,rgba(124,156,255,.14),transparent 70%),radial-gradient(400px 200px at 100% 100%,rgba(245,181,71,.08),transparent 70%),var(--bg2);border:1px solid rgba(255,255,255,.07)}
+.gx-total small{display:block;font-size:12.5px;color:#a3a3bd;font-weight:500}
+.gx-total b{display:block;font:700 40px/1.1 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-.02em;margin:6px 0 8px}
+.gx-total p{margin:8px 0 0;font-size:12.5px;color:#8a8aa8}
+.gx-d{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:#c9c9de}
+.gx-d em{font-style:normal;font-weight:500;color:#8a8aa8}
+.gx-d.malo{color:#ff8aa2;background:rgba(255,61,107,.12)}
+.gx-d.bueno{color:#34d399;background:rgba(16,185,129,.12)}
+.gx-barra{display:flex;gap:4px;height:16px;border-radius:10px;overflow:hidden}
+.gx-barra i{display:block;height:100%;border-radius:6px;min-width:6px}
+.gx-ley{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.gx-ley span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#c9c9de}
+.gx-ley i{width:10px;height:10px;border-radius:3px}
+.gx-ley b{color:#fff;margin-left:2px}
+.gx-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gx-cat{text-align:left;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;cursor:pointer;font-family:inherit;color:inherit;
+  background:linear-gradient(180deg,rgba(var(--gcr),.12),rgba(var(--gcr),.02) 70%),var(--bg2);border:1px solid rgba(var(--gcr),.25);transition:transform .15s,border-color .15s}
+.gx-cat:hover{transform:translateY(-2px);border-color:rgba(var(--gcr),.5)}
+.gx-cat-cab{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13.5px;color:#fff}
+.gx-cat-cab i{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal;background:rgba(var(--gcr),.18);color:var(--gc)}
+.gx-cat b{font:700 24px 'Space Grotesk',sans-serif;color:#fff;margin-top:4px}
+.gx-cat .gx-d{align-self:flex-start}
+.gx-cat small{font-size:12px;color:#a3a3bd}
+.gx-cat em{font-style:normal;font-size:11.5px;color:#7a7a98;line-height:1.4}
+.gx-graf{position:relative;height:260px}
+.gx-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.gx-dos .an-card{margin-bottom:0}
+.gx-prom-fila{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.gx-prom-fila:last-child{border-bottom:0}
+.gx-prom-fila span{font-size:13px;color:#c9c9de}
+.gx-prom-fila b{font:700 18px 'Space Grotesk',sans-serif;color:#fff;text-align:right}
+.gx-prom-fila small{grid-column:1/-1;font-size:11.5px;color:#8a8aa8}
+.gx-prom-fila em{font-style:normal;font-weight:600}
+.gx-prom-fila em.malo{color:#ff8aa2}.gx-prom-fila em.bueno{color:#34d399}
+.gx-top{width:100%;display:flex;align-items:center;gap:12px;padding:9px 6px;border:0;border-radius:12px;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.gx-top:hover{background:rgba(255,255,255,.04)}
+.gx-top-f{width:40px;height:40px;border-radius:11px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#8a8aa8}
+.gx-top-f img{width:100%;height:100%;object-fit:cover}
+.gx-top-t{flex:1;min-width:0}
+.gx-top-t b{display:block;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-top-t small{display:block;font-size:11.5px;color:#8a8aa8}
+.gx-top-b{display:flex;gap:2px;height:6px;margin-top:6px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.05)}
+.gx-top-b i{display:block;height:100%}
+.gx-top-m{font:700 14px 'Space Grotesk',sans-serif;color:#fff;flex:none}
+.gx-det summary{cursor:pointer;list-style:none}
+.gx-det summary::-webkit-details-marker{display:none}
+.gx-abrir{font-size:12px;font-weight:700;color:var(--accent)}
+.gx-det[open] .gx-abrir{visibility:hidden}
+.gx-fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.gx-fil button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#a3a3bd;font:600 12px 'Inter',sans-serif;cursor:pointer}
+.gx-fil button i{font-style:normal;font-size:11px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.08)}
+.gx-fil button.activo{color:#fff;background:rgba(var(--accent-rgb),.18);border-color:rgba(var(--accent-rgb),.5)}
+.gx-lista{display:flex;flex-direction:column}
+.gx-fila{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.05)}
+.gx-fila:last-child{border-bottom:0}
+.gx-fdot{width:8px;height:8px;border-radius:50%;background:var(--gc);flex:none}
+.gx-ftxt{flex:1;min-width:0}
+.gx-ftxt b{display:block;font-size:13px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-ftxt small{display:block;font-size:11.5px;color:#8a8aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-fmonto{font:700 13.5px 'Space Grotesk',sans-serif;color:#fff;flex:none}
+.gx-fila .gc-tag{margin:0}
+.gx-vacio-s{font-size:12.5px;color:#7a7a98;padding:6px 0}
+.gx-nota{font-size:11.5px;color:#6f6f8e;text-align:center}
+@media (max-width:760px){
+  html .gx-hero{grid-template-columns:1fr;padding:18px;gap:16px}
+  html .gx-total b{font-size:34px}
+  html .gx-cats{grid-template-columns:1fr}
+  html .gx-cat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+  html .gx-cat-cab{grid-column:1}
+  html .gx-cat b{grid-column:2;grid-row:1;margin:0;font-size:20px}
+  html .gx-cat .gx-d,html .gx-cat small,html .gx-cat em{grid-column:1/-1}
+  html .gx-dos{grid-template-columns:1fr}
+  html .gx-graf{height:220px}
+  html .gx-fila{flex-wrap:wrap}
+  html .gx-fila .gc-tag{order:5;margin-left:18px}
+}
+
+/* ===== Resumen: tarjetas explicadas ===== */
+.rs-linea{font-size:12px;color:#c9c9de;margin-top:4px;font-weight:500}
+.rs-expl{font-size:11.5px;color:#7a7a98;margin-top:8px;line-height:1.45}
+.metric-card .gx-d{margin-top:8px;font-size:11px;padding:2px 9px;white-space:nowrap}
+.metric-card .gx-d em{display:none}
+.rs-toca{cursor:pointer;transition:transform .15s,border-color .15s}
+.rs-toca:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18)}
+.rs-ver{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--accent)}
+/* ===== Compras del mes ===== */
+.cm{display:flex;flex-direction:column;gap:14px}
+.cm-nav{margin-bottom:2px}
+.cm-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cm-kpis>div{padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.cm-kpis small{font-size:11.5px;color:#8a8aa8}
+.cm-kpis b{font:700 20px 'Space Grotesk',sans-serif;color:#fff}
+.cm-sub{font-size:11.5px;color:#a3a3bd}
+.cm-kpis .gx-d{font-size:11px;padding:2px 8px}
+.cm-pista{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c9c9de;padding:10px 12px;border-radius:12px;background:rgba(124,156,255,.08);border:1px solid rgba(124,156,255,.2)}
+.cm-pista svg{color:#7c9cff;flex:none}
+.cm-pista b{color:#fff}
+.cm-lista{display:flex;flex-direction:column;gap:6px}
+.cm-fila{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);color:inherit;font-family:inherit;text-align:left;cursor:pointer;width:100%}
+.cm-fila:hover{border-color:rgba(255,255,255,.16)}
+.cm-foto{width:52px;height:52px;border-radius:13px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:#8a8aa8}
+.cm-foto img{width:100%;height:100%;object-fit:cover}
+.cm-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cm-txt b{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-txt b em{font-style:normal;color:#8a8aa8;font-weight:500}
+.cm-txt small{font-size:11.5px;color:#8a8aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-est{align-self:flex-start;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+.cm-est.inv{color:#7cb6ff;background:rgba(77,159,255,.12)}
+.cm-est.vend{color:#34d399;background:rgba(16,185,129,.12)}
+.cm-est.sep{color:#5eead4;background:rgba(45,212,191,.12)}
+.cm-num{text-align:right;flex:none;display:flex;flex-direction:column;gap:2px}
+.cm-num b{font:700 14.5px 'Space Grotesk',sans-serif;color:#fff}
+.cm-num small{font-size:11px;color:#8a8aa8}
+@media (max-width:760px){
+  html .cm-kpis{grid-template-columns:1fr 1fr}
+  html .cm-kpis>div:first-child{grid-column:1/-1}
+  html .cm-fila{flex-wrap:wrap}
+  html .cm-num{flex-direction:row;gap:8px;align-items:baseline;width:100%;padding-left:64px;text-align:left}
+}
 </style>
 </head>
 <body>
@@ -3597,6 +3734,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
     <button class="an-tab" data-tab="mensual" onclick="anTab('mensual')" role="tab"><span></span>Mensual</button>
     <button class="an-tab" data-tab="diario" onclick="anTab('diario')" role="tab"><span></span>Diario</button>
     <button class="an-tab" data-tab="pago" onclick="anTab('pago')" role="tab"><span></span>Contado / Financiado</button>
+    <button class="an-tab" data-tab="gastos" onclick="anTab('gastos')" role="tab"><span></span>Gastos</button>
   </div>
 
   <div class="an-panel" data-panel="mensual">
@@ -3648,6 +3786,9 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 
   <div class="an-panel" data-panel="pago">
     <div id="fp-contenido"></div>
+  </div>
+  <div class="an-panel" data-panel="gastos">
+    <div id="gx-contenido"></div>
   </div>
 </div>
 
@@ -6897,6 +7038,7 @@ const MC_ICONOS = {
   barras:    '<path d="M5 20v-8M10 20V5M15 20v-6M20 20V9"/>',
   calendario:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
   tarjeta:   '<rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>',
+  herramienta:'<path d="M14.6 6.4a4.2 4.2 0 0 0-5.5 5.3L3.8 17a1.7 1.7 0 0 0 2.4 2.4l5.3-5.3a4.2 4.2 0 0 0 5.3-5.5l-2.6 2.6-2.3-.5-.5-2.3z"/>',
   historia:  '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4.2v4.4h4.4"/><path d="M12 8v4.2l3 1.8"/>'
 };
 function mcIco(nombre, tam){
@@ -6920,7 +7062,7 @@ function mcAplicarIconos(){
     const pg = (on.match(/go\('([^']+)'\)/) || [])[1];
     if(s && MC_ICONO_DE_PAGINA[pg]) s.innerHTML = mcIco(MC_ICONO_DE_PAGINA[pg], 22);
   });
-  const deAn = {mensual:'barras', diario:'calendario', pago:'tarjeta'};
+  const deAn = {mensual:'barras', diario:'calendario', pago:'tarjeta', gastos:'herramienta'};
   document.querySelectorAll('.an-tab[data-tab]').forEach(b=>{ const s = b.querySelector('span'); if(s && deAn[b.dataset.tab]) s.innerHTML = mcIco(deAn[b.dataset.tab], 16); });
   const campana = document.querySelector('#mc-top button[onclick="mcMostrarAviso()"]'); if(campana) campana.innerHTML = mcIco('campana', 20);
 }
@@ -9347,6 +9489,270 @@ function confirm2(title, sub, cb){
 }
 function closeModal(){ const mo=document.getElementById('modal-overlay'); mo.classList.add('modal-hidden'); mo.style.display=''; }
 
+// ── GASTOS POR CATEGORÍA ─────────────────────────────────────────────────────
+// Solo tres grupos para comparar fácil mes a mes: Arreglos (todo lo que se le
+// hace al vehículo), Trámites (papeles) y Sin categoría. Los gastos viejos se
+// clasifican solos por el concepto; tocando la etiqueta se corrige.
+Object.assign(MC_ICONOS, {herramienta: '<path d="M14.6 6.4a4.2 4.2 0 0 0-5.5 5.3L3.8 17a1.7 1.7 0 0 0 2.4 2.4l5.3-5.3a4.2 4.2 0 0 0 5.3-5.5l-2.6 2.6-2.3-.5-.5-2.3z"/>'});
+const GC = {
+  arreglos: {n:'Arreglos', c:'#7c9cff', rgb:'124,156,255', ico:'herramienta', txt:'Mecánica, lavadas, repuestos, llantas, pintura'},
+  tramites: {n:'Trámites', c:'#f5b547', rgb:'245,181,71', ico:'documento', txt:'Traspasos, SOAT, tecnomecánica, impuestos, multas'},
+  sin:      {n:'Sin categoría', c:'#8b8ba3', rgb:'139,139,163', ico:'menu', txt:'Lo que no es arreglo ni trámite'}
+};
+const GC_ORDEN = ['arreglos', 'tramites', 'sin'];
+const GC_TRAM = /(traspas|soat|tecno|impuest|multa|comparend|runt|tr[aá]nsit|matr[ií]cul|cambio de placa|placa nueva|duplicado|papel|document|certificad|pignora|levantamiento|prenda|notar|semaforiza|derechos|licencia|revisi[oó]n t[eé]cnico)/i;
+const GC_ARR = /(aceite|lavad|lavar|llant|repuest|mec[aá]nic|fren|pintu|latoner|bater[ií]|cadena|kit|arregl|manten|filtro|buj[ií]|guaya|retrovis|farol|sill[ií]n|carbura|motor|embrag|pastill|\brin\b|rines|polich|brill|tapic|el[eé]ctric|calcoman|sticker|soldad|suspensi|amortig|taller|reparac|ajuste|sincroniz|tanque|escape|exosto|clutch|neum|espej|direcci[oó]n|tensor|pi[nñ]on|v[aá]lvul|cilindr|pist[oó]n|bomba|radiador|correa|disco|manigueta|cable|tornill|pl[aá]stic|carenaj|alist|polish|grasa|engras|rodamiento|balinera|cauch|parabris|vidrio|tapiz|cojin|guardabarro|stop|direccional|bombillo|led|pito|cambio)/i;
+function mcCatAuto(nombre){ const n = String(nombre || ''); if(GC_TRAM.test(n)) return 'tramites'; if(GC_ARR.test(n)) return 'arreglos'; return 'sin'; }
+function mcGastoCat(g){ if(!g) return 'sin'; if(GC[g.cat]) return g.cat; if(g.origen === 'traspasos') return 'tramites'; return mcCatAuto(g.nombre); }
+// Etiqueta en cada gasto: tocarla cambia la categoría
+function mcCatTag(col, id, i, g){
+  const k = mcGastoCat(g), c = GC[k];
+  return `<button type="button" class="gc-tag" style="--gc:${c.c};--gcr:${c.rgb}" onclick="event.stopPropagation();mcGastoCambiarCat('${col}','${id}',${i})" title="Toca para cambiar la categoría">${k === 'sin' ? 'Sin cat.' : c.n}</button>`;
+}
+function mcCatChips(gid){
+  return `<div class="gc-sel" id="${gid}" data-cat="" role="radiogroup" aria-label="Categoría del gasto">${GC_ORDEN.map(k=>`<button type="button" data-c="${k}" style="--gc:${GC[k].c};--gcr:${GC[k].rgb}" onclick="mcCatElegir('${gid}','${k}')">${GC[k].n}</button>`).join('')}</div>`;
+}
+function mcCatMarcar(el){ el.querySelectorAll('button').forEach(b=>b.classList.toggle('activo', b.dataset.c === el.dataset.cat)); }
+function mcCatElegir(gid, k){ const el = document.getElementById(gid); if(!el) return; el.dataset.cat = k; el.dataset.manual = '1'; mcCatMarcar(el); }
+function mcCatSugerir(input, gid){ const el = document.getElementById(gid); if(!el || el.dataset.manual) return; el.dataset.cat = input.value.trim() ? mcCatAuto(input.value) : ''; mcCatMarcar(el); }
+function mcCatLeer(gid, nombre){ const el = document.getElementById(gid); return (el && GC[el.dataset.cat]) ? el.dataset.cat : mcCatAuto(nombre); }
+function mcGastoCambiarCat(col, id, i){
+  const lista = col === 'motos' ? motos : col === 'carros' ? carros : ventas;
+  const o = lista.find(x=>x.id === id); if(!o) return;
+  const arr = col === 'ventas' ? o.gastosList : o.gastos; const g = arr && arr[i]; if(!g) return;
+  const sig = GC_ORDEN[(GC_ORDEN.indexOf(mcGastoCat(g)) + 1) % GC_ORDEN.length];
+  g.cat = sig;
+  if(col === 'motos') saveMotos(); else if(col === 'carros') saveCarros(); else saveVentas();
+  try { if(col === 'motos') renderMotos(); else if(col === 'carros') renderCarros(); else renderVentas(); } catch(e){}
+  if(document.querySelector('#page-analisis.active .an-panel[data-panel="gastos"].visible')) renderGastosAnalisis();
+  mcNotificar({tipo:'guardar', titulo:`Ahora es ${GC[sig].n.toLowerCase()}`, texto:`${g.nombre} · ${fmt(ccNum(g.monto))}`, sonido:false, ms:2200});
+}
+// Todos los gastos de todos los vehículos (en inventario y vendidos), con su mes
+function mcTodosGastos(){
+  const L = [];
+  const add = (o, g, i, col, tipo, nombre, placa, fechaRes, foto, vendida)=>{
+    const monto = ccNum(g.monto); if(!(monto > 0)) return;
+    const fecha = g.fecha || fechaRes || '';
+    L.push({g, i, col, id:o.id, cat: mcGastoCat(g), monto, fecha, mes: fecha.slice(0,7), aprox: !g.fecha, tipo, veh: nombre || 'Vehículo', placa: placa ? String(placa).toUpperCase() : '', foto, vendida, nombre: g.nombre || 'Gasto'});
+  };
+  motos.forEach(v=>(v.gastos||[]).forEach((g,i)=>add(v, g, i, 'motos', 'moto', v.nombre, v.placa, v.fechaCompra, v.foto, false)));
+  carros.forEach(v=>(v.gastos||[]).forEach((g,i)=>add(v, g, i, 'carros', 'carro', v.nombre, v.placa, v.fechaCompra, v.foto, false)));
+  ventas.forEach(v=>{
+    (v.gastosList||[]).forEach((g,i)=>add(v, g, i, 'ventas', v.tipoVehiculo || 'moto', v.motoNombre, v.motoPlaca, v.fechaCompra || v.fecha, v.fotoVehiculo, true));
+    if(Number(v.gastos) > 0) add(v, {nombre:'Gastos registrados en la venta', monto:v.gastos, cat:'sin'}, -1, 'ventas', v.tipoVehiculo || 'moto', v.motoNombre, v.motoPlaca, v.fecha, v.fotoVehiculo, true);
+  });
+  return L;
+}
+const gxSuma = L => L.reduce((a,x)=>a + x.monto, 0);
+function gxCorto(n){ n = Math.round(n || 0); if(Math.abs(n) >= 1e6) return '$' + (n/1e6).toFixed(n % 1e6 === 0 ? 0 : 1).replace('.', ',') + ' M'; if(Math.abs(n) >= 1e3) return '$' + Math.round(n/1e3) + ' mil'; return '$' + n; }
+function gxDelta(act, ant, mesAnt, alReves){
+  if(!ant && !act) return `<span class="gx-d igual">Sin gastos en ${mesAnt} tampoco</span>`;
+  if(!ant) return `<span class="gx-d nuevo">En ${mesAnt} no hubo</span>`;
+  const p = Math.round((act - ant) / ant * 100);
+  const sube = p > 0, cls = (p === 0 || alReves === null) ? 'igual' : (sube !== !!alReves) ? 'malo' : 'bueno';
+  return `<span class="gx-d ${cls}">${p === 0 ? 'Igual' : (sube ? '▲ ' : '▼ ') + Math.abs(p) + '%'} <em>vs ${mesAnt} (${gxCorto(ant)})</em></span>`;
+}
+
+// ── ANÁLISIS: GASTOS ─────────────────────────────────────────────────────────
+let _gxMes = '', _gxFiltro = 'todas', _gxChart = null;
+const gxMesKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+const gxMesMas = (k, n) => { const [y, m] = k.split('-').map(Number); return gxMesKey(new Date(y, m - 1 + n, 1)); };
+const gxMesNom = k => MESES[Number(k.slice(5,7)) - 1];
+function gxIrMes(paso){ const hoyM = gxMesKey(new Date()); _gxMes = paso === 0 ? hoyM : gxMesMas(_gxMes || hoyM, paso); if(_gxMes > hoyM) _gxMes = hoyM; renderGastosAnalisis(); }
+function gxFiltrar(f){ _gxFiltro = f; renderGastosAnalisis(true); }
+function renderGastosAnalisis(soloDetalle){
+  const cont = document.getElementById('gx-contenido'); if(!cont) return;
+  const hoyM = gxMesKey(new Date()); if(!_gxMes) _gxMes = hoyM;
+  const mes = _gxMes, ant = gxMesMas(mes, -1), nomMes = gxMesNom(mes), nomAnt = gxMesNom(ant).toLowerCase();
+  const T = mcTodosGastos(), sinFecha = T.filter(x=>!x.mes).length;
+  const M = T.filter(x=>x.mes === mes), P = T.filter(x=>x.mes === ant);
+  const tot = gxSuma(M), totP = gxSuma(P);
+  const cat = k => M.filter(x=>x.cat === k), catP = k => P.filter(x=>x.cat === k);
+  const vehDe = L => new Set(L.map(x=>x.col + x.id)).size;
+  // Promedio de arreglos por vehículo arreglado: este mes y últimos 6 meses
+  const arr = cat('arreglos'), nArr = vehDe(arr), promArr = nArr ? gxSuma(arr) / nArr : 0;
+  const meses6 = Array.from({length:6}, (_, i)=>gxMesMas(mes, i - 5));
+  const arr6 = T.filter(x=>x.cat === 'arreglos' && meses6.includes(x.mes)), grupos6 = {};
+  arr6.forEach(x=>{ const k = x.mes + '|' + x.col + x.id; grupos6[k] = (grupos6[k] || 0) + x.monto; });
+  const vals6 = Object.values(grupos6), prom6 = vals6.length ? vals6.reduce((a,b)=>a+b,0) / vals6.length : 0;
+  const tram = cat('tramites'), nTram = vehDe(tram), promTram = nTram ? gxSuma(tram) / nTram : 0;
+  // Vehículos con más gasto este mes
+  const porVeh = {};
+  M.forEach(x=>{ const k = x.col + '|' + x.id; const o = porVeh[k] || (porVeh[k] = {veh:x.veh, placa:x.placa, tipo:x.tipo, foto:x.foto, vendida:x.vendida, col:x.col, id:x.id, tot:0, c:{arreglos:0, tramites:0, sin:0}}); o.tot += x.monto; o.c[x.cat] += x.monto; });
+  const top = Object.values(porVeh).sort((a,b)=>b.tot - a.tot).slice(0, 5), maxTop = top.length ? top[0].tot : 1;
+  const det = M.filter(x=>_gxFiltro === 'todas' || x.cat === _gxFiltro).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)) || b.monto - a.monto);
+
+  const detalleHtml = `<div class="gx-fil">${[['todas','Todos', M.length], ...GC_ORDEN.map(k=>[k, GC[k].n, cat(k).length])].map(([k,n,c])=>`<button type="button" class="${_gxFiltro === k ? 'activo' : ''}" onclick="gxFiltrar('${k}')">${n}<i>${c}</i></button>`).join('')}</div>
+    ${det.length ? `<div class="gx-lista">${det.map(x=>`<div class="gx-fila">
+      <span class="gx-fdot" style="--gc:${GC[x.cat].c}"></span>
+      <span class="gx-ftxt"><b>${ccEsc(x.nombre)}</b><small>${ccEsc(x.veh)}${x.placa ? ' · ' + ccEsc(x.placa) : ''} · ${mcFechaCorta(x.fecha)}${x.aprox ? ' (aprox.)' : ''}</small></span>
+      ${x.i >= 0 ? mcCatTag(x.col, x.id, x.i, x.g) : `<span class="gc-tag" style="--gc:${GC.sin.c};--gcr:${GC.sin.rgb}">Sin cat.</span>`}
+      <b class="gx-fmonto">${fmt(x.monto)}</b></div>`).join('')}</div>` : '<div class="gx-vacio-s">No hay gastos en esta categoría este mes.</div>'}`;
+  if(soloDetalle){ const d = document.getElementById('gx-detalle'); if(d){ d.innerHTML = detalleHtml; return; } }
+
+  const pct = k => tot ? Math.round(gxSuma(cat(k)) / tot * 100) : 0;
+  cont.innerHTML = `
+  <div class="gx">
+    <div class="gx-nav">
+      <button class="fp-flecha" onclick="gxIrMes(-1)" aria-label="Mes anterior">‹</button>
+      <div class="gx-nav-txt"><strong>${nomMes} ${mes.slice(0,4)}</strong>${mes !== hoyM ? '<button class="fp-hoy" onclick="gxIrMes(0)">Volver a este mes</button>' : '<span>Mes actual</span>'}</div>
+      <button class="fp-flecha" onclick="gxIrMes(1)" ${mes < hoyM ? '' : 'disabled'} aria-label="Mes siguiente">›</button>
+    </div>
+
+    <div class="gx-hero">
+      <div class="gx-total">
+        <small>Gastado en tus vehículos en ${nomMes.toLowerCase()}</small>
+        <b>${fmt(tot)}</b>
+        ${gxDelta(tot, totP, nomAnt, false)}
+        <p>${tot ? `${M.length} gasto${M.length !== 1 ? 's' : ''} en ${vehDe(M)} vehículo${vehDe(M) !== 1 ? 's' : ''}.` : 'Todavía no hay gastos registrados este mes.'}</p>
+      </div>
+      <div class="gx-reparto">
+        <div class="gx-barra">${tot ? GC_ORDEN.filter(k=>pct(k) > 0).map(k=>`<i style="flex:${gxSuma(cat(k))};background:${GC[k].c}" title="${GC[k].n}: ${pct(k)}%"></i>`).join('') : '<i style="flex:1;background:rgba(255,255,255,.06)"></i>'}</div>
+        <div class="gx-ley">${GC_ORDEN.map(k=>`<span><i style="background:${GC[k].c}"></i>${GC[k].n}<b>${pct(k)}%</b></span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="gx-cats">${GC_ORDEN.map(k=>{ const L = cat(k), v = gxSuma(L), c = GC[k];
+      return `<button type="button" class="gx-cat" style="--gc:${c.c};--gcr:${c.rgb}" onclick="gxFiltrar('${k}');document.getElementById('gx-det-card').open=true;document.getElementById('gx-det-card').scrollIntoView({behavior:'smooth',block:'start'})">
+        <div class="gx-cat-cab"><i>${mcIco(c.ico, 18)}</i><span>${c.n}</span></div>
+        <b>${fmt(v)}</b>
+        ${gxDelta(v, gxSuma(catP(k)), nomAnt, false)}
+        <small>${L.length ? `${L.length} gasto${L.length !== 1 ? 's' : ''} · ${vehDe(L)} vehículo${vehDe(L) !== 1 ? 's' : ''}` : 'Sin gastos este mes'}</small>
+        <em>${c.txt}</em>
+      </button>`; }).join('')}</div>
+
+    <div class="an-card">
+      <div class="an-card-cab"><div><div class="an-card-tit">${mcIco('barras',17)}Cómo van los gastos mes a mes</div><div class="an-card-sub">Últimos 6 meses · cada barra es un mes, dividida por categoría</div></div></div>
+      <div class="an-card-cuerpo"><div class="gx-graf"><canvas id="gx-canvas" role="img" aria-label="Gastos de los últimos 6 meses por categoría"></canvas></div></div>
+    </div>
+
+    <div class="gx-dos">
+      <div class="an-card gx-prom">
+        <div class="an-card-cab"><div><div class="an-card-tit">${mcIco('herramienta',17)}Lo que cuesta alistar cada vehículo</div><div class="an-card-sub">Promedio por vehículo que tuvo gastos</div></div></div>
+        <div class="an-card-cuerpo">
+          <div class="gx-prom-fila"><span>Arreglos este mes</span><b>${nArr ? fmt(Math.round(promArr)) : '—'}</b><small>${nArr ? `en ${nArr} vehículo${nArr !== 1 ? 's' : ''}` : 'sin arreglos'}</small></div>
+          <div class="gx-prom-fila"><span>Arreglos, promedio de 6 meses</span><b>${vals6.length ? fmt(Math.round(prom6)) : '—'}</b><small>${vals6.length && nArr ? (promArr > prom6 * 1.1 ? '<em class="malo">Este mes arreglar salió más caro</em>' : promArr < prom6 * .9 ? '<em class="bueno">Este mes arreglar salió más barato</em>' : '<em>Este mes va normal</em>') : 'referencia para comparar'}</small></div>
+          <div class="gx-prom-fila"><span>Trámites por vehículo este mes</span><b>${nTram ? fmt(Math.round(promTram)) : '—'}</b><small>${nTram ? `en ${nTram} vehículo${nTram !== 1 ? 's' : ''}` : 'sin trámites'}</small></div>
+        </div>
+      </div>
+      <div class="an-card">
+        <div class="an-card-cab"><div><div class="an-card-tit">${mcIco('moto',17)}Vehículos con más gasto en ${nomMes.toLowerCase()}</div><div class="an-card-sub">Toca uno para verlo</div></div></div>
+        <div class="an-card-cuerpo">${top.length ? top.map(o=>`<button type="button" class="gx-top" onclick="${o.col === 'ventas' ? `mcIrVenta('${o.id}')` : `invVer('${o.tipo}','${o.id}')`}">
+          <span class="gx-top-f">${o.foto ? `<img ${mcFotoAttr(o.foto)} alt="">` : mcIco(o.tipo === 'carro' ? 'carro' : 'moto', 18)}</span>
+          <span class="gx-top-t"><b>${ccEsc(o.veh)}</b><small>${o.placa ? ccEsc(o.placa) + ' · ' : ''}${o.vendida ? 'vendida' : 'en inventario'}</small>
+            <span class="gx-top-b">${GC_ORDEN.filter(k=>o.c[k] > 0).map(k=>`<i style="width:${o.c[k] / maxTop * 100}%;background:${GC[k].c}"></i>`).join('')}</span></span>
+          <b class="gx-top-m">${fmt(o.tot)}</b></button>`).join('') : '<div class="gx-vacio-s">Sin gastos este mes.</div>'}</div>
+      </div>
+    </div>
+
+    <details class="an-card gx-det" id="gx-det-card">
+      <summary class="an-card-cab"><div><div class="an-card-tit">${mcIco('recibo',17)}Todos los gastos de ${nomMes.toLowerCase()}</div><div class="an-card-sub">Toca la etiqueta de un gasto para cambiar su categoría</div></div><span class="gx-abrir">Ver</span></summary>
+      <div class="an-card-cuerpo" id="gx-detalle">${detalleHtml}</div>
+    </details>
+    ${sinFecha ? `<div class="gx-nota">${sinFecha} gasto${sinFecha !== 1 ? 's' : ''} sin fecha no aparecen por mes.</div>` : ''}
+  </div>`;
+  mcHidratarFotos();
+  gxGrafica(meses6, T, mes);
+}
+function gxGrafica(meses, T, mesSel){
+  const cv = document.getElementById('gx-canvas'); if(!cv || typeof Chart === 'undefined') return;
+  if(_gxChart){ try { _gxChart.destroy(); } catch(e){} _gxChart = null; }
+  const datos = k => meses.map(m=>gxSuma(T.filter(x=>x.mes === m && x.cat === k)));
+  const sel = meses.indexOf(mesSel);
+  const tenue = (hex, i) => i === sel ? hex : hex + '73';
+  const ds = GC_ORDEN.map((k, j)=>({label: GC[k].n, data: datos(k), backgroundColor: meses.map((_, i)=>tenue(GC[k].c, i)), borderRadius: 6, borderSkipped: false, maxBarThickness: 46, stack: 'g'}));
+  const totales = meses.map((m, i)=>ds.reduce((a, d)=>a + d.data[i], 0));
+  const sobre = {id:'gxTot', afterDatasetsDraw(ch){ const c = ch.ctx, meta = ch.getDatasetMeta(ds.length - 1); c.save(); c.font = "600 11px Inter, sans-serif"; c.textAlign = 'center';
+    totales.forEach((t, i)=>{ if(!t) return; let y = Infinity; ds.forEach((_, j)=>{ const el = ch.getDatasetMeta(j).data[i]; if(el && ch.getDatasetMeta(j).data[i].height > 0) y = Math.min(y, el.y); }); if(y === Infinity) return; c.fillStyle = i === sel ? '#fff' : '#8a8aa8'; c.fillText(gxCorto(t), meta.data[i].x, y - 7); }); c.restore(); }};
+  _gxChart = new Chart(cv, {
+    type: 'bar',
+    data: {labels: meses.map(m=>gxMesNom(m).slice(0,3)), datasets: ds},
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: {duration: 500},
+      layout: {padding: {top: 18}},
+      interaction: {mode: 'index', intersect: false},
+      datasets: {bar: {categoryPercentage: .62, barPercentage: .9}},
+      plugins: {
+        legend: {display: false},
+        tooltip: {backgroundColor: '#1a1a28', borderColor: 'rgba(255,255,255,.12)', borderWidth: 1, padding: 12, cornerRadius: 12, usePointStyle: true, boxPadding: 4,
+          titleColor: '#eeeef5', bodyColor: '#c9c9da', footerColor: '#fff', titleFont: {family: 'Inter', weight: '700', size: 12.5}, bodyFont: {family: 'Inter', size: 12}, footerFont: {family: 'Inter', weight: '700', size: 12},
+          filter: it => it.raw > 0,
+          callbacks: {
+            title: it => gxMesNom(meses[it[0].dataIndex]) + ' ' + meses[it[0].dataIndex].slice(0,4),
+            label: it => `${it.dataset.label}: ${fmt(it.raw)}`,
+            labelColor: it => ({borderColor: 'transparent', backgroundColor: GC[GC_ORDEN[it.datasetIndex]].c, borderRadius: 3}),
+            footer: it => { const t = totales[it[0].dataIndex]; return t ? 'Total: ' + fmt(t) : 'Sin gastos'; },
+          }},
+      },
+      scales: {
+        x: {stacked: true, grid: {display: false}, border: {display: false}, ticks: {color: '#8a8aa8', font: {family: 'Inter', size: 12, weight: '600'}}},
+        y: {stacked: true, beginAtZero: true, grid: {color: 'rgba(255,255,255,.05)'}, border: {display: false}, ticks: {color: '#6a6a85', font: {family: 'Inter', size: 11}, maxTicksLimit: 5, callback: v => gxCorto(v)}},
+      },
+    },
+    plugins: [sobre],
+  });
+}
+function mcIrVenta(id){
+  const v = ventas.find(x=>x.id === id); if(!v) return;
+  go('ventas'); vmAbrirMesDeVenta(v);
+  ccResaltar(document.getElementById('vta-' + id));
+}
+
+// ── COMPRAS DEL MES ──────────────────────────────────────────────────────────
+// Qué vehículos se compraron cada mes, a quién, cuánto llevan en gastos y si
+// siguen en inventario o ya se vendieron (y con cuánto se ganó).
+let _cmMes = '';
+function mcComprasDe(mes){
+  const L = [];
+  motos.forEach(v=>{ if(String(v.fechaCompra||'').slice(0,7) === mes) L.push({tipo:'moto', v, col:'motos', vendida:false}); });
+  carros.forEach(v=>{ if(String(v.fechaCompra||'').slice(0,7) === mes) L.push({tipo:'carro', v, col:'carros', vendida:false}); });
+  ventas.forEach(v=>{ if(String(v.fechaCompra||'').slice(0,7) === mes) L.push({tipo: v.tipoVehiculo || 'moto', v, col:'ventas', vendida:true}); });
+  return L.map(x=>{
+    const v = x.v;
+    if(x.vendida){
+      const gas = (Number(v.gastos)||0) + (v.gastosList||[]).reduce((a,g)=>a + ccNum(g.monto), 0);
+      return {...x, nombre: v.motoNombre || 'Vehículo', modelo: v.motoModelo || '', placa: v.motoPlaca || '', foto: v.fotoVehiculo, fecha: v.fechaCompra, compra: Number(v.inversionCompra)||0, gastos: gas,
+        a: v.vendedorNombre || '', venta: Number(v.precioVenta)||0, gan: (Number(v.precioVenta)||0) - (Number(v.inversionCompra)||0) - gas, fechaVenta: v.fecha, dias: lgDias(v.fechaCompra, v.fecha)};
+    }
+    return {...x, nombre: v.nombre || 'Vehículo', modelo: v.modelo || '', placa: v.placa || '', foto: v.foto, fecha: v.fechaCompra, compra: parseFloat(v.precioCompra)||0,
+      gastos: (v.gastos||[]).reduce((a,g)=>a + ccNum(g.monto), 0), a: v.vendedorNombre || '', dias: diasEnInventario(v.fechaCompra), separada: !!v.separacion};
+  }).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+}
+function mcComprasMes(mes){
+  const hoyM = gxMesKey(new Date());
+  _cmMes = mes || _cmMes || hoyM; if(_cmMes > hoyM) _cmMes = hoyM;
+  const k = _cmMes, L = mcComprasDe(k), ant = mcComprasDe(gxMesMas(k, -1));
+  const tot = L.reduce((a,x)=>a + x.compra, 0), totAnt = ant.reduce((a,x)=>a + x.compra, 0);
+  const vend = L.filter(x=>x.vendida), ganV = vend.reduce((a,x)=>a + x.gan, 0);
+  const gas = L.reduce((a,x)=>a + x.gastos, 0);
+  const nom = gxMesNom(k), nomAnt = gxMesNom(gxMesMas(k, -1)).toLowerCase();
+  ccAbrirModal(`Compras de ${nom.toLowerCase()} ${k.slice(0,4)}`, `
+    <div class="cm">
+      <div class="gx-nav cm-nav">
+        <button class="fp-flecha" onclick="mcComprasMes(gxMesMas(_cmMes,-1))" aria-label="Mes anterior">‹</button>
+        <div class="gx-nav-txt"><strong>${nom} ${k.slice(0,4)}</strong>${k !== hoyM ? `<button class="fp-hoy" onclick="mcComprasMes('${hoyM}')">Volver a este mes</button>` : '<span>Mes actual</span>'}</div>
+        <button class="fp-flecha" onclick="mcComprasMes(gxMesMas(_cmMes,1))" ${k < hoyM ? '' : 'disabled'} aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cm-kpis">
+        <div><small>Pagaste en compras</small><b>${fmt(tot)}</b>${gxDelta(tot, totAnt, nomAnt, null)}</div>
+        <div><small>Vehículos comprados</small><b>${L.length}</b><span class="cm-sub">${L.length ? 'precio promedio ' + fmt(Math.round(tot / L.length)) : 'ninguno este mes'}</span></div>
+        <div><small>Ya vendidos</small><b>${vend.length} de ${L.length}</b><span class="cm-sub">${vend.length ? `dejaron ${fmt(ganV)} de ganancia` : 'todos siguen en inventario'}</span></div>
+      </div>
+      ${gas ? `<div class="cm-pista">${mcIco('herramienta',14)}<span>A estos vehículos les has metido <b>${fmt(gas)}</b> en arreglos y trámites.</span></div>` : ''}
+      <div class="cm-lista">${L.length ? L.map(x=>`<button type="button" class="cm-fila" onclick="ccCerrarModal();${x.vendida ? `mcIrVenta('${x.v.id}')` : `invVer('${x.tipo}','${x.v.id}')`}">
+        <span class="cm-foto">${x.foto ? `<img ${mcFotoAttr(x.foto)} alt="">` : mcIco(x.tipo === 'carro' ? 'carro' : 'moto', 20)}</span>
+        <span class="cm-txt">
+          <b>${ccEsc(x.nombre)}${x.modelo ? ` <em>${ccEsc(x.modelo)}</em>` : ''}</b>
+          <small>${x.placa ? `<span class="cc-placa">${ccEsc(String(x.placa).toUpperCase())}</span> ` : ''}Comprado el ${mcFechaCorta(x.fecha)}${x.a ? ' a ' + ccEsc(x.a) : ''}</small>
+          <span class="cm-est ${x.vendida ? 'vend' : x.separada ? 'sep' : 'inv'}">${x.vendida ? `Vendido el ${mcFechaCorta(x.fechaVenta)} · ${x.gan >= 0 ? 'ganó' : 'perdió'} ${fmt(Math.abs(x.gan))}` : x.separada ? 'Separado' : `En inventario · ${x.dias != null ? x.dias + ' día' + (x.dias !== 1 ? 's' : '') : ''}`}</span>
+        </span>
+        <span class="cm-num"><b>${fmt(x.compra)}</b>${x.gastos ? `<small>+ ${fmt(x.gastos)} gastos</small>` : '<small>sin gastos</small>'}</span>
+      </button>`).join('') : `<div class="cc-vacio"><div class="grande">${mcIco('caja',30)}</div><strong>No compraste vehículos en ${nom.toLowerCase()}</strong><br>Usa las flechas para ver otros meses.</div>`}</div>
+    </div>`);
+  document.getElementById('modal-cc').classList.add('fv-modal');
+  mcHidratarFotos();
+}
+
 // ── RESUMEN ───────────────────────────────────────────────────────────────────
 function renderResumen(){
   mcRenderHero();
@@ -9428,36 +9834,40 @@ function renderResumen(){
   const totalInvertidoHist = capitalActivo
     + ventas.reduce((a,v)=>a+v.inversionCompra+v.gastos+(v.gastosList||[]).reduce((b,g)=>b+g.monto,0),0);
 
+  // Mes pasado, para comparar
+  const _ant = gxMesMas(gxMesKey(ahora), -1), _nomAnt = gxMesNom(_ant).toLowerCase();
+  const _vAnt = ventas.filter(v=>String(v.fecha||'').slice(0,7) === _ant);
+  const _ingAnt = _vAnt.reduce((a,v)=>a + (Number(v.precioVenta)||0), 0);
+  const _ganAnt = _vAnt.reduce((a,v)=>a + (Number(v.precioVenta)||0) - (Number(v.inversionCompra)||0) - (Number(v.gastos)||0) - (v.gastosList||[]).reduce((b,g)=>b + ccNum(g.monto), 0), 0);
+  const _compAnt = mcComprasDe(_ant).reduce((a,x)=>a + x.compra, 0);
+  const _gTodos = mcTodosGastos(), _gTot = gxSuma(_gTodos), _gMes = gxSuma(_gTodos.filter(x=>x.mes === gxMesKey(ahora)));
+  const _gArr = gxSuma(_gTodos.filter(x=>x.cat === 'arreglos')), _gTram = gxSuma(_gTodos.filter(x=>x.cat === 'tramites'));
+  const _enInvDias = [...motos, ...carros].map(v=>diasEnInventario(v.fechaCompra)).filter(d=>d != null);
+  const _promDias = _enInvDias.length ? Math.round(_enInvDias.reduce((a,b)=>a+b,0) / _enInvDias.length) : null;
+  const _tarj = ({cls, label, valor, vcls, linea, expl, delta, accion, tit}) => `
+    <div class="metric-card ${cls}${accion ? ' rs-toca' : ''}"${accion ? ` onclick="${accion}" role="button" tabindex="0" title="${tit || ''}"` : ''}>
+      <div class="metric-label">${label}</div>
+      <div class="metric-value ${vcls || cls}">${valor}</div>
+      ${linea ? `<div class="rs-linea">${linea}</div>` : ''}
+      ${delta || ''}
+      <div class="rs-expl">${expl}</div>
+      ${accion ? `<div class="rs-ver">${tit || 'Ver detalle'}${mcIco('flecha',12)}</div>` : ''}
+    </div>`;
   document.getElementById('metrics-general').innerHTML = `
     <div class="mc-sec">${mcIco('calendario',16)}${mesNombre} ${anioAct} · mes actual</div>
-    <div class="metric-card green">
-      <div class="metric-label">Ventas del mes</div>
-      <div class="metric-value green">${fmt(vtaMesIng)}</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px">${vtaMesSubtexto}</div>
-    </div>
-    <div class="metric-card ${vtaMesGan>=0?'green':'red'}">
-      <div class="metric-label">Ganancia neta del mes</div>
-      <div class="metric-value ${vtaMesGan>=0?'green':'red'}">${fmt(vtaMesGan)}</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px">${mesNombre} ${anioAct}</div>
-    </div>
-    <div class="metric-card blue">
-      <div class="metric-label">Compras del mes</div>
-      <div class="metric-value blue">${fmt(comprasMes)}</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px">${comprasMesSubtexto}</div>
-    </div>
-    <div class="metric-card accent">
-      <div class="metric-label">Vehículos activos</div>
-      <div class="metric-value accent">${motos.length + carros.length}</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px">${motos.length} moto${motos.length!==1?'s':''} · ${carros.length} carro${carros.length!==1?'s':''}</div>
-    </div>
+    ${_tarj({cls:'green', label:'Ventas del mes', valor: fmt(vtaMesIng), linea: vtaMesSubtexto, delta: gxDelta(vtaMesIng, _ingAnt, _nomAnt, true), expl:'Lo que te pagaron por los vehículos que vendiste este mes.', accion:"go('ventas')", tit:'Ver ventas'})}
+    ${_tarj({cls: vtaMesGan >= 0 ? 'green' : 'red', label:'Ganancia neta del mes', valor: fmt(vtaMesGan), linea: vtaMesCant ? 'en ' + vtaMesCant + ' venta' + (vtaMesCant !== 1 ? 's' : '') + (vtaMesCant ? ' · ' + fmt(Math.round(vtaMesGan / vtaMesCant)) + ' por venta' : '') : 'sin ventas todavía', delta: gxDelta(vtaMesGan, _ganAnt, _nomAnt, true), expl:'Ventas del mes menos lo que costó cada vehículo vendido: compra, arreglos y trámites.'})}
+    ${_tarj({cls:'blue', label:'Compras del mes', valor: fmt(comprasMes), linea: comprasMesSubtexto, delta: gxDelta(comprasMes, _compAnt, _nomAnt, null), expl:'Lo que pagaste por los vehículos que compraste este mes.', accion:'mcComprasMes(gxMesKey(new Date()))', tit:'Ver cuáles compraste'})}
+    ${_tarj({cls:'accent', label:'Vehículos en inventario', valor: motos.length + carros.length, linea: `${motos.length} moto${motos.length!==1?'s':''} · ${carros.length} carro${carros.length!==1?'s':''}`, expl: _promDias != null ? `Sin vender todavía. En promedio llevan ${_promDias} día${_promDias !== 1 ? 's' : ''} contigo.` : 'Vehículos que tienes sin vender.', accion:"go('inventario')", tit:'Ver inventario'})}
 
     <div class="mc-sec" style="margin-top:14px">${mcIco('historia',16)}Totales históricos · todos los tiempos</div>
-    <div class="metric-card green"><div class="metric-label">Ingresos por ventas</div><div class="metric-value green">${fmt(totVenta)}</div><div style="font-size:11px;color:var(--text3);margin-top:4px">suma de precios de venta</div></div>
-    <div class="metric-card ${ganTotal>=0?'green':'red'}"><div class="metric-label">Ganancia neta global</div><div class="metric-value ${ganTotal>=0?'green':'red'}">${fmt(ganTotal)}</div><div style="font-size:11px;color:var(--text3);margin-top:4px">después de compras y gastos</div></div>
-    <div class="metric-card blue"><div class="metric-label">Capital en inventario</div><div class="metric-value blue">${fmt(capitalActivo)}</div><div style="font-size:11px;color:var(--text3);margin-top:4px">dinero invertido sin vender</div></div>
-    <div class="metric-card amber"><div class="metric-label">Gastos adicionales</div><div class="metric-value amber">${fmt(totGastCard)}</div><div style="font-size:11px;color:var(--text3);margin-top:4px">trámites, reparaciones, etc.</div></div>
-    <div class="metric-card purple"><div class="metric-label">Vehículos vendidos</div><div class="metric-value purple">${ventas.length}</div><div style="font-size:11px;color:var(--text3);margin-top:4px">histórico total</div></div>
+    ${_tarj({cls:'green', label:'Ingresos por ventas', valor: fmt(totVenta), expl:'Todo lo que has vendido desde que empezaste a usar el sistema.'})}
+    ${_tarj({cls: ganTotal >= 0 ? 'green' : 'red', label:'Ganancia neta global', valor: fmt(ganTotal), linea: ventas.length ? fmt(Math.round(totGanV / ventas.length)) + ' en promedio por venta' : '', expl:'Lo que te han dejado todas las ventas después de compra y gastos.'})}
+    ${_tarj({cls:'blue', label:'Capital en inventario', valor: fmt(capitalActivo), expl:'Plata que tienes invertida en vehículos sin vender (compra más gastos). Se recupera al venderlos.', accion:"go('inventario')", tit:'Ver inventario'})}
+    ${_tarj({cls:'amber', label:'Gastos en vehículos', valor: fmt(_gTot), linea: `Arreglos ${gxCorto(_gArr)} · Trámites ${gxCorto(_gTram)}`, expl: `Todo lo que les has metido a los vehículos. Este mes: ${fmt(_gMes)}.`, accion:"go('analisis');anTab('gastos')", tit:'Ver en qué se va'})}
+    ${_tarj({cls:'purple', label:'Vehículos vendidos', valor: ventas.length, expl:'Ventas registradas desde que empezaste.'})}
   `;
+
 
   if(!motos.length && !ventas.length){
     document.getElementById('resumen-tabla').innerHTML=`<div class="empty-state"><div class="empty-icon">${mcIco('moto',38)}</div><div class="empty-title">Sin motos aún</div><div class="empty-sub">Ve a "Nueva moto" para comenzar.</div></div>`;
@@ -9646,10 +10056,11 @@ function vcFicha(tipo, v){
         ${v.vendedorTel ? `<div class="vc-linea"><span>Teléfono</span><b>${ccEsc(v.vendedorTel)}</b></div>` : ''}
       </div>
       <div class="vc-sec"><div class="vc-sec-tit">Gastos del vehículo <b>${fmt(totG)}</b></div>
-        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre">${ccEsc(g.nombre)}${g.fecha ? `<small> · ${mcFechaCorta(g.fecha)}</small>` : ''}</span><span><span class="gasto-monto">${fmt(g.monto)}</span><button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button></span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
+        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre">${mcCatTag(esCarro ? 'carros' : 'motos', v.id, i, g)}${ccEsc(g.nombre)}${g.fecha ? `<small> · ${mcFechaCorta(g.fecha)}</small>` : ''}</span><span><span class="gasto-monto">${fmt(g.monto)}</span><button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button></span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
         <div class="add-gasto-form">
-          <input type="text" id="${fn.gn}${v.id}" placeholder="Ej: cambio de aceite, lavada…">
+          <input type="text" id="${fn.gn}${v.id}" placeholder="Ej: cambio de aceite, lavada, traspaso…" oninput="mcCatSugerir(this,'gcat-${fn.gn}${v.id}')">
           <input type="number" id="${fn.gm}${v.id}" placeholder="$ Valor" min="0">
+          ${mcCatChips('gcat-' + fn.gn + v.id)}
           <button class="btn-add-gasto" onclick="${fn.gasto}('${v.id}')">+ Agregar gasto</button>
         </div>
       </div>
@@ -9694,7 +10105,7 @@ function agregarGasto(id){
   const mo = motos.find(m=>m.id===id);
   if(!mo) return;
   if(!mo.gastos) mo.gastos = [];
-  mo.gastos.push({nombre, monto, fecha: hoyLocal()});
+  mo.gastos.push({nombre, monto, fecha: hoyLocal(), cat: mcCatLeer('gcat-gn-'+id, nombre)});
   saveMotos(); renderMotos();
   mcNotificar({tipo:'agregar', titulo:'Gasto agregado', texto:`${nombre} · ${fmt(monto)} — ${mo.nombre}`});
 }
@@ -10025,11 +10436,11 @@ function vtTarjeta(v){
   const gHtml  = gList.length
     ? gList.map((g,i)=> g.origen==='traspasos'
       ? `<div class="gasto-item vt-g auto" title="Se actualiza solo con el costo del trámite en Traspasos">
-          <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('documento',13)}</i>${ccEsc(g.nombre)} <small>automático · Traspasos</small></span>
+          <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('documento',13)}</i>${mcCatTag('ventas', v.id, i, g)}${ccEsc(g.nombre)} <small>automático · Traspasos</small></span>
           <span><span class="gasto-monto">${fmt(g.monto)}</span></span>
         </div>`
       : `<div class="gasto-item vt-g">
-          <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('billete',13)}</i>${ccEsc(g.nombre)}</span>
+          <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('billete',13)}</i>${mcCatTag('ventas', v.id, i, g)}${ccEsc(g.nombre)}</span>
           <span><span class="gasto-monto">${fmt(g.monto)}</span><button class="gasto-del" onclick="elimGastoVenta('${v.id}',${i})" title="Quitar gasto">${mcIco('papelera',13)}</button></span>
         </div>`).join('')
     : `<div class="vt-vacio">Sin gastos adicionales en ${sing}.</div>`;
@@ -10102,8 +10513,9 @@ function vtTarjeta(v){
         <div class="vt-sec">${mcIco(v.tipoVehiculo === 'carro' ? 'carro' : 'moto',14)}Gastos en ${sing}</div>
         ${gHtml}
         <div class="add-gasto-form vt-add">
-          <input type="text" id="gvn-${v.id}" placeholder="Concepto del gasto en ${sing}">
+          <input type="text" id="gvn-${v.id}" placeholder="Concepto del gasto en ${sing}" oninput="mcCatSugerir(this,'gcat-gvn-${v.id}')">
           <input type="number" id="gvm-${v.id}" placeholder="$ Valor" min="0">
+          ${mcCatChips('gcat-gvn-' + v.id)}
           <button class="btn-add-gasto" onclick="agregarGastoVenta('${v.id}')">${mcIco('mas',13)}Agregar</button>
         </div>
       </div>
@@ -10400,7 +10812,7 @@ function agregarGastoEditVenta(){
   const monto  = parseFloat(document.getElementById('ev-gm').value);
   if(!nombre){ toast('Escribe el concepto','err'); return; }
   if(!monto||monto<=0){ toast('El monto debe ser mayor a 0','err'); return; }
-  _evGastos.push({nombre, monto, fecha: hoyLocal()});
+  _evGastos.push({nombre, monto, fecha: hoyLocal(), cat: mcCatAuto(nombre)});
   mcSonido('agregar');
   document.getElementById('ev-gn').value='';
   document.getElementById('ev-gm').value='';
@@ -10731,11 +11143,12 @@ function initAnalisis(){
 function anTabActual(){ try { return sessionStorage.getItem('an_tab') || 'mensual'; } catch(e){ return 'mensual'; } }
 function anGuardarTab(t){ try { sessionStorage.setItem('an_tab', t); } catch(e){} }
 function anTab(t){
-  if(!['mensual','diario','pago'].includes(t)) t = 'mensual';
+  if(!['mensual','diario','pago','gastos'].includes(t)) t = 'mensual';
   anGuardarTab(t);
   document.querySelectorAll('#page-analisis .an-tab').forEach(b=>b.classList.toggle('activa', b.dataset.tab === t));
   document.querySelectorAll('#page-analisis .an-panel').forEach(p=>p.classList.toggle('visible', p.dataset.panel === t));
-  const box = document.getElementById('an-anio-box'); if(box) box.style.visibility = t === 'pago' ? 'hidden' : '';
+  const box = document.getElementById('an-anio-box'); if(box) box.style.visibility = (t === 'pago' || t === 'gastos') ? 'hidden' : '';
+  if(t === 'gastos') renderGastosAnalisis();
   if(t === 'diario' && typeof renderGraficaDiaria === 'function') renderGraficaDiaria();   // la gráfica necesita estar visible para medir su tamaño
   if(t === 'pago') renderAnalisisVentas();
 }
@@ -10910,7 +11323,7 @@ function agregarGastoVenta(id){
   const v=ventas.find(v=>v.id===id);
   if(!v) return;
   if(!v.gastosList) v.gastosList=[];
-  v.gastosList.push({nombre,monto,fecha:hoyLocal()});
+  v.gastosList.push({nombre,monto,fecha:hoyLocal(), cat: mcCatLeer('gcat-gvn-'+id, nombre)});
   // Recalcular ganancia neta
   const totGExtra=v.gastosList.reduce((a,g)=>a+g.monto,0);
   v.gananciaNeta=v.precioVenta-v.inversionCompra-v.gastos-totGExtra;
@@ -13484,7 +13897,7 @@ function agregarGastoCarro(id){
   const ca=carros.find(c=>c.id===id);
   if(!ca) return;
   if(!ca.gastos) ca.gastos=[];
-  ca.gastos.push({nombre,monto,fecha:hoyLocal()});
+  ca.gastos.push({nombre,monto,fecha:hoyLocal(), cat: mcCatLeer('gcat-cgn-'+id, nombre)});
   saveCarros(); renderCarros();
   mcNotificar({tipo:'agregar', titulo:'Gasto agregado', texto:`${nombre} · ${fmt(monto)} — ${ca.nombre}`});
 }
