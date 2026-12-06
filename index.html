@@ -3351,11 +3351,44 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 @media (min-width:761px){ #mc-gesto-atras,#mc-gesto-tirar{display:none} }
 
 /* ===== Gastos por categoría ===== */
-.gc-tag{display:inline-flex;align-items:center;margin-right:7px;padding:1px 8px;border-radius:999px;border:1px solid rgba(var(--gcr),.35);background:rgba(var(--gcr),.12);color:var(--gc);font:600 10.5px/1.6 'Inter',sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}
-.gc-tag:hover{background:rgba(var(--gcr),.22)}
-.gc-sel{display:flex;gap:5px;flex:1 1 100%;order:3}
-.gc-sel button{flex:1;min-height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#9a9ab8;font:600 12px 'Inter',sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.gc-sel button.activo{color:#fff;border-color:rgba(var(--gcr),.6);background:rgba(var(--gcr),.18)}
+.gc-tag{display:inline-flex;align-items:center;gap:5px;margin-right:7px;padding:1px 6px 1px 0;border:none;border-radius:6px;background:none;color:var(--gc);font:600 11px/1.6 'Inter',sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}
+.gc-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--gc);flex-shrink:0}
+.gc-tag:hover{text-decoration:underline;text-underline-offset:3px}
+.gasto-2l{display:flex;flex-direction:column;gap:1px;min-width:0}
+.gasto-meta{display:flex;align-items:center;flex-wrap:wrap;font-size:11px;color:#7a7a98}
+.gasto-meta .gc-tag{margin-right:0}
+.gc-pick{display:inline-flex;align-items:center;gap:7px;min-height:34px;max-width:170px;padding:0 10px;border-radius:9px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.02);color:#8a8aa8;font:600 12px 'Inter',sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.gc-pick span{overflow:hidden;text-overflow:ellipsis}
+.gc-pick i{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.2)}
+.gc-pick:hover{background:rgba(255,255,255,.05);color:#c9c9dd}
+.gc-pick.elegida{border-style:solid;border-color:rgba(var(--gcr),.45);background:rgba(var(--gcr),.1);color:var(--gc)}
+.gc-pick.elegida i{background:var(--gc)}
+#gc-menu{position:fixed;z-index:9000;padding:8px;border-radius:16px;background:#14142a;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px -12px rgba(0,0,0,.85);animation:gcIn .16s var(--ease,ease)}
+@keyframes gcIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+#gc-menu.hoja{left:0;right:0;bottom:0;top:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);width:auto;max-height:80dvh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px);animation:gcSube .22s var(--ease,ease)}
+@keyframes gcSube{from{transform:translateY(100%)}to{transform:none}}
+.gc-m-tit{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7a7a98;padding:6px 8px 8px}
+.gc-m-fila{display:flex;align-items:center;gap:2px;border-radius:11px}
+.gc-m-fila.activa{background:rgba(255,255,255,.05)}
+.gc-m-op{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:9px 8px;border:none;background:none;color:inherit;text-align:left;cursor:pointer;border-radius:11px;font-family:inherit}
+.gc-m-op:hover{background:rgba(255,255,255,.05)}
+.gc-m-op i{width:10px;height:10px;border-radius:50%;background:var(--gc);flex-shrink:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 22%,transparent)}
+.gc-m-op span{flex:1;min-width:0}
+.gc-m-op b{display:block;font-size:13.5px;font-weight:600}
+.gc-m-op small{display:block;font-size:11.5px;color:#7f7f9c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-m-op svg{color:#6aa5ff;flex-shrink:0}
+.gc-m-ed{width:34px;height:34px;border:none;border-radius:9px;background:none;color:#7a7a98;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gc-m-ed:hover{background:rgba(255,255,255,.06);color:#fff}
+.gc-m-nueva{width:100%;display:flex;align-items:center;gap:8px;margin-top:6px;padding:10px 8px;border:none;border-top:1px solid rgba(255,255,255,.07);background:none;color:#6aa5ff;font:600 13px 'Inter',sans-serif;cursor:pointer;border-radius:0 0 10px 10px}
+.gc-m-nueva:hover{color:#9cc2ff}
+#gc-menu input{width:100%;margin:0 0 10px}
+.gc-m-colores{display:flex;gap:7px;flex-wrap:wrap;padding:0 2px 12px}
+.gc-m-colores button{width:26px;height:26px;border-radius:8px;border:2px solid transparent;cursor:pointer;padding:0}
+.gc-m-colores button.sel{border-color:#fff}
+.gc-m-acc{display:flex;gap:6px;justify-content:flex-end}
+.gc-m-acc button{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#c9c9dd;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+.gc-m-acc .gc-m-si{background:var(--grad);border-color:transparent;color:#fff}
+.gc-m-acc .gc-m-borrar{margin-right:auto;color:#ff6b8b;border-color:rgba(255,61,107,.25)}
 .add-gasto-form{flex-wrap:wrap}
 .add-gasto-form .btn-add-gasto{order:4}
 
@@ -3381,7 +3414,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 .gx-ley span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#c9c9de}
 .gx-ley i{width:10px;height:10px;border-radius:3px}
 .gx-ley b{color:#fff;margin-left:2px}
-.gx-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gx-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .gx-cat{text-align:left;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;cursor:pointer;font-family:inherit;color:inherit;
   background:linear-gradient(180deg,rgba(var(--gcr),.12),rgba(var(--gcr),.02) 70%),var(--bg2);border:1px solid rgba(var(--gcr),.25);transition:transform .15s,border-color .15s}
 .gx-cat:hover{transform:translateY(-2px);border-color:rgba(var(--gcr),.5)}
@@ -9519,30 +9552,149 @@ const GC = {
 const GC_ORDEN = ['arreglos', 'tramites', 'sin'];
 const GC_TRAM = /(traspas|soat|tecno|impuest|multa|comparend|runt|tr[aá]nsit|matr[ií]cul|cambio de placa|placa nueva|duplicado|papel|document|certificad|pignora|levantamiento|prenda|notar|semaforiza|derechos|licencia|revisi[oó]n t[eé]cnico)/i;
 const GC_ARR = /(aceite|lavad|lavar|llant|repuest|mec[aá]nic|fren|pintu|latoner|bater[ií]|cadena|kit|arregl|manten|filtro|buj[ií]|guaya|retrovis|farol|sill[ií]n|carbura|motor|embrag|pastill|\brin\b|rines|polich|brill|tapic|el[eé]ctric|calcoman|sticker|soldad|suspensi|amortig|taller|reparac|ajuste|sincroniz|tanque|escape|exosto|clutch|neum|espej|direcci[oó]n|tensor|pi[nñ]on|v[aá]lvul|cilindr|pist[oó]n|bomba|radiador|correa|disco|manigueta|cable|tornill|pl[aá]stic|carenaj|alist|polish|grasa|engras|rodamiento|balinera|cauch|parabris|vidrio|tapiz|cojin|guardabarro|stop|direccional|bombillo|led|pito|cambio)/i;
-function mcCatAuto(nombre){ const n = String(nombre || ''); if(GC_TRAM.test(n)) return 'tramites'; if(GC_ARR.test(n)) return 'arreglos'; return 'sin'; }
-function mcGastoCat(g){ if(!g) return 'sin'; if(GC[g.cat]) return g.cat; if(g.origen === 'traspasos') return 'tramites'; return mcCatAuto(g.nombre); }
+// Categorías propias (las que creas tú): viven en tu configuración y se sincronizan
+const GC_BASE = ['arreglos', 'tramites'];
+const GC_PALETA = ['#2dd4bf', '#ff6b8b', '#c084fc', '#38bdf8', '#a3e635', '#ff8a5c', '#f472b6', '#facc15'];
+Object.assign(MC_ICONOS, {etiqueta: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.4"/>'});
+function gcRgb(h){ const m = String(h || '').replace('#', '').match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); return m ? m.slice(1).map(x=>parseInt(x, 16)).join(',') : '139,139,163'; }
+function mcCatsPropias(){ return (Array.isArray(cfgData.gastoCats) ? cfgData.gastoCats : []).filter(c=>c && c.k && c.n); }
+function mcCatsSync(){
+  const propias = mcCatsPropias();
+  Object.keys(GC).forEach(k=>{ if(!GC_BASE.includes(k) && k !== 'sin') delete GC[k]; });
+  propias.forEach(c=>{ GC[c.k] = {n:c.n, c:c.c, rgb:gcRgb(c.c), ico:'etiqueta', txt:'Categoría creada por ti', propia:true}; });
+  GC_ORDEN.length = 0; GC_ORDEN.push(...GC_BASE, ...propias.map(c=>c.k), 'sin');
+}
+function mcCatAuto(nombre){
+  const n = String(nombre || '');
+  // Si el concepto nombra una categoría tuya (ej: "comisión venta" → Comisiones), va ahí
+  const t = mcSinTildes(n).toLowerCase();
+  const propia = mcCatsPropias().find(c=>{ const r = mcSinTildes(c.n).toLowerCase().trim(); const raiz = r.length > 5 ? r.slice(0, r.length - 2) : r; return raiz.length >= 3 && t.includes(raiz); });
+  if(propia) return propia.k;
+  if(GC_TRAM.test(n)) return 'tramites'; if(GC_ARR.test(n)) return 'arreglos'; return 'sin';
+}
+function mcGastoCat(g){ if(!g) return 'sin'; mcCatsSync(); if(GC[g.cat]) return g.cat; if(g.origen === 'traspasos') return 'tramites'; return mcCatAuto(g.nombre); }
 // Etiqueta en cada gasto: tocarla cambia la categoría
 function mcCatTag(col, id, i, g){
   const k = mcGastoCat(g), c = GC[k];
-  return `<button type="button" class="gc-tag" style="--gc:${c.c};--gcr:${c.rgb}" onclick="event.stopPropagation();mcGastoCambiarCat('${col}','${id}',${i})" title="Toca para cambiar la categoría">${k === 'sin' ? 'Sin cat.' : c.n}</button>`;
+  return `<button type="button" class="gc-tag" style="--gc:${c.c};--gcr:${c.rgb}" onclick="event.stopPropagation();mcCatMenu(this,{col:'${col}',id:'${id}',i:${i}})" title="Cambiar la categoría">${k === 'sin' ? 'Sin cat.' : c.n}</button>`;
 }
 function mcCatChips(gid){
-  return `<div class="gc-sel" id="${gid}" data-cat="" role="radiogroup" aria-label="Categoría del gasto">${GC_ORDEN.map(k=>`<button type="button" data-c="${k}" style="--gc:${GC[k].c};--gcr:${GC[k].rgb}" onclick="mcCatElegir('${gid}','${k}')">${GC[k].n}</button>`).join('')}</div>`;
+  return `<button type="button" class="gc-pick" id="${gid}" data-cat="" onclick="mcCatMenu(this,{gid:'${gid}'})" aria-haspopup="menu" title="Categoría del gasto"><i></i><span>Categoría</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
 }
-function mcCatMarcar(el){ el.querySelectorAll('button').forEach(b=>b.classList.toggle('activo', b.dataset.c === el.dataset.cat)); }
+function mcCatMarcar(el){
+  const k = el.dataset.cat, c = GC[k];
+  el.classList.toggle('elegida', !!c);
+  el.style.setProperty('--gc', c ? c.c : ''); el.style.setProperty('--gcr', c ? c.rgb : '');
+  el.querySelector('span').textContent = c ? (k === 'sin' ? 'Sin categoría' : c.n) : 'Categoría';
+}
 function mcCatElegir(gid, k){ const el = document.getElementById(gid); if(!el) return; el.dataset.cat = k; el.dataset.manual = '1'; mcCatMarcar(el); }
-function mcCatSugerir(input, gid){ const el = document.getElementById(gid); if(!el || el.dataset.manual) return; el.dataset.cat = input.value.trim() ? mcCatAuto(input.value) : ''; mcCatMarcar(el); }
-function mcCatLeer(gid, nombre){ const el = document.getElementById(gid); return (el && GC[el.dataset.cat]) ? el.dataset.cat : mcCatAuto(nombre); }
-function mcGastoCambiarCat(col, id, i){
+function mcCatSugerir(input, gid){ const el = document.getElementById(gid); if(!el || el.dataset.manual) return; mcCatsSync(); el.dataset.cat = input.value.trim() ? mcCatAuto(input.value) : ''; mcCatMarcar(el); }
+function mcCatLeer(gid, nombre){ mcCatsSync(); const el = document.getElementById(gid); return (el && GC[el.dataset.cat]) ? el.dataset.cat : mcCatAuto(nombre); }
+
+// ── Menú de categorías (se abre al tocar el selector o la etiqueta de un gasto) ──
+let _gcMenu = null;
+function mcCatMenu(ancla, destino){
+  mcCatsSync();
+  mcCatMenuCerrar();
+  let actual = '';
+  if(destino.gid){ const el = document.getElementById(destino.gid); actual = el ? el.dataset.cat : ''; }
+  else { const g = mcCatGasto(destino); actual = g ? mcGastoCat(g) : ''; }
+  const m = document.createElement('div'); m.id = 'gc-menu'; m.setAttribute('role', 'menu');
+  _gcMenu = {el: m, ancla, destino, actual};
+  document.body.appendChild(m);
+  mcCatMenuPintar();
+  mcCatMenuUbicar();
+  setTimeout(()=>{ document.addEventListener('pointerdown', mcCatMenuFuera, true); }, 0);
+}
+function mcCatGasto(d){
+  const lista = d.col === 'motos' ? motos : d.col === 'carros' ? carros : ventas;
+  const o = lista.find(x=>x.id === d.id); if(!o) return null;
+  const arr = d.col === 'ventas' ? o.gastosList : o.gastos; return arr && arr[d.i] || null;
+}
+function mcCatMenuPintar(vista){
+  const M = _gcMenu; if(!M) return;
+  if(vista && vista.editar !== undefined){
+    const c = vista.editar ? mcCatsPropias().find(x=>x.k === vista.editar) : null;
+    const color = M.color || (c ? c.c : GC_PALETA[mcCatsPropias().length % GC_PALETA.length]);
+    M.color = color;
+    M.el.innerHTML = `<div class="gc-m-tit">${c ? 'Editar categoría' : 'Nueva categoría'}</div>
+      <input type="text" id="gc-m-nombre" maxlength="24" placeholder="Ej: Comisiones, Papeles, Publicidad…" value="${c ? ccEsc(c.n) : ''}" onkeydown="if(event.key==='Enter')mcCatGuardar('${c ? c.k : ''}')">
+      <div class="gc-m-colores">${GC_PALETA.map(x=>`<button type="button" style="background:${x}" class="${x === color ? 'sel' : ''}" onclick="_gcMenu.color='${x}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b===this))" aria-label="Color"></button>`).join('')}</div>
+      <div class="gc-m-acc">${c ? `<button type="button" class="gc-m-borrar" onclick="mcCatBorrar('${c.k}')">Eliminar</button>` : ''}<button type="button" class="gc-m-no" onclick="_gcMenu.color=null;mcCatMenuPintar()">Volver</button><button type="button" class="gc-m-si" onclick="mcCatGuardar('${c ? c.k : ''}')">${c ? 'Guardar' : 'Crear'}</button></div>`;
+    setTimeout(()=>{ const i = document.getElementById('gc-m-nombre'); if(i) i.focus(); }, 30);
+    mcCatMenuUbicar();
+    return;
+  }
+  M.el.innerHTML = `<div class="gc-m-tit">Categoría del gasto</div>
+    ${GC_ORDEN.map(k=>{ const c = GC[k]; return `<div class="gc-m-fila${k === M.actual ? ' activa' : ''}">
+      <button type="button" class="gc-m-op" role="menuitemradio" aria-checked="${k === M.actual}" onclick="mcCatMenuElegir('${k}')" style="--gc:${c.c}">
+        <i></i><span><b>${ccEsc(k === 'sin' ? 'Sin categoría' : c.n)}</b>${k === 'sin' ? '' : `<small>${ccEsc(c.txt)}</small>`}</span>${k === M.actual ? mcIco('check', 15) : ''}</button>
+      ${c.propia ? `<button type="button" class="gc-m-ed" onclick="mcCatMenuPintar({editar:'${k}'})" aria-label="Editar ${ccEsc(c.n)}">${mcIco('lapiz', 14)}</button>` : ''}</div>`; }).join('')}
+    <button type="button" class="gc-m-nueva" onclick="_gcMenu.color=null;mcCatMenuPintar({editar:''})">${mcIco('mas', 14)}Nueva categoría</button>`;
+  mcCatMenuUbicar();
+}
+function mcCatMenuUbicar(){
+  const M = _gcMenu; if(!M) return;
+  if(matchMedia('(max-width:760px)').matches){ M.el.classList.add('hoja'); M.el.style.cssText = ''; return; }
+  const r = M.ancla.getBoundingClientRect(), w = 280, h = M.el.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
+  let top = r.bottom + 6; if(top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
+  M.el.style.cssText = `left:${left}px;top:${top}px;width:${w}px`;
+}
+function mcCatMenuFuera(e){ if(_gcMenu && !_gcMenu.el.contains(e.target) && !_gcMenu.ancla.contains(e.target)) mcCatMenuCerrar(); }
+function mcCatMenuCerrar(){
+  document.removeEventListener('pointerdown', mcCatMenuFuera, true);
+  if(_gcMenu){ _gcMenu.el.remove(); _gcMenu = null; }
+}
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && _gcMenu) mcCatMenuCerrar(); });
+window.addEventListener('scroll', ()=>{ if(_gcMenu && !_gcMenu.el.classList.contains('hoja')) mcCatMenuCerrar(); }, {passive:true});
+function mcCatMenuElegir(k){
+  const d = _gcMenu && _gcMenu.destino; if(!d) return;
+  mcCatMenuCerrar();
+  if(d.gid){ mcCatElegir(d.gid, k); return; }
+  mcGastoCambiarCat(d.col, d.id, d.i, k);
+}
+function mcCatGuardar(k){
+  const inp = document.getElementById('gc-m-nombre'); const n = (inp && inp.value || '').trim();
+  if(!n){ toast('Escribe el nombre de la categoría', 'err'); inp && inp.focus(); return; }
+  mcCatsSync();
+  const igual = GC_ORDEN.find(x=>x !== k && mcSinTildes(GC[x].n).toLowerCase() === mcSinTildes(n).toLowerCase());
+  if(igual){ toast(`Ya tienes la categoría ${GC[igual].n}`, 'err'); return; }
+  const lista = mcCatsPropias().slice(), color = _gcMenu.color || GC_PALETA[lista.length % GC_PALETA.length];
+  let nueva = k;
+  if(k){ const c = lista.find(x=>x.k === k); if(c){ c.n = n; c.c = color; } }
+  else { nueva = 'c' + Date.now().toString(36); lista.push({k: nueva, n, c: color}); }
+  cfgData.gastoCats = lista; saveCfg(); mcCatsSync();
+  _gcMenu.color = null;
+  if(!k){ mcCatMenuElegir(nueva); mcNotificar({tipo:'agregar', titulo:'Categoría creada', texto:n, sonido:false, ms:2200}); }
+  else { _gcMenu.actual = _gcMenu.actual; mcCatMenuPintar(); mcCatRefrescar(); }
+}
+async function mcCatBorrar(k){
+  const c = mcCatsPropias().find(x=>x.k === k); if(!c) return;
+  const anc = _gcMenu; mcCatMenuCerrar();
+  const ok = await mcPreguntar({titulo:`Eliminar "${c.n}"`, texto:'Los gastos que tenían esta categoría no se borran: vuelven a clasificarse solos (arreglos, trámites o sin categoría).', si:'Eliminar', no:'Cancelar'});
+  if(!ok) return;
+  cfgData.gastoCats = mcCatsPropias().filter(x=>x.k !== k); saveCfg(); mcCatsSync();
+  mcCatRefrescar();
+  mcNotificar({tipo:'info', titulo:'Categoría eliminada', texto:c.n, sonido:false, ms:2200});
+}
+function mcCatRefrescar(){
+  const pg = ((document.querySelector('.page.active') || {}).id || '').replace('page-', '');
+  try { if(pg === 'motos') renderMotos(); else if(pg === 'carros') renderCarros(); else if(pg === 'ventas') renderVentas(); } catch(e){}
+  if(document.querySelector('#page-analisis.active .an-panel[data-panel="gastos"].visible')) renderGastosAnalisis();
+}
+function mcGastoCambiarCat(col, id, i, elegida){
   const lista = col === 'motos' ? motos : col === 'carros' ? carros : ventas;
   const o = lista.find(x=>x.id === id); if(!o) return;
   const arr = col === 'ventas' ? o.gastosList : o.gastos; const g = arr && arr[i]; if(!g) return;
-  const sig = GC_ORDEN[(GC_ORDEN.indexOf(mcGastoCat(g)) + 1) % GC_ORDEN.length];
+  mcCatsSync();
+  const sig = GC[elegida] ? elegida : GC_ORDEN[(GC_ORDEN.indexOf(mcGastoCat(g)) + 1) % GC_ORDEN.length];
+  if(sig === mcGastoCat(g) && g.cat === sig) return;
   g.cat = sig;
   if(col === 'motos') saveMotos(); else if(col === 'carros') saveCarros(); else saveVentas();
   try { if(col === 'motos') renderMotos(); else if(col === 'carros') renderCarros(); else renderVentas(); } catch(e){}
   if(document.querySelector('#page-analisis.active .an-panel[data-panel="gastos"].visible')) renderGastosAnalisis();
-  mcNotificar({tipo:'guardar', titulo:`Ahora es ${GC[sig].n.toLowerCase()}`, texto:`${g.nombre} · ${fmt(ccNum(g.monto))}`, sonido:false, ms:2200});
+  mcNotificar({tipo:'guardar', titulo:sig === 'sin' ? 'Quedó sin categoría' : `Ahora es ${GC[sig].n}`, texto:`${g.nombre} · ${fmt(ccNum(g.monto))}`, sonido:false, ms:2200});
 }
 // Todos los gastos de todos los vehículos (en inventario y vendidos), con su mes
 function mcTodosGastos(){
@@ -9578,6 +9730,7 @@ const gxMesNom = k => MESES[Number(k.slice(5,7)) - 1];
 function gxIrMes(paso){ const hoyM = gxMesKey(new Date()); _gxMes = paso === 0 ? hoyM : gxMesMas(_gxMes || hoyM, paso); if(_gxMes > hoyM) _gxMes = hoyM; renderGastosAnalisis(); }
 function gxFiltrar(f){ _gxFiltro = f; renderGastosAnalisis(true); }
 function renderGastosAnalisis(soloDetalle){
+  mcCatsSync();
   const cont = document.getElementById('gx-contenido'); if(!cont) return;
   const hoyM = gxMesKey(new Date()); if(!_gxMes) _gxMes = hoyM;
   const mes = _gxMes, ant = gxMesMas(mes, -1), nomMes = gxMesNom(mes), nomAnt = gxMesNom(ant).toLowerCase();
@@ -9672,6 +9825,7 @@ function renderGastosAnalisis(soloDetalle){
   gxGrafica(meses6, T, mes);
 }
 function gxGrafica(meses, T, mesSel){
+  mcCatsSync();
   const cv = document.getElementById('gx-canvas'); if(!cv || typeof Chart === 'undefined') return;
   if(_gxChart){ try { _gxChart.destroy(); } catch(e){} _gxChart = null; }
   const datos = k => meses.map(m=>gxSuma(T.filter(x=>x.mes === m && x.cat === k)));
@@ -10073,7 +10227,7 @@ function vcFicha(tipo, v){
         ${v.vendedorTel ? `<div class="vc-linea"><span>Teléfono</span><b>${ccEsc(v.vendedorTel)}</b></div>` : ''}
       </div>
       <div class="vc-sec"><div class="vc-sec-tit">Gastos del vehículo <b>${fmt(totG)}</b></div>
-        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre">${mcCatTag(esCarro ? 'carros' : 'motos', v.id, i, g)}${ccEsc(g.nombre)}${g.fecha ? `<small> · ${mcFechaCorta(g.fecha)}</small>` : ''}</span><span><span class="gasto-monto">${fmt(g.monto)}</span><button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button></span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
+        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre gasto-2l">${ccEsc(g.nombre)}<small class="gasto-meta">${mcCatTag(esCarro ? 'carros' : 'motos', v.id, i, g)}${g.fecha ? ` · ${mcFechaCorta(g.fecha)}` : ''}</small></span><span><span class="gasto-monto">${fmt(g.monto)}</span><button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button></span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
         <div class="add-gasto-form">
           <input type="text" id="${fn.gn}${v.id}" placeholder="Ej: cambio de aceite, lavada, traspaso…" oninput="mcCatSugerir(this,'gcat-${fn.gn}${v.id}')">
           <input type="number" id="${fn.gm}${v.id}" placeholder="$ Valor" min="0">
