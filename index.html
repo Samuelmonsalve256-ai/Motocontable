@@ -3769,6 +3769,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
     <button class="an-tab" data-tab="diario" onclick="anTab('diario')" role="tab"><span></span>Diario</button>
     <button class="an-tab" data-tab="pago" onclick="anTab('pago')" role="tab"><span></span>Contado / Financiado</button>
     <button class="an-tab" data-tab="gastos" onclick="anTab('gastos')" role="tab"><span></span>Gastos</button>
+    <button class="an-tab" data-tab="negocio" onclick="anTab('negocio')" role="tab"><span></span>Utilidad real</button>
   </div>
 
   <div class="an-panel" data-panel="mensual">
@@ -3823,6 +3824,9 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
   </div>
   <div class="an-panel" data-panel="gastos">
     <div id="gx-contenido"></div>
+  </div>
+  <div class="an-panel" data-panel="negocio">
+    <div id="ng-contenido"></div>
   </div>
 </div>
 
@@ -7113,7 +7117,7 @@ function mcAplicarIconos(){
     const pg = (on.match(/go\('([^']+)'\)/) || [])[1];
     if(s && MC_ICONO_DE_PAGINA[pg]) s.innerHTML = mcIco(MC_ICONO_DE_PAGINA[pg], 22);
   });
-  const deAn = {mensual:'barras', diario:'calendario', pago:'tarjeta', gastos:'herramienta'};
+  const deAn = {mensual:'barras', diario:'calendario', pago:'tarjeta', gastos:'herramienta', negocio:'billete'};
   document.querySelectorAll('.an-tab[data-tab]').forEach(b=>{ const s = b.querySelector('span'); if(s && deAn[b.dataset.tab]) s.innerHTML = mcIco(deAn[b.dataset.tab], 16); });
   const campana = document.querySelector('#mc-top button[onclick="mcMostrarAviso()"]'); if(campana) campana.innerHTML = mcIco('campana', 20);
 }
@@ -11327,12 +11331,14 @@ function initAnalisis(){
 function anTabActual(){ try { return sessionStorage.getItem('an_tab') || 'mensual'; } catch(e){ return 'mensual'; } }
 function anGuardarTab(t){ try { sessionStorage.setItem('an_tab', t); } catch(e){} }
 function anTab(t){
-  if(!['mensual','diario','pago','gastos'].includes(t)) t = 'mensual';
+  if(!['mensual','diario','pago','gastos','negocio'].includes(t)) t = 'mensual';
   anGuardarTab(t);
   document.querySelectorAll('#page-analisis .an-tab').forEach(b=>b.classList.toggle('activa', b.dataset.tab === t));
+  try { const act = document.querySelector('#page-analisis .an-tab.activa'), bar = act && act.parentElement; if(bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({left: Math.max(0, act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2), behavior: 'smooth'}); } catch(e){}
   document.querySelectorAll('#page-analisis .an-panel').forEach(p=>p.classList.toggle('visible', p.dataset.panel === t));
-  const box = document.getElementById('an-anio-box'); if(box) box.style.visibility = (t === 'pago' || t === 'gastos') ? 'hidden' : '';
+  const box = document.getElementById('an-anio-box'); if(box) box.style.visibility = (t === 'pago' || t === 'gastos' || t === 'negocio') ? 'hidden' : '';
   if(t === 'gastos') renderGastosAnalisis();
+  if(t === 'negocio') renderNegocio();
   if(t === 'diario' && typeof renderGraficaDiaria === 'function') renderGraficaDiaria();   // la gráfica necesita estar visible para medir su tamaño
   if(t === 'pago') renderAnalisisVentas();
 }
@@ -15358,6 +15364,40 @@ html.mc-modo-ayudante body{padding:0!important}
 .eqa-mm.cerrada{opacity:.75}
 .eqa-mm-txt small{color:#9a9ab8}
 @media (max-width:760px){ .eq-opc4 button{flex-basis:45%} }
+.ng-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;padding:22px;border-radius:22px;margin-bottom:14px;background:linear-gradient(135deg,rgba(0,214,143,.14),rgba(0,214,143,.02));border:1px solid rgba(0,214,143,.25)}
+.ng-hero.neg{background:linear-gradient(135deg,rgba(255,61,107,.14),rgba(255,61,107,.02));border-color:rgba(255,61,107,.3)}
+.ng-hero-izq small{display:block;font-size:12.5px;color:#a8e8cf}.ng-hero.neg .ng-hero-izq small{color:#ffb3c3}
+.ng-hero-izq b{display:block;font:700 40px 'Space Grotesk',sans-serif;letter-spacing:-1.5px;margin:4px 0}
+.ng-hero-izq span{font-size:12.5px;color:#9a9ab8}
+.ng-cuenta{display:flex;flex-direction:column;gap:2px}
+.ng-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ng-fila span{min-width:0}.ng-fila b{display:block;font-size:13.5px;font-weight:600}.ng-fila small{display:block;font-size:11.5px;color:#8a8aa8;margin-top:1px}
+.ng-fila em{font:700 16px 'Space Grotesk',sans-serif;font-style:normal;white-space:nowrap}
+.ng-fila.mas em{color:#00d68f}.ng-fila.menos em{color:#ff8aa3}
+.ng-fila.total{border:none;padding-top:12px}.ng-fila.total b{font-size:15px}.ng-fila.total em{font-size:20px}
+.ng-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.ng-card{padding:18px}
+.ng-card-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.ng-lista{display:flex;flex-direction:column}
+.ng-g{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ng-g-ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.ng-g-id{flex:1;min-width:0;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;font-family:inherit}
+.ng-g-id b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ng-g-id small{font-size:11.5px;color:#8a8aa8}
+.ng-g em{font:700 14px 'Space Grotesk',sans-serif;font-style:normal;white-space:nowrap}
+.ng-pago{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#b5b5cc;font:600 12px 'Inter',sans-serif;cursor:pointer;flex-shrink:0}
+.ng-pago.si{border-color:rgba(0,214,143,.35);background:rgba(0,214,143,.1);color:#00d68f}
+.ng-g.pagado .ng-g-id b{color:#c9c9dd}
+.ng-tot{display:flex;justify-content:space-between;padding:12px 0 0;font-size:13px;color:#9a9ab8}.ng-tot b{color:#fff;font-family:'Space Grotesk',sans-serif;font-size:16px}
+.ng-vacio{padding:18px 4px;font-size:13px;color:#8a8aa8;line-height:1.55}
+.ng-barras{display:flex;gap:8px;align-items:stretch;height:190px}
+.ng-barras button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;border:none;background:rgba(255,255,255,.02);border-radius:12px;padding:8px 2px;cursor:pointer;color:#8a8aa8;font-family:inherit}
+.ng-barras button.activo{background:rgba(var(--accent-rgb),.12);color:#fff}
+.ng-b-v{font:600 10.5px 'Space Grotesk',sans-serif;white-space:nowrap}
+.ng-b-col{flex:1;width:60%;display:flex;align-items:flex-end}
+.ng-b-col i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#00d68f}.ng-b-col i.neg{background:#ff6b8b}
+.ng-barras small{font-size:11px;text-transform:capitalize}
+@media (max-width:760px){ .ng-g{flex-wrap:wrap;row-gap:4px} .ng-g-id{flex:1 1 calc(100% - 44px)} .ng-g em{margin-left:42px;margin-right:auto} .ng-g-id b{white-space:normal}
+  .ng-hero{grid-template-columns:1fr;gap:12px;padding:18px} .ng-hero-izq b{font-size:34px} .ng-grid{grid-template-columns:1fr} .ng-barras{height:160px} .ng-card-cab .btn{flex-shrink:0} }
 .eq-pend{background:rgba(245,181,71,.22)!important;color:#f5b547}
 .eq-sols{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 .eq-sol{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(245,181,71,.06),transparent 140px),var(--bg2);border:1px solid rgba(245,181,71,.22)}
@@ -16386,7 +16426,8 @@ function eqNomina(mes){
   const ids = new Set([...EQ.miembros.filter(m=>m.activo).map(m=>m.id), ...L.map(c=>c.miembro_id)]);
   return [...ids].map(id=>{
     const m = eqMiembro(id), pr = priv[id] || {}, mine = L.filter(c=>c.miembro_id === id).sort((a, b)=>String(a.fecha).localeCompare(String(b.fecha)));
-    const sueldo = m.activo === false && !mine.length ? 0 : Math.max(0, Number(pr.sueldo) || 0);
+    const desdeMes = String(m.creado || '').slice(0, 7);
+    const sueldo = (m.activo === false && !mine.length) || (desdeMes && mes < desdeMes) ? 0 : Math.max(0, Number(pr.sueldo) || 0);
     const cv = mine.filter(c=>c.tipo === 'venta'), cc = mine.filter(c=>c.tipo === 'compra');
     const paga = pr.paga === 'socio' ? 'socio' : 'yo', bonos = m.activo === false ? [] : eqBonos(mes, id), bono = bonos.reduce((a, b)=>a + b.bono, 0);
     // Los vehículos son tuyos: comisiones y bonos los pagas siempre tú; el sueldo, quien se lo pague
@@ -16679,6 +16720,180 @@ async function eqMetaTerminar(id){
   const lista = v.desde >= mes ? eqMetas().filter(x=>x.id !== id) : eqMetas().map(x=>x.id === id ? {...x, hasta: eqMesMas(mes, -1)} : x);
   try { await eqMetasGuardarTodas(lista); } catch(e){ if(EQ.sqlMetas !== false) toast('No se pudo: ' + (e.message || ''), 'err'); return; }
   ccCerrarModal(); eqRenderDueno(true);
+}
+
+
+// ══ FASE 5: GASTOS DEL NEGOCIO Y UTILIDAD REAL ══════════════════════════════
+// Utilidad real del mes = ganancia de las ventas del mes
+//                        − gastos del negocio (arriendo, servicios, publicidad…)
+//                        − lo que pagas al equipo (comisiones, bonos y tus sueldos)
+// Los gastos del negocio son privados: viven en tu configuración (cfgData.negocio).
+// Los fijos se repiten cada mes desde que los creas; cambiarlos "de aquí en
+// adelante" no altera los meses anteriores.
+const NG_CATS = {
+  arriendo:   {n:'Arriendo', c:'#7c9cff', ico:'caja'},
+  servicios:  {n:'Servicios', c:'#2dd4bf', ico:'rayo', txt:'Luz, agua, internet, celular'},
+  publicidad: {n:'Publicidad', c:'#f472b6', ico:'campana'},
+  otros:      {n:'Otros', c:'#8b8ba3', ico:'etiqueta'}
+};
+let _ngMes = null;
+function ngDatos(){
+  const n = cfgData.negocio && typeof cfgData.negocio === 'object' ? cfgData.negocio : {};
+  if(!Array.isArray(n.fijos)) n.fijos = [];
+  if(!n.meses || typeof n.meses !== 'object') n.meses = {};
+  cfgData.negocio = n; return n;
+}
+function ngMesDe(mes){ const n = ngDatos(); n.meses[mes] = n.meses[mes] || {}; const m = n.meses[mes]; m.ajustes = m.ajustes || {}; m.extras = Array.isArray(m.extras) ? m.extras : []; return m; }
+function ngLeerMes(mes){ const m = (ngDatos().meses || {})[mes] || {}; return {ajustes: m.ajustes || {}, extras: Array.isArray(m.extras) ? m.extras : []}; }
+function ngGastosMes(mes){
+  const n = ngDatos(), m = ngLeerMes(mes);
+  const fijos = n.fijos.filter(f=>f.desde <= mes && (!f.hasta || f.hasta >= mes) && !(m.ajustes[f.id] && m.ajustes[f.id].quitado)).map(f=>{
+    const a = m.ajustes[f.id] || {};
+    return {id: f.id, tipo: 'fijo', nombre: f.nombre, cat: f.cat, valor: a.valor != null ? Number(a.valor) : Number(f.valor) || 0, base: Number(f.valor) || 0, ajustado: a.valor != null, pagado: !!a.pagado, fechaPago: a.fecha || ''};
+  });
+  const extras = m.extras.map(e=>({id: e.id, tipo: 'extra', nombre: e.nombre, cat: e.cat, valor: Number(e.valor) || 0, pagado: !!e.pagado, fechaPago: e.fecha || ''}));
+  return [...fijos, ...extras];
+}
+// Ganancia de las ventas del mes (misma cuenta que el resto de la app)
+function ngGananciaVentas(mes){
+  const L = ventas.filter(v=>String(v.fecha || '').slice(0, 7) === mes);
+  const gan = L.reduce((a, v)=>a + (Number(v.precioVenta) || 0) - (Number(v.inversionCompra) || 0) - (Number(v.gastos) || 0) - (v.gastosList || []).reduce((b, g)=>b + (Number(g.monto) || 0), 0), 0);
+  return {gan, n: L.length, vendido: L.reduce((a, v)=>a + (Number(v.precioVenta) || 0), 0)};
+}
+// Lo que pagas al equipo ese mes (sale de la nómina de Mi equipo)
+function ngNomina(mes){
+  if(typeof EQ === 'undefined' || EQ.sql !== true || !EQ.miembros.length) return {tuyo: 0, comisiones: 0, bonos: 0, sueldos: 0, hay: false};
+  const N = eqNomina(mes);
+  return {tuyo: N.reduce((a, r)=>a + r.tuyo, 0), comisiones: N.reduce((a, r)=>a + r.comision, 0), bonos: N.reduce((a, r)=>a + r.bono, 0), sueldos: N.reduce((a, r)=>a + (r.paga === 'yo' ? r.sueldo : 0), 0), hay: true};
+}
+// Gastos de vehículos que parecen comisiones (para avisar si se contarían dos veces)
+function ngComisionesEnVehiculos(mes){
+  try { return mcTodosGastos().filter(g=>String(g.fecha || '').slice(0, 7) === mes && (/comisi/i.test(g.nombre || '') || /comisi/i.test(((GC[mcGastoCat(g)] || {}).n) || ''))).reduce((a, g)=>a + (Number(g.monto) || 0), 0); } catch(e){ return 0; }
+}
+function ngUtilidad(mes){
+  const v = ngGananciaVentas(mes), G = ngGastosMes(mes), gastos = G.reduce((a, g)=>a + g.valor, 0), nom = ngNomina(mes);
+  return {v, G, gastos, nom, utilidad: v.gan - gastos - nom.tuyo};
+}
+
+function renderNegocio(){
+  const cont = document.getElementById('ng-contenido'); if(!cont) return;
+  const hoyM = eqMesActual(); if(!_ngMes) _ngMes = hoyM;
+  const mes = _ngMes, U = ngUtilidad(mes), A = ngUtilidad(eqMesMas(mes, -1));
+  const nomMes = MESES[Number(mes.slice(5, 7)) - 1], nomAnt = MESES[Number(eqMesMas(mes, -1).slice(5, 7)) - 1].toLowerCase();
+  const delta = U.utilidad - A.utilidad, hayAnt = A.v.n || A.gastos || A.nom.tuyo;
+  const pend = U.G.filter(g=>!g.pagado), dobles = ngComisionesEnVehiculos(mes);
+  const fila = (lbl, val, signo, sub, cls)=>`<div class="ng-fila ${cls || ''}"><span><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</span><em>${signo}${fmt(Math.abs(val))}</em></div>`;
+  // 6 meses
+  const meses = [5, 4, 3, 2, 1, 0].map(n=>eqMesMas(mes, -n)), us = meses.map(m=>ngUtilidad(m).utilidad), maxAbs = Math.max(1, ...us.map(Math.abs));
+  const porCat = Object.keys(NG_CATS).map(k=>({k, v: U.G.filter(g=>(NG_CATS[g.cat] ? g.cat : 'otros') === k).reduce((a, g)=>a + g.valor, 0)})).filter(x=>x.v > 0);
+  cont.innerHTML = `
+    <div class="eq-nm-nav"><button class="btn btn-ghost btn-icon eq-nm-ant" onclick="_ngMes=eqMesMas(_ngMes,-1);renderNegocio()" aria-label="Mes anterior">${mcIco('flecha', 16)}</button>
+      <div style="text-align:center"><b style="display:block;font:700 18px 'Space Grotesk',sans-serif">${nomMes} ${mes.slice(0, 4)}</b><small style="font-size:11.5px;color:#8a8aa8">${mes === hoyM ? 'Mes actual · va sumando' : 'Mes cerrado'}</small></div>
+      <button class="btn btn-ghost btn-icon" onclick="_ngMes=eqMesMas(_ngMes,1);renderNegocio()" ${mes >= hoyM ? 'disabled style="opacity:.3"' : ''} aria-label="Mes siguiente">${mcIco('flecha', 16)}</button></div>
+    <div class="ng-hero ${U.utilidad >= 0 ? 'pos' : 'neg'}">
+      <div class="ng-hero-izq"><small>Utilidad real de ${nomMes.toLowerCase()}</small><b>${U.utilidad < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad))}</b>
+        <span>${hayAnt ? `${delta >= 0 ? 'Mejor' : 'Peor'} que ${nomAnt} por ${fmt(Math.abs(delta))}` : 'Lo que de verdad te queda después de pagar todo'}</span></div>
+      <div class="ng-cuenta">
+        ${fila('Ganancia de las ventas', U.v.gan, U.v.gan < 0 ? '−' : '+', `${U.v.n} venta${U.v.n === 1 ? '' : 's'} · ya descontados compra y gastos de cada vehículo`, 'mas')}
+        ${fila('Gastos del negocio', U.gastos, '−', U.G.length ? `${U.G.length} gasto${U.G.length === 1 ? '' : 's'}${pend.length ? ` · ${pend.length} sin pagar` : ' · todo pagado'}` : 'Agrega arriendo, servicios, publicidad…', 'menos')}
+        ${U.nom.hay ? fila('Equipo (lo que pagas tú)', U.nom.tuyo, '−', `${fmt(U.nom.comisiones)} comisiones${U.nom.bonos ? ' + ' + fmt(U.nom.bonos) + ' bonos' : ''}${U.nom.sueldos ? ' + ' + fmt(U.nom.sueldos) + ' sueldos' : ''}`, 'menos') : ''}
+        <div class="ng-fila total"><span><b>Te queda</b></span><em>${U.utilidad < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad))}</em></div>
+      </div>
+    </div>
+    ${dobles ? `<div class="eqa-aviso">Ojo: este mes tienes ${fmt(dobles)} en gastos de vehículos que parecen comisiones. Si son las mismas comisiones del equipo, se estarían contando dos veces (ya se restan en "Equipo").</div>` : ''}
+    <div class="ng-grid">
+      <div class="card ng-card">
+        <div class="ng-card-cab"><div><div class="an-card-tit">${mcIco('recibo', 17)}Gastos del negocio</div><div class="an-card-sub">Lo que cuesta tener el negocio abierto en ${nomMes.toLowerCase()}</div></div>
+          <button class="btn btn-primary btn-sm" onclick="ngEditar()">${mcIco('mas', 13)}Agregar</button></div>
+        ${porCat.length ? `<div class="gx-barra" style="margin:4px 0 6px">${porCat.map(x=>`<i style="flex:${x.v};background:${NG_CATS[x.k].c}" title="${NG_CATS[x.k].n}"></i>`).join('')}</div>
+          <div class="gx-ley" style="margin-bottom:10px">${porCat.map(x=>`<span><i style="background:${NG_CATS[x.k].c}"></i>${NG_CATS[x.k].n}<b>${fmt(x.v)}</b></span>`).join('')}</div>` : ''}
+        ${U.G.length ? `<div class="ng-lista">${U.G.map(g=>{ const c = NG_CATS[g.cat] || NG_CATS.otros;
+          return `<div class="ng-g${g.pagado ? ' pagado' : ''}"><span class="ng-g-ico" style="--c:${c.c}">${mcIco(c.ico, 15)}</span>
+            <button class="ng-g-id" onclick="ngEditar('${g.id}')"><b>${ccEsc(g.nombre)}</b><small>${c.n}${g.tipo === 'fijo' ? ' · cada mes' : ' · solo este mes'}${g.ajustado ? ' · valor cambiado este mes' : ''}</small></button>
+            <em>${fmt(g.valor)}</em>
+            <button class="ng-pago${g.pagado ? ' si' : ''}" onclick="ngPagar('${g.id}')" title="${g.pagado ? 'Pagado ' + mcFechaCorta(g.fechaPago) + '. Toca para desmarcar' : 'Marcar pagado'}">${g.pagado ? mcIco('check', 14) + 'Pagado' : 'Pagar'}</button></div>`; }).join('')}
+            <div class="ng-tot"><span>Total del mes</span><b>${fmt(U.gastos)}</b></div></div>`
+          : `<div class="ng-vacio">Aún no hay gastos del negocio. Agrega el arriendo, los servicios o la publicidad: los que pongas "cada mes" se repiten solos.</div>`}
+      </div>
+      <div class="card ng-card">
+        <div class="ng-card-cab"><div><div class="an-card-tit">${mcIco('barras', 17)}Utilidad real mes a mes</div><div class="an-card-sub">Últimos 6 meses</div></div></div>
+        <div class="ng-barras">${meses.map((m, i)=>`<button class="${m === mes ? 'activo' : ''}" onclick="_ngMes='${m}';renderNegocio()"><span class="ng-b-v">${us[i] < 0 ? '−' : ''}${gxCorto(Math.abs(us[i]))}</span>
+          <span class="ng-b-col"><i class="${us[i] >= 0 ? 'pos' : 'neg'}" style="height:${Math.max(3, Math.abs(us[i]) / maxAbs * 100)}%"></i></span><small>${MESES[Number(m.slice(5, 7)) - 1].slice(0, 3)}</small></button>`).join('')}</div>
+        ${U.nom.hay ? `<button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="EQ.tab='nomina';EQ.tabElegida=true;EQ.nomMes='${mes}';go('equipo')">Ver la nómina de ${nomMes.toLowerCase()}</button>` : ''}
+      </div>
+    </div>`;
+}
+
+// ── Agregar / editar un gasto del negocio ──
+function ngBuscar(id, mes){ return ngGastosMes(mes).find(g=>g.id === id); }
+function ngEditar(id){
+  const mes = _ngMes || eqMesActual(), g = id ? ngBuscar(id, mes) : null;
+  _ngEd = {cat: g ? (NG_CATS[g.cat] ? g.cat : 'otros') : 'arriendo', rep: g ? (g.tipo === 'fijo' ? 'fijo' : 'extra') : 'fijo', alcance: 'adelante'};
+  const nomMes = MESES[Number(mes.slice(5, 7)) - 1].toLowerCase();
+  ccAbrirModal(g ? 'Editar gasto del negocio' : 'Nuevo gasto del negocio', `
+    <div class="eq-form">
+      <div class="form-group eq-full"><label class="form-label">Tipo</label><div class="eq-opc eq-opc4" id="ng-cats">${Object.entries(NG_CATS).map(([k, c])=>`<button type="button" class="${_ngEd.cat === k ? 'sel' : ''}" onclick="_ngEd.cat='${k}';eqAOpc(this,'${k}');ngSugerirNombre('${k}')">${c.n}</button>`).join('')}</div></div>
+      <div class="form-group"><label class="form-label">Concepto <span>*</span></label><input type="text" id="ng-n" maxlength="60" value="${g ? ccEsc(g.nombre) : 'Arriendo del local'}" placeholder="Ej: Arriendo del local"></div>
+      <div class="form-group"><label class="form-label">Valor <span>*</span></label><input type="number" id="ng-v" min="0" step="10000" value="${g ? g.valor : ''}" placeholder="Ej: 1500000"></div>
+      ${g ? '' : `<div class="form-group eq-full"><label class="form-label">¿Se repite?</label><div class="eq-opc"><button type="button" class="sel" onclick="_ngEd.rep='fijo';eqAOpc(this,'fijo')">Cada mes</button><button type="button" onclick="_ngEd.rep='extra';eqAOpc(this,'extra')">Solo ${nomMes}</button></div></div>`}
+      ${g && g.tipo === 'fijo' ? `<div class="form-group eq-full"><label class="form-label">Aplicar el cambio a</label><div class="eq-opc"><button type="button" class="sel" onclick="_ngEd.alcance='adelante';eqAOpc(this,'adelante')">${nomMes[0].toUpperCase() + nomMes.slice(1)} y los siguientes</button><button type="button" onclick="_ngEd.alcance='mes';eqAOpc(this,'mes')">Solo ${nomMes}</button></div></div>` : ''}
+      <div class="form-hint eq-full">${g && g.tipo === 'fijo' ? 'Los meses anteriores quedan como estaban.' : 'Los gastos "cada mes" aparecen solos desde este mes en adelante.'}</div>
+    </div>
+    <div class="eq-botones">${g ? `<button class="btn btn-danger" onclick="ngQuitar('${g.id}')">Quitar</button>` : ''}<button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-primary" onclick="ngGuardar('${g ? g.id : ''}')">${g ? 'Guardar' : 'Agregar'}</button></div>`);
+}
+let _ngEd = null;
+function ngSugerirNombre(k){
+  const el = document.getElementById('ng-n'); if(!el) return;
+  const sug = {arriendo:'Arriendo del local', servicios:'Servicios (luz, agua, internet)', publicidad:'Publicidad', otros:''};
+  if(!el.value.trim() || Object.values(sug).includes(el.value.trim())) el.value = sug[k];
+}
+function ngGuardar(id){
+  const mes = _ngMes || eqMesActual(), n = ngDatos();
+  const nombre = document.getElementById('ng-n').value.trim(), valor = Math.round(Number(document.getElementById('ng-v').value) || 0);
+  if(!nombre){ toast('Escribe el concepto', 'err'); mcMarcarFalta('ng-n'); return; }
+  if(valor <= 0){ toast('Escribe el valor', 'err'); mcMarcarFalta('ng-v'); return; }
+  const cat = NG_CATS[_ngEd.cat] ? _ngEd.cat : 'otros';
+  if(!id){
+    if(_ngEd.rep === 'fijo') n.fijos.push({id: 'nf' + Date.now().toString(36), nombre, cat, valor, desde: mes, hasta: null});
+    else ngMesDe(mes).extras.push({id: 'ne' + Date.now().toString(36), nombre, cat, valor, pagado: false});
+  } else {
+    const g = ngBuscar(id, mes); if(!g) return;
+    if(g.tipo === 'extra'){ const e = ngMesDe(mes).extras.find(x=>x.id === id); Object.assign(e, {nombre, cat, valor}); }
+    else if(_ngEd.alcance === 'mes'){ const a = ngMesDe(mes).ajustes; a[id] = {...(a[id] || {}), valor}; }
+    else {
+      const f = n.fijos.find(x=>x.id === id);
+      if(f.desde < mes){
+        // Desde este mes rige el valor nuevo; los anteriores quedan con el de antes
+        f.hasta = eqMesMas(mes, -1);
+        const nuevo = {id: 'nf' + Date.now().toString(36), nombre, cat, valor, desde: mes, hasta: null};
+        n.fijos.push(nuevo);
+        const a = ngMesDe(mes).ajustes; if(a[id]){ a[nuevo.id] = {pagado: !!a[id].pagado, fecha: a[id].fecha || ''}; delete a[id]; }
+      } else { Object.assign(f, {nombre, cat, valor}); const a = ngMesDe(mes).ajustes; if(a[id]) delete a[id].valor; }
+    }
+  }
+  saveCfg(); ccCerrarModal(); renderNegocio();
+  mcNotificar({tipo:'guardar', titulo: id ? 'Gasto actualizado' : 'Gasto agregado', texto:`${nombre} · ${fmt(valor)}`, sonido:false});
+}
+async function ngQuitar(id){
+  const mes = _ngMes || eqMesActual(), g = ngBuscar(id, mes); if(!g) return;
+  const nomMes = MESES[Number(mes.slice(5, 7)) - 1].toLowerCase();
+  if(g.tipo === 'extra'){
+    if(!await mcPreguntar({titulo:'Quitar gasto', texto:`${g.nombre} · ${fmt(g.valor)} de ${nomMes}.`, si:'Quitar', no:'Cancelar'})) return;
+    const m = ngMesDe(mes); m.extras = m.extras.filter(x=>x.id !== id);
+  } else {
+    const n = ngDatos(), f = n.fijos.find(x=>x.id === id);
+    const solo = await mcPreguntar({titulo:`Quitar "${g.nombre}"`, texto:`¿Ya no lo pagas desde ${nomMes}? Los meses anteriores no cambian. (Si solo este mes no aplica, elige "Solo ${nomMes}".)`, si:`Desde ${nomMes} en adelante`, no:`Solo ${nomMes}`});
+    if(solo){ if(f.desde >= mes) n.fijos = n.fijos.filter(x=>x.id !== id); else f.hasta = eqMesMas(mes, -1); }
+    else { const a = ngMesDe(mes).ajustes; a[id] = {...(a[id] || {}), quitado: true}; }
+  }
+  saveCfg(); ccCerrarModal(); renderNegocio();
+}
+function ngPagar(id){
+  const mes = _ngMes || eqMesActual(), g = ngBuscar(id, mes); if(!g) return;
+  const m = ngMesDe(mes);
+  if(g.tipo === 'extra'){ const e = m.extras.find(x=>x.id === id); e.pagado = !e.pagado; e.fecha = e.pagado ? hoyLocal() : ''; }
+  else { const a = m.ajustes[id] = m.ajustes[id] || {}; a.pagado = !a.pagado; a.fecha = a.pagado ? hoyLocal() : ''; }
+  saveCfg(); renderNegocio();
 }
 
 // ── Ayudante: pedir venta y compra ─────────────────────────────────────────
