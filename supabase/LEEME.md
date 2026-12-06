@@ -432,3 +432,32 @@ El SIMIT bloquea las consultas que no vienen de un navegador, por eso se consult
 **Privacidad:** el historial de revisiones queda solo en ese dispositivo. La función no guarda nada. Consulta datos de personas solo con su autorización (Ley 1581 de 2012, habeas data).
 
 **Si algo deja de funcionar:** el RUNT y el SIMIT pueden cambiar sus páginas sin avisar. Si una sección sale como "no se pudo consultar", o el lector no encuentra resultados, revisa directamente en la página oficial y avisa para ajustar el sistema.
+
+---
+
+## FASE 14: Tu equipo de trabajo (`11_equipo.sql`)
+
+Le da a cada persona de tu equipo su propia cuenta. Ven el inventario con fotos y papeles, **sin precios, gastos, ganancias ni sueldos**. Solo agrega tablas nuevas: no cambia ni borra nada de lo que ya tienes, y se puede ejecutar más de una vez.
+
+### Paso 1: activar (una sola vez)
+1. En Supabase abre **SQL Editor → New query**.
+2. Pega todo el archivo `supabase/11_equipo.sql` y pulsa **Run**.
+3. Al final debe salir una tabla con 5 filas (`mc_comisiones`, `mc_config_equipo`, `mc_equipo`, `mc_inventario_equipo`, `mc_solicitudes`), todas con `rowsecurity = true`.
+
+### Paso 2: agregar a cada persona
+1. En la app, abre **Mi equipo → + Agregar persona**. Escribe su nombre y su correo. El sueldo y quién lo paga son opcionales y **solo los ves tú**.
+2. En Supabase abre **Authentication → Users → Add user → Create new user**. Pon el **mismo correo**, una contraseña, y deja marcado **Auto Confirm User**.
+3. Pásale el link de la app, su correo y su contraseña. Al entrar, la app la reconoce sola como parte de tu equipo y le abre su propia vista.
+
+### Cómo queda protegido
+- Tus datos (`mc_registros`) siguen siendo solo tuyos: ninguna regla deja que alguien del equipo los lea.
+- La base de datos arma sola el "inventario del equipo" copiando solo estos datos: nombre, modelo, color, placa, kilometraje, cilindraje, fotos, papeles (SOAT, tecno, impuesto) y si está separada.
+- Los sueldos viven en tus datos privados, nunca en las tablas del equipo.
+- Solo tú puedes aprobar las solicitudes de venta y de compra.
+- Si quitas el acceso a alguien (Mi equipo → editar → "Tiene acceso a la app"), deja de ver todo al instante y su historial se conserva.
+
+### Comprobación rápida
+```sql
+select nombre, email, activo, user_id is not null as ya_entro from public.mc_equipo;
+select count(*) from public.mc_inventario_equipo;  -- debe ser igual a tus motos + carros en inventario
+```
