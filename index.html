@@ -15269,6 +15269,12 @@ html.mc-modo-ayudante body{padding:0!important}
   .eqa-hoja{border-radius:22px 22px 0 0;max-height:92dvh;width:100%}
 }
 @media (max-width:380px){ .eqa-inv{grid-template-columns:1fr} }
+.eq-verif{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:14px;font-size:12.5px;color:#9a9ab8;line-height:1.45;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+.eq-verif>i{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:#00d68f;box-shadow:0 0 0 4px rgba(0,214,143,.15)}
+.eq-verif span{flex:1}.eq-verif b{display:block;color:var(--text);font-size:13px}
+.eq-verif.sube>i{background:#6aa5ff;box-shadow:0 0 0 4px rgba(106,165,255,.15);animation:eqLatido 1.2s ease-in-out infinite}
+.eq-verif.mal{border-color:rgba(245,181,71,.3);background:rgba(245,181,71,.06)}.eq-verif.mal>i{background:#f5b547;box-shadow:0 0 0 4px rgba(245,181,71,.15)}
+@keyframes eqLatido{50%{opacity:.35}}
 .eq-pend{background:rgba(245,181,71,.22)!important;color:#f5b547}
 .eq-sols{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 .eq-sol{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(245,181,71,.06),transparent 140px),var(--bg2);border:1px solid rgba(245,181,71,.22)}
@@ -15484,7 +15490,11 @@ function eqConectarVivo(empresa, tablas){
   const recargar = ()=>{ clearTimeout(EQ._t); EQ._t = setTimeout(()=>EQ.modo === 'ayudante' ? eqCargarAyudante() : eqDuenoCargar(), 350); };
   try {
     const ch = _supa.channel('eq-' + empresa, {config:{presence:{key: yo}}});
-    tablas.forEach(t=>ch.on('postgres_changes', {event:'*', schema:'public', table:t, filter:'empresa_id=eq.' + empresa}, recargar));
+    tablas.forEach(t=>{
+      ch.on('postgres_changes', {event:'*', schema:'public', table:t, filter:'empresa_id=eq.' + empresa}, recargar);
+      // Los borrados no se pueden filtrar en Supabase: se escuchan aparte y se revisa que sean de esta empresa
+      ch.on('postgres_changes', {event:'DELETE', schema:'public', table:t}, pl=>{ const o = pl && pl.old; if(!o || !o.empresa_id || o.empresa_id === empresa) recargar(); });
+    });
     ch.on('presence', {event:'sync'}, ()=>{
       const st = ch.presenceState(); EQ.enLinea = {};
       Object.keys(st).forEach(k=>{ EQ.enLinea[k] = st[k][0] || {}; });
@@ -15502,6 +15512,7 @@ function eqConectarVivo(empresa, tablas){
       }
     });
     EQ.canal = ch;
+    if(!EQ._vigia){ EQ._vigia = setInterval(()=>{ if(document.visibilityState !== 'visible' || !navigator.onLine) return; EQ.modo === 'ayudante' ? eqCargarAyudante() : eqDuenoCargar(); }, 45000); }
     if(!EQ._visListo){ EQ._visListo = true;
       document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState !== 'visible') return; eqRetrack(); if(EQ.modo === 'dueno') eqDuenoCargar(); });
       window.addEventListener('online', ()=>{ eqRetrack(); if(EQ.modo === 'dueno') eqDuenoCargar(); });
@@ -15544,11 +15555,13 @@ async function eqDuenoCargar(){
   const uid = _mcSesion.user.id;
   try {
     const desde = (new Date().getFullYear() - 1) + '-01-01';
-    const [mi, cf, so, co] = await Promise.all([
+    const [mi, cf, so, co, ie] = await Promise.all([
       _supa.from('mc_equipo').select('*').eq('empresa_id', uid).order('creado'),
       _supa.from('mc_config_equipo').select('*').eq('empresa_id', uid).maybeSingle(),
       _supa.from('mc_solicitudes').select('*').eq('empresa_id', uid).order('creado', {ascending:false}).limit(150),
-      _supa.from('mc_comisiones').select('*').eq('empresa_id', uid).gte('fecha', desde)]);
+      _supa.from('mc_comisiones').select('*').eq('empresa_id', uid).gte('fecha', desde),
+      _supa.from('mc_inventario_equipo').select('coleccion,id').eq('empresa_id', uid)]);
+    if(!ie.error) EQ.invEquipo = (ie.data || []).map(x=>x.coleccion + ':' + x.id);
     if(mi.error){ if(eqErrorSinSQL(mi.error)) EQ.sql = false; else throw mi.error; }
     else {
       EQ.sql = true; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null; EQ.error = null;
@@ -15558,9 +15571,13 @@ async function eqDuenoCargar(){
     }
   } catch(e){ EQ.error = navigator.onLine ? 'No se pudo cargar el equipo. Inténtalo de nuevo.' : 'Sin internet: el equipo se ve cuando vuelva la conexión.'; }
   eqContador();
-  if(EQ.sql && EQ.miembros.length) eqConectarVivo(uid, ['mc_equipo', 'mc_solicitudes', 'mc_comisiones']);
-  const pg = document.getElementById('page-equipo');
-  if(pg && pg.classList.contains('active') && !EQ.ed) eqRenderDueno(true);
+  if(EQ.sql && EQ.miembros.length) eqConectarVivo(uid, ['mc_equipo', 'mc_solicitudes', 'mc_comisiones', 'mc_inventario_equipo']);
+  // Solo se redibuja si algo cambió y no estás escribiendo
+  const firma = JSON.stringify([EQ.sql, EQ.error, EQ.miembros, EQ.cfg, EQ.sol, EQ.com, EQ.invEquipo, (eqVerif() || {}).pend > 0]);
+  const cambio = firma !== EQ._firmaD; EQ._firmaD = firma;
+  const pg = document.getElementById('page-equipo'), act = document.activeElement;
+  const escribiendo = act && /INPUT|TEXTAREA|SELECT/.test(act.tagName) && (pg && pg.contains(act) || act.closest('#modal-cc'));
+  if(cambio && pg && pg.classList.contains('active') && !EQ.ed && !escribiendo) eqRenderDueno(true);
 }
 function eqDuenoArrancar(){
   if(EQ.modo) return;
@@ -15594,6 +15611,33 @@ function eqRenderDueno(yaCargado){
     <div id="eq-cont">${EQ.tab === 'comisiones' ? eqComisionesHTML() : EQ.tab === 'solicitudes' && EQ.miembros.length ? eqSolicitudesHTML() : eqPersonasHTML()}</div>`;
   eqPintarVivo();
 }
+// Revisa que lo que ve el equipo sea exactamente tu inventario
+function eqVerif(){
+  if(!Array.isArray(EQ.invEquipo)) return null;
+  const local = [...motos.map(m=>'motos:' + m.id), ...carros.map(c=>'carros:' + c.id)];
+  const eq = new Set(EQ.invEquipo), lo = new Set(local);
+  let pend = 0; try { pend = _mcEstadoListo ? mcCalcularPendientes().length : 0; } catch(e){}
+  return {total: local.length, ve: EQ.invEquipo.length, faltan: local.filter(k=>!eq.has(k)), sobran: EQ.invEquipo.filter(k=>!lo.has(k)), pend};
+}
+function eqVerifHTML(){
+  const v = eqVerif(); if(!v) return '';
+  const ok = !v.faltan.length && !v.sobran.length;
+  if(ok) return `<div class="eq-verif ok"><i></i><span><b>Tu equipo ve tu inventario al día</b>${v.total} vehículo${v.total === 1 ? '' : 's'}, sin precios ni gastos. Cada cambio que hagas le llega en segundos.</span></div>`;
+  if(v.pend || !navigator.onLine) return `<div class="eq-verif sube"><i></i><span><b>${navigator.onLine ? 'Enviando tus últimos cambios…' : 'Sin internet'}</b>${navigator.onLine ? 'En unos segundos tu equipo los ve.' : 'Tu equipo verá tus cambios apenas vuelva la conexión.'}</span></div>`;
+  return `<div class="eq-verif mal"><i></i><span><b>Tu equipo ve ${v.ve} de ${v.total} vehículos</b>${v.faltan.length ? `Faltan ${v.faltan.length}. ` : ''}${v.sobran.length ? `Ve ${v.sobran.length} que ya no tienes. ` : ''}Tócalo para corregirlo.</span><button class="btn btn-ghost btn-sm" onclick="eqVerifArreglar()">Corregir</button></div>`;
+}
+async function eqVerifArreglar(){
+  const v = eqVerif(); if(!v) return;
+  // Los que faltan se vuelven a enviar (se marca la hora de revisión: no cambia ningún dato tuyo)
+  v.faltan.forEach(k=>{ const [col, id] = k.split(':'); const o = (col === 'motos' ? motos : carros).find(x=>x.id === id); if(o) o._revEquipo = Date.now(); });
+  if(v.faltan.some(k=>k.startsWith('motos:'))) saveMotos();
+  if(v.faltan.some(k=>k.startsWith('carros:'))) saveCarros();
+  mcNotificar({tipo:'info', titulo:'Corrigiendo…', texto:'Reenviando tu inventario al equipo', sonido:false, ms:2500});
+  try { await mcGuardarAhora('manual'); await mcSincronizar('manual', {reconciliar:true}); } catch(e){}
+  await eqDuenoCargar();
+  const w = eqVerif();
+  mcNotificar(w && !w.faltan.length && !w.sobran.length ? {tipo:'ok', titulo:'Listo', texto:'Tu equipo ve tu inventario completo', sonido:false} : {tipo:'error', titulo:'No se pudo corregir del todo', texto:'Revisa tu internet e inténtalo de nuevo'});
+}
 function eqPersonasHTML(){
   if(!EQ.miembros.length) return `<div class="eq-vacio">${mcIco('personas', 34)}<h3>Arma tu equipo</h3>
     <p>Cada persona tendrá su propia cuenta. Verá el inventario con fotos y papeles, pero nunca precios, gastos, ganancias ni sueldos.</p>
@@ -15603,7 +15647,7 @@ function eqPersonasHTML(){
     <button class="btn btn-primary" onclick="eqEditar()">+ Agregar la primera persona</button></div>`;
   const priv = cfgData.equipoPriv || {};
   const orden = [...EQ.miembros].sort((a, b)=>(b.activo - a.activo) || (eqEnLinea(b) - eqEnLinea(a)) || a.nombre.localeCompare(b.nombre));
-  return `<div class="eq-grid">${orden.map(m=>{
+  return `${eqVerifHTML()}<div class="eq-grid">${orden.map(m=>{
     const p = priv[m.id] || {};
     return `<div class="eq-card${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqEditar('${m.id}')">
       <div class="eq-top">${eqAvatar(m, 48)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}${m.telefono ? ' · ' + ccEsc(m.telefono) : ''}</span><div class="eq-estado">${eqEstadoTxt(m)}</div></div></div>
@@ -15829,6 +15873,7 @@ function eqVisto(){ try { _supa.rpc('mc_visto').then(()=>{}, ()=>{}); } catch(e)
 async function eqCargarAyudante(){
   if(EQ.cargando) return EQ.cargando;
   EQ.cargando = (async()=>{
+    let cambio = true;
     try {
       const E = EQ.rol.empresa_id;
       const desde = (new Date().getFullYear() - 1) + '-01-01';
@@ -15839,8 +15884,13 @@ async function eqCargarAyudante(){
         _supa.from('mc_solicitudes').select('*').eq('empresa_id', E).order('creado', {ascending:false}).limit(100),
         _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id').eq('empresa_id', E).gte('fecha', desde)]), 15000);
       if(inv.error || mi.error) throw (inv.error || mi.error);
-      EQ.inv = inv.data || []; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null; EQ.error = null;
+      const antes = new Set(EQ.inv.map(x=>x.coleccion + ':' + x.id)), habia = EQ._firma !== undefined;
+      EQ.inv = inv.data || []; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null;
       if(!so.error) EQ.sol = so.data || []; if(!co.error) EQ.com = co.data || [];
+      const firma = JSON.stringify([EQ.inv, EQ.miembros, EQ.cfg, EQ.sol, EQ.com]);
+      cambio = firma !== EQ._firma || !!EQ.error; EQ._firma = firma; EQ.error = null;
+      if(habia){ const nuevos = EQ.inv.filter(x=>!antes.has(x.coleccion + ':' + x.id));
+        if(nuevos.length) mcNotificar({tipo:'agregar', titulo: nuevos.length === 1 ? 'Llegó un vehículo nuevo' : `Llegaron ${nuevos.length} vehículos nuevos`, texto: nuevos.map(x=>x.data.nombre || 'Vehículo').slice(0, 3).join(', '), acciones:[{label:'Ver', fn:()=>eqVerVeh(nuevos[0].coleccion, nuevos[0].id)}], ms:8000}); }
       eqAvisarRespuestas();
       eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg, sol: EQ.sol, com: EQ.com});
       if(!EQ.miembros.some(m=>m.user_id === _mcSesion.user.id)){
@@ -15853,7 +15903,7 @@ async function eqCargarAyudante(){
     } catch(e){
       EQ.error = navigator.onLine ? 'No se pudo actualizar. Estás viendo la última copia guardada.' : 'Sin internet: estás viendo la última copia guardada.';
     } finally { EQ.cargando = null; }
-    eqPintarAyudante(true);
+    if(cambio){ eqPintarAyudante(true); eqHojaAlDia(); }
   })();
   return EQ.cargando;
 }
@@ -15909,6 +15959,7 @@ function eqAInventario(){
 }
 function eqVerVeh(col, id){
   const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  EQ.hoja = {tipo:'ver', col, id};
   const d = x.data, fs = eqFotos(d), s = eqPapel(d, 'soat'), t = eqPapel(d, 'tecno');
   const dato = (k, v)=>v ? `<div><small>${k}</small><b>${ccEsc(v)}</b></div>` : '';
   const f = document.createElement('div'); f.className = 'eqa-hoja-fondo'; f.id = 'eqa-hoja';
@@ -15923,6 +15974,20 @@ function eqVerVeh(col, id){
         <div><small>Impuesto</small><b class="eq-tag ${d.impuestoPago ? 'ok' : 'warn'}" style="margin-top:4px">${d.impuestoPago ? 'Al día' : 'Debe ' + ccEsc(d.impuesto || 'años anteriores')}</b></div></div>
       ${eqABotonVenta(x)}</div></div>`;
   document.body.appendChild(f);
+}
+
+// Si el jefe cambia o retira el vehículo que el ayudante tiene abierto, la ficha se actualiza sola
+function eqHojaAlDia(){
+  const h = document.getElementById('eqa-hoja'), o = EQ.hoja;
+  if(!h || !o){ if(!h) EQ.hoja = null; return; }
+  const x = EQ.inv.find(v=>v.coleccion === o.col && v.id === o.id);
+  if(!x){
+    const c = h.querySelector('.eqa-hoja-c');
+    if(c) c.innerHTML = `<div class="eq-vacio" style="border:none">${mcIco('caja', 30)}<h3>Este vehículo ya no está disponible</h3><p>El jefe lo vendió o lo retiró del inventario hace un momento.</p><button class="btn btn-ghost" onclick="document.getElementById('eqa-hoja').remove()">Cerrar</button></div>`;
+    h.querySelectorAll('.eqa-galeria').forEach(g=>g.remove());
+    EQ.hoja = null; return;
+  }
+  if(o.tipo === 'ver'){ const y = h.querySelector('.eqa-hoja').scrollTop; h.remove(); eqVerVeh(o.col, o.id); const n = document.querySelector('#eqa-hoja .eqa-hoja'); if(n) n.scrollTop = y; }
 }
 
 // Compañeros y comisiones
@@ -16184,6 +16249,7 @@ function eqABotonVenta(x){
 }
 function eqAHoja(html){
   const v = document.getElementById('eqa-hoja'); if(v) v.remove();
+  EQ.hoja = null;
   const f = document.createElement('div'); f.className = 'eqa-hoja-fondo'; f.id = 'eqa-hoja';
   f.onclick = e=>{ if(e.target === f) f.remove(); };
   f.innerHTML = `<div class="eqa-hoja" role="dialog" aria-modal="true"><button class="eqa-cerrar" onclick="document.getElementById('eqa-hoja').remove()" aria-label="Cerrar">${mcIco('cerrar', 16)}</button><div class="eqa-hoja-c">${html}</div></div>`;
@@ -16198,6 +16264,7 @@ function eqAComisionPrev(tipo){
 function eqAFormVenta(col, id){
   const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
   const d = x.data;
+  setTimeout(()=>{ EQ.hoja = {tipo:'venta', col, id}; }, 0);
   eqAHoja(`<div class="eqa-h" style="font-size:20px">Pedir aprobación de venta</div>
     <p class="eqa-sub">${ccEsc(d.nombre || 'Vehículo')}${d.placa ? ' · ' + ccEsc(d.placa) : ''}. El jefe la revisa y te responde aquí.</p>
     <div class="eq-form">
