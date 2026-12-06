@@ -5173,7 +5173,8 @@ async function mcConSesion(session){
   _mcSesion = session;
   const uid = session.user.id;
   // ¿Es alguien del equipo? Entonces abre su app (sin tus datos) y no la tuya.
-  const _rol = await eqDetectarRol(session);
+  for(let i = 0; typeof eqDetectarRol !== 'function' && i < 250; i++) await new Promise(ok=>setTimeout(ok, 20));
+  const _rol = typeof eqDetectarRol === 'function' ? await eqDetectarRol(session) : {rol:'dueno'};
   if(_rol === false) return;
   if(_rol && _rol.rol !== 'dueno'){ eqIniciarAyudante(_rol); return; }
   mcCargarEstado();
@@ -9421,6 +9422,11 @@ const _mcHist = []; let _mcHistVolviendo = false;
 })();
 function mcVentanaAbierta(){ return document.documentElement.classList.contains('mc-bloqueo') || !!document.querySelector('.mc-hoja.abierta'); }
 function mcAtras(){
+  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){
+    const h = document.getElementById('eqa-hoja'); if(h){ h.remove(); return true; }
+    if(EQ.tab !== 'inventario'){ eqTab('inventario'); return true; }
+    return false;
+  }
   if(document.querySelector('.mc-hoja.abierta')){ mcCerrarHojas(); return true; }
   if(document.documentElement.classList.contains('mc-bloqueo')){
     try { if(_radar){ radarCerrar(); return true; } } catch(e){}
@@ -9439,6 +9445,12 @@ function mcAtras(){
   return true;
 }
 async function mcTirarSincronizar(){
+  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){
+    if(!navigator.onLine){ mcNotificar({tipo:'info', titulo:'Sin internet', texto:'Estás viendo la última copia guardada.', sonido:false}); return false; }
+    await eqCargarAyudante();
+    mcNotificar(EQ.error ? {tipo:'error', titulo:'No se pudo actualizar', texto:'Revisa tu internet'} : {tipo:'ok', titulo:'Actualizado', texto:'Inventario y equipo al día', sonido:false, ms:1800});
+    return !EQ.error;
+  }
   if(!_supa || !_mcSesion){ sincronizarAhora(); return false; }
   if(!navigator.onLine){ mcNotificar({tipo:'info', titulo:'Sin internet', texto:'Tus cambios están guardados en este dispositivo y se suben solos al volver la conexión.', sonido:false}); return false; }
   const ok = await mcGuardarAhora('manual');
@@ -14334,6 +14346,7 @@ function mcHayVentanaAbierta(){
     .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('modal-hidden') && getComputedStyle(el).display !== 'none'; });
 }
 function mcRevisarAviso(){
+  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante') return;
   if(document.visibilityState === 'hidden' || mcAvisoAbierto() || mcHayVentanaAbierta()) return;
   if(!(motos.length + carros.length + ventas.length)) return;
   if(_supa && !_mcEstadoListo) return;          // espera a tener los datos de la nube
@@ -15071,7 +15084,10 @@ function celebrarMeta(metaId){
 
 
 // ── ARRANQUE DE LA SINCRONIZACIÓN ─────────────────────────────────────────────
-mcIniciar();
+// Espera a que cargue TODA la app (incluido el equipo, que está más abajo):
+// si la sesión ya estaba guardada, el arranque podía correr antes y fallar.
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ()=>mcIniciar(), {once:true});
+else setTimeout(mcIniciar, 0);
 
 </script>
 
@@ -15118,7 +15134,7 @@ mcIniciar();
 <style>
 /* Modo ayudante: la app del dueño no se muestra nunca */
 html.mc-modo-ayudante .shell, html.mc-modo-ayudante #mc-tabs, html.mc-modo-ayudante #mc-top,
-html.mc-modo-ayudante #mc-hoja-fondo, html.mc-modo-ayudante .mc-hoja, html.mc-modo-ayudante #mc-gesto-atras, html.mc-modo-ayudante #mc-gesto-tirar{display:none!important}
+html.mc-modo-ayudante #mc-hoja-fondo, html.mc-modo-ayudante .mc-hoja, html.mc-modo-ayudante #mc-aviso, html.mc-modo-ayudante #mc-radar{display:none!important}
 #eq-app{display:none}
 html.mc-modo-ayudante #eq-app{display:block}
 html.mc-modo-ayudante body{padding:0!important}
@@ -15314,7 +15330,14 @@ if(!MC_ICONOS.cerrar) MC_ICONOS.cerrar = '<path d="M6 6l12 12M18 6L6 18"/>';
 const EQ = {modo:null, rol:null, sql:null, miembros:[], cfg:null, inv:[], sol:[], com:[], enLinea:{}, canal:null, cargando:null, tab:'personas', tabElegida:false, fotoUrls:{}, error:null, ed:null, estados:null};
 
 // Si este dispositivo es de un ayudante, la app del dueño ni se dibuja
-(function(){ try { const r = JSON.parse(localStorage.getItem(EQ_ROL_KEY) || 'null'); if(r && r.rol && r.rol !== 'dueno') document.documentElement.classList.add('mc-modo-ayudante'); } catch(e){} })();
+(function(){ try {
+  const r = JSON.parse(localStorage.getItem(EQ_ROL_KEY) || 'null'); if(!r || !r.rol || r.rol === 'dueno') return;
+  // Solo si la sesión guardada es de esa misma cuenta
+  const k = Object.keys(localStorage).find(x=>/^sb-.*-auth-token$/.test(x));
+  const ses = k ? JSON.parse(localStorage.getItem(k) || 'null') : null;
+  const u = ses && (ses.user || (ses.currentSession && ses.currentSession.user));
+  if(u && u.id === r.uid) document.documentElement.classList.add('mc-modo-ayudante');
+} catch(e){} })();
 
 function eqLeerJSON(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
 function eqGuardarJSON(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -15428,12 +15451,23 @@ async function eqDetectarRol(session){
     }
     return {rol:'dueno'};
   };
-  if(cache && cache.uid === uid && cache.rol){
-    // Abre enseguida con lo que ya se sabía y lo confirma por detrás
+  const listo = r=>{ if(r && r.rol === 'dueno') document.documentElement.classList.remove('mc-modo-ayudante'); return r; };
+  if(cache && cache.uid === uid && cache.rol && cache.rol !== 'dueno'){
+    // Ayudante: abre enseguida con lo que ya se sabía y lo confirma por detrás
     revisar().then(r=>{ if(r && r.rol !== cache.rol) location.reload(); }).catch(()=>{});
     return cache;
   }
-  try { return await revisar(); }
+  if(cache && cache.uid === uid && cache.rol === 'dueno'){
+    // Dueño: se confirma antes de abrir (así una cuenta que pasó a ser del
+    // equipo nunca ve la app del dueño ni un instante). Sin internet, se usa lo guardado.
+    if(!navigator.onLine) return listo(cache);
+    const p = revisar();
+    const r = await Promise.race([p.catch(()=>null), new Promise(ok=>setTimeout(()=>ok(null), 6000))]);
+    if(r) return listo(r);
+    p.then(x=>{ if(x && x.rol !== 'dueno') location.reload(); }).catch(()=>{});
+    return listo(cache);
+  }
+  try { return listo(await revisar()); }
   catch(e){
     mcCargarEstado();
     if(_mcEstado && _mcEstado.userId === uid) return {rol:'dueno'};
@@ -15456,8 +15490,22 @@ function eqConectarVivo(empresa, tablas){
       Object.keys(st).forEach(k=>{ EQ.enLinea[k] = st[k][0] || {}; });
       eqPintarVivo();
     });
-    ch.subscribe(async estado=>{ if(estado === 'SUBSCRIBED'){ try { await ch.track({rol: EQ.modo, desde: Date.now()}); } catch(e){} } });
+    ch.subscribe(async estado=>{
+      if(estado === 'SUBSCRIBED'){
+        try { await ch.track({rol: EQ.modo, desde: Date.now()}); } catch(e){}
+        // Al reconectar se recarga, por si llegó algo mientras no había conexión
+        if(EQ._caido){ EQ._caido = false; EQ.modo === 'ayudante' ? eqCargarAyudante() : eqDuenoCargar(); }
+      } else if(estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT' || estado === 'CLOSED'){
+        EQ._caido = true;
+        // Se vuelve a conectar solo
+        clearTimeout(EQ._rec); EQ._rec = setTimeout(()=>{ if(EQ.canal !== ch) return; try { _supa.removeChannel(ch); } catch(e){} EQ.canal = null; eqConectarVivo(empresa, tablas); }, 5000);
+      }
+    });
     EQ.canal = ch;
+    if(!EQ._visListo){ EQ._visListo = true;
+      document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState !== 'visible') return; eqRetrack(); if(EQ.modo === 'dueno') eqDuenoCargar(); });
+      window.addEventListener('online', ()=>{ eqRetrack(); if(EQ.modo === 'dueno') eqDuenoCargar(); });
+    }
   } catch(e){ console.log('Equipo en vivo no disponible:', e); }
 }
 function eqPintarVivo(){
@@ -15743,6 +15791,13 @@ async function eqGuardarTramos(){
 
 // ══ AYUDANTE ═══════════════════════════════════════════════════════════════
 function eqIniciarAyudante(r){
+  if(EQ.modo === 'ayudante' && EQ.iniciado){
+    // Volvió a iniciar sesión (venció la sesión): otra cuenta → empezar de cero
+    if(!EQ.rol || EQ.rol.uidSesion !== (_mcSesion && _mcSesion.user.id) || EQ.rol.rol !== r.rol){ location.reload(); return; }
+    mcOcultarLogin(); eqCargarAyudante(); return;
+  }
+  EQ.iniciado = true;
+  r = {...r, uidSesion: _mcSesion && _mcSesion.user.id};
   EQ.modo = 'ayudante'; EQ.rol = r; EQ.tab = 'inventario';
   // Si en este dispositivo quedó la copia (ya subida) de la cuenta del dueño, se borra
   try { mcCargarEstado(); if(_mcEstado && _mcEstado.userId && _mcSesion && _mcEstado.userId !== _mcSesion.user.id) mcLimpiarCacheLocal(); } catch(e){}
@@ -15751,6 +15806,7 @@ function eqIniciarAyudante(r){
   let app = document.getElementById('eq-app');
   if(!app){ app = document.createElement('div'); app.id = 'eq-app'; document.body.appendChild(app); }
   if(window.mcQuitarSplash) mcQuitarSplash();
+  if(typeof _mcRecuperacion !== 'undefined' && _mcRecuperacion) setTimeout(()=>mcMostrarLogin('nueva'), 0);
   if(r.rol !== 'ayudante'){
     app.innerHTML = `<div class="eqa-main" style="padding-top:18vh"><div class="eq-vacio">${mcIco('candado', 34)}<h3>Tu acceso está pausado</h3>
       <p>${r.rol === 'inactivo' ? 'El dueño del negocio quitó tu acceso a la app por ahora.' : 'Tu cuenta no está en ningún equipo.'} Si crees que es un error, escríbele.</p>
@@ -15764,9 +15820,11 @@ function eqIniciarAyudante(r){
   eqConectarVivo(r.empresa_id, ['mc_equipo', 'mc_config_equipo', 'mc_inventario_equipo', 'mc_solicitudes', 'mc_comisiones']);
   eqVisto();
   setInterval(()=>{ if(document.visibilityState === 'visible') eqVisto(); }, 5 * 60000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); } });
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); eqRetrack(); } });
   window.addEventListener('online', ()=>eqCargarAyudante());
 }
+// Al volver a la app, se vuelve a anunciar "en línea" (el celular corta la conexión al dormir)
+function eqRetrack(){ try { if(EQ.canal) EQ.canal.track({rol: EQ.modo, desde: Date.now()}); } catch(e){} }
 function eqVisto(){ try { _supa.rpc('mc_visto').then(()=>{}, ()=>{}); } catch(e){} }
 async function eqCargarAyudante(){
   if(EQ.cargando) return EQ.cargando;
@@ -15785,7 +15843,13 @@ async function eqCargarAyudante(){
       if(!so.error) EQ.sol = so.data || []; if(!co.error) EQ.com = co.data || [];
       eqAvisarRespuestas();
       eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg, sol: EQ.sol, com: EQ.com});
-      if(!EQ.miembros.some(m=>m.user_id === _mcSesion.user.id)){ eqGuardarJSON(EQ_ROL_KEY, null); location.reload(); return; }
+      if(!EQ.miembros.some(m=>m.user_id === _mcSesion.user.id)){
+        // Ya no está en el equipo (o le quitaron el acceso): se revisa de nuevo, sin recargar en bucle
+        let n = 0; try { n = Number(sessionStorage.getItem('mc_eq_recarga') || 0); } catch(e){}
+        if(n < 2){ try { sessionStorage.setItem('mc_eq_recarga', String(n + 1)); } catch(e){} eqGuardarJSON(EQ_ROL_KEY, null); location.reload(); return; }
+        throw new Error('sin-miembro');
+      }
+      try { sessionStorage.removeItem('mc_eq_recarga'); } catch(e){}
     } catch(e){
       EQ.error = navigator.onLine ? 'No se pudo actualizar. Estás viendo la última copia guardada.' : 'Sin internet: estás viendo la última copia guardada.';
     } finally { EQ.cargando = null; }
