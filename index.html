@@ -15398,7 +15398,10 @@ html.mc-modo-ayudante body{padding:0!important}
 .ng-fila span{min-width:0}.ng-fila b{display:block;font-size:13.5px;font-weight:600}.ng-fila small{display:block;font-size:11.5px;color:#8a8aa8;margin-top:1px}
 .ng-fila em{font:700 16px 'Space Grotesk',sans-serif;font-style:normal;white-space:nowrap}
 .ng-fila.mas em{color:#00d68f}.ng-fila.menos em{color:#ff8aa3}
-.ng-fila.total{border:none;padding-top:12px}.ng-fila.total b{font-size:15px}.ng-fila.total em{font-size:20px}
+.ng-fila.total{border:none;padding-top:12px}
+.ng-pendiente{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:11px 13px;border-radius:13px;border:1px dashed rgba(245,181,71,.4);background:rgba(245,181,71,.07);color:inherit;text-align:left;cursor:pointer;font-family:inherit}
+.ng-pendiente span{flex:1;min-width:0}.ng-pendiente b{display:block;font-size:13px;color:#f5c86f}.ng-pendiente small{display:block;font-size:11.5px;color:#a8a8c0;margin-top:2px;line-height:1.45}
+.ng-pendiente svg{color:#f5c86f;flex-shrink:0}.ng-fila.total b{font-size:15px}.ng-fila.total em{font-size:20px}
 .ng-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
 .ng-card{padding:18px}
 .ng-card-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
@@ -15678,9 +15681,9 @@ function eqPintarVivo(){
 }
 function eqEstadoTxt(m){
   if(!m.activo) return 'Sin acceso';
-  if(eqEnLinea(m)) return 'En línea ahora';
+  if(eqEnLinea(m)) return 'En línea';
   if(!m.user_id) return 'Aún no ha entrado';
-  return m.visto_en ? 'Visto ' + eqHace(m.visto_en) : 'Conectado alguna vez';
+  return m.visto_en ? 'En línea ' + eqHace(m.visto_en) : 'En línea antes';
 }
 function eqVivoHTML(){
   const on = EQ.miembros.filter(m=>m.activo && eqEnLinea(m));
@@ -16019,7 +16022,8 @@ function eqIniciarAyudante(r){
   eqConectarVivo(r.empresa_id, ['mc_equipo', 'mc_config_equipo', 'mc_inventario_equipo', 'mc_solicitudes', 'mc_comisiones']);
   eqVisto();
   setInterval(()=>{ if(document.visibilityState === 'visible') eqVisto(); }, 5 * 60000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); eqRetrack(); } });
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); eqRetrack(); } else eqVisto(); });
+  window.addEventListener('pagehide', ()=>eqVisto());
   window.addEventListener('online', ()=>eqCargarAyudante());
 }
 // Al volver a la app, se vuelve a anunciar "en línea" (el celular corta la conexión al dormir)
@@ -16791,12 +16795,19 @@ function ngGananciaVentas(mes){
 }
 // Lo que pagas al equipo ese mes (sale de la nómina de Mi equipo)
 function ngNomina(mes){
-  if(typeof EQ === 'undefined' || EQ.sql !== true || !EQ.miembros.length) return {tuyo: 0, comisiones: 0, bonos: 0, sueldos: 0, enGastos: 0, hay: false};
-  const N = eqNomina(mes), dentro = eqComisionesEnGastos();
-  // Las comisiones que ya son gasto de un vehículo se cuentan en la ganancia de su venta, no aquí
-  const enGastos = eqComDe(mes, mes).filter(c=>dentro.has(c.id)).reduce((a, c)=>a + (Number(c.comision) || 0), 0);
-  const comisiones = N.reduce((a, r)=>a + r.comision, 0) - enGastos;
-  return {tuyo: N.reduce((a, r)=>a + r.tuyo, 0) - enGastos, comisiones, bonos: N.reduce((a, r)=>a + r.bono, 0), sueldos: N.reduce((a, r)=>a + (r.paga === 'yo' ? r.sueldo : 0), 0), enGastos, hay: true};
+  const vacio = {pagado: 0, pendiente: 0, nPag: 0, nPend: 0, hay: false};
+  if(typeof EQ === 'undefined' || EQ.sql !== true || !EQ.miembros.length) return vacio;
+  // Lo del equipo (sueldos tuyos, comisiones y bonos) se descuenta SOLO cuando lo
+  // marcas pagado en Mi equipo → Nómina. Lo que falta se muestra aparte.
+  const N = eqNomina(mes).filter(r=>r.tuyo > 0);
+  const pag = N.filter(r=>r.pago), pend = N.filter(r=>!r.pago);
+  return {pagado: pag.reduce((a, r)=>a + r.tuyo, 0), pendiente: pend.reduce((a, r)=>a + r.tuyo, 0), nPag: pag.length, nPend: pend.length, hay: true};
+}
+// Comisiones del equipo que van dentro de los gastos de las ventas del mes: la
+// utilidad real las devuelve a la ganancia, porque se descuentan en "Equipo"
+// solo cuando se pagan (así cada comisión se cuenta una sola vez: al pagarla).
+function ngComisionesEnVentas(mes){
+  return ventas.filter(v=>String(v.fecha || '').slice(0, 7) === mes).reduce((a, v)=>a + (v.gastosList || []).filter(g=>g && g.origen === 'equipo').reduce((b, g)=>b + (Number(g.monto) || 0), 0), 0);
 }
 // Gastos de vehículos que parecen comisiones (para avisar si se contarían dos veces)
 function ngComisionesEnVehiculos(mes){
@@ -16804,7 +16815,9 @@ function ngComisionesEnVehiculos(mes){
 }
 function ngUtilidad(mes){
   const v = ngGananciaVentas(mes), G = ngGastosMes(mes), gastos = G.reduce((a, g)=>a + g.valor, 0), nom = ngNomina(mes);
-  return {v, G, gastos, nom, utilidad: v.gan - gastos - nom.tuyo};
+  const devueltas = nom.hay || ngComisionesEnVentas(mes) ? ngComisionesEnVentas(mes) : 0;
+  const ganancia = v.gan + devueltas;
+  return {v, G, gastos, nom, devueltas, ganancia, utilidad: ganancia - gastos - nom.pagado};
 }
 
 function renderNegocio(){
@@ -16826,10 +16839,11 @@ function renderNegocio(){
       <div class="ng-hero-izq"><small>Utilidad real de ${nomMes.toLowerCase()}</small><b>${U.utilidad < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad))}</b>
         <span>${hayAnt ? `${delta >= 0 ? 'Mejor' : 'Peor'} que ${nomAnt} por ${fmt(Math.abs(delta))}` : 'Lo que de verdad te queda después de pagar todo'}</span></div>
       <div class="ng-cuenta">
-        ${fila('Ganancia de las ventas', U.v.gan, U.v.gan < 0 ? '−' : '+', `${U.v.n} venta${U.v.n === 1 ? '' : 's'} · ya descontados compra y gastos de cada vehículo`, 'mas')}
+        ${fila('Ganancia de las ventas', U.ganancia, U.ganancia < 0 ? '−' : '+', `${U.v.n} venta${U.v.n === 1 ? '' : 's'} · ya descontados compra y gastos de cada vehículo${U.devueltas ? ' (las comisiones del equipo se descuentan abajo, al pagarlas)' : ''}`, 'mas')}
         ${fila('Gastos del negocio', U.gastos, '−', U.G.length ? `${U.G.length} gasto${U.G.length === 1 ? '' : 's'}${pend.length ? ` · ${pend.length} sin pagar` : ' · todo pagado'}` : 'Agrega arriendo, servicios, publicidad…', 'menos')}
-        ${U.nom.hay ? fila('Equipo (lo que pagas tú)', U.nom.tuyo, '−', ([U.nom.comisiones ? fmt(U.nom.comisiones) + ' comisiones' : '', U.nom.bonos ? fmt(U.nom.bonos) + ' bonos' : '', U.nom.sueldos ? fmt(U.nom.sueldos) + ' sueldos' : ''].filter(Boolean).join(' + ') || 'Nada aparte este mes') + (U.nom.enGastos ? ` · ${fmt(U.nom.enGastos)} en comisiones ya van en los gastos de cada vehículo` : ''), 'menos') : ''}
+        ${U.nom.hay ? fila('Equipo ya pagado', U.nom.pagado, '−', U.nom.nPag ? `${U.nom.nPag} persona${U.nom.nPag === 1 ? '' : 's'} pagada${U.nom.nPag === 1 ? '' : 's'}: sueldos, comisiones y bonos` : 'Aún no has marcado pagos en Nómina', 'menos') : ''}
         <div class="ng-fila total"><span><b>Te queda</b></span><em>${U.utilidad < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad))}</em></div>
+        ${U.nom.pendiente ? `<button class="ng-pendiente" onclick="EQ.tab='nomina';EQ.tabElegida=true;EQ.nomMes='${mes}';go('equipo')"><span><b>Por pagar al equipo: ${fmt(U.nom.pendiente)}</b><small>${U.nom.nPend} persona${U.nom.nPend === 1 ? '' : 's'}. No se descuenta hasta que lo marques pagado en Nómina. Si pagaras todo hoy, te quedarían ${U.utilidad - U.nom.pendiente < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad - U.nom.pendiente))}.</small></span>${mcIco('flecha', 16)}</button>` : ''}
       </div>
     </div>
     ${dobles ? `<div class="eqa-aviso">Ojo: este mes tienes ${fmt(dobles)} en gastos de vehículos que parecen comisiones. Si son las mismas comisiones del equipo, se estarían contando dos veces (ya se restan en "Equipo").</div>` : ''}
