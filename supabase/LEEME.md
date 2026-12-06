@@ -461,3 +461,15 @@ Le da a cada persona de tu equipo su propia cuenta. Ven el inventario con fotos 
 select nombre, email, activo, user_id is not null as ya_entro from public.mc_equipo;
 select count(*) from public.mc_inventario_equipo;  -- debe ser igual a tus motos + carros en inventario
 ```
+
+---
+
+## FASE 15: Metas del equipo con premios (`12_metas.sql`)
+
+Agrega un solo campo (`metas`) a la configuración del equipo, para que tu equipo vea las metas y su avance en vivo. No cambia ni borra nada y se puede ejecutar más de una vez. Requiere haber ejecutado antes `11_equipo.sql`.
+
+1. En Supabase abre **SQL Editor → New query**.
+2. Pega todo el archivo `supabase/12_metas.sql` y pulsa **Run**.
+3. Debe salir una fila: `metas | jsonb`.
+
+Luego, en la app: **Mi equipo → Metas → Nueva meta**. Cada meta rige desde el mes en que la creas y se repite cada mes hasta que la termines; si la cambias, los meses anteriores quedan como estaban. Los bonos en dinero se suman solos a la nómina del mes en que se cumplen.
