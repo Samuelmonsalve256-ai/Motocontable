@@ -10377,7 +10377,7 @@ async function guardarMoto(){
     mcNotificar({tipo:'guardar', titulo:'Cambios guardados', texto:`${nombre}${mcDescVeh(data) ? ' · '+mcDescVeh(data) : ''}`});
   } else {
     var nuevaId = uid();
-    motos.unshift({id:nuevaId, gastos:[], ...data});
+    motos.unshift({id:nuevaId, gastos:[], ...data, ...eqCompraDe('moto')});
     mcNotificar({tipo:'agregar', titulo:'Moto ingresada al inventario', texto:`${nombre}${mcDescVeh(data) ? ' · '+mcDescVeh(data) : ''}${Number(data.precioCompra) > 0 ? ' · '+fmt(Number(data.precioCompra)) : ''}`});
   }
   saveMotos(); go('motos');
@@ -10562,6 +10562,7 @@ Puedes cancelar y agregarlo en "Editar", o vender ahora y corregirlo después en
     // Cuenta de la venta: lo que se recibió en parte de pago y los pagos de la financiera
     cobro: {retoma: pp.retoma ? {...pp.retoma, vehiculoId: retomaId} : null, inicial: pp.inicial, anticipo: pp.anticipo, pagos: [], creada: new Date().toISOString()},
     ...(vehiculo && vehiculo.separacion ? {separacion: {...vehiculo.separacion}} : {}),
+    ...eqVentaVendedor(vid),
   });
   if(esCarro){
     carros = carros.filter(c=>c.id!==vid);
@@ -14138,7 +14139,7 @@ async function guardarCarro(){
     mcNotificar({tipo:'guardar', titulo:'Cambios guardados', texto:`${nombre}${mcDescVeh(data) ? ' · '+mcDescVeh(data) : ''}`});
   } else {
     var nuevaId = uid();
-    carros.unshift({id:nuevaId,gastos:[],...data});
+    carros.unshift({id:nuevaId,gastos:[],...data, ...eqCompraDe('carro')});
     mcNotificar({tipo:'agregar', titulo:'Carro ingresado al inventario', texto:`${nombre}${mcDescVeh(data) ? ' · '+mcDescVeh(data) : ''}${Number(data.precioCompra) > 0 ? ' · '+fmt(Number(data.precioCompra)) : ''}`});
   }
   saveCarros(); go('carros');
@@ -15252,6 +15253,49 @@ html.mc-modo-ayudante body{padding:0!important}
   .eqa-hoja{border-radius:22px 22px 0 0;max-height:92dvh;width:100%}
 }
 @media (max-width:380px){ .eqa-inv{grid-template-columns:1fr} }
+.eq-pend{background:rgba(245,181,71,.22)!important;color:#f5b547}
+.eq-sols{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.eq-sol{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(245,181,71,.06),transparent 140px),var(--bg2);border:1px solid rgba(245,181,71,.22)}
+.eq-sol-cab{display:flex;align-items:center;gap:11px}
+.eq-sol-veh{font:700 18px 'Space Grotesk',sans-serif}
+.eq-sol-veh small{font:500 12.5px 'Inter',sans-serif;color:#8a8aa8}
+.eq-sol-datos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eq-sol-datos div{padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.03);min-width:0}
+.eq-sol-datos small{display:block;font-size:11px;color:#8a8aa8}
+.eq-sol-datos b{display:block;font-size:14px;font-family:'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-sol-datos b.pos{color:#00d68f}.eq-sol-datos b.neg{color:#ff6b8b}
+.eq-wa{display:inline-block;margin-top:2px;font-size:11.5px;color:#25d366;text-decoration:none}
+.eq-sol-nota{font-size:13px;color:#c9c9dd;font-style:italic;padding:0 2px}
+.eq-sol-acc{display:flex;gap:8px;justify-content:flex-end}
+.eq-sol-acc .btn{flex:1;justify-content:center;min-height:42px}
+.eq-hists{display:flex;flex-direction:column;gap:2px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.eq-hist{display:flex;align-items:center;gap:11px;padding:11px 14px;background:var(--bg2)}
+.eq-hist .eq-id b{font-size:13.5px}
+.eq-hist>.eq-tag,.eq-hist>.btn{flex-shrink:0}
+.eqa-cta{width:100%;justify-content:center;min-height:48px;font-size:14px;margin-top:4px}
+.eqa-espera{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:13px;background:rgba(245,181,71,.09);border:1px solid rgba(245,181,71,.22);color:#f5c86f;font-size:13px;line-height:1.45}
+.eqa-com{padding:10px 12px;border-radius:11px;background:rgba(0,214,143,.07);border:1px solid rgba(0,214,143,.18);color:#a8e8cf;font-size:13px}
+.eqa-com b{color:#fff;font-family:'Space Grotesk',sans-serif}
+.eq-opc button.sel{background:rgba(var(--accent-rgb),.2);border-color:rgba(var(--accent-rgb),.55);color:#fff}
+.eqa-ganado{padding:18px;border-radius:20px;margin-bottom:14px;background:linear-gradient(135deg,rgba(0,214,143,.16),rgba(0,214,143,.03));border:1px solid rgba(0,214,143,.25)}
+.eqa-ganado small{display:block;font-size:12px;color:#a8e8cf}
+.eqa-ganado b{display:block;font:700 32px 'Space Grotesk',sans-serif;letter-spacing:-1px;margin:2px 0}
+.eqa-ganado span{font-size:12.5px;color:#8fd4b8}
+.eqa-acc2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.eqa-acc2 .btn{flex:1;justify-content:center;min-height:44px}
+.eqa-sol-ico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(0,214,143,.12);color:#00d68f}
+.eqa-sol-ico.compra{background:rgba(124,92,255,.14);color:#b9a8ff}
+.eqa-sol .eq-id span{white-space:normal}
+.eqa-motivo{font-style:italic;color:#ff9db1!important}.eqa-motivo.ok{color:#8fd4b8!important}
+.eqa-sol-der{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.eqa-link{background:none;border:none;color:#8a8aa8;font:600 12px 'Inter',sans-serif;cursor:pointer;text-decoration:underline;padding:2px}
+.eqa-tabs button{position:relative}
+.eqa-tab-n{position:absolute;top:3px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#f5b547;color:#1a1300;font:700 10.5px/17px 'Inter',sans-serif;font-style:normal}
+@media (min-width:761px){ .eqa-tab-n{position:static;margin-left:2px} }
+@media (max-width:760px){ .eq-sols{grid-template-columns:1fr} .eq-hist{flex-wrap:wrap} .eqa-ganado b{font-size:28px}
+  .eq-hist .eq-id{flex:1 1 calc(100% - 50px)}
+  .eqa-sol-der,.eq-hist>.eq-tag,.eq-hist>.btn{margin-left:45px}
+  .eqa-sol-der{flex-direction:row;align-items:center;justify-content:space-between;width:calc(100% - 45px)} }
 </style>
 
 <script>
@@ -15267,7 +15311,7 @@ Object.assign(MC_ICONOS, {
   usuario: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1-3.6 3.7-5.6 7-5.6s6 2 7 5.6"/>'
 });
 if(!MC_ICONOS.cerrar) MC_ICONOS.cerrar = '<path d="M6 6l12 12M18 6L6 18"/>';
-const EQ = {modo:null, rol:null, sql:null, miembros:[], cfg:null, inv:[], enLinea:{}, canal:null, cargando:null, tab:'personas', fotoUrls:{}, error:null, ed:null};
+const EQ = {modo:null, rol:null, sql:null, miembros:[], cfg:null, inv:[], sol:[], com:[], enLinea:{}, canal:null, cargando:null, tab:'personas', tabElegida:false, fotoUrls:{}, error:null, ed:null, estados:null};
 
 // Si este dispositivo es de un ayudante, la app del dueño ni se dibuja
 (function(){ try { const r = JSON.parse(localStorage.getItem(EQ_ROL_KEY) || 'null'); if(r && r.rol && r.rol !== 'dueno') document.documentElement.classList.add('mc-modo-ayudante'); } catch(e){} })();
@@ -15442,8 +15486,8 @@ function eqVivoHTML(){
   </div>`;
 }
 function eqContador(){
-  const n = EQ.modo === 'dueno' ? EQ.miembros.filter(m=>m.activo && eqEnLinea(m)).length : 0;
-  document.querySelectorAll('.eq-nav-n').forEach(el=>{ el.textContent = n || ''; el.title = n ? `${n} en línea` : ''; el.style.background = n ? 'rgba(0,214,143,.18)' : ''; el.style.color = n ? '#00d68f' : ''; });
+  const n = EQ.modo === 'dueno' ? EQ.sol.filter(x=>x.estado === 'pendiente').length : 0;
+  document.querySelectorAll('.eq-nav-n').forEach(el=>{ el.textContent = n || ''; el.title = n ? `${n} por aprobar` : ''; el.style.background = n ? 'rgba(245,181,71,.2)' : ''; el.style.color = n ? '#f5b547' : ''; });
 }
 
 // ══ DUEÑO ══════════════════════════════════════════════════════════════════
@@ -15451,14 +15495,22 @@ async function eqDuenoCargar(){
   if(!_supa || !_mcSesion){ EQ.sql = null; return; }
   const uid = _mcSesion.user.id;
   try {
-    const [mi, cf] = await Promise.all([
+    const desde = (new Date().getFullYear() - 1) + '-01-01';
+    const [mi, cf, so, co] = await Promise.all([
       _supa.from('mc_equipo').select('*').eq('empresa_id', uid).order('creado'),
-      _supa.from('mc_config_equipo').select('*').eq('empresa_id', uid).maybeSingle()]);
+      _supa.from('mc_config_equipo').select('*').eq('empresa_id', uid).maybeSingle(),
+      _supa.from('mc_solicitudes').select('*').eq('empresa_id', uid).order('creado', {ascending:false}).limit(150),
+      _supa.from('mc_comisiones').select('*').eq('empresa_id', uid).gte('fecha', desde)]);
     if(mi.error){ if(eqErrorSinSQL(mi.error)) EQ.sql = false; else throw mi.error; }
-    else { EQ.sql = true; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null; EQ.error = null; }
+    else {
+      EQ.sql = true; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null; EQ.error = null;
+      EQ.sol = so.error ? EQ.sol : (so.data || []); EQ.com = co.error ? EQ.com : (co.data || []);
+      eqAvisarNuevas();
+      eqCurarComisiones();
+    }
   } catch(e){ EQ.error = navigator.onLine ? 'No se pudo cargar el equipo. Inténtalo de nuevo.' : 'Sin internet: el equipo se ve cuando vuelva la conexión.'; }
   eqContador();
-  if(EQ.sql && EQ.miembros.length) eqConectarVivo(uid, ['mc_equipo']);
+  if(EQ.sql && EQ.miembros.length) eqConectarVivo(uid, ['mc_equipo', 'mc_solicitudes', 'mc_comisiones']);
   const pg = document.getElementById('page-equipo');
   if(pg && pg.classList.contains('active') && !EQ.ed) eqRenderDueno(true);
 }
@@ -15481,14 +15533,17 @@ function eqRenderDueno(yaCargado){
     return;
   }
   if(EQ.sql === null){ c.innerHTML = `<div class="eq-vacio"><p>${ccEsc(EQ.error || 'Sin conexión con la nube.')}</p><button class="btn btn-ghost" onclick="eqRenderDueno()">Reintentar</button></div>`; return; }
-  const activos = EQ.miembros.filter(m=>m.activo).length;
+  const activos = EQ.miembros.filter(m=>m.activo).length, pend = EQ.sol.filter(x=>x.estado === 'pendiente').length;
+  if(!EQ.tabElegida) EQ.tab = pend ? 'solicitudes' : 'personas';
+  const tab = (k, t, extra)=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="EQ.tab='${k}';EQ.tabElegida=true;EQ.edTr=null;eqRenderDueno(true)">${t}${extra || ''}</button>`;
   c.innerHTML = `${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}
     ${EQ.miembros.length ? eqVivoHTML() : ''}
-    <div class="ct-barra"><div class="ct-seg" role="tablist">
-      <button class="${EQ.tab === 'personas' ? 'activo' : ''}" onclick="EQ.tab='personas';eqRenderDueno(true)">Personas <i>${activos}</i></button>
-      <button class="${EQ.tab === 'comisiones' ? 'activo' : ''}" onclick="EQ.tab='comisiones';EQ.edTr=null;eqRenderDueno(true)">Comisiones</button>
+    <div class="ct-barra"><div class="ct-seg eq-seg" role="tablist">
+      ${EQ.miembros.length ? tab('solicitudes', 'Solicitudes', pend ? ` <i class="eq-pend">${pend}</i>` : '') : ''}
+      ${tab('personas', 'Personas', ` <i>${activos}</i>`)}
+      ${tab('comisiones', 'Comisiones')}
     </div></div>
-    <div id="eq-cont">${EQ.tab === 'comisiones' ? eqComisionesHTML() : eqPersonasHTML()}</div>`;
+    <div id="eq-cont">${EQ.tab === 'comisiones' ? eqComisionesHTML() : EQ.tab === 'solicitudes' && EQ.miembros.length ? eqSolicitudesHTML() : eqPersonasHTML()}</div>`;
   eqPintarVivo();
 }
 function eqPersonasHTML(){
@@ -15703,10 +15758,10 @@ function eqIniciarAyudante(r){
     return;
   }
   const c = eqLeerJSON(EQ_CACHE_KEY);
-  if(c && c.empresa === r.empresa_id){ EQ.inv = c.inv || []; EQ.miembros = c.miembros || []; EQ.cfg = c.cfg || null; }
+  if(c && c.empresa === r.empresa_id){ EQ.inv = c.inv || []; EQ.miembros = c.miembros || []; EQ.cfg = c.cfg || null; EQ.sol = c.sol || []; EQ.com = c.com || []; }
   eqPintarAyudante();
   eqCargarAyudante();
-  eqConectarVivo(r.empresa_id, ['mc_equipo', 'mc_config_equipo', 'mc_inventario_equipo']);
+  eqConectarVivo(r.empresa_id, ['mc_equipo', 'mc_config_equipo', 'mc_inventario_equipo', 'mc_solicitudes', 'mc_comisiones']);
   eqVisto();
   setInterval(()=>{ if(document.visibilityState === 'visible') eqVisto(); }, 5 * 60000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); } });
@@ -15718,13 +15773,18 @@ async function eqCargarAyudante(){
   EQ.cargando = (async()=>{
     try {
       const E = EQ.rol.empresa_id;
-      const [inv, mi, cf] = await eqConTiempo(Promise.all([
+      const desde = (new Date().getFullYear() - 1) + '-01-01';
+      const [inv, mi, cf, so, co] = await eqConTiempo(Promise.all([
         _supa.from('mc_inventario_equipo').select('coleccion,id,data,actualizado').eq('empresa_id', E),
         _supa.from('mc_equipo').select('id,user_id,nombre,cargo,telefono,color,foto,activo,unido_en,visto_en').eq('empresa_id', E).order('creado'),
-        _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra').eq('empresa_id', E).maybeSingle()]), 15000);
+        _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra').eq('empresa_id', E).maybeSingle(),
+        _supa.from('mc_solicitudes').select('*').eq('empresa_id', E).order('creado', {ascending:false}).limit(100),
+        _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id').eq('empresa_id', E).gte('fecha', desde)]), 15000);
       if(inv.error || mi.error) throw (inv.error || mi.error);
       EQ.inv = inv.data || []; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null; EQ.error = null;
-      eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg});
+      if(!so.error) EQ.sol = so.data || []; if(!co.error) EQ.com = co.data || [];
+      eqAvisarRespuestas();
+      eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg, sol: EQ.sol, com: EQ.com});
       if(!EQ.miembros.some(m=>m.user_id === _mcSesion.user.id)){ eqGuardarJSON(EQ_ROL_KEY, null); location.reload(); return; }
     } catch(e){
       EQ.error = navigator.onLine ? 'No se pudo actualizar. Estás viendo la última copia guardada.' : 'Sin internet: estás viendo la última copia guardada.';
@@ -15740,12 +15800,13 @@ function eqPintarAyudante(suave){
   // Si está escribiendo en su perfil, no se le borra lo que escribe
   if(suave && EQ.tab === 'perfil' && document.activeElement && document.activeElement.id === 'eqa-tel') return;
   const buscando = document.activeElement && document.activeElement.id === 'eqa-buscar';
-  const tabs = [['inventario', 'caja', 'Inventario'], ['equipo', 'personas', 'Equipo'], ['perfil', 'usuario', 'Mi perfil']];
+  const tabs = [['inventario', 'caja', 'Inventario'], ['ventas', 'billete', 'Mis ventas'], ['equipo', 'personas', 'Equipo'], ['perfil', 'usuario', 'Perfil']];
+  const misPend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === EQ.rol.miembro_id).length;
   app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="img/mc-app-180.png" alt=""></div>
       <div class="eqa-marca"><b>${ccEsc((EQ.cfg && EQ.cfg.empresa) || 'MotoContable')}</b><small>Hola, ${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</small></div>
       <button class="eqa-yo${eqEnLinea(yo) ? ' en-linea' : ''}" onclick="eqTab('perfil')" aria-label="Mi perfil">${eqAvatar(yo, 38)}</button></header>
-    <nav class="eqa-tabs">${tabs.map(([k, ic, t])=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="eqTab('${k}')">${mcIco(ic, 20)}${t}</button>`).join('')}</nav>
-    <main class="eqa-main">${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}${EQ.tab === 'equipo' ? eqAEquipo() : EQ.tab === 'perfil' ? eqAPerfil() : eqAInventario()}</main>`;
+    <nav class="eqa-tabs">${tabs.map(([k, ic, t])=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="eqTab('${k}')">${mcIco(ic, 20)}${t}${k === 'ventas' && misPend ? `<i class="eqa-tab-n">${misPend}</i>` : ''}</button>`).join('')}</nav>
+    <main class="eqa-main">${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}${EQ.tab === 'equipo' ? eqAEquipo() : EQ.tab === 'perfil' ? eqAPerfil() : EQ.tab === 'ventas' ? eqAVentas() : eqAInventario()}</main>`;
   if(buscando){ const b = document.getElementById('eqa-buscar'); if(b){ b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }
   eqPintarVivo();
 }
@@ -15796,7 +15857,7 @@ function eqVerVeh(col, id){
         <div><small>SOAT</small><b class="eq-tag ${s.cls}" style="margin-top:4px">${s.txt}</b>${d.soatTiene && d.soat ? `<small style="margin-top:4px">${mcFechaCorta(d.soat)}</small>` : ''}</div>
         <div><small>Tecnomecánica</small><b class="eq-tag ${t.cls}" style="margin-top:4px">${t.txt}</b>${d.tecnoTiene && d.tecno ? `<small style="margin-top:4px">${mcFechaCorta(d.tecno)}</small>` : ''}</div>
         <div><small>Impuesto</small><b class="eq-tag ${d.impuestoPago ? 'ok' : 'warn'}" style="margin-top:4px">${d.impuestoPago ? 'Al día' : 'Debe ' + ccEsc(d.impuesto || 'años anteriores')}</b></div></div>
-      <p class="form-hint" style="margin:0">Pregúntale el precio al jefe antes de ofrecerlo.</p></div></div>`;
+      ${eqABotonVenta(x)}</div></div>`;
   document.body.appendChild(f);
 }
 
@@ -15850,6 +15911,312 @@ async function eqCerrarSesion(){
   try { await _supa.auth.signOut(); } catch(e){}
   try { localStorage.removeItem(EQ_ROL_KEY); localStorage.removeItem(EQ_CACHE_KEY); } catch(e){}
   location.reload();
+}
+
+// ══ FASE 2: SOLICITUDES DE VENTA Y DE COMPRA ═══════════════════════════════
+// El ayudante pide; solo el dueño aprueba (lo garantiza la base de datos).
+// Al aprobar, la comisión se calcula sola con los topes y queda registrada.
+function eqMiembro(id){ return EQ.miembros.find(m=>m.id === id) || {nombre:'Alguien del equipo', color:'#5b5b78'}; }
+function eqSolVeh(s){ const d = s.datos || {}; return [d.vehiculo, d.modelo].filter(Boolean).join(' ') || 'Vehículo'; }
+function eqSolPrecio(s){ return Math.max(0, Number((s.datos || {}).precio) || 0); }
+function eqSolComisionSugerida(s){ return eqComision(eqSolPrecio(s), s.tipo === 'compra' ? (EQ.cfg && EQ.cfg.tramos_compra) : (EQ.cfg && EQ.cfg.tramos_venta)); }
+function eqEstadoChip(s){
+  const r = s.respuesta || {};
+  if(s.estado === 'aprobada') return `<span class="eq-tag ok">Aprobada${Number(r.comision) > 0 ? ' · comisión ' + fmt(r.comision) : ''}</span>`;
+  if(s.estado === 'rechazada') return '<span class="eq-tag mal">No aprobada</span>';
+  if(s.estado === 'cancelada') return '<span class="eq-tag">Cancelada</span>';
+  return '<span class="eq-tag warn">Esperando aprobación</span>';
+}
+function eqMesActual(){ return hoyLocal().slice(0, 7); }
+
+// Si una aprobación quedó a medias (se cayó el internet justo después de
+// aprobar), la comisión se registra sola la próxima vez que abras la app.
+async function eqCurarComisiones(){
+  if(EQ.modo !== 'dueno' || !_mcSesion) return;
+  const faltan = EQ.sol.filter(s=>s.estado === 'aprobada' && Number((s.respuesta || {}).comision) > 0 && !EQ.com.some(c=>c.id === 'sol-' + s.id));
+  for(const s of faltan){ try { await eqRegistrarComision(s, Number(s.respuesta.comision), (s.respuesta || {}).fecha || (s.respondido || '').slice(0, 10)); } catch(e){} }
+}
+async function eqRegistrarComision(s, valor, fecha){
+  const d = s.datos || {};
+  const fila = {empresa_id: _mcSesion.user.id, id: 'sol-' + s.id, miembro_id: s.miembro_id, tipo: s.tipo, fecha: fecha || hoyLocal(),
+    vehiculo: eqSolVeh(s).slice(0, 120), placa: String(d.placa || '').slice(0, 20), comision: Math.max(0, Number(valor) || 0), solicitud_id: s.id};
+  const {error} = await _supa.from('mc_comisiones').upsert(fila);
+  if(error) throw error;
+  EQ.com = EQ.com.filter(c=>c.id !== fila.id).concat([fila]);
+}
+
+// Avisos en vivo
+function eqAvisarNuevas(){
+  const pend = EQ.sol.filter(x=>x.estado === 'pendiente');
+  if(!EQ.vistas){ EQ.vistas = new Set(pend.map(x=>x.id));
+    if(pend.length) mcNotificar({tipo:'info', titulo:`${pend.length === 1 ? 'Tienes una solicitud' : `Tienes ${pend.length} solicitudes`} por aprobar`, texto:'Tu equipo está esperando tu respuesta', acciones:[{label:'Ver', fn:()=>{ EQ.tab = 'solicitudes'; EQ.tabElegida = true; go('equipo'); }}], ms:9000});
+    return; }
+  pend.filter(x=>!EQ.vistas.has(x.id)).forEach(x=>{
+    EQ.vistas.add(x.id);
+    const m = eqMiembro(x.miembro_id);
+    mcNotificar({tipo:'info', titulo: x.tipo === 'venta' ? `${m.nombre.split(' ')[0]} quiere vender` : `${m.nombre.split(' ')[0]} propone una compra`,
+      texto:`${eqSolVeh(x)} · ${fmt(eqSolPrecio(x))}`, acciones:[{label:'Revisar', fn:()=>{ EQ.tab = 'solicitudes'; EQ.tabElegida = true; go('equipo'); }}], ms:12000});
+  });
+}
+function eqAvisarRespuestas(){
+  const mias = EQ.sol.filter(x=>x.miembro_id === EQ.rol.miembro_id);
+  const antes = EQ.estados; EQ.estados = {}; mias.forEach(x=>{ EQ.estados[x.id] = x.estado; });
+  if(!antes) return;
+  mias.forEach(x=>{
+    if(antes[x.id] !== 'pendiente' || x.estado === 'pendiente' || x.estado === 'cancelada') return;
+    const r = x.respuesta || {};
+    if(x.estado === 'aprobada') mcNotificar({tipo:'ok', titulo: x.tipo === 'venta' ? 'Venta aprobada' : 'Compra aprobada', texto:`${eqSolVeh(x)}${Number(r.comision) > 0 ? ' · ganaste ' + fmt(r.comision) : ''}`, ms:10000});
+    else mcNotificar({tipo:'error', titulo:'Solicitud no aprobada', texto:`${eqSolVeh(x)}${r.motivo ? ' · ' + r.motivo : ''}`, ms:10000});
+  });
+}
+
+// ── Dueño: pestaña Solicitudes ─────────────────────────────────────────────
+function eqSolicitudesHTML(){
+  const pend = EQ.sol.filter(x=>x.estado === 'pendiente');
+  const hechas = EQ.sol.filter(x=>x.estado !== 'pendiente').slice(0, 20);
+  const tarjeta = s=>{
+    const m = eqMiembro(s.miembro_id), d = s.datos || {}, precio = eqSolPrecio(s), sug = eqSolComisionSugerida(s);
+    let info = '';
+    if(s.tipo === 'venta'){
+      const v = (s.coleccion === 'carros' ? carros : motos).find(x=>x.id === s.vehiculo_id);
+      const inv = v ? (parseFloat(v.precioCompra) || 0) + (v.gastos || []).reduce((a, g)=>a + (Number(g.monto) || 0), 0) : null;
+      const gan = inv != null && precio ? precio - inv - (sug || 0) : null;
+      info = `<div class="eq-sol-datos">
+        <div><small>Precio acordado</small><b>${fmt(precio)}</b></div>
+        <div><small>Te queda (ya con comisión)</small><b class="${gan == null ? '' : gan >= 0 ? 'pos' : 'neg'}">${gan == null ? (v ? '—' : 'Ya no está en inventario') : fmt(gan)}</b></div>
+        <div><small>Comisión según topes</small><b>${sug != null ? fmt(sug) : 'Por definir'}</b></div>
+        <div><small>Cliente</small><b>${ccEsc(d.cliente || '—')}</b>${d.telefono ? `<a href="https://wa.me/57${String(d.telefono).replace(/\D/g, '')}" target="_blank" class="eq-wa">${ccEsc(d.telefono)}</a>` : ''}</div>
+      </div>`;
+    } else {
+      info = `<div class="eq-sol-datos">
+        <div><small>Precio que piden</small><b>${fmt(precio)}</b></div>
+        <div><small>Comisión según topes</small><b>${sug != null ? fmt(sug) : 'Por definir'}</b></div>
+        <div><small>Vende</small><b>${ccEsc(d.vendedor || '—')}</b>${d.telefono ? `<a href="https://wa.me/57${String(d.telefono).replace(/\D/g, '')}" target="_blank" class="eq-wa">${ccEsc(d.telefono)}</a>` : ''}</div>
+        <div><small>Placa</small><b>${ccEsc(d.placa || '—')}</b></div>
+      </div>`;
+    }
+    return `<div class="eq-sol" id="eq-sol-${s.id}">
+      <div class="eq-sol-cab">${eqAvatar(m, 40)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${s.tipo === 'venta' ? 'Quiere vender' : 'Propone comprar'} · ${eqHace(s.creado)}</span></div><span class="eq-tag ${s.tipo === 'venta' ? 'ok' : 'priv'}">${s.tipo === 'venta' ? 'Venta' : 'Compra'}</span></div>
+      <div class="eq-sol-veh">${ccEsc(eqSolVeh(s))}${d.placa && s.tipo === 'venta' ? ` <small>${ccEsc(d.placa)}</small>` : ''}${d.formaPago ? ` <small>· ${d.formaPago === 'financiado' ? 'financiado' : 'de contado'}</small>` : ''}</div>
+      ${info}
+      ${d.nota ? `<div class="eq-sol-nota">"${ccEsc(d.nota)}"</div>` : ''}
+      <div class="eq-sol-acc"><button class="btn btn-ghost" onclick="eqRechazar('${s.id}')">No aprobar</button><button class="btn btn-primary" onclick="eqAprobar('${s.id}')">${mcIco('check', 15)}Aprobar</button></div>
+    </div>`;
+  };
+  const fila = s=>{ const m = eqMiembro(s.miembro_id); const venta = s.tipo === 'venta';
+    const pendienteRegistro = s.estado === 'aprobada' && venta && (s.coleccion === 'carros' ? carros : motos).some(x=>x.id === s.vehiculo_id) && !ventas.some(v=>v.vendedorEquipo && v.vendedorEquipo.solicitudId === s.id);
+    const pendienteIngreso = s.estado === 'aprobada' && !venta && !eqCompraIngresada(s.id);
+    return `<div class="eq-hist">${eqAvatar(m, 30)}<div class="eq-id"><b>${ccEsc(eqSolVeh(s))}</b><span>${ccEsc(m.nombre.split(' ')[0])} · ${venta ? 'venta' : 'compra'} · ${eqHace(s.respondido || s.creado)}</span></div>
+      ${pendienteRegistro ? `<button class="btn btn-ghost btn-sm" onclick="eqIrRegistrarVenta('${s.id}')">Registrar venta</button>` : pendienteIngreso ? `<button class="btn btn-ghost btn-sm" onclick="eqIrIngresarCompra('${s.id}')">Ingresar vehículo</button>` : ''}${eqEstadoChip(s)}</div>`; };
+  return `${pend.length ? `<div class="eq-sols">${pend.map(tarjeta).join('')}</div>` : `<div class="eq-vacio" style="padding:26px 18px">${mcIco('check', 30)}<h3>Todo al día</h3><p>Cuando alguien de tu equipo pida aprobar una venta o una compra, te aparece aquí y te llega el aviso al instante.</p></div>`}
+    ${hechas.length ? `<div class="eqa-sec"><h3>Últimas respuestas</h3><div class="eq-hists">${hechas.map(fila).join('')}</div></div>` : ''}`;
+}
+function eqSolBuscar(id){ return EQ.sol.find(x=>x.id === id); }
+function eqAprobar(id){
+  const s = eqSolBuscar(id); if(!s || s.estado !== 'pendiente') return;
+  const m = eqMiembro(s.miembro_id), sug = eqSolComisionSugerida(s);
+  ccAbrirModal(s.tipo === 'venta' ? 'Aprobar venta' : 'Aprobar compra', `
+    <p style="color:#b5b5cc;font-size:13.5px;line-height:1.6;margin:0 0 14px">${ccEsc(m.nombre)} · <b style="color:#fff">${ccEsc(eqSolVeh(s))}</b> por <b style="color:#fff">${fmt(eqSolPrecio(s))}</b></p>
+    <div class="form-group"><label class="form-label">Comisión para ${ccEsc(m.nombre.split(' ')[0])}</label>
+      <input type="number" id="eq-ap-com" min="0" step="10000" value="${sug != null ? sug : ''}" placeholder="Escribe la comisión">
+      <div class="form-hint">${sug != null ? 'Calculada con tus topes. Puedes cambiarla solo para esta vez.' : 'Este precio no tiene comisión definida en tus topes: escríbela (puede ser 0).'}</div></div>
+    <div class="form-group" style="margin-top:12px"><label class="form-label">Mensaje para ${ccEsc(m.nombre.split(' ')[0])} (opcional)</label><input type="text" id="eq-ap-nota" maxlength="200" placeholder="Ej: dale, cierra hoy"></div>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-primary" id="eq-ap-btn" onclick="eqAprobarConfirmar('${s.id}')">${mcIco('check', 15)}Aprobar</button></div>`);
+}
+async function eqAprobarConfirmar(id){
+  const s = eqSolBuscar(id); if(!s) return;
+  const raw = document.getElementById('eq-ap-com').value;
+  if(raw === '' || Number(raw) < 0){ toast('Escribe la comisión (puede ser 0)', 'err'); mcMarcarFalta('eq-ap-com'); return; }
+  const comision = Math.round(Number(raw)), nota = document.getElementById('eq-ap-nota').value.trim();
+  const btn = document.getElementById('eq-ap-btn'); btn.disabled = true; btn.textContent = 'Aprobando…';
+  const respuesta = {comision, nota, fecha: hoyLocal()};
+  const {error} = await _supa.rpc('mc_solicitud_responder', {p_id: id, p_estado: 'aprobada', p_respuesta: respuesta});
+  if(error){ btn.disabled = false; btn.textContent = 'Aprobar'; toast(/respondida|no existe/i.test(error.message) ? 'Esta solicitud ya fue respondida o cancelada' : 'No se pudo aprobar: ' + error.message, 'err'); eqDuenoCargar(); return; }
+  s.estado = 'aprobada'; s.respuesta = respuesta; s.respondido = new Date().toISOString();
+  try { if(comision > 0) await eqRegistrarComision(s, comision, respuesta.fecha); }
+  catch(e){ toast('Aprobada. La comisión se registrará sola apenas haya internet', 'err'); }
+  eqContador();
+  const venta = s.tipo === 'venta';
+  ccAbrirModal(venta ? 'Venta aprobada' : 'Compra aprobada', `
+    <p style="color:#b5b5cc;font-size:13.5px;line-height:1.6;margin:0 0 6px">${ccEsc(eqMiembro(s.miembro_id).nombre)} ya recibió el aviso.${comision > 0 ? ` Su comisión de <b style="color:#fff">${fmt(comision)}</b> quedó registrada.` : ''}</p>
+    <p style="color:#8a8aa8;font-size:12.5px;line-height:1.6;margin:0 0 4px">${venta ? '¿Registras la venta ahora? Te dejo el formulario lleno con lo que mandó.' : '¿Ingresas el vehículo ahora? Te dejo el formulario lleno con lo que mandó.'}</p>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal();eqRenderDueno(true)">Después</button><button class="btn btn-primary" onclick="${venta ? `eqIrRegistrarVenta('${s.id}')` : `eqIrIngresarCompra('${s.id}')`}">${venta ? 'Registrar venta' : 'Ingresar vehículo'}</button></div>`);
+  eqRenderDueno(true);
+}
+function eqRechazar(id){
+  const s = eqSolBuscar(id); if(!s || s.estado !== 'pendiente') return;
+  ccAbrirModal('No aprobar', `
+    <p style="color:#b5b5cc;font-size:13.5px;line-height:1.6;margin:0 0 14px">${ccEsc(eqSolVeh(s))} por ${fmt(eqSolPrecio(s))}</p>
+    <div class="form-group"><label class="form-label">¿Por qué? (lo verá ${ccEsc(eqMiembro(s.miembro_id).nombre.split(' ')[0])})</label><input type="text" id="eq-re-mot" maxlength="200" placeholder="Ej: muy barato, mínimo 9.500.000"></div>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-danger" id="eq-re-btn" onclick="eqRechazarConfirmar('${s.id}')">No aprobar</button></div>`);
+}
+async function eqRechazarConfirmar(id){
+  const s = eqSolBuscar(id); if(!s) return;
+  const motivo = document.getElementById('eq-re-mot').value.trim();
+  const btn = document.getElementById('eq-re-btn'); btn.disabled = true;
+  const {error} = await _supa.rpc('mc_solicitud_responder', {p_id: id, p_estado: 'rechazada', p_respuesta: {motivo}});
+  if(error){ btn.disabled = false; toast('No se pudo responder: ' + error.message, 'err'); eqDuenoCargar(); return; }
+  s.estado = 'rechazada'; s.respuesta = {motivo}; s.respondido = new Date().toISOString();
+  ccCerrarModal(); eqContador(); eqRenderDueno(true);
+  mcNotificar({tipo:'info', titulo:'Respuesta enviada', texto:eqSolVeh(s), sonido:false});
+}
+
+// Al aprobar: formularios llenos con lo que mandó el ayudante
+let _eqVentaPend = null;
+function eqIrRegistrarVenta(id){
+  const s = eqSolBuscar(id); if(!s) return;
+  const d = s.datos || {}, tipo = s.coleccion === 'carros' ? 'carro' : 'moto';
+  if(!(tipo === 'carro' ? carros : motos).some(x=>x.id === s.vehiculo_id)){ toast('Ese vehículo ya no está en tu inventario', 'err'); return; }
+  _eqVentaPend = {vid: s.vehiculo_id, miembroId: s.miembro_id, nombre: eqMiembro(s.miembro_id).nombre, solicitudId: s.id, comision: Number((s.respuesta || {}).comision) || 0};
+  ccCerrarModal(); go('nueva-venta');
+  setTimeout(()=>{
+    const pon = (k, v)=>{ const el = document.getElementById(k); if(el && v != null && v !== '') el.value = v; };
+    pon('vta-moto', tipo + ':' + s.vehiculo_id); pon('vta-precio', eqSolPrecio(s) || ''); pon('vta-fecha', hoyLocal());
+    pon('vta-comprador', d.cliente); pon('vta-celular', d.telefono);
+    if(d.formaPago) try { elegirFormaPago('vta', d.formaPago); } catch(e){}
+    try { calcularVenta(); mcEcoMontos(document.getElementById('page-nueva-venta')); } catch(e){}
+    mcNotificar({tipo:'info', titulo:'Formulario listo', texto:`Vendida por ${_eqVentaPend.nombre}. Revisa y completa lo que falte.`, sonido:false, ms:5000});
+  }, 80);
+}
+// guardarVenta lo llama: marca quién del equipo vendió
+function eqVentaVendedor(vid){
+  const p = _eqVentaPend; if(!p || p.vid !== vid) return {};
+  _eqVentaPend = null;
+  return {vendedorEquipo: {miembroId: p.miembroId, nombre: p.nombre, solicitudId: p.solicitudId, comision: p.comision}};
+}
+async function eqIrIngresarCompra(id){
+  const s = eqSolBuscar(id); if(!s) return;
+  const d = s.datos || {}, carro = d.tipoVeh === 'carro', pre = carro ? 'nc' : 'nm';
+  ccCerrarModal();
+  _eqCompraPend = {tipo: carro ? 'carro' : 'moto', miembroId: s.miembro_id, nombre: eqMiembro(s.miembro_id).nombre, solicitudId: s.id, comision: Number((s.respuesta || {}).comision) || 0};
+  document.getElementById(pre + '-edit-id').value = '';
+  go(carro ? 'nuevo-carro' : 'nueva-moto');
+  setTimeout(()=>{
+    const pon = (k, v)=>{ const el = document.getElementById(pre + '-' + k); if(el && v != null && v !== '') el.value = v; };
+    pon('nombre', d.vehiculo); pon('modelo', d.modelo); pon('placa', d.placa); pon('color', d.color);
+    pon('compra', eqSolPrecio(s) || ''); pon('fecha-compra', hoyLocal()); pon('vendedor-nombre', d.vendedor); pon('vendedor-tel', d.telefono);
+    try { mcEcoMontos(document.getElementById(carro ? 'page-nuevo-carro' : 'page-nueva-moto')); } catch(e){}
+    mcNotificar({tipo:'info', titulo:'Formulario listo', texto:`Compra conseguida por ${eqMiembro(s.miembro_id).nombre}. Completa papeles y guarda.`, sonido:false, ms:5000});
+  }, 80);
+}
+let _eqCompraPend = null;
+// guardarMoto / guardarCarro lo llaman: marca quién del equipo consiguió el vehículo
+function eqCompraDe(tipo){
+  const p = _eqCompraPend; if(!p || p.tipo !== tipo) return {};
+  _eqCompraPend = null;
+  return {compraEquipo: {miembroId: p.miembroId, nombre: p.nombre, solicitudId: p.solicitudId, comision: p.comision}};
+}
+function eqCompraIngresada(id){
+  const es = o=>o && o.compraEquipo && o.compraEquipo.solicitudId === id;
+  return motos.some(es) || carros.some(es) || ventas.some(v=>es(v.vehiculoOriginal));
+}
+
+// ── Ayudante: pedir venta y compra ─────────────────────────────────────────
+function eqABotonVenta(x){
+  const mia = EQ.sol.find(s=>s.estado === 'pendiente' && s.tipo === 'venta' && s.vehiculo_id === x.id && s.miembro_id === EQ.rol.miembro_id);
+  if(mia) return `<div class="eqa-espera">${mcIco('reloj', 16)}<span>Pediste aprobar esta venta ${eqHace(mia.creado)}. Te aviso apenas responda el jefe.</span></div>`;
+  return `<button class="btn btn-primary eqa-cta" onclick="eqAFormVenta('${x.coleccion}','${ccEsc(x.id)}')">${mcIco('billete', 16)}Tengo un cliente: pedir aprobación</button>
+    <p class="form-hint" style="margin:8px 0 0;text-align:center">Pregúntale el precio al jefe antes de ofrecerlo.</p>`;
+}
+function eqAHoja(html){
+  const v = document.getElementById('eqa-hoja'); if(v) v.remove();
+  const f = document.createElement('div'); f.className = 'eqa-hoja-fondo'; f.id = 'eqa-hoja';
+  f.onclick = e=>{ if(e.target === f) f.remove(); };
+  f.innerHTML = `<div class="eqa-hoja" role="dialog" aria-modal="true"><button class="eqa-cerrar" onclick="document.getElementById('eqa-hoja').remove()" aria-label="Cerrar">${mcIco('cerrar', 16)}</button><div class="eqa-hoja-c">${html}</div></div>`;
+  document.body.appendChild(f);
+  try { mcEcoMontos(f); } catch(e){}
+}
+function eqAComisionPrev(tipo){
+  const p = Number((document.getElementById('eqa-f-precio') || {}).value) || 0, el = document.getElementById('eqa-f-com'); if(!el) return;
+  const c = p ? eqComision(p, tipo === 'compra' ? (EQ.cfg && EQ.cfg.tramos_compra) : (EQ.cfg && EQ.cfg.tramos_venta)) : null;
+  el.innerHTML = !p ? 'Escribe el precio y te muestro tu comisión' : c != null ? `Si el jefe aprueba, ganas <b>${fmt(c)}</b>` : 'Para este precio el jefe define la comisión al aprobar';
+}
+function eqAFormVenta(col, id){
+  const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  const d = x.data;
+  eqAHoja(`<div class="eqa-h" style="font-size:20px">Pedir aprobación de venta</div>
+    <p class="eqa-sub">${ccEsc(d.nombre || 'Vehículo')}${d.placa ? ' · ' + ccEsc(d.placa) : ''}. El jefe la revisa y te responde aquí.</p>
+    <div class="eq-form">
+      <div class="form-group eq-full"><label class="form-label">Precio acordado con el cliente <span>*</span></label><input type="number" id="eqa-f-precio" min="0" step="50000" inputmode="numeric" placeholder="Ej: 9500000" oninput="eqAComisionPrev('venta')"></div>
+      <div class="eqa-com eq-full" id="eqa-f-com">Escribe el precio y te muestro tu comisión</div>
+      <div class="form-group"><label class="form-label">Nombre del cliente <span>*</span></label><input type="text" id="eqa-f-cliente" maxlength="80" placeholder="Nombre y apellido"></div>
+      <div class="form-group"><label class="form-label">Celular del cliente</label><input type="text" id="eqa-f-tel" maxlength="30" inputmode="tel" placeholder="Ej: 3001234567"></div>
+      <div class="form-group eq-full"><label class="form-label">¿Cómo paga?</label><div class="eq-opc" id="eqa-f-fp"><button type="button" onclick="eqAOpc(this,'contado')">De contado</button><button type="button" onclick="eqAOpc(this,'financiado')">Financiado</button></div></div>
+      <div class="form-group eq-full"><label class="form-label">Nota para el jefe</label><input type="text" id="eqa-f-nota" maxlength="300" placeholder="Ej: da 2 millones hoy y el resto el viernes"></div>
+    </div>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="document.getElementById('eqa-hoja').remove()">Cancelar</button><button class="btn btn-primary" id="eqa-f-btn" onclick="eqAEnviarVenta('${col}','${ccEsc(id)}')">Enviar al jefe</button></div>`);
+}
+function eqAOpc(b, v){ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel', x === b)); b.parentNode.dataset.v = v; }
+async function eqAEnviar(tipo, col, id, datos){
+  const btn = document.getElementById('eqa-f-btn'); btn.disabled = true; btn.textContent = 'Enviando…';
+  const {error} = await _supa.rpc('mc_solicitar', {p_tipo: tipo, p_coleccion: col, p_vehiculo_id: id, p_datos: datos});
+  if(error){
+    btn.disabled = false; btn.textContent = 'Enviar al jefe';
+    toast(/pendiente/i.test(error.message) ? 'Ya hay una solicitud de venta esperando para ese vehículo' : /inventario/i.test(error.message) ? 'Ese vehículo ya no está en el inventario' : !navigator.onLine ? 'Sin internet: inténtalo cuando vuelva la conexión' : 'No se pudo enviar: ' + error.message, 'err');
+    return;
+  }
+  const h = document.getElementById('eqa-hoja'); if(h) h.remove();
+  mcNotificar({tipo:'ok', titulo:'Enviada al jefe', texto:'Te aviso apenas responda', sonido:false});
+  EQ.tab = 'ventas'; await eqCargarAyudante(); eqPintarAyudante();
+}
+function eqAEnviarVenta(col, id){
+  const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  const precio = Number(document.getElementById('eqa-f-precio').value) || 0, cliente = document.getElementById('eqa-f-cliente').value.trim();
+  if(precio <= 0){ toast('Escribe el precio acordado', 'err'); mcMarcarFalta('eqa-f-precio'); return; }
+  if(!cliente){ toast('Escribe el nombre del cliente', 'err'); mcMarcarFalta('eqa-f-cliente'); return; }
+  eqAEnviar('venta', col, id, {vehiculo: x.data.nombre || '', modelo: x.data.modelo || '', placa: x.data.placa || '', precio, cliente,
+    telefono: document.getElementById('eqa-f-tel').value.trim(), formaPago: document.getElementById('eqa-f-fp').dataset.v || '', nota: document.getElementById('eqa-f-nota').value.trim()});
+}
+function eqAFormCompra(){
+  eqAHoja(`<div class="eqa-h" style="font-size:20px">Proponer una compra</div>
+    <p class="eqa-sub">¿Conseguiste un vehículo para el negocio? Mándale los datos al jefe. Si lo compra, ganas comisión.</p>
+    <div class="eq-form">
+      <div class="form-group eq-full"><label class="form-label">Tipo</label><div class="eq-opc" id="eqa-f-tipo" data-v="moto"><button type="button" class="sel" onclick="eqAOpc(this,'moto')">Moto</button><button type="button" onclick="eqAOpc(this,'carro')">Carro</button></div></div>
+      <div class="form-group"><label class="form-label">Marca y referencia <span>*</span></label><input type="text" id="eqa-f-veh" maxlength="80" placeholder="Ej: Yamaha NMAX"></div>
+      <div class="form-group"><label class="form-label">Modelo (año)</label><input type="text" id="eqa-f-mod" maxlength="10" inputmode="numeric" placeholder="Ej: 2021"></div>
+      <div class="form-group"><label class="form-label">Placa</label><input type="text" id="eqa-f-placa" maxlength="10" placeholder="ABC12D" style="text-transform:uppercase"></div>
+      <div class="form-group"><label class="form-label">Color</label><input type="text" id="eqa-f-color" maxlength="30"></div>
+      <div class="form-group eq-full"><label class="form-label">Precio que piden <span>*</span></label><input type="number" id="eqa-f-precio" min="0" step="50000" inputmode="numeric" placeholder="Ej: 6000000" oninput="eqAComisionPrev('compra')"></div>
+      <div class="eqa-com eq-full" id="eqa-f-com">Escribe el precio y te muestro tu comisión</div>
+      <div class="form-group"><label class="form-label">Quién lo vende</label><input type="text" id="eqa-f-vend" maxlength="80" placeholder="Nombre"></div>
+      <div class="form-group"><label class="form-label">Celular de quien vende</label><input type="text" id="eqa-f-tel" maxlength="30" inputmode="tel"></div>
+      <div class="form-group eq-full"><label class="form-label">Nota para el jefe</label><input type="text" id="eqa-f-nota" maxlength="300" placeholder="Ej: tiene papeles al día, le falta llanta trasera"></div>
+    </div>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="document.getElementById('eqa-hoja').remove()">Cancelar</button><button class="btn btn-primary" id="eqa-f-btn" onclick="eqAEnviarCompra()">Enviar al jefe</button></div>`);
+}
+function eqAEnviarCompra(){
+  const veh = document.getElementById('eqa-f-veh').value.trim(), precio = Number(document.getElementById('eqa-f-precio').value) || 0;
+  if(!veh){ toast('Escribe la marca y referencia', 'err'); mcMarcarFalta('eqa-f-veh'); return; }
+  if(precio <= 0){ toast('Escribe el precio que piden', 'err'); mcMarcarFalta('eqa-f-precio'); return; }
+  const v = k=>document.getElementById(k).value.trim();
+  eqAEnviar('compra', null, null, {tipoVeh: document.getElementById('eqa-f-tipo').dataset.v || 'moto', vehiculo: veh, modelo: v('eqa-f-mod'), placa: v('eqa-f-placa').toUpperCase(), color: v('eqa-f-color'),
+    precio, vendedor: v('eqa-f-vend'), telefono: v('eqa-f-tel'), nota: v('eqa-f-nota')});
+}
+async function eqACancelar(id){
+  const ok = await mcPreguntar({titulo:'Cancelar solicitud', texto:'El jefe ya no la verá como pendiente.', si:'Cancelar solicitud', no:'Volver'});
+  if(!ok) return;
+  const {error} = await _supa.rpc('mc_solicitud_cancelar', {p_id: id});
+  if(error){ toast('No se pudo cancelar: ' + error.message, 'err'); return; }
+  await eqCargarAyudante();
+}
+// Pestaña "Mis ventas" del ayudante
+function eqAVentas(){
+  const yo = EQ.rol.miembro_id, mes = eqMesActual();
+  const mias = EQ.sol.filter(s=>s.miembro_id === yo);
+  const comMes = EQ.com.filter(c=>c.miembro_id === yo && String(c.fecha).slice(0, 7) === mes);
+  const tot = comMes.reduce((a, c)=>a + (Number(c.comision) || 0), 0);
+  const nV = comMes.filter(c=>c.tipo === 'venta').length, nC = comMes.filter(c=>c.tipo === 'compra').length;
+  const nomMes = MESES[Number(mes.slice(5, 7)) - 1];
+  return `<div class="eqa-h">Mis ventas</div><p class="eqa-sub">Lo que has pedido aprobar y lo que llevas ganado en comisiones.</p>
+    <div class="eqa-ganado"><small>Comisiones de ${nomMes.toLowerCase()}</small><b>${fmt(tot)}</b><span>${nV} venta${nV === 1 ? '' : 's'} y ${nC} compra${nC === 1 ? '' : 's'} con comisión este mes</span></div>
+    <div class="eqa-acc2"><button class="btn btn-primary" onclick="eqTab('inventario')">${mcIco('billete', 15)}Pedir una venta</button><button class="btn btn-ghost" onclick="eqAFormCompra()">${mcIco('mas', 15)}Proponer una compra</button></div>
+    <div class="form-hint" style="margin:-4px 0 14px">Para pedir una venta abre el vehículo en el inventario.</div>
+    ${mias.length ? `<div class="eq-hists">${mias.map(s=>{ const r = s.respuesta || {};
+      return `<div class="eq-hist eqa-sol"><span class="eqa-sol-ico ${s.tipo}">${mcIco(s.tipo === 'venta' ? 'billete' : 'caja', 16)}</span>
+        <div class="eq-id"><b>${ccEsc(eqSolVeh(s))}</b><span>${s.tipo === 'venta' ? 'Venta' : 'Compra'} · ${fmt(eqSolPrecio(s))} · ${eqHace(s.creado)}</span>
+          ${s.estado === 'rechazada' && r.motivo ? `<span class="eqa-motivo">"${ccEsc(r.motivo)}"</span>` : ''}${s.estado === 'aprobada' && r.nota ? `<span class="eqa-motivo ok">"${ccEsc(r.nota)}"</span>` : ''}</div>
+        <div class="eqa-sol-der">${eqEstadoChip(s)}${s.estado === 'pendiente' ? `<button class="eqa-link" onclick="eqACancelar('${s.id}')">Cancelar</button>` : ''}</div></div>`; }).join('')}</div>`
+      : `<div class="eq-vacio">${mcIco('billete', 30)}<h3>Aún no has pedido nada</h3><p>Cuando tengas un cliente, abre el vehículo en el inventario y toca "pedir aprobación".</p></div>`}`;
 }
 </script>
 
