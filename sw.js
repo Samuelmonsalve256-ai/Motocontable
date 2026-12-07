@@ -4,7 +4,7 @@
 // - Las librerías, letras e íconos se sirven de la copia guardada y se
 //   actualizan por detrás.
 // - Los datos (Supabase) nunca pasan por aquí: los maneja la app.
-const VERSION = 'mc-v2';
+const VERSION = 'mc-v3';
 const NUCLEO = [
   './',
   './index.html',
@@ -71,4 +71,26 @@ self.addEventListener('fetch', e => {
   if(url.origin === self.location.origin || EXTERNOS.test(req.url)){
     e.respondWith(copiaPrimero(req));
   }
+});
+
+// ── Avisos al celular (llegan aunque la app esté cerrada) ──
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch(err){ d = {titulo: 'MotoContable', texto: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'MotoContable', {
+    body: d.texto || '', icon: './img/mc-app-192.png', badge: './img/mc-app-192.png',
+    tag: d.tag || undefined, renotify: !!d.tag, data: {url: d.url || './'}
+  }));
+});
+// Al tocar el aviso: abre la app (o la trae al frente) en la pantalla que corresponde
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const ventanas = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    for(const v of ventanas){
+      if(v.url.startsWith(self.registration.scope)){ await v.focus(); v.postMessage({tipo: 'abrir', url}); return; }
+    }
+    await self.clients.openWindow(url);
+  })());
 });

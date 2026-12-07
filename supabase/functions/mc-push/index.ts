@@ -1,0 +1,152 @@
+// ════════════════════════════════════════════════════════════════════════════
+// MotoContable · Función de Supabase "mc-push"
+// Envía notificaciones al celular (aunque la app esté cerrada).
+//
+//   tipo "clave"      → la llave pública para que el celular se suscriba.
+//   tipo "prueba"     → aviso de prueba a tus propios celulares.
+//   tipo "entrada"    → (ayudante) avisa al dueño que entró a la app.
+//                        Máximo un aviso cada 20 minutos por persona.
+//   tipo "solicitud"  → (ayudante) avisa al dueño que pidió aprobar algo.
+//   tipo "respuesta"  → (dueño) avisa al ayudante que su solicitud fue respondida.
+//
+// Seguridad: solo responde a usuarios con sesión iniciada; cada aviso se
+// comprueba contra la base de datos (quién es, de qué equipo, si la solicitud
+// existe y es reciente) y se envía una sola vez. Las llaves de envío las crea
+// esta función la primera vez y quedan guardadas donde nadie de la app las lee.
+// Instalación: supabase/LEEME.md → FASE 17.
+// ════════════════════════════════════════════════════════════════════════════
+
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import webpush from "npm:web-push@3.6.7";
+
+const URL_SB = Deno.env.get("SUPABASE_URL") ?? "";
+const LLAVE_SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const LLAVE_ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+
+const CORS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function responder(datos: unknown, estado = 200): Response {
+  return new Response(JSON.stringify(datos), { status: estado, headers: { ...CORS, "Content-Type": "application/json" } });
+}
+const pesos = (n: unknown) => "$" + Math.round(Number(n) || 0).toLocaleString("es-CO");
+
+// deno-lint-ignore no-explicit-any
+type Cliente = any;
+
+async function llaves(admin: Cliente): Promise<{ publica: string; privada: string }> {
+  const leer = async () => {
+    const { data } = await admin.from("mc_push_config").select("clave,valor").in("clave", ["vapid_publica", "vapid_privada"]);
+    const m: Record<string, string> = {};
+    (data ?? []).forEach((r: { clave: string; valor: string }) => (m[r.clave] = r.valor));
+    return m;
+  };
+  let m = await leer();
+  if (!m.vapid_publica || !m.vapid_privada) {
+    const k = webpush.generateVAPIDKeys();
+    // Si otra llamada las creó al mismo tiempo, se quedan las primeras
+    await admin.from("mc_push_config").upsert([{ clave: "vapid_publica", valor: k.publicKey }, { clave: "vapid_privada", valor: k.privateKey }], { onConflict: "clave", ignoreDuplicates: true });
+    m = await leer();
+  }
+  return { publica: m.vapid_publica, privada: m.vapid_privada };
+}
+
+// true solo la primera vez (o si pasó la ventana de minutos)
+async function unaVez(admin: Cliente, clave: string, ventanaMin: number | null): Promise<boolean> {
+  const { data } = await admin.from("mc_push_log").select("enviado").eq("clave", clave).maybeSingle();
+  if (data) {
+    if (ventanaMin === null) return false;
+    if (Date.now() - new Date(data.enviado).getTime() < ventanaMin * 60000) return false;
+  }
+  await admin.from("mc_push_log").upsert({ clave, enviado: new Date().toISOString() }, { onConflict: "clave" });
+  return true;
+}
+
+interface Aviso { titulo: string; texto: string; url: string; tag?: string }
+
+async function enviar(admin: Cliente, userId: string, aviso: Aviso, pref: string | null): Promise<number> {
+  const { data: subs } = await admin.from("mc_push_suscripciones").select("id,endpoint,p256dh,auth,prefs").eq("user_id", userId);
+  let n = 0;
+  for (const s of subs ?? []) {
+    if (pref && s.prefs && s.prefs[pref] === false) continue;
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(aviso), { TTL: 6 * 3600, urgency: "high" });
+      n++;
+    } catch (e) {
+      const cod = (e as { statusCode?: number }).statusCode;
+      // El celular ya no acepta avisos (se desinstaló o se quitó el permiso)
+      if (cod === 404 || cod === 410) await admin.from("mc_push_suscripciones").delete().eq("id", s.id);
+    }
+  }
+  return n;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return responder({ error: "Método no permitido" }, 405);
+  try {
+    const auth = req.headers.get("Authorization") ?? "";
+    const comoUsuario = createClient(URL_SB, LLAVE_ANON, { global: { headers: { Authorization: auth } } });
+    const { data: { user } } = await comoUsuario.auth.getUser();
+    if (!user) return responder({ error: "Debes iniciar sesión" }, 401);
+    const admin = createClient(URL_SB, LLAVE_SERVICIO);
+    const cuerpo = await req.json().catch(() => ({}));
+    const tipo = String(cuerpo.tipo || "");
+    const k = await llaves(admin);
+    if (tipo === "clave") return responder({ publicKey: k.publica });
+    webpush.setVapidDetails("mailto:avisos@motocontable.app", k.publica, k.privada);
+
+    // ¿Quién llama? (si es del equipo)
+    const { data: yo } = await admin.from("mc_equipo").select("id,empresa_id,nombre,activo").eq("user_id", user.id).eq("activo", true).maybeSingle();
+
+    if (tipo === "prueba") {
+      const n = await enviar(admin, user.id, { titulo: "Avisos activados", texto: "Así te llegarán los avisos de MotoContable.", url: "./", tag: "prueba" }, null);
+      return responder({ enviados: n });
+    }
+
+    if (tipo === "entrada") {
+      if (!yo) return responder({ enviados: 0, motivo: "no es del equipo" });
+      if (!(await unaVez(admin, "entrada:" + yo.id, 20))) return responder({ enviados: 0, motivo: "reciente" });
+      const nombre = String(yo.nombre || "Alguien").split(" ")[0];
+      const n = await enviar(admin, yo.empresa_id, { titulo: `${nombre} entró a la app`, texto: "Está en línea ahora.", url: "./#ir=equipo", tag: "entrada-" + yo.id }, "entradas");
+      return responder({ enviados: n });
+    }
+
+    if (tipo === "solicitud") {
+      if (!yo) return responder({ error: "No perteneces a un equipo" }, 403);
+      const { data: s } = await admin.from("mc_solicitudes").select("id,miembro_id,empresa_id,tipo,estado,datos,creado").eq("id", String(cuerpo.id || "")).maybeSingle();
+      if (!s || s.miembro_id !== yo.id || s.estado !== "pendiente") return responder({ enviados: 0, motivo: "no válida" });
+      if (Date.now() - new Date(s.creado).getTime() > 15 * 60000) return responder({ enviados: 0, motivo: "vieja" });
+      if (!(await unaVez(admin, "sol:" + s.id, null))) return responder({ enviados: 0, motivo: "ya avisada" });
+      const d = s.datos || {}, nombre = String(yo.nombre || "Alguien").split(" ")[0];
+      const veh = [d.vehiculo, d.modelo].filter(Boolean).join(" ") || "Vehículo";
+      const n = await enviar(admin, s.empresa_id, {
+        titulo: s.tipo === "venta" ? `${nombre} quiere vender` : `${nombre} propone una compra`,
+        texto: `${veh} · ${pesos(d.precio)}${d.cliente ? " · cliente: " + d.cliente : ""}. Toca para aprobar.`,
+        url: "./#ir=solicitudes", tag: "sol-" + s.id,
+      }, "solicitudes");
+      return responder({ enviados: n });
+    }
+
+    if (tipo === "respuesta") {
+      const { data: s } = await admin.from("mc_solicitudes").select("id,miembro_id,empresa_id,tipo,estado,datos,respuesta").eq("id", String(cuerpo.id || "")).maybeSingle();
+      if (!s || s.empresa_id !== user.id || !["aprobada", "rechazada"].includes(s.estado)) return responder({ enviados: 0, motivo: "no válida" });
+      if (!(await unaVez(admin, "resp:" + s.id, null))) return responder({ enviados: 0, motivo: "ya avisada" });
+      const { data: m } = await admin.from("mc_equipo").select("user_id").eq("id", s.miembro_id).maybeSingle();
+      if (!m || !m.user_id) return responder({ enviados: 0, motivo: "sin cuenta" });
+      const d = s.datos || {}, r = s.respuesta || {};
+      const veh = [d.vehiculo, d.modelo].filter(Boolean).join(" ") || "Vehículo";
+      const aviso: Aviso = s.estado === "aprobada"
+        ? { titulo: s.tipo === "venta" ? "Venta aprobada" : "Compra aprobada", texto: `${veh}${Number(r.comision) > 0 ? " · ganaste " + pesos(r.comision) : ""}${r.nota ? " · " + r.nota : ""}`, url: "./#ir=misventas", tag: "resp-" + s.id }
+        : { titulo: "Solicitud no aprobada", texto: `${veh}${r.motivo ? " · " + r.motivo : ""}`, url: "./#ir=misventas", tag: "resp-" + s.id };
+      const n = await enviar(admin, m.user_id, aviso, "respuestas");
+      return responder({ enviados: n });
+    }
+
+    return responder({ error: "Tipo de aviso desconocido" }, 400);
+  } catch (e) {
+    return responder({ error: (e as Error).message || "Error" }, 500);
+  }
+});

@@ -484,3 +484,27 @@ Agrega el campo `valor` (precio de la venta o compra) a las comisiones del equip
 2. Pulsa **Run**. Debe salir una fila: `valor | numeric`.
 
 Tipos de meta en la app (Mi equipo → Metas): **cada uno que llegue**, **solo el primero que llegue** (carrera: gana quien llegue antes según la fecha y hora en que se aprobó su venta) o **todo el equipo junto**; y cuenta **ventas**, **compras**, **ventas y compras** o **dinero vendido**.
+
+---
+
+## FASE 17: Avisos al celular con la app cerrada (`14_avisos.sql` + función `mc-push`)
+
+Te llega una notificación como cualquier app cuando: alguien de tu equipo **entra a la app**, alguien te **pide aprobar** una venta o compra; y a tu equipo, cuando les **respondes**. Solo agrega tablas nuevas; no toca tus datos.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → borra lo que haya (Cmd + A, Borrar) → pega todo `supabase/14_avisos.sql` → **Run**.
+2. Debe salir una tabla con 3 filas (`mc_push_config`, `mc_push_log`, `mc_push_suscripciones`), todas `true`.
+
+### Paso 2: la función que envía los avisos (igual que hiciste con PlacaLimpia)
+1. En Supabase abre **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: **`mc-push`** (exactamente así).
+3. Borra el código de ejemplo, pega **todo** `supabase/functions/mc-push/index.ts` y pulsa **Deploy**.
+4. Deja activada **Verify JWT**. No hay que poner llaves ni secretos: la función crea sola sus llaves la primera vez.
+
+### Paso 3: activarlos en cada celular
+- **iPhone (iOS 16.4 o más nuevo):** la app tiene que estar instalada en la pantalla de inicio (Safari → Compartir → Agregar a inicio) y abierta desde ese ícono.
+- **Android:** en Chrome o Samsung Internet (mejor también agregada a la pantalla de inicio).
+- Dueño: **Mi equipo → Personas → Avisos al celular → Activar avisos**. Llega un aviso de prueba.
+- Equipo: **Perfil → Avisos al celular → Activar avisos**.
+
+En esa misma pantalla el dueño puede activar **Face ID o huella para aprobar** (en cada dispositivo).

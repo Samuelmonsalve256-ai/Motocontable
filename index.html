@@ -15441,6 +15441,10 @@ html.mc-modo-ayudante body{padding:0!important}
 .ng-barras small{font-size:11px;text-transform:capitalize}
 @media (max-width:760px){ .ng-g{flex-wrap:wrap;row-gap:4px} .ng-g-id{flex:1 1 calc(100% - 44px)} .ng-g em{margin-left:42px;margin-right:auto} .ng-g-id b{white-space:normal}
   .ng-hero{grid-template-columns:1fr;gap:12px;padding:18px} .ng-hero-izq b{font-size:34px} .ng-grid{grid-template-columns:1fr} .ng-barras{height:160px} .ng-card-cab .btn{flex-shrink:0} }
+.av-fila{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:14px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:inherit;text-align:left;cursor:pointer;font-family:inherit}
+.av-fila>svg:first-child{color:#f5c86f;flex-shrink:0}.av-fila span{flex:1;min-width:0}.av-fila b{display:block;font-size:13.5px}.av-fila small{display:block;font-size:12px;color:#8a8aa8;margin-top:1px}
+.av-fila>svg:last-child{color:#6f6f8c;flex-shrink:0}.av-fila:hover{border-color:rgba(255,255,255,.14)}
+.av-estado{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .eq-pend{background:rgba(245,181,71,.22)!important;color:#f5b547}
 .eq-sols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
 .eq-sol{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(245,181,71,.06),transparent 140px),var(--bg2);border:1px solid rgba(245,181,71,.22)}
@@ -15663,8 +15667,11 @@ function eqConectarVivo(empresa, tablas){
       ch.on('postgres_changes', {event:'DELETE', schema:'public', table:t}, pl=>{ const o = pl && pl.old; if(!o || !o.empresa_id || o.empresa_id === empresa) recargar(); });
     });
     ch.on('presence', {event:'sync'}, ()=>{
-      const st = ch.presenceState(); EQ.enLinea = {};
+      const st = ch.presenceState(), antes = EQ._presListo ? new Set(Object.keys(EQ.enLinea)) : null; EQ.enLinea = {};
       Object.keys(st).forEach(k=>{ EQ.enLinea[k] = st[k][0] || {}; });
+      EQ._presListo = true;
+      if(antes && EQ.modo === 'dueno') Object.keys(EQ.enLinea).forEach(k=>{ if(antes.has(k) || k === yo) return; const m = eqMiembroDeUsuario(k);
+        if(m && m.activo && avPrefs().entradas !== false) mcNotificar({tipo:'info', titulo:`${m.nombre.split(' ')[0]} está en línea`, texto:'Acaba de entrar a la app', sonido:false, ms:4500}); });
       eqPintarVivo();
     });
     ch.subscribe(async estado=>{
@@ -15756,6 +15763,7 @@ function eqDuenoArrancar(){
   if(EQ.modo) return;
   EQ.modo = 'dueno';
   eqDuenoCargar();
+  if(/ir=/.test(location.hash)) setTimeout(()=>avIrDestino(location.hash), 200);
 }
 function eqRenderDueno(yaCargado){
   if(!EQ.modo) EQ.modo = 'dueno';
@@ -15782,8 +15790,9 @@ function eqRenderDueno(yaCargado){
       ${EQ.miembros.length ? tab('nomina', 'Nómina') + tab('ranking', 'Ranking') + tab('metas', 'Metas') : ''}
       ${tab('comisiones', 'Topes')}
     </div></div>
-    <div id="eq-cont">${EQ.tab === 'comisiones' ? eqComisionesHTML() : EQ.tab === 'nomina' && EQ.miembros.length ? eqNominaHTML() : EQ.tab === 'ranking' && EQ.miembros.length ? eqRankingHTML('eqRenderDueno(true)') : EQ.tab === 'metas' && EQ.miembros.length ? eqMetasHTML() : EQ.tab === 'solicitudes' && EQ.miembros.length ? eqSolicitudesHTML() : eqPersonasHTML()}</div>`;
+    <div id="eq-cont" data-av="1">${EQ.tab === 'comisiones' ? eqComisionesHTML() : EQ.tab === 'nomina' && EQ.miembros.length ? eqNominaHTML() : EQ.tab === 'ranking' && EQ.miembros.length ? eqRankingHTML('eqRenderDueno(true)') : EQ.tab === 'metas' && EQ.miembros.length ? eqMetasHTML() : EQ.tab === 'solicitudes' && EQ.miembros.length ? eqSolicitudesHTML() : eqPersonasHTML()}</div>`;
   eqPintarVivo();
+  avPintarResumen();
 }
 // Revisa que lo que ve el equipo sea exactamente tu inventario
 function eqVerif(){
@@ -15821,7 +15830,7 @@ function eqPersonasHTML(){
     <button class="btn btn-primary" onclick="eqEditar()">+ Agregar la primera persona</button></div>`;
   const priv = cfgData.equipoPriv || {};
   const orden = [...EQ.miembros].sort((a, b)=>(b.activo - a.activo) || (eqEnLinea(b) - eqEnLinea(a)) || a.nombre.localeCompare(b.nombre));
-  return `${eqVerifHTML()}<div class="eq-grid">${orden.map(m=>{
+  return `${eqVerifHTML()}<div id="av-resumen"></div><div class="eq-grid">${orden.map(m=>{
     const p = priv[m.id] || {};
     return `<div class="eq-card${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqEditar('${m.id}')">
       <div class="eq-top">${eqAvatar(m, 48)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}${m.telefono ? ' · ' + ccEsc(m.telefono) : ''}</span><div class="eq-estado">${eqEstadoTxt(m)}</div></div></div>
@@ -16037,8 +16046,10 @@ function eqIniciarAyudante(r){
   eqCargarAyudante();
   eqConectarVivo(r.empresa_id, ['mc_equipo', 'mc_config_equipo', 'mc_inventario_equipo', 'mc_solicitudes', 'mc_comisiones']);
   eqVisto();
+  avAvisarEntrada();
+  setTimeout(()=>avIrDestino(location.hash), 400);
   setInterval(()=>{ if(document.visibilityState === 'visible') eqVisto(); }, 5 * 60000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); eqRetrack(); } else eqVisto(); });
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); eqRetrack(); avAvisarEntrada(); } else eqVisto(); });
   window.addEventListener('pagehide', ()=>eqVisto());
   window.addEventListener('online', ()=>eqCargarAyudante());
 }
@@ -16101,6 +16112,7 @@ function eqPintarAyudante(suave){
     <main class="eqa-main">${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}${EQ.tab === 'equipo' ? eqAEquipo() : EQ.tab === 'perfil' ? eqAPerfil() : EQ.tab === 'ventas' ? eqAVentas() : eqAInventario()}</main>`;
   if(buscando){ const b = document.getElementById('eqa-buscar'); if(b){ b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }
   eqPintarVivo();
+  if(EQ.tab === 'perfil') avPintarResumen();
 }
 function eqTab(t){ EQ.tab = t; eqPintarAyudante(); window.scrollTo(0, 0); }
 
@@ -16193,6 +16205,7 @@ function eqAPerfil(){
     <div class="form-group" style="margin-top:16px"><label class="form-label">Mi celular</label><input type="text" id="eqa-tel" inputmode="tel" maxlength="30" value="${ccEsc(yo.telefono || '')}" placeholder="Ej: 3001234567"></div>
     <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="eqAGuardarPerfil()">Guardar</button>
     <p class="form-hint">Tu nombre y cargo los cambia el jefe.</p>
+    <div id="av-resumen" style="width:100%;margin-top:14px"></div>
     <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:18px" onclick="eqCerrarSesion()">Cerrar sesión</button></div>`;
 }
 async function eqAFoto(){
@@ -16340,11 +16353,13 @@ async function eqAprobarConfirmar(id){
   const raw = document.getElementById('eq-ap-com').value;
   if(raw === '' || Number(raw) < 0){ toast('Escribe la comisión (puede ser 0)', 'err'); mcMarcarFalta('eq-ap-com'); return; }
   const comision = Math.round(Number(raw)), nota = document.getElementById('eq-ap-nota').value.trim();
+  if(!(await fidConfirmar())) return;
   const btn = document.getElementById('eq-ap-btn'); btn.disabled = true; btn.textContent = 'Aprobando…';
   const respuesta = {comision, nota, fecha: hoyLocal()};
   const {error} = await _supa.rpc('mc_solicitud_responder', {p_id: id, p_estado: 'aprobada', p_respuesta: respuesta});
   if(error){ btn.disabled = false; btn.textContent = 'Aprobar'; toast(/respondida|no existe/i.test(error.message) ? 'Esta solicitud ya fue respondida o cancelada' : 'No se pudo aprobar: ' + error.message, 'err'); eqDuenoCargar(); return; }
   s.estado = 'aprobada'; s.respuesta = respuesta; s.respondido = new Date().toISOString();
+  avAvisar({tipo: 'respuesta', id});
   try { await eqRegistrarComision(s, comision, respuesta.fecha); }
   catch(e){ toast('Aprobada. La comisión se registrará sola apenas haya internet', 'err'); }
   eqContador();
@@ -16365,10 +16380,12 @@ function eqRechazar(id){
 async function eqRechazarConfirmar(id){
   const s = eqSolBuscar(id); if(!s) return;
   const motivo = document.getElementById('eq-re-mot').value.trim();
+  if(!(await fidConfirmar())) return;
   const btn = document.getElementById('eq-re-btn'); btn.disabled = true;
   const {error} = await _supa.rpc('mc_solicitud_responder', {p_id: id, p_estado: 'rechazada', p_respuesta: {motivo}});
   if(error){ btn.disabled = false; toast('No se pudo responder: ' + error.message, 'err'); eqDuenoCargar(); return; }
   s.estado = 'rechazada'; s.respuesta = {motivo}; s.respondido = new Date().toISOString();
+  avAvisar({tipo: 'respuesta', id});
   ccCerrarModal(); eqContador(); eqRenderDueno(true);
   mcNotificar({tipo:'info', titulo:'Respuesta enviada', texto:eqSolVeh(s), sonido:false});
 }
@@ -17144,6 +17161,143 @@ function eqDestinoVinculo(v){
   const vend = ventas.find(x=>x.vehiculoId === v.id); return vend ? 'ventas:' + vend.id : null;
 }
 
+
+// ══ FASE 6: AVISOS AL CELULAR (con la app cerrada) Y FACE ID PARA APROBAR ═══
+// Los avisos salen de la función "mc-push" de tu Supabase (14_avisos.sql +
+// supabase/functions/mc-push). En iPhone funcionan con la app agregada a la
+// pantalla de inicio (iOS 16.4 o más nuevo); en Android, en Chrome o Samsung.
+const AV_FN = 'mc-push', AV_PREFS_KEY = 'mc_avisos_prefs_v1', FID_KEY = 'mc_faceid_v1';
+const AV_PREFS_INI = {solicitudes: true, entradas: true, respuestas: true};
+function avSoportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function avEsIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function avInstalada(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function avPrefs(){ try { return {...AV_PREFS_INI, ...(JSON.parse(localStorage.getItem(AV_PREFS_KEY) || '{}'))}; } catch(e){ return {...AV_PREFS_INI}; } }
+function avNombreDispositivo(){ const u = navigator.userAgent; return (/iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? (/SM-|Samsung/i.test(u) ? 'Samsung' : 'Android') : /Mac/.test(u) ? 'Mac' : 'Computador') + (avInstalada() ? ' (app)' : ''); }
+function avB64(b64){ const p = '='.repeat((4 - b64.length % 4) % 4), s = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c=>c.charCodeAt(0)); }
+async function avLlamar(body){
+  if(!_supa || !_supa.functions) throw new Error('Sin conexión con la nube');
+  const {data, error} = await _supa.functions.invoke(AV_FN, {body});
+  if(error){ const e = new Error(error.message || 'No se pudo'); e.sinFuncion = /not found|404|Failed to send|FunctionsFetchError|FunctionsHttpError/i.test((error.name || '') + ' ' + (error.message || '')) && !/401/.test(error.message || ''); throw e; }
+  return data;
+}
+async function avSuscripcion(){ try { const reg = await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription(); } catch(e){ return null; } }
+async function avEstado(){
+  if(!avSoportado()) return {estado: avEsIOS() && !avInstalada() ? 'instalar' : 'no'};
+  if(avEsIOS() && !avInstalada()) return {estado: 'instalar'};
+  if(Notification.permission === 'denied') return {estado: 'bloqueado'};
+  const sub = await avSuscripcion();
+  return {estado: sub && Notification.permission === 'granted' && localStorage.getItem('mc_avisos_on') === '1' ? 'activo' : 'apagado'};
+}
+async function avActivar(){
+  const est = await avEstado();
+  if(est.estado === 'instalar'){ avMostrarComoInstalar(); return false; }
+  if(est.estado === 'no'){ toast('Este navegador no permite avisos. Usa Safari (iPhone) o Chrome / Samsung Internet (Android).', 'err'); return false; }
+  if(est.estado === 'bloqueado'){ toast('Los avisos están bloqueados para esta app. Actívalos en Ajustes del celular → Notificaciones.', 'err'); return false; }
+  const perm = await Notification.requestPermission();
+  if(perm !== 'granted'){ toast('Sin permiso no se pueden enviar avisos', 'err'); return false; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const {publicKey} = await avLlamar({tipo: 'clave'});
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: avB64(publicKey)});
+    const j = sub.toJSON();
+    const {error} = await _supa.rpc('mc_push_registrar', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_dispositivo: avNombreDispositivo(), p_prefs: avPrefs()});
+    if(error) throw error;
+    localStorage.setItem('mc_avisos_on', '1');
+    avLlamar({tipo: 'prueba'}).catch(()=>{});
+    mcNotificar({tipo:'ok', titulo:'Avisos activados', texto:'Te llegará uno de prueba en unos segundos.', sonido:false});
+    return true;
+  } catch(e){
+    toast(e.sinFuncion || /mc_push_registrar/.test(e.message || '') ? 'Falta instalar los avisos en Supabase (ver LEEME, fase 17)' : 'No se pudo activar: ' + (e.message || 'revisa tu internet'), 'err');
+    return false;
+  }
+}
+async function avDesactivar(){
+  const sub = await avSuscripcion();
+  if(sub){ try { await _supa.from('mc_push_suscripciones').delete().eq('endpoint', sub.endpoint); } catch(e){} try { await sub.unsubscribe(); } catch(e){} }
+  localStorage.removeItem('mc_avisos_on');
+  mcNotificar({tipo:'info', titulo:'Avisos apagados en este celular', sonido:false});
+}
+async function avGuardarPrefs(p){
+  localStorage.setItem(AV_PREFS_KEY, JSON.stringify(p));
+  const sub = await avSuscripcion(); if(!sub || localStorage.getItem('mc_avisos_on') !== '1') return;
+  const j = sub.toJSON();
+  try { await _supa.rpc('mc_push_registrar', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_dispositivo: avNombreDispositivo(), p_prefs: p}); } catch(e){}
+}
+function avMostrarComoInstalar(){
+  ccAbrirModal('Primero, instala la app', `
+    <p style="color:#b5b5cc;font-size:13.5px;line-height:1.6;margin:0 0 14px">En el iPhone los avisos solo llegan a la app instalada en la pantalla de inicio:</p>
+    <div class="eq-pasos" style="margin:0 0 16px"><div><i>1</i><span>Abre este link en <b>Safari</b>.</span></div><div><i>2</i><span>Toca <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</span></div>
+    <div><i>3</i><span>Toca <b>Agregar a inicio</b>.</span></div><div><i>4</i><span>Abre la app desde ese ícono y vuelve a tocar <b>Activar avisos</b>.</span></div></div>
+    <div class="eq-botones"><button class="btn btn-primary" onclick="ccCerrarModal()">Entendido</button></div>`);
+  const t = document.getElementById('modal-cc'); if(t) t.classList.remove('modal-hidden');
+}
+// Avisar a la nube (no bloquea nada si falla)
+function avAvisar(body){ if(!_supa || !_mcSesion || !navigator.onLine) return; avLlamar(body).catch(()=>{}); }
+let _avUltimaEntrada = 0;
+function avAvisarEntrada(){ if(Date.now() - _avUltimaEntrada < 15 * 60000) return; _avUltimaEntrada = Date.now(); avAvisar({tipo: 'entrada'}); }
+
+// Al tocar un aviso: abrir la pantalla que corresponde
+function avIrDestino(url){
+  const m = String(url || location.hash || '').match(/ir=([a-z]+)/); if(!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  const d = m[1];
+  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(d === 'misventas') eqTab('ventas'); return; }
+  if(d === 'solicitudes' || d === 'equipo'){ EQ.tab = d === 'solicitudes' ? 'solicitudes' : 'personas'; EQ.tabElegida = true; go('equipo'); if(typeof eqDuenoCargar === 'function') eqDuenoCargar(); }
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.tipo === 'abrir') setTimeout(()=>avIrDestino(e.data.url), 300); });
+
+// ── Face ID / huella para aprobar (en este dispositivo) ──
+function fidSoportado(){ return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
+function fidDatos(){ try { const d = JSON.parse(localStorage.getItem(FID_KEY) || 'null'); return d && _mcSesion && d.uid === _mcSesion.user.id ? d : null; } catch(e){ return null; } }
+function fidB64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function fidBuf(b64){ return Uint8Array.from(atob(b64), c=>c.charCodeAt(0)); }
+async function fidActivar(){
+  if(!fidSoportado() || !(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false))){ toast('Este dispositivo no tiene Face ID ni huella disponible para la app', 'err'); return false; }
+  try {
+    const uidBytes = new TextEncoder().encode(_mcSesion.user.id).slice(0, 64);
+    const cred = await navigator.credentials.create({publicKey: {challenge: crypto.getRandomValues(new Uint8Array(32)), rp: {name: 'MotoContable'},
+      user: {id: uidBytes, name: (_mcSesion.user.email || 'dueño'), displayName: 'Aprobar en MotoContable'},
+      pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+      authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, timeout: 60000, attestation: 'none'}});
+    localStorage.setItem(FID_KEY, JSON.stringify({uid: _mcSesion.user.id, id: fidB64(cred.rawId), desde: hoyLocal()}));
+    mcNotificar({tipo:'ok', titulo:'Face ID activado', texto:'Desde ahora este dispositivo te lo pide para aprobar.', sonido:false});
+    return true;
+  } catch(e){ toast(e && e.name === 'NotAllowedError' ? 'Se canceló. No se activó.' : 'No se pudo activar: ' + (e.message || ''), 'err'); return false; }
+}
+function fidDesactivar(){ localStorage.removeItem(FID_KEY); mcNotificar({tipo:'info', titulo:'Face ID desactivado para aprobar', sonido:false}); }
+// true si se puede seguir (no está activado, o se confirmó con Face ID / huella)
+async function fidConfirmar(){
+  const d = fidDatos(); if(!d) return true;
+  try {
+    await navigator.credentials.get({publicKey: {challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{type: 'public-key', id: fidBuf(d.id)}], userVerification: 'required', timeout: 60000}});
+    return true;
+  } catch(e){ toast('No se confirmó con Face ID. No se aprobó nada.', 'err'); return false; }
+}
+
+// ── Pantalla "Avisos y seguridad" ──
+async function avAbrir(){
+  const e = await avEstado(), p = avPrefs(), dueno = EQ.modo === 'dueno', fid = fidDatos();
+  const tg = (k, t, s)=>`<label class="eq-interruptor"><span>${t}<small>${s}</small></span><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="avCambiarPref('${k}',this.checked)"></label>`;
+  const txt = {activo:['Activados en este celular', 'ok'], apagado:['Apagados en este celular', ''], bloqueado:['Bloqueados en los ajustes del celular', 'mal'], instalar:['Instala la app para recibirlos', 'warn'], no:['Este navegador no los permite', 'mal']}[e.estado];
+  ccAbrirModal('Avisos y seguridad', `
+    <div class="av-estado"><span class="eq-tag ${txt[1]}">${txt[0]}</span>
+      ${e.estado === 'activo' ? `<button class="btn btn-ghost btn-sm" onclick="avDesactivar().then(()=>avAbrir())">Apagar</button>` : e.estado === 'no' ? '' : `<button class="btn btn-primary btn-sm" onclick="avActivar().then(ok=>ok&&avAbrir())">Activar avisos</button>`}</div>
+    <p class="form-hint" style="margin:8px 0 14px">Te llegan como cualquier app, aunque MotoContable esté cerrada. Se activa en cada celular por separado.</p>
+    <div style="display:grid;gap:8px">
+      ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes')}
+    </div>
+    ${dueno ? `<div class="eq-sep" style="margin-top:18px">${mcIco('candado', 12)} Seguridad para aprobar</div>
+      <label class="eq-interruptor" style="margin-top:10px"><span>Pedir Face ID o huella para aprobar<small>${fidSoportado() ? 'En este dispositivo. Si alguien toma tu celular desbloqueado, no puede aprobar.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${fid ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="this.checked ? fidActivar().then(ok=>{ if(!ok) this.checked=false; }) : fidDesactivar()"></label>` : ''}
+    <div class="eq-botones"><button class="btn btn-primary" onclick="ccCerrarModal();try{eqRenderDueno(true)}catch(e){}">Listo</button></div>`);
+}
+function avCambiarPref(k, v){ const p = avPrefs(); p[k] = !!v; avGuardarPrefs(p); }
+async function avResumenHTML(){
+  const e = await avEstado(), fid = fidDatos();
+  return `<button class="av-fila" onclick="avAbrir()">${mcIco('campana', 18)}<span><b>Avisos al celular: ${e.estado === 'activo' ? 'activados' : e.estado === 'instalar' ? 'instala la app primero' : e.estado === 'bloqueado' ? 'bloqueados' : 'apagados'}</b><small>${EQ.modo === 'dueno' ? `Solicitudes y quién entra a la app${fidSoportado() ? ' · Face ID para aprobar: ' + (fid ? 'sí' : 'no') : ''}` : 'Respuestas del jefe a tus solicitudes'}</small></span>${mcIco('flecha', 16)}</button>`;
+}
+async function avPintarResumen(){ const el = document.getElementById('av-resumen'); if(el) el.innerHTML = await avResumenHTML(); }
+
 // ── Ayudante: pedir venta y compra ─────────────────────────────────────────
 function eqABotonVenta(x){
   const mia = EQ.sol.find(s=>s.estado === 'pendiente' && s.tipo === 'venta' && s.vehiculo_id === x.id && s.miembro_id === EQ.rol.miembro_id);
@@ -17184,7 +17338,8 @@ function eqAFormVenta(col, id){
 function eqAOpc(b, v){ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel', x === b)); b.parentNode.dataset.v = v; }
 async function eqAEnviar(tipo, col, id, datos){
   const btn = document.getElementById('eqa-f-btn'); btn.disabled = true; btn.textContent = 'Enviando…';
-  const {error} = await _supa.rpc('mc_solicitar', {p_tipo: tipo, p_coleccion: col, p_vehiculo_id: id, p_datos: datos});
+  const {data: solId, error} = await _supa.rpc('mc_solicitar', {p_tipo: tipo, p_coleccion: col, p_vehiculo_id: id, p_datos: datos});
+  if(!error && solId) avAvisar({tipo: 'solicitud', id: solId});
   if(error){
     btn.disabled = false; btn.textContent = 'Enviar al jefe';
     toast(/pendiente/i.test(error.message) ? 'Ya hay una solicitud de venta esperando para ese vehículo' : /inventario/i.test(error.message) ? 'Ese vehículo ya no está en el inventario' : !navigator.onLine ? 'Sin internet: inténtalo cuando vuelva la conexión' : 'No se pudo enviar: ' + error.message, 'err');
