@@ -15167,7 +15167,10 @@ else setTimeout(mcIniciar, 0);
 <!-- ══ EQUIPO DE TRABAJO ══════════════════════════════════════════════════════ -->
 <style>
 /* Modo ayudante: la app del dueño no se muestra nunca */
-html.mc-modo-ayudante .shell, html.mc-modo-ayudante #mc-tabs, html.mc-modo-ayudante #mc-top,
+/* El contenedor queda "transparente": se esconden solo el menú y las páginas del dueño;
+   las ventanas, confirmaciones y avisos (que viven dentro) siguen funcionando */
+html.mc-modo-ayudante .shell{display:contents!important}
+html.mc-modo-ayudante .shell > .sidebar, html.mc-modo-ayudante .shell > .main, html.mc-modo-ayudante #mc-tabs, html.mc-modo-ayudante #mc-top,
 html.mc-modo-ayudante #mc-hoja-fondo, html.mc-modo-ayudante .mc-hoja, html.mc-modo-ayudante #mc-aviso, html.mc-modo-ayudante #mc-radar{display:none!important}
 #eq-app{display:none}
 html.mc-modo-ayudante #eq-app{display:block}
