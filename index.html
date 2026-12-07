@@ -10256,7 +10256,7 @@ function vcFicha(tipo, v){
         ${v.vendedorTel ? `<div class="vc-linea"><span>Teléfono</span><b>${ccEsc(v.vendedorTel)}</b></div>` : ''}
       </div>
       <div class="vc-sec"><div class="vc-sec-tit">Gastos del vehículo <b>${fmt(totG)}</b></div>
-        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre gasto-2l">${ccEsc(g.nombre)}<small class="gasto-meta">${mcCatTag(esCarro ? 'carros' : 'motos', v.id, i, g)}${g.fecha ? ` · ${mcFechaCorta(g.fecha)}` : ''}${eqEsGastoEquipo(g) ? ' · <b class="gasto-eq">desde Mi equipo</b>' : ''}</small></span><span><span class="gasto-monto">${fmt(g.monto)}</span>${eqEsGastoEquipo(g) ? '<span class="gasto-candado" title="Se cambia desde Mi equipo">' + mcIco('candado', 13) + '</span>' : `<button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button>`}</span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
+        ${gList.length ? gList.map((g,i)=>`<div class="gasto-item"><span class="gasto-nombre gasto-2l">${ccEsc(g.nombre)}<small class="gasto-meta">${mcCatTag(esCarro ? 'carros' : 'motos', v.id, i, g)}${g.fecha ? ` · ${mcFechaCorta(g.fecha)}` : ''}${eqEsGastoEquipo(g) ? ' · <b class="gasto-eq">desde Mi equipo</b>' + eqPagoGastoHTML(g) : ''}</small></span><span><span class="gasto-monto">${fmt(g.monto)}</span>${eqEsGastoEquipo(g) ? '<span class="gasto-candado" title="Se cambia desde Mi equipo">' + mcIco('candado', 13) + '</span>' : `<button class="gasto-del" onclick="${fn.del}('${v.id}',${i})" title="Quitar">×</button>`}</span></div>`).join('') : '<div class="vc-vacio">Sin gastos registrados.</div>'}
         <div class="add-gasto-form">
           <input type="text" id="${fn.gn}${v.id}" placeholder="Ej: cambio de aceite, lavada, traspaso…" oninput="mcCatSugerir(this,'gcat-${fn.gn}${v.id}')">
           <input type="number" id="${fn.gm}${v.id}" placeholder="$ Valor" min="0">
@@ -10305,7 +10305,9 @@ function agregarGasto(id){
   const mo = motos.find(m=>m.id===id);
   if(!mo) return;
   if(!mo.gastos) mo.gastos = [];
-  mo.gastos.push({nombre, monto, fecha: hoyLocal(), cat: mcCatLeer('gcat-gn-'+id, nombre)});
+  const _cat = mcCatLeer('gcat-gn-'+id, nombre);
+  if(eqOfrecerVincular({col:'motos', id, nombre, monto, cat:_cat})) return;
+  mo.gastos.push({nombre, monto, fecha: hoyLocal(), cat: _cat});
   saveMotos(); renderMotos();
   mcNotificar({tipo:'agregar', titulo:'Gasto agregado', texto:`${nombre} · ${fmt(monto)} — ${mo.nombre}`});
 }
@@ -10638,7 +10640,7 @@ function vtTarjeta(v){
   const gHtml  = gList.length
     ? gList.map((g,i)=> eqEsGastoEquipo(g)
       ? `<div class="gasto-item vt-g auto" title="Viene de Mi equipo: se cambia desde Mi equipo → Nómina">
-          <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('personas',13)}</i>${mcCatTag('ventas', v.id, i, g)}${ccEsc(g.nombre)} <small>automático · Mi equipo</small></span>
+          <span class="gasto-nombre"><i class="vt-g-ico">${mcIco('personas',13)}</i>${mcCatTag('ventas', v.id, i, g)}${ccEsc(g.nombre)} <small>automático · Mi equipo</small>${eqPagoGastoHTML(g)}</span>
           <span><span class="gasto-monto">${fmt(g.monto)}</span></span>
         </div>`
       : g.origen==='traspasos'
@@ -11533,7 +11535,9 @@ function agregarGastoVenta(id){
   const v=ventas.find(v=>v.id===id);
   if(!v) return;
   if(!v.gastosList) v.gastosList=[];
-  v.gastosList.push({nombre,monto,fecha:hoyLocal(), cat: mcCatLeer('gcat-gvn-'+id, nombre)});
+  const _cat = mcCatLeer('gcat-gvn-'+id, nombre);
+  if(eqOfrecerVincular({col:'ventas', id, nombre, monto, cat:_cat})) return;
+  v.gastosList.push({nombre,monto,fecha:hoyLocal(), cat: _cat});
   // Recalcular ganancia neta
   const totGExtra=v.gastosList.reduce((a,g)=>a+g.monto,0);
   v.gananciaNeta=v.precioVenta-v.inversionCompra-v.gastos-totGExtra;
@@ -14108,7 +14112,9 @@ function agregarGastoCarro(id){
   const ca=carros.find(c=>c.id===id);
   if(!ca) return;
   if(!ca.gastos) ca.gastos=[];
-  ca.gastos.push({nombre,monto,fecha:hoyLocal(), cat: mcCatLeer('gcat-cgn-'+id, nombre)});
+  const _cat = mcCatLeer('gcat-cgn-'+id, nombre);
+  if(eqOfrecerVincular({col:'carros', id, nombre, monto, cat:_cat})) return;
+  ca.gastos.push({nombre,monto,fecha:hoyLocal(), cat: _cat});
   saveCarros(); renderCarros();
   mcNotificar({tipo:'agregar', titulo:'Gasto agregado', texto:`${nombre} · ${fmt(monto)} — ${ca.nombre}`});
 }
@@ -15377,6 +15383,16 @@ html.mc-modo-ayudante body{padding:0!important}
 .eqa-mm-num{margin:8px 0 2px;font-size:13px;color:#9a9ab8}.eqa-mm-num b{font:700 30px 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-1px}
 .eqa-mm-txt{font-size:13px;color:#c9c9dd;line-height:1.5}.eqa-mm-txt b{color:#fff}
 .eq-nm-tuyo{font-size:10.5px;color:#8a8aa8;margin-top:-4px}
+.eq-pg{display:inline-flex;align-items:center;gap:3px;min-height:26px;padding:0 9px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c9c9dd;font:600 11.5px 'Inter',sans-serif;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.eq-pg.si{border-color:rgba(0,214,143,.35);background:rgba(0,214,143,.1);color:#00d68f}
+.eq-nm-der{display:flex;align-items:center;gap:8px}
+.eq-nm-pend{font-style:normal;font-size:11px;font-weight:600;color:#f5b547;margin-left:4px}.eq-nm-ok{font-style:normal;font-size:11px;font-weight:600;color:#00d68f;margin-left:4px}
+.eq-vinc{display:grid;gap:8px;margin-bottom:6px}
+.eq-vinc button{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:inherit;text-align:left;cursor:pointer;font-family:inherit}
+.eq-vinc button:hover{border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.1)}
+.eq-vinc b{display:block;font-size:14px}.eq-vinc small{font-size:12px;color:#8a8aa8}
+.gasto-pago{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:1px 7px;border-radius:7px;border:1px solid rgba(245,181,71,.4);background:rgba(245,181,71,.1);color:#f5c86f;font:600 10.5px 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.gasto-pago.si{border-color:rgba(0,214,143,.3);background:rgba(0,214,143,.1);color:#00d68f;cursor:default}
 .eq-nm-lin.bono span{color:#f5c86f;display:flex;align-items:center;gap:6px}
 .eq-mt.carrera{background:linear-gradient(180deg,rgba(245,181,71,.08),transparent 120px),var(--bg2);border-color:rgba(245,181,71,.25)}
 .eq-mt.carrera .eq-mt-ico{background:rgba(245,181,71,.16);color:#f5b547}
@@ -15399,7 +15415,7 @@ html.mc-modo-ayudante body{padding:0!important}
 .ng-fila em{font:700 16px 'Space Grotesk',sans-serif;font-style:normal;white-space:nowrap}
 .ng-fila.mas em{color:#00d68f}.ng-fila.menos em{color:#ff8aa3}
 .ng-fila.total{border:none;padding-top:12px}
-.ng-pendiente{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:11px 13px;border-radius:13px;border:1px dashed rgba(245,181,71,.4);background:rgba(245,181,71,.07);color:inherit;text-align:left;cursor:pointer;font-family:inherit}
+.ng-pendiente{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:11px 13px;border-radius:13px;border:1px dashed rgba(245,181,71,.4);background:rgba(245,181,71,.07);color:inherit;text-align:left;font-family:inherit}
 .ng-pendiente span{flex:1;min-width:0}.ng-pendiente b{display:block;font-size:13px;color:#f5c86f}.ng-pendiente small{display:block;font-size:11.5px;color:#a8a8c0;margin-top:2px;line-height:1.45}
 .ng-pendiente svg{color:#f5c86f;flex-shrink:0}.ng-fila.total b{font-size:15px}.ng-fila.total em{font-size:20px}
 .ng-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
@@ -16453,8 +16469,16 @@ function eqRankingHTML(dondeFn){
 
 // ── Nómina del mes (solo el dueño) ──
 function eqNomPagos(){ cfgData.nominaPagos = cfgData.nominaPagos && typeof cfgData.nominaPagos === 'object' ? cfgData.nominaPagos : {}; return cfgData.nominaPagos; }
+// Pagos uno por uno (sueldo, cada comisión, cada bono). Viven en tus datos privados.
+function eqPagos(){ cfgData.pagosEquipo = cfgData.pagosEquipo && typeof cfgData.pagosEquipo === 'object' ? cfgData.pagosEquipo : {}; return cfgData.pagosEquipo; }
+// ¿Está pagado? (los "Marcar pagado" de antes, por persona y mes, siguen valiendo)
+function eqPago(key, mes, miembroId){
+  const p = eqPagos()[key]; if(p) return p;
+  const viejo = ((cfgData.nominaPagos || {})[mes] || {})[miembroId];
+  return viejo ? {fecha: viejo.fecha, viejo: true} : null;
+}
 function eqNomina(mes){
-  const priv = cfgData.equipoPriv || {}, L = eqComDe(mes, mes), pagos = (eqNomPagos()[mes] || {});
+  const priv = cfgData.equipoPriv || {}, L = eqComDe(mes, mes);
   const ids = new Set([...EQ.miembros.filter(m=>m.activo).map(m=>m.id), ...L.map(c=>c.miembro_id)]);
   return [...ids].map(id=>{
     const m = eqMiembro(id), pr = priv[id] || {}, mine = L.filter(c=>c.miembro_id === id).sort((a, b)=>String(a.fecha).localeCompare(String(b.fecha)));
@@ -16462,53 +16486,96 @@ function eqNomina(mes){
     const sueldo = (m.activo === false && !mine.length) || (desdeMes && mes < desdeMes) ? 0 : Math.max(0, Number(pr.sueldo) || 0);
     const cv = mine.filter(c=>c.tipo === 'venta'), cc = mine.filter(c=>c.tipo === 'compra');
     const paga = pr.paga === 'socio' ? 'socio' : 'yo', bonos = m.activo === false ? [] : eqBonos(mes, id), bono = bonos.reduce((a, b)=>a + b.bono, 0);
-    // Los vehículos son tuyos: comisiones y bonos los pagas siempre tú; el sueldo, quien se lo pague
-    const tuyo = eqSuma(mine) + bono + (paga === 'yo' ? sueldo : 0), socio = paga === 'socio' ? sueldo : 0;
-    return {id, m, paga, sueldo, cv, cc, bonos, bono, comision: eqSuma(mine), tuyo, socio, total: tuyo + socio, lista: mine, pago: pagos[id] || null};
+    // Lo que te toca pagar a ti, cosa por cosa (los vehículos son tuyos: comisiones y bonos
+    // siempre los pagas tú; el sueldo, quien se lo pague)
+    const items = [];
+    if(paga === 'yo' && sueldo > 0) items.push({key: `sueldo:${id}:${mes}`, tipo: 'sueldo', label: 'Sueldo', valor: sueldo});
+    mine.forEach(c=>{ if(Number(c.comision) > 0) items.push({key: 'com:' + c.id, tipo: 'com', label: c.vehiculo || 'Comisión', valor: Number(c.comision), c}); });
+    bonos.forEach(b=>items.push({key: `bono:${b.meta.id}:${id}:${mes}`, tipo: 'bono', label: 'Bono: ' + (b.meta.nombre || 'Meta'), valor: b.bono}));
+    items.forEach(it=>{ it.pago = eqPago(it.key, mes, id); });
+    const tuyo = items.reduce((a, it)=>a + it.valor, 0), pagado = items.reduce((a, it)=>a + (it.pago ? it.valor : 0), 0);
+    const socio = paga === 'socio' ? sueldo : 0;
+    return {id, m, paga, sueldo, cv, cc, bonos, bono, comision: eqSuma(mine), tuyo, pagado, pendiente: tuyo - pagado, socio, total: tuyo + socio, lista: mine, items};
   }).sort((a, b)=>(a.paga === b.paga ? 0 : a.paga === 'yo' ? -1 : 1) || b.total - a.total);
+}
+function eqBtnPago(it, mes, miembroId){
+  return it.pago ? `<button class="eq-pg si" onclick="eqPagarItem('${ccEsc(it.key)}','${mes}','${miembroId}')" title="Pagado el ${mcFechaCorta(it.pago.fecha)}. Toca para desmarcar">${mcIco('check', 12)}${mcFechaCorta(it.pago.fecha).slice(0, 5)}</button>`
+    : `<button class="eq-pg" onclick="eqPagarItem('${ccEsc(it.key)}','${mes}','${miembroId}')">Pagar</button>`;
 }
 function eqNominaHTML(){
   const mes = EQ.nomMes || (EQ.nomMes = eqMesActual()), N = eqNomina(mes), hoyM = eqMesActual();
   const suma = f=>N.reduce((a, r)=>a + f(r), 0);
-  const tu = suma(r=>r.tuyo), socio = suma(r=>r.socio);
-  const pagado = suma(r=>r.pago ? r.tuyo : 0), total = suma(r=>r.total);
+  const tu = suma(r=>r.tuyo), socio = suma(r=>r.socio), pagado = suma(r=>r.pagado), total = suma(r=>r.total);
   const compras = N.flatMap(r=>r.cc.map(c=>({...c, quien: r.m})));
-  const linea = (c)=>`<div class="eq-nm-com"><span class="eq-tag ${c.tipo === 'venta' ? 'ok' : 'priv'}">${c.tipo === 'venta' ? 'Venta' : 'Compra'}</span>
+  const linea = (c, r)=>{ const it = r.items.find(x=>x.key === 'com:' + c.id);
+    return `<div class="eq-nm-com"><span class="eq-tag ${c.tipo === 'venta' ? 'ok' : 'priv'}">${c.tipo === 'venta' ? 'Venta' : 'Compra'}</span>
     <span class="eq-nm-com-v">${ccEsc(c.vehiculo || 'Vehículo')}${c.placa ? ` <small>${ccEsc(c.placa)}</small>` : ''}<small> · ${mcFechaCorta(String(c.fecha).slice(0, 10))}${String(c.id).startsWith('man-') ? ' · agregada a mano' : ''}</small></span>
-    <b>${fmt(c.comision)}</b><button class="eq-x-mini" onclick="eqComBorrar('${ccEsc(c.id)}')" aria-label="Quitar comisión" title="Quitar">${mcIco('cerrar', 13)}</button></div>`;
+    <b>${fmt(c.comision)}</b>${it ? eqBtnPago(it, mes, r.id) : ''}<button class="eq-x-mini" onclick="eqComBorrar('${ccEsc(c.id)}')" aria-label="Quitar comisión" title="Quitar">${mcIco('cerrar', 13)}</button></div>`; };
+  const filaItem = (it, r)=>`<div class="eq-nm-lin${it.tipo === 'bono' ? ' bono' : ''}"><span>${it.tipo === 'bono' ? mcIco('trofeo', 13) + ' ' : ''}${ccEsc(it.label)}</span><span class="eq-nm-der"><b>${fmt(it.valor)}</b>${eqBtnPago(it, mes, r.id)}</span></div>`;
   return `<div class="eq-nm-nav"><button class="btn btn-ghost btn-icon eq-nm-ant" onclick="EQ.nomMes=eqMesMas(EQ.nomMes,-1);eqRenderDueno(true)" aria-label="Mes anterior">${mcIco('flecha', 16)}</button>
       <div><b>${eqMesNombre(mes)}</b><small>${mes === hoyM ? 'Mes actual · va sumando' : 'Mes cerrado'}</small></div>
       <button class="btn btn-ghost btn-icon eq-nm-sig" onclick="EQ.nomMes=eqMesMas(EQ.nomMes,1);eqRenderDueno(true)" ${mes >= hoyM ? 'disabled' : ''} aria-label="Mes siguiente">${mcIco('flecha', 16)}</button></div>
     <div class="eq-nm-res">
       <div><small>Total del mes</small><b>${fmt(total)}</b><span>${fmt(suma(r=>r.sueldo))} sueldos + ${fmt(suma(r=>r.comision))} comisiones${suma(r=>r.bono) ? ' + ' + fmt(suma(r=>r.bono)) + ' bonos' : ''}</span></div>
-      <div><small>Pagas tú</small><b>${fmt(tu)}</b><span>Todas las comisiones y bonos${N.some(r=>r.paga === 'yo' && r.sueldo) ? ' + sueldos tuyos' : ''}</span></div>
+      <div><small>Te toca pagar</small><b>${fmt(tu)}</b><span>Todas las comisiones y bonos${N.some(r=>r.paga === 'yo' && r.sueldo) ? ' + sueldos tuyos' : ''}</span></div>
       <div><small>Paga tu socio</small><b>${fmt(socio)}</b><span>${socio ? 'Solo sueldos' : 'Nada este mes'}</span></div>
       <div class="${pagado >= tu && tu ? 'ok' : ''}"><small>Ya pagaste</small><b>${fmt(pagado)}</b><span>${tu - pagado > 0 ? 'Te falta ' + fmt(tu - pagado) : tu ? 'Todo pagado' : '—'}</span></div>
     </div>
-    <p class="form-hint" style="margin:-4px 0 14px">${mcIco('candado', 12)} Solo tú ves esta nómina. Las comisiones y los bonos los pagas tú (los vehículos son tuyos); el sueldo lo paga quien digas en Personas. "Marcar pagado" es por lo que te toca a ti.</p>
-    ${N.length ? `<div class="eq-nm-lista">${N.map(r=>`<div class="eq-nm${r.pago ? ' pagado' : ''}">
+    <p class="form-hint" style="margin:-4px 0 14px">${mcIco('candado', 12)} Solo tú ves esta nómina. Marca cada cosa cuando la pagues: el sueldo, cada comisión y cada bono por separado. Si pagas una comisión antes que el sueldo, márcala sola y queda registrada; así nunca se paga dos veces. Solo lo pagado se descuenta de tu utilidad real.</p>
+    ${N.length ? `<div class="eq-nm-lista">${N.map(r=>{ const coms = r.items.filter(x=>x.tipo === 'com'), comPend = coms.filter(x=>!x.pago);
+      return `<div class="eq-nm${r.tuyo && !r.pendiente ? ' pagado' : ''}">
       <div class="eq-nm-cab">${eqAvatar(r.m, 42)}<div class="eq-id"><b>${ccEsc(r.m.nombre)}</b><span>${r.paga === 'socio' ? 'Sueldo: tu socio · comisiones: tú' : 'Le pagas todo tú'}${r.m.activo === false ? ' · sin acceso' : ''}</span></div>
-        <div class="eq-nm-tot"><b>${fmt(r.tuyo)}</b><small class="eq-nm-tuyo">te toca a ti</small>${r.pago ? `<button class="eq-tag ok" onclick="eqNomPagar('${r.id}')" title="Toca para desmarcar">${mcIco('check', 12)}Pagado ${mcFechaCorta(r.pago.fecha)}</button>` : `<button class="btn btn-ghost btn-sm" onclick="eqNomPagar('${r.id}')">Marcar pagado</button>`}</div></div>
-      <div class="eq-nm-lin"><span>Sueldo${r.paga === 'socio' && r.sueldo ? ' <small>lo paga tu socio</small>' : ''}</span><b>${r.sueldo ? fmt(r.sueldo) : '<small>sin registrar</small>'}</b></div>
-      <div class="eq-nm-lin"><span>Comisiones por venta <small>${r.cv.length}</small></span><b>${fmt(eqSuma(r.cv))}</b></div>
-      <div class="eq-nm-lin"><span>Comisiones por compra <small>${r.cc.length}</small></span><b>${fmt(eqSuma(r.cc))}</b></div>
-      ${r.bonos.map(b=>`<div class="eq-nm-lin bono"><span>${mcIco('trofeo', 13)} Bono: ${ccEsc(b.meta.nombre || 'Meta')}</span><b>${fmt(b.bono)}</b></div>`).join('')}
-      ${r.lista.length ? `<details class="eq-nm-det"><summary>Ver el detalle (${r.lista.length})</summary>${r.lista.map(linea).join('')}</details>` : ''}
-    </div>`).join('')}</div>` : `<div class="eq-vacio"><p>Agrega a tu equipo en Personas para ver su nómina.</p></div>`}
+        <div class="eq-nm-tot"><b>${fmt(r.tuyo)}</b><small class="eq-nm-tuyo">${r.pendiente ? 'te falta ' + fmt(r.pendiente) : r.tuyo ? 'todo pagado' : 'nada este mes'}</small>
+          ${r.pendiente && r.items.filter(x=>!x.pago).length > 1 ? `<button class="btn btn-ghost btn-sm" onclick="eqPagarTodo('${r.id}','${mes}')">Pagar todo lo pendiente</button>` : ''}</div></div>
+      ${r.paga === 'yo' ? (r.items.find(x=>x.tipo === 'sueldo') ? filaItem(r.items.find(x=>x.tipo === 'sueldo'), r) : `<div class="eq-nm-lin"><span>Sueldo</span><b><small>sin registrar</small></b></div>`)
+        : `<div class="eq-nm-lin"><span>Sueldo <small>lo paga tu socio</small></span><b>${r.sueldo ? fmt(r.sueldo) : '<small>sin registrar</small>'}</b></div>`}
+      <div class="eq-nm-lin"><span>Comisiones <small>${coms.length}</small>${comPend.length ? ` <em class="eq-nm-pend">${comPend.length} sin pagar</em>` : coms.length ? ' <em class="eq-nm-ok">pagadas</em>' : ''}</span><b>${fmt(r.comision)}</b></div>
+      ${r.items.filter(x=>x.tipo === 'bono').map(it=>filaItem(it, r)).join('')}
+      ${r.lista.length ? `<details class="eq-nm-det"${comPend.length ? ' open' : ''}><summary>Comisiones una por una (${r.lista.length})</summary>${r.lista.map(c=>linea(c, r)).join('')}</details>` : ''}
+    </div>`; }).join('')}</div>` : `<div class="eq-vacio"><p>Agrega a tu equipo en Personas para ver su nómina.</p></div>`}
     <div class="eq-botones" style="justify-content:flex-start"><button class="btn btn-ghost" onclick="eqComManual()">${mcIco('mas', 14)}Agregar comisión a mano</button></div>
     <div class="eqa-sec"><h3>Compras conseguidas por el equipo en ${MESES[Number(mes.slice(5, 7)) - 1].toLowerCase()}</h3>
       ${compras.length ? `<div class="eq-hists">${compras.map(c=>`<div class="eq-hist">${eqAvatar(c.quien, 30)}<div class="eq-id"><b>${ccEsc(c.vehiculo || 'Vehículo')}${c.placa ? ' · ' + ccEsc(c.placa) : ''}</b><span>${ccEsc(c.quien.nombre)} · ${mcFechaCorta(String(c.fecha).slice(0, 10))}</span></div><b class="eq-hist-v">${fmt(c.comision)}</b></div>`).join('')}</div>`
         : '<p class="form-hint">Ninguna este mes.</p>'}</div>`;
 }
-async function eqNomPagar(id){
-  const mes = EQ.nomMes, P = eqNomPagos(); P[mes] = P[mes] || {};
-  const r = eqNomina(mes).find(x=>x.id === id); if(!r) return;
-  if(P[mes][id]){
-    const ok = await mcPreguntar({titulo:'Desmarcar pago', texto:`${r.m.nombre} volverá a aparecer como pendiente de pago en ${eqMesNombre(mes).toLowerCase()}.`, si:'Desmarcar', no:'Cancelar'});
-    if(!ok) return; delete P[mes][id];
-  } else P[mes][id] = {fecha: hoyLocal(), valor: r.tuyo};
-  saveCfg(); eqRenderDueno(true);
-  if(P[mes][id]) mcNotificar({tipo:'ok', titulo:'Pago registrado', texto:`${r.m.nombre} · ${fmt(r.tuyo)}`, sonido:false});
+// Los "Marcar pagado" de antes (persona + mes) se pasan a pagos uno por uno antes de cambiar algo
+function eqNomExpandir(mes, miembroId){
+  const V = eqNomPagos(), viejo = (V[mes] || {})[miembroId]; if(!viejo) return;
+  const r = eqNomina(mes).find(x=>x.id === miembroId), P = eqPagos();
+  if(r) r.items.forEach(it=>{ if(!P[it.key]) P[it.key] = {fecha: viejo.fecha, valor: it.valor}; });
+  delete V[mes][miembroId];
+}
+async function eqPagarItem(key, mes, miembroId){
+  eqNomExpandir(mes, miembroId);
+  const P = eqPagos(), r = eqNomina(mes).find(x=>x.id === miembroId), it = r && r.items.find(x=>x.key === key);
+  if(P[key]){
+    const ok = await mcPreguntar({titulo:'Desmarcar pago', texto:`${it ? it.label + ' · ' + fmt(it.valor) : 'Este pago'} volverá a quedar pendiente.`, si:'Desmarcar', no:'Cancelar'});
+    if(!ok) return; delete P[key];
+  } else P[key] = {fecha: hoyLocal(), valor: it ? it.valor : 0};
+  saveCfg(); eqTrasPago();
+  if(P[key]) mcNotificar({tipo:'ok', titulo:'Pago registrado', texto:`${eqMiembro(miembroId).nombre.split(' ')[0]} · ${it ? it.label + ' · ' + fmt(it.valor) : ''}`, sonido:false});
+}
+function eqNomPagar(id){ eqPagarTodo(id, EQ.nomMes || eqMesActual()); }
+function eqPagarTodo(miembroId, mes){
+  eqNomExpandir(mes, miembroId);
+  const P = eqPagos(), r = eqNomina(mes).find(x=>x.id === miembroId); if(!r) return;
+  let n = 0, v = 0; r.items.forEach(it=>{ if(!P[it.key]){ P[it.key] = {fecha: hoyLocal(), valor: it.valor}; n++; v += it.valor; } });
+  saveCfg(); eqTrasPago();
+  if(n) mcNotificar({tipo:'ok', titulo:'Pagos registrados', texto:`${r.m.nombre.split(' ')[0]} · ${n} pago${n === 1 ? '' : 's'} · ${fmt(v)}`, sonido:false});
+}
+// Marcar pagada una comisión desde el gasto del vehículo
+function eqPagarComDesdeGasto(comId){
+  const c = EQ.com.find(x=>x.id === comId); if(!c){ toast('Abre Mi equipo para cargar las comisiones e inténtalo de nuevo', 'err'); return; }
+  eqPagarItem('com:' + comId, String(c.fecha).slice(0, 7), c.miembro_id);
+}
+function eqEstadoPagoCom(comId){
+  const c = (typeof EQ !== 'undefined' && EQ.com || []).find(x=>x.id === comId);
+  return c ? eqPago('com:' + comId, String(c.fecha).slice(0, 7), c.miembro_id) : (eqPagos()['com:' + comId] || null);
+}
+function eqTrasPago(){
+  try { const pg = ((document.querySelector('.page.active') || {}).id || '').replace('page-', '');
+    if(pg === 'equipo') eqRenderDueno(true); else if(pg === 'motos') renderMotos(); else if(pg === 'carros') renderCarros(); else if(pg === 'ventas') renderVentas();
+    if(document.querySelector('#page-analisis.active .an-panel[data-panel="negocio"].visible')) renderNegocio(); } catch(e){}
 }
 async function eqComBorrar(id){
   const c = EQ.com.find(x=>x.id === id); if(!c) return;
@@ -16517,6 +16584,9 @@ async function eqComBorrar(id){
   const {error} = await _supa.from('mc_comisiones').delete().eq('empresa_id', _mcSesion.user.id).eq('id', id);
   if(error){ toast('No se pudo quitar: ' + error.message, 'err'); return; }
   EQ.com = EQ.com.filter(x=>x.id !== id);
+  if(cfgData.comVinculo && cfgData.comVinculo[id]) delete cfgData.comVinculo[id];
+  if(cfgData.pagosEquipo && cfgData.pagosEquipo['com:' + id]) delete cfgData.pagosEquipo['com:' + id];
+  saveCfg();
   eqSincronizarGastosComision(); window._gcHayEquipo = undefined;
   // Si venía de una solicitud, se anota para que no se vuelva a crear sola
   const s = c.solicitud_id && EQ.sol.find(x=>x.id === c.solicitud_id);
@@ -16797,11 +16867,10 @@ function ngGananciaVentas(mes){
 function ngNomina(mes){
   const vacio = {pagado: 0, pendiente: 0, nPag: 0, nPend: 0, hay: false};
   if(typeof EQ === 'undefined' || EQ.sql !== true || !EQ.miembros.length) return vacio;
-  // Lo del equipo (sueldos tuyos, comisiones y bonos) se descuenta SOLO cuando lo
-  // marcas pagado en Mi equipo → Nómina. Lo que falta se muestra aparte.
+  // Lo del equipo (sueldos tuyos, comisiones y bonos) se descuenta SOLO lo que ya
+  // marcaste pagado, cosa por cosa. Lo que falta se muestra aparte.
   const N = eqNomina(mes).filter(r=>r.tuyo > 0);
-  const pag = N.filter(r=>r.pago), pend = N.filter(r=>!r.pago);
-  return {pagado: pag.reduce((a, r)=>a + r.tuyo, 0), pendiente: pend.reduce((a, r)=>a + r.tuyo, 0), nPag: pag.length, nPend: pend.length, hay: true};
+  return {pagado: N.reduce((a, r)=>a + r.pagado, 0), pendiente: N.reduce((a, r)=>a + r.pendiente, 0), nPag: N.filter(r=>r.pagado > 0).length, nPend: N.filter(r=>r.pendiente > 0).length, hay: true};
 }
 // Comisiones del equipo que van dentro de los gastos de las ventas del mes: la
 // utilidad real las devuelve a la ganancia, porque se descuentan en "Equipo"
@@ -16814,10 +16883,12 @@ function ngComisionesEnVehiculos(mes){
   try { return mcTodosGastos().filter(x=>String(x.fecha || '').slice(0, 7) === mes && !(x.g && x.g.origen === 'equipo') && (/comisi/i.test(x.nombre || '') || /comisi/i.test(((GC[x.cat] || {}).n) || ''))).reduce((a, x)=>a + (Number(x.monto) || 0), 0); } catch(e){ return 0; }
 }
 function ngUtilidad(mes){
-  const v = ngGananciaVentas(mes), G = ngGastosMes(mes), gastos = G.reduce((a, g)=>a + g.valor, 0), nom = ngNomina(mes);
+  const v = ngGananciaVentas(mes), G = ngGastosMes(mes), nom = ngNomina(mes);
+  // Gastos del negocio: solo los que marcaste pagados
+  const gastos = G.reduce((a, g)=>a + (g.pagado ? g.valor : 0), 0), gastosPend = G.reduce((a, g)=>a + (g.pagado ? 0 : g.valor), 0);
   const devueltas = nom.hay || ngComisionesEnVentas(mes) ? ngComisionesEnVentas(mes) : 0;
   const ganancia = v.gan + devueltas;
-  return {v, G, gastos, nom, devueltas, ganancia, utilidad: ganancia - gastos - nom.pagado};
+  return {v, G, gastos, gastosPend, nom, devueltas, ganancia, utilidad: ganancia - gastos - nom.pagado};
 }
 
 function renderNegocio(){
@@ -16840,10 +16911,11 @@ function renderNegocio(){
         <span>${hayAnt ? `${delta >= 0 ? 'Mejor' : 'Peor'} que ${nomAnt} por ${fmt(Math.abs(delta))}` : 'Lo que de verdad te queda después de pagar todo'}</span></div>
       <div class="ng-cuenta">
         ${fila('Ganancia de las ventas', U.ganancia, U.ganancia < 0 ? '−' : '+', `${U.v.n} venta${U.v.n === 1 ? '' : 's'} · ya descontados compra y gastos de cada vehículo${U.devueltas ? ' (las comisiones del equipo se descuentan abajo, al pagarlas)' : ''}`, 'mas')}
-        ${fila('Gastos del negocio', U.gastos, '−', U.G.length ? `${U.G.length} gasto${U.G.length === 1 ? '' : 's'}${pend.length ? ` · ${pend.length} sin pagar` : ' · todo pagado'}` : 'Agrega arriendo, servicios, publicidad…', 'menos')}
+        ${fila('Gastos del negocio pagados', U.gastos, '−', U.G.length ? `${U.G.length - pend.length} de ${U.G.length} pagado${U.G.length === 1 ? '' : 's'}` : 'Agrega arriendo, servicios, publicidad…', 'menos')}
         ${U.nom.hay ? fila('Equipo ya pagado', U.nom.pagado, '−', U.nom.nPag ? `${U.nom.nPag} persona${U.nom.nPag === 1 ? '' : 's'} pagada${U.nom.nPag === 1 ? '' : 's'}: sueldos, comisiones y bonos` : 'Aún no has marcado pagos en Nómina', 'menos') : ''}
         <div class="ng-fila total"><span><b>Te queda</b></span><em>${U.utilidad < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad))}</em></div>
-        ${U.nom.pendiente ? `<button class="ng-pendiente" onclick="EQ.tab='nomina';EQ.tabElegida=true;EQ.nomMes='${mes}';go('equipo')"><span><b>Por pagar al equipo: ${fmt(U.nom.pendiente)}</b><small>${U.nom.nPend} persona${U.nom.nPend === 1 ? '' : 's'}. No se descuenta hasta que lo marques pagado en Nómina. Si pagaras todo hoy, te quedarían ${U.utilidad - U.nom.pendiente < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad - U.nom.pendiente))}.</small></span>${mcIco('flecha', 16)}</button>` : ''}
+        ${U.nom.pendiente || U.gastosPend ? `<div class="ng-pendiente"><span><b>Por pagar: ${fmt(U.nom.pendiente + U.gastosPend)}</b><small>No se descuenta hasta que lo marques pagado.${U.nom.pendiente ? ` Equipo: ${fmt(U.nom.pendiente)}.` : ''}${U.gastosPend ? ` Gastos del negocio: ${fmt(U.gastosPend)}.` : ''} Si pagaras todo hoy, te quedarían ${U.utilidad - U.nom.pendiente - U.gastosPend < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad - U.nom.pendiente - U.gastosPend))}.</small>
+          ${U.nom.pendiente ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="EQ.tab='nomina';EQ.tabElegida=true;EQ.nomMes='${mes}';go('equipo')">Ir a la nómina</button>` : ''}</span></div>` : ''}
       </div>
     </div>
     ${dobles ? `<div class="eqa-aviso">Ojo: este mes tienes ${fmt(dobles)} en gastos de vehículos que parecen comisiones. Si son las mismas comisiones del equipo, se estarían contando dos veces (ya se restan en "Equipo").</div>` : ''}
@@ -16985,9 +17057,12 @@ function eqSincronizarGastosComision(){
     quiero.forEach(c=>{ if(!fuera.some(g=>eqEsGastoEquipo(g) && g.comId === c.id)){ fuera.push(item(c)); cambio = true; } });
     return {lista: fuera, cambio};
   };
+  // Comisiones escritas en gastos y enlazadas a un vehículo o venta
+  const enlazadas = {}, VI = (cfgData.comVinculo || {});
+  EQ.com.forEach(c=>{ const d = VI[c.id] && eqDestinoVinculo(VI[c.id]); if(d && Number(c.comision) > 0) (enlazadas[d] = enlazadas[d] || []).push(c); });
   let cv = false, cm = false, cc = false;
   ventas.forEach(v=>{
-    const quiero = [];
+    const quiero = (enlazadas['ventas:' + v.id] || []).slice();
     const ve = v.vendedorEquipo, vo = v.vehiculoOriginal && v.vehiculoOriginal.compraEquipo;
     if(ve && ve.solicitudId && porSol.get(ve.solicitudId + ':venta')) quiero.push(porSol.get(ve.solicitudId + ':venta'));
     if(vo && vo.solicitudId && porSol.get(vo.solicitudId + ':compra')) quiero.push(porSol.get(vo.solicitudId + ':compra'));
@@ -16997,13 +17072,77 @@ function eqSincronizarGastosComision(){
   });
   [[motos, ()=>{ cm = true; }], [carros, ()=>{ cc = true; }]].forEach(([lista, marcar])=>lista.forEach(o=>{
     const ce = o.compraEquipo, quiero = ce && ce.solicitudId && porSol.get(ce.solicitudId + ':compra') ? [porSol.get(ce.solicitudId + ':compra')] : [];
+    (enlazadas[(lista === carros ? 'carros:' : 'motos:') + o.id] || []).forEach(c=>quiero.push(c));
     const r = ajustar(o.gastos, quiero); if(r.cambio){ o.gastos = r.lista; marcar(); }
   }));
   if(cv) saveVentas(); if(cm) saveMotos(); if(cc) saveCarros();
   if(cv || cm || cc){ try { const pg = ((document.querySelector('.page.active') || {}).id || '').replace('page-', ''); if(pg === 'motos') renderMotos(); else if(pg === 'carros') renderCarros(); else if(pg === 'ventas') renderVentas(); } catch(e){} }
   return cv || cm || cc;
 }
+function eqPagoGastoHTML(g){
+  if(!g || !g.comId) return '';
+  const p = eqEstadoPagoCom(g.comId);
+  return p ? ` <span class="gasto-pago si">${mcIco('check', 11)}Pagada ${mcFechaCorta(p.fecha)}</span>`
+    : ` <button class="gasto-pago" onclick="event.stopPropagation();eqPagarComDesdeGasto('${ccEsc(g.comId)}')">Sin pagar · marcar pagada</button>`;
+}
 function eqAvisoGastoEquipo(){ mcNotificar({tipo:'info', titulo:'Viene de Mi equipo', texto:'Esta comisión se cambia o se quita desde Mi equipo → Nómina, no desde los gastos.', sonido:false, ms:4200}); }
+
+
+// ══ COMISIÓN ESCRITA EN LOS GASTOS → QUEDA EN EL PERFIL DE LA PERSONA ═══════
+// Si escribes una comisión en los gastos de un vehículo y es de alguien de tu
+// equipo, se registra en su nómina como YA PAGADA (no se paga dos veces) y el
+// gasto queda enlazado y marcado "desde Mi equipo".
+function eqVinculos(){ cfgData.comVinculo = cfgData.comVinculo && typeof cfgData.comVinculo === 'object' ? cfgData.comVinculo : {}; return cfgData.comVinculo; }
+function eqPareceComision(nombre, cat){
+  return /comisi/i.test(mcSinTildes(nombre || '')) || /comisi/i.test(mcSinTildes(((GC[cat] || {}).n) || ''));
+}
+function eqOfrecerVincular(o){
+  if(window._eqNoVincular){ window._eqNoVincular = false; return false; }
+  if(typeof EQ === 'undefined' || EQ.modo !== 'dueno' || EQ.sql !== true) return false;
+  const act = EQ.miembros.filter(m=>m.activo); if(!act.length || !eqPareceComision(o.nombre, o.cat)) return false;
+  EQ._vinc = {...o, tipo: o.col === 'ventas' ? 'venta' : 'compra'};
+  ccAbrirModal('¿De quién es esta comisión?', `
+    <p style="color:#b5b5cc;font-size:13.5px;line-height:1.6;margin:0 0 14px"><b style="color:#fff">${ccEsc(o.nombre)} · ${fmt(o.monto)}</b><br>Si es de alguien de tu equipo, queda en su nómina como <b style="color:#fff">ya pagada</b>: no se te vuelve a cobrar con el sueldo.</p>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Es comisión por</label><div class="eq-opc"><button type="button" class="${EQ._vinc.tipo === 'venta' ? 'sel' : ''}" onclick="EQ._vinc.tipo='venta';eqAOpc(this,'venta')">Venta</button><button type="button" class="${EQ._vinc.tipo === 'compra' ? 'sel' : ''}" onclick="EQ._vinc.tipo='compra';eqAOpc(this,'compra')">Compra</button></div></div>
+    <div class="eq-vinc">${act.map(m=>`<button type="button" onclick="eqComisionDesdeGasto('${m.id}')">${eqAvatar(m, 34)}<span><b>${ccEsc(m.nombre)}</b><small>${ccEsc(m.cargo || 'Equipo')}</small></span></button>`).join('')}</div>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal();eqVincularNo()">No es del equipo: guardar como gasto normal</button></div>`);
+  return true;
+}
+function eqVincularNo(){
+  const o = EQ._vinc; EQ._vinc = null; if(!o) return;
+  window._eqNoVincular = true;
+  if(o.col === 'motos') agregarGasto(o.id); else if(o.col === 'carros') agregarGastoCarro(o.id); else agregarGastoVenta(o.id);
+  window._eqNoVincular = false;
+}
+async function eqComisionDesdeGasto(miembroId){
+  const o = EQ._vinc; if(!o) return;
+  const obj = (o.col === 'ventas' ? ventas : o.col === 'carros' ? carros : motos).find(x=>x.id === o.id); if(!obj){ ccCerrarModal(); return; }
+  const fila = {empresa_id: _mcSesion.user.id, id: 'man-' + uid(), miembro_id: miembroId, tipo: o.tipo === 'venta' ? 'venta' : 'compra', fecha: hoyLocal(),
+    vehiculo: String(obj.motoNombre || obj.nombre || 'Vehículo').slice(0, 120), placa: String(obj.motoPlaca || obj.placa || '').slice(0, 20), comision: Math.round(o.monto), solicitud_id: null};
+  if(EQ.sqlValor) fila.valor = Math.max(0, Math.round(Number(o.col === 'ventas' ? obj.precioVenta : obj.precioCompra) || 0));
+  const b = document.querySelectorAll('.eq-vinc button'); b.forEach(x=>x.disabled = true);
+  const {error} = await _supa.from('mc_comisiones').insert(fila);
+  if(error){ b.forEach(x=>x.disabled = false); toast('No se pudo registrar: ' + (navigator.onLine ? error.message : 'sin internet'), 'err'); return; }
+  EQ.com.push(fila);
+  eqVinculos()[fila.id] = {col: o.col, id: o.id};
+  eqPagos()['com:' + fila.id] = {fecha: hoyLocal(), valor: fila.comision};
+  saveCfg();
+  EQ._vinc = null; ccCerrarModal();
+  // Limpiar el formulario del gasto
+  const pre = o.col === 'motos' ? 'g' : o.col === 'carros' ? 'cg' : 'gv';
+  ['n', 'm'].forEach(k=>{ const el = document.getElementById(pre + k + (pre === 'gv' ? '-' : '-') + o.id) || document.getElementById(pre + k + o.id); if(el) el.value = ''; });
+  eqSincronizarGastosComision(); window._gcHayEquipo = undefined;
+  eqTrasPago();
+  mcNotificar({tipo:'ok', titulo:'Comisión registrada como pagada', texto:`Quedó en la nómina de ${eqMiembro(miembroId).nombre.split(' ')[0]} · ${fmt(fila.comision)}. No se le vuelve a pagar.`, ms:6000});
+}
+// A qué vehículo o venta está enlazada una comisión escrita en gastos (si se vendió, a su venta)
+function eqDestinoVinculo(v){
+  if(!v) return null;
+  if(v.col === 'ventas') return ventas.some(x=>x.id === v.id) ? 'ventas:' + v.id : null;
+  const lista = v.col === 'carros' ? carros : motos;
+  if(lista.some(x=>x.id === v.id)) return v.col + ':' + v.id;
+  const vend = ventas.find(x=>x.vehiculoId === v.id); return vend ? 'ventas:' + vend.id : null;
+}
 
 // ── Ayudante: pedir venta y compra ─────────────────────────────────────────
 function eqABotonVenta(x){
