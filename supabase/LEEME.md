@@ -529,3 +529,15 @@ Cuando la app tiene algo nuevo o importante, cada persona ve al abrirla la venta
 2. Borra todo (Cmd + A, Borrar), pega **todo** `supabase/functions/mc-push/index.ts` y pulsa **Deploy**.
 
 El aviso se envía una sola vez por actualización, la primera vez que tú abres la app nueva. Los cambios pequeños no envían nada.
+
+---
+
+## FASE 20: Privacidad del equipo (`16_privacidad_equipo.sql`)
+
+Cierra dos cosas que tu equipo podía alcanzar sin verlas en pantalla: **las fotos que no son de vehículos** (comprobantes de pago de cuentas cobradas, fotos de metas) y **el precio de venta de cada comisión de los demás**. También deja que cada persona vuelva a sus **iniciales** sin pedirte permiso. No borra nada.
+
+1. Si no has corrido `15_perfiles_equipo.sql`, córrelo primero (SQL Editor → **+** → pegar → **Run**).
+2. **SQL Editor** → **+** → pega todo `supabase/16_privacidad_equipo.sql` → **Run**.
+3. Debe salir una tabla con 3 filas: `mc_equipo_comisiones`, `mc_equipo_valor_mes`, `mc_mi_foto_quitar`.
+
+Opcional: vuelve a desplegar `mc-push` con el código nuevo para que, si un celular no recibe el aviso de prueba, la app diga el motivo exacto.

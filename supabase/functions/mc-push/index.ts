@@ -67,7 +67,7 @@ async function unaVez(admin: Cliente, clave: string, ventanaMin: number | null):
 
 interface Aviso { titulo: string; texto: string; url: string; tag?: string }
 
-async function enviar(admin: Cliente, userId: string, aviso: Aviso, pref: string | null): Promise<number> {
+async function enviar(admin: Cliente, userId: string, aviso: Aviso, pref: string | null, fallos?: string[]): Promise<number> {
   const { data: subs } = await admin.from("mc_push_suscripciones").select("id,endpoint,p256dh,auth,prefs").eq("user_id", userId);
   let n = 0;
   for (const s of subs ?? []) {
@@ -77,6 +77,7 @@ async function enviar(admin: Cliente, userId: string, aviso: Aviso, pref: string
       n++;
     } catch (e) {
       const cod = (e as { statusCode?: number }).statusCode;
+      if (fallos) fallos.push(String(cod || (e as Error).message || "error").slice(0, 40));
       // El celular ya no acepta avisos (se desinstaló o se quitó el permiso)
       if (cod === 404 || cod === 410) await admin.from("mc_push_suscripciones").delete().eq("id", s.id);
     }
@@ -103,8 +104,9 @@ Deno.serve(async (req) => {
     const { data: yo } = await admin.from("mc_equipo").select("id,empresa_id,nombre,activo").eq("user_id", user.id).eq("activo", true).maybeSingle();
 
     if (tipo === "prueba") {
-      const n = await enviar(admin, user.id, { titulo: "Avisos activados", texto: "Así te llegarán los avisos de MotoContable.", url: "./", tag: "prueba" }, null);
-      return responder({ enviados: n });
+      const fallos: string[] = [];
+      const n = await enviar(admin, user.id, { titulo: "Avisos activados", texto: "Así te llegarán los avisos de MotoContable.", url: "./", tag: "prueba" }, null, fallos);
+      return responder({ enviados: n, fallos });
     }
 
     if (tipo === "entrada") {

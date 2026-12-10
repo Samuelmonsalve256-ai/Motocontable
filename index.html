@@ -4025,10 +4025,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 
 <!-- MI EQUIPO -->
 <div class="page" id="page-equipo">
-  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
-    <div><div class="page-title">Mi equipo</div><div class="page-sub">Quienes venden contigo. Ven el inventario sin precios ni gastos, y nunca ven los sueldos.</div></div>
-    <button class="btn btn-primary" onclick="eqEditar()">+ Agregar persona</button>
-  </div>
+  <h1 class="sr-only">Mi equipo</h1>
   <div id="eq-dueno"></div>
 </div>
 
@@ -15240,6 +15237,85 @@ html.mc-modo-ayudante body{padding:0!important}
 .eq-interruptor input{width:20px;height:20px;accent-color:var(--accent)}
 .eq-botones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .eq-botones .btn-danger{margin-right:auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* ── Marca SID: amarillo de señal de tránsito sobre negro ── */
+:root{--sid:#FFC21A;--sid2:#F59E0B;--sid-rgb:255,194,26;--sid-grad:linear-gradient(135deg,#FFD24A 0%,#FFB800 55%,#F59E0B 100%)}
+.eqh{position:relative;overflow:hidden;margin:4px 0 16px;padding:22px;border-radius:24px;background:
+  radial-gradient(90% 140% at 100% 0%,rgba(var(--sid-rgb),.16),transparent 60%),
+  linear-gradient(180deg,#15130d,#0d0d14);border:1px solid rgba(var(--sid-rgb),.22);box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+.eqh::after{content:'';position:absolute;right:-60px;top:-40px;width:220px;height:120px;transform:rotate(-30deg);opacity:.07;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--sid) 0 16px,transparent 16px 32px)}
+.eqh-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.eqh-marca{display:flex;align-items:center;gap:14px;min-width:0}
+.eqh-marca img{width:auto;height:66px;flex-shrink:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+.eqh-marca small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sid)}
+.eqh-marca b{display:block;font:700 26px 'Space Grotesk',sans-serif;letter-spacing:-.6px;line-height:1.1}
+.eqh-marca span{display:block;font-size:12.5px;color:#a3a3bd;margin-top:3px}
+.eqh-agregar{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border:none;border-radius:13px;background:var(--sid-grad);color:#1b1300;font:700 13.5px 'Inter',sans-serif;cursor:pointer;box-shadow:0 10px 26px -10px rgba(var(--sid-rgb),.8),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .15s,filter .15s}
+.eqh-agregar:hover{filter:brightness(1.06)}.eqh-agregar:active{transform:scale(.97)}
+.eqh-kpis{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.eqh-kpi{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:inherit;text-align:left;cursor:pointer;font-family:inherit;transition:border-color .2s,transform .2s var(--ease);min-width:0}
+.eqh-kpi:hover{border-color:rgba(var(--sid-rgb),.35);transform:translateY(-1px)}.eqh-kpi:active{transform:scale(.98)}
+.eqh-kpi small{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#9a9ab8}
+.eqh-kpi small svg{color:var(--sid)}
+.eqh-kpi b{font:700 21px 'Space Grotesk',sans-serif;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqh-kpi span{font-size:11.5px;color:#7f7f9c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqh-kpi.alerta{border-color:rgba(var(--sid-rgb),.45);background:rgba(var(--sid-rgb),.08)}.eqh-kpi.alerta b{color:var(--sid)}
+#page-equipo .eq-vivo{border-radius:16px}
+.eq-tabs-bar{position:sticky;top:0;z-index:20;padding:6px 0;margin:0 0 6px;background:linear-gradient(var(--bg) 70%,transparent)}
+.eq-seg button{display:inline-flex;align-items:center;gap:7px}
+.eq-seg button svg{opacity:.7}.eq-seg button.activo svg{opacity:1;color:var(--sid)}
+.eq-card-num{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px}
+.eq-card-num div{padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.03);min-width:0}
+.eq-card-num b{display:block;font:700 15px 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-card-num small{display:block;font-size:10.5px;color:#8a8aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){ .eqh-kpis{grid-template-columns:1fr 1fr} }
+@media (max-width:760px){
+  .eqh{padding:16px;border-radius:20px}.eqh-marca img{height:54px}.eqh-marca b{font-size:21px}
+  .eqh-agregar{width:100%;justify-content:center}
+  .eqh-kpi{padding:12px}.eqh-kpi b{font-size:18px}
+  .eq-tabs-bar{top:calc(env(safe-area-inset-top,0px) + 56px)}
+  .eq-seg{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.eq-seg::-webkit-scrollbar{display:none}
+  .eq-seg button{flex:0 0 auto}
+}
+
+/* ── App del equipo con la marca ── */
+html.mc-modo-ayudante body{--grad:var(--sid-grad);--accent-rgb:var(--sid-rgb)}
+html.mc-modo-ayudante .btn-primary,html.mc-modo-ayudante .btn.btn-primary{color:#1b1300;font-weight:700}
+html.mc-modo-ayudante .btn-primary svg{color:#1b1300}
+#eq-app .eqa-logo{width:auto;height:40px;border-radius:0;overflow:visible}
+#eq-app .eqa-logo img{height:40px;width:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+@media (min-width:761px){ #eq-app .eqa-tabs button.activo{color:#fff;background:linear-gradient(135deg,rgba(var(--sid-rgb),.28),rgba(var(--sid-rgb),.1));box-shadow:inset 0 0 0 1px rgba(var(--sid-rgb),.45)} }
+#eq-app .eqa-tabs button.activo svg{color:var(--sid)}
+@media (max-width:760px){ #eq-app .eqa-tabs button.activo{color:var(--sid);background:none;box-shadow:none} #eq-app .eqa-tabs button.activo svg{background:rgba(var(--sid-rgb),.16)} }
+#eq-app .ct-seg button.activo{box-shadow:inset 0 0 0 1px rgba(var(--sid-rgb),.45)}
+#eq-app .eqa-gear.activo{background:rgba(var(--sid-rgb),.18);border-color:rgba(var(--sid-rgb),.45);color:var(--sid)}
+.eqah{position:relative;overflow:hidden;margin:0 0 18px;padding:18px;border-radius:22px;background:radial-gradient(100% 140% at 100% 0%,rgba(var(--sid-rgb),.2),transparent 60%),linear-gradient(180deg,#16140e,#0e0e16);border:1px solid rgba(var(--sid-rgb),.22)}
+.eqah::after{content:'';position:absolute;right:-50px;top:-30px;width:180px;height:90px;transform:rotate(-30deg);opacity:.055;pointer-events:none;background:repeating-linear-gradient(90deg,var(--sid) 0 14px,transparent 14px 28px)}
+.eqah-t{position:relative;z-index:1}.eqah-t small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sid)}
+.eqah-t b{display:block;font:700 26px 'Space Grotesk',sans-serif;letter-spacing:-.6px;margin-top:2px}
+.eqah-t span{display:block;font-size:13px;color:#a3a3bd;margin-top:2px}
+.eqah-n{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.eqah-n button{padding:11px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.25);color:inherit;text-align:left;cursor:pointer;font-family:inherit;min-width:0}
+.eqah-n button:active{transform:scale(.97)}
+.eqah-n b{display:block;font:700 16px 'Space Grotesk',sans-serif;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqah-n small{display:block;font-size:11px;color:#8a8aa8;line-height:1.3}
+.eqp-ini-btn{border:none;background:none;color:#a3a3bd;font:600 12.5px 'Inter',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.eqp-hero{background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(180deg,#14131a,var(--bg2))}
+
+/* ── Activar avisos paso a paso ── */
+#av-pasos{display:grid;gap:6px}
+@media (max-width:760px){ .av-paso{padding:9px 10px} .av-paso b{font-size:13px} }
+.av-paso{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);opacity:.55;transition:opacity .2s}
+.av-paso.va,.av-paso.ok,.av-paso.mal{opacity:1}
+.av-paso-i{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07)}
+.av-paso.ok .av-paso-i{background:rgba(0,214,143,.18);color:#00d68f}.av-paso.mal{border-color:rgba(255,61,107,.35)}.av-paso.mal .av-paso-i{background:rgba(255,61,107,.18);color:#ff6b8b}
+.av-paso b{display:block;font-size:13.5px}.av-paso small{display:block;font-size:12px;color:#9a9ab8;margin-top:2px;line-height:1.45}.av-paso small:empty{display:none}
+.av-giro{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:avGiro .8s linear infinite}
+@keyframes avGiro{to{transform:rotate(360deg)}}
+.av-pregunta{margin-top:14px;padding:14px;border-radius:14px;background:rgba(0,214,143,.06);border:1px solid rgba(0,214,143,.2)}
+.av-pregunta b{font-size:14px}
+.av-ayuda{margin-top:14px;padding:14px;border-radius:14px;background:rgba(245,181,71,.06);border:1px solid rgba(245,181,71,.22);font-size:13px}
 /* ── Novedades ── */
 #modal-cc.nv-modal .cc-modal{max-width:560px;width:100%}
 .nv-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:14px;background:radial-gradient(120% 140% at 0% 0%,rgba(124,92,255,.35),transparent 65%),rgba(255,255,255,.03);border:1px solid rgba(124,92,255,.3)}
@@ -16033,9 +16109,9 @@ function eqDuenoArrancar(){
 function eqRenderDueno(yaCargado){
   if(!EQ.modo) EQ.modo = 'dueno';
   const c = document.getElementById('eq-dueno'); if(!c) return;
-  if(!yaCargado && EQ.sql === null){ c.innerHTML = '<div class="eq-vacio"><p>Cargando tu equipo…</p></div>'; eqDuenoCargar(); return; }
+  if(!yaCargado && EQ.sql === null){ c.innerHTML = eqHeroHTML() + '<div class="eq-vacio"><p>Cargando tu equipo…</p></div>'; eqDuenoCargar(); return; }
   if(EQ.sql === false){
-    c.innerHTML = `<div class="eq-vacio">${mcIco('personas', 34)}<h3>Activa tu equipo</h3>
+    c.innerHTML = eqHeroHTML() + `<div class="eq-vacio">${mcIco('personas', 34)}<h3>Activa tu equipo</h3>
       <p>Falta un paso en la nube. Solo agrega tablas nuevas: no toca ninguno de tus datos.</p>
       <div class="eq-pasos"><div><i>1</i><span>Entra a Supabase y abre <code>SQL Editor</code>.</span></div>
       <div><i>2</i><span>Pega y ejecuta el archivo <code>supabase/11_equipo.sql</code>.</span></div>
@@ -16043,13 +16119,14 @@ function eqRenderDueno(yaCargado){
       <button class="btn btn-primary" onclick="EQ.sql=null;eqRenderDueno()">Ya lo ejecuté</button></div>`;
     return;
   }
-  if(EQ.sql === null){ c.innerHTML = `<div class="eq-vacio"><p>${ccEsc(EQ.error || 'Sin conexión con la nube.')}</p><button class="btn btn-ghost" onclick="eqRenderDueno()">Reintentar</button></div>`; return; }
+  if(EQ.sql === null){ c.innerHTML = eqHeroHTML() + `<div class="eq-vacio"><p>${ccEsc(EQ.error || 'Sin conexión con la nube.')}</p><button class="btn btn-ghost" onclick="eqRenderDueno()">Reintentar</button></div>`; return; }
   const activos = eqVigentes().length, fpend = eqFotosPend().length, pend = EQ.sol.filter(x=>x.estado === 'pendiente').length;
   if(!EQ.tabElegida) EQ.tab = pend ? 'solicitudes' : 'personas';
-  const tab = (k, t, extra)=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="EQ.tab='${k}';EQ.tabElegida=true;EQ.edTr=null;eqRenderDueno(true)">${t}${extra || ''}</button>`;
-  c.innerHTML = `${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}
+  const TI = {solicitudes:'campana', personas:'personas', nomina:'billete', ranking:'trofeo', metas:'objetivo', comisiones:'barras'};
+  const tab = (k, t, extra)=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="EQ.tab='${k}';EQ.tabElegida=true;EQ.edTr=null;mcToque();eqRenderDueno(true)">${mcIco(TI[k], 15)}<span>${t}</span>${extra || ''}</button>`;
+  c.innerHTML = `${eqHeroHTML()}${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}
     ${EQ.miembros.length ? eqVivoHTML() : ''}
-    <div class="ct-barra"><div class="ct-seg eq-seg" role="tablist">
+    <div class="ct-barra eq-tabs-bar"><div class="ct-seg eq-seg" role="tablist">
       ${EQ.miembros.length ? tab('solicitudes', 'Solicitudes', pend ? ` <i class="eq-pend">${pend}</i>` : '') : ''}
       ${tab('personas', 'Personas', fpend ? ` <i class="eq-pend">${activos}</i>` : ` <i>${activos}</i>`)}
       ${EQ.miembros.length ? tab('nomina', 'Nómina') + tab('ranking', 'Ranking') + tab('metas', 'Metas') : ''}
@@ -16108,12 +16185,13 @@ function eqPersonasHTML(){
   const fp = eqFotosPend();
   return `${eqVerifHTML()}<div id="av-resumen"></div>
     ${fp.length ? eqFotosPendHTML() : ''}
-    <div class="eq-cab-lista"><span>${vig.length} ${vig.length === 1 ? 'persona' : 'personas'}</span><button class="btn btn-primary btn-sm" onclick="eqEditar()">+ Agregar persona</button></div>
+    <div class="eq-cab-lista"><span>${vig.length} ${vig.length === 1 ? 'persona' : 'personas'} · toca una para ver o editar su perfil</span></div>
     <div class="eq-grid">${orden.map(m=>{
-    const p = priv[m.id] || {};
+    const p = priv[m.id] || {}, nm = eqMesDe(m.id);
     return `<button type="button" class="eq-card${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqEditar('${m.id}')" style="--c:${ccEsc(m.color || EQ_COLORES[0])}">
       <div class="eq-top">${eqAvatar(m, 50)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}${m.telefono ? ' · ' + ccEsc(m.telefono) : ''}</span><div class="eq-estado">${eqEstadoTxt(m)}</div></div>
         <span class="eq-card-ir">${mcIco('lapiz', 15)}</span></div>
+      <div class="eq-card-num"><div><b>${nm.v}</b><small>ventas</small></div><div><b>${nm.c}</b><small>compras</small></div><div><b>${fmt(nm.t)}</b><small>comisión ${eqMesCorto()}</small></div></div>
       <div class="eq-pie">
         ${Number(p.sueldo) > 0 ? `<span class="eq-tag priv" title="Solo tú lo ves">${mcIco('candado', 12)}Sueldo ${fmt(p.sueldo)} · ${p.paga === 'socio' ? 'paga tu socio' : 'pagas tú'}</span>` : `<span class="eq-tag">Sin sueldo registrado</span>`}
         ${m.foto_pendiente ? `<span class="eq-tag warn">${mcIco('camara', 12)}Foto por aprobar</span>` : ''}
@@ -16472,8 +16550,14 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.10';
+const MC_VERSION = '2026.12.11';
 const MC_NOVEDADES = [
+  {v:'2026.12.11', fecha:'2026-12-11', importante:true, titulo:'Diseño nuevo con la marca SID', items:[
+    {para:'dueno', ico:'personas', t:'Mi equipo con resumen', d:'Arriba ves lo que está por aprobar, las comisiones del mes, lo que te falta pagar y quién va adelante. Cada tarjeta muestra los números del mes de esa persona.', ir:'personas'},
+    {para:'dueno', ico:'candado', t:'Más privacidad', d:'Tu equipo solo ve las fotos de los vehículos del inventario y el precio de sus propias ventas.'},
+    {para:'equipo', ico:'usuario', t:'Tu saludo y tus números', d:'Al abrir el inventario ves tus ventas del mes, lo que has ganado y tu puesto en el ranking.', ir:'inventario'},
+    {para:'equipo', ico:'camara', t:'Usar tus iniciales', d:'En tu perfil puedes quitar la foto y volver a tus iniciales cuando quieras, sin esperar aprobación.', ir:'perfil'},
+    {para:'todos', ico:'campana', t:'Activar avisos más fácil', d:'Al activar los avisos la app revisa cada paso y te dice exactamente qué hacer si algo falla.', ir:'ajustes'}]},
   {v:'2026.12.10', fecha:'2026-12-10', importante:true, titulo:'Ajustes, sonidos y comisiones más claras', items:[
     {para:'todos', ico:'ajustes', t:'Ajustes propios', d:'Sonidos, sonido al tocar, vibración, avisos al celular y novedades, todo en un solo lugar.', ir:'ajustes'},
     {para:'equipo', ico:'billete', t:'Tus comisiones siempre a la vista', d:'En Mis ventas ves cuánto ganas por cada venta y compra, y puedes calcularla con cualquier precio.', ir:'comisiones'},
@@ -16607,6 +16691,47 @@ function mcAjustesNovedadesHTML(){
     <label class="eqe-switch aj-sw"><span><b>Mostrarme lo nuevo al abrir</b><small>Solo cuando hay algo nuevo o importante.</small></span><input type="checkbox" ${nvMostrarAlAbrir() ? 'checked' : ''} onchange="try{localStorage.setItem('${NV_MOSTRAR_KEY}', this.checked ? '1' : '0')}catch(e){}"><i></i></label>
     <p class="aj-version">MotoContable · versión ${MC_VERSION}</p>`;
 }
+// ── Diseño con la marca (logo SID, amarillo de señal de tránsito) ──
+const EQ_LOGO = 'img/sid-logo-192.png';
+function eqSaludo(){ const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
+function eqMesCorto(){ return MESES[Number(eqMesActual().slice(5, 7)) - 1].toLowerCase(); }
+function eqHeroHTML(){
+  const vig = eqVigentes().filter(m=>m.activo), mes = eqMesActual();
+  const pend = EQ.sol.filter(x=>x.estado === 'pendiente').length + eqFotosPend().length;
+  const L = eqComDe(mes, mes), tot = eqSuma(L), nV = L.filter(c=>c.tipo === 'venta').length, nC = L.filter(c=>c.tipo === 'compra').length;
+  let falta = 0, tuyo = 0; try { eqNomina(mes).forEach(r=>{ falta += r.pendiente; tuyo += r.tuyo; }); } catch(e){}
+  const R = (()=>{ try { return eqRanking('mes'); } catch(e){ return []; } })(), lider = R.find(r=>r.ventas || r.total);
+  const ir = (t)=>`EQ.tab='${t}';EQ.tabElegida=true;EQ.edTr=null;mcToque();eqRenderDueno(true)`;
+  const nombre = (MC_EMPRESA && MC_EMPRESA.nombre) || 'Tu negocio';
+  return `<section class="eqh">
+    <div class="eqh-top">
+      <div class="eqh-marca"><img src="${EQ_LOGO}" alt="" width="58" height="70"><div><small>Mi equipo</small><b>${ccEsc(nombre)}</b>
+        <span>${vig.length ? `${vig.length} ${vig.length === 1 ? 'persona' : 'personas'} · ven el inventario sin precios ni gastos` : 'Arma tu equipo de ventas'}</span></div></div>
+      <button class="eqh-agregar" onclick="eqEditar()">${mcIco('mas', 16)}<span>Agregar persona</span></button>
+    </div>
+    ${EQ.sql === true && EQ.miembros.length ? `<div class="eqh-kpis">
+      <button class="eqh-kpi${pend ? ' alerta' : ''}" onclick="${ir('solicitudes')}"><small>${mcIco('campana', 13)}Por aprobar</small><b>${pend}</b><span>${pend ? 'te están esperando' : 'todo al día'}</span></button>
+      <button class="eqh-kpi" onclick="${ir('ranking')}"><small>${mcIco('billete', 13)}Comisiones de ${eqMesCorto()}</small><b>${fmt(tot)}</b><span>${nV} venta${nV === 1 ? '' : 's'} · ${nC} compra${nC === 1 ? '' : 's'}</span></button>
+      <button class="eqh-kpi" onclick="${ir('nomina')}"><small>${mcIco('candado', 13)}Te falta pagar</small><b>${fmt(falta)}</b><span>${tuyo ? `de ${fmt(tuyo)} este mes` : 'nada este mes'}</span></button>
+      <button class="eqh-kpi" onclick="${ir('ranking')}"><small>${mcIco('trofeo', 13)}Va adelante</small><b>${lider ? ccEsc(lider.m.nombre.split(' ')[0]) : '—'}</b><span>${lider ? `${lider.ventas} venta${lider.ventas === 1 ? '' : 's'} · ${fmt(lider.total)}` : 'aún nadie este mes'}</span></button>
+    </div>` : ''}
+  </section>`;
+}
+// Números del mes de cada persona (para su tarjeta)
+function eqMesDe(id){ const mes = eqMesActual(), L = eqComDe(mes, mes).filter(c=>c.miembro_id === id); return {v: L.filter(c=>c.tipo === 'venta').length, c: L.filter(c=>c.tipo === 'compra').length, t: eqSuma(L)}; }
+// Ayudante: saludo con sus números del mes
+function eqAHeroHTML(){
+  const yo = eqYo(), n = eqAMisNumeros(), pend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === EQ.rol.miembro_id).length;
+  return `<section class="eqah">
+    <div class="eqah-t"><small>${eqSaludo()}</small><b>${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</b>
+      <span>${pend ? `Tienes ${pend} solicitud${pend === 1 ? '' : 'es'} esperando al jefe` : n.ventas ? `Vas muy bien este mes` : 'Hoy es un buen día para vender'}</span></div>
+    <div class="eqah-n">
+      <button onclick="eqTab('ventas')"><b>${n.ventas}</b><small>venta${n.ventas === 1 ? '' : 's'} en ${eqMesCorto()}</small></button>
+      <button onclick="eqTab('ventas')"><b>${fmt(n.total)}</b><small>ganado</small></button>
+      <button onclick="eqTab('equipo')"><b>${n.puesto ? n.puesto + '°' : '—'}</b><small>${n.puesto ? 'en el ranking' : 'ranking'}</small></button>
+    </div>
+  </section>`;
+}
 
 // ══ AYUDANTE ═══════════════════════════════════════════════════════════════
 function eqIniciarAyudante(r){
@@ -16662,8 +16787,7 @@ async function eqCargarAyudante(){
         _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra,metas').eq('empresa_id', E).maybeSingle()
           .then(r=>r.error && /metas/.test(r.error.message || '') ? _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra').eq('empresa_id', E).maybeSingle() : r),
         _supa.from('mc_solicitudes').select('*').eq('empresa_id', E).order('creado', {ascending:false}).limit(100),
-        _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id,creado,valor').eq('empresa_id', E).gte('fecha', desde)
-          .then(r=>r.error && /valor/.test(r.error.message || '') ? _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id,creado').eq('empresa_id', E).gte('fecha', desde) : r)]), 15000);
+        eqAComisiones(E, desde)]), 15000);
       if(inv.error || mi.error) throw (inv.error || mi.error);
       const antes = new Set(EQ.inv.map(x=>x.coleccion + ':' + x.id)), habia = EQ._firma !== undefined;
       EQ.inv = inv.data || []; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null;
@@ -16691,6 +16815,26 @@ async function eqCargarAyudante(){
   })();
   return EQ.cargando;
 }
+// Comisiones del equipo: el precio de cada venta solo llega en las propias (16_privacidad_equipo.sql).
+// Para las metas por dinero vendido llega el total del mes de cada compañero, no venta por venta.
+async function eqAComisiones(E, desde){
+  const r = await _supa.rpc('mc_equipo_comisiones', {p_desde: desde});
+  if(!r.error && Array.isArray(r.data)){
+    const L = r.data, t = await _supa.rpc('mc_equipo_valor_mes', {p_desde: desde});
+    if(!t.error && Array.isArray(t.data)) t.data.forEach(x=>{ if(x.miembro_id === EQ.rol.miembro_id) return;
+      const de = L.filter(c=>c.miembro_id === x.miembro_id && c.tipo === 'venta' && String(c.fecha).slice(0, 7) === x.mes);
+      de.forEach((c, i)=>{ c.valor = i ? 0 : Number(x.total) || 0; }); });
+    return {data: L, error: null};
+  }
+  // Sin el archivo 16 todavía: se lee como antes, pero el precio de los demás no se guarda en el celular
+  let q = await _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id,creado,valor').eq('empresa_id', E).gte('fecha', desde);
+  if(q.error && /valor/.test(q.error.message || '')) q = await _supa.from('mc_comisiones').select('id,miembro_id,tipo,fecha,vehiculo,placa,comision,solicitud_id,creado').eq('empresa_id', E).gte('fecha', desde);
+  if(!q.error && Array.isArray(q.data)){
+    const hayMetaValor = eqMetas().some(m=>m.medida === 'valor');
+    if(!hayMetaValor) q.data.forEach(c=>{ if(c.miembro_id !== EQ.rol.miembro_id) delete c.valor; });
+  }
+  return q;
+}
 function eqYo(){ return EQ.miembros.find(m=>m.user_id === (_mcSesion && _mcSesion.user.id)) || {nombre: (EQ.rol && EQ.rol.nombre) || '', color: EQ_COLORES[0]}; }
 function eqPintarAyudante(suave){
   const app = document.getElementById('eq-app'); if(!app) return;
@@ -16700,7 +16844,7 @@ function eqPintarAyudante(suave){
   const buscando = document.activeElement && document.activeElement.id === 'eqa-buscar';
   const tabs = [['inventario', 'caja', 'Inventario'], ['ventas', 'billete', 'Mis ventas'], ['equipo', 'personas', 'Equipo'], ['perfil', 'usuario', 'Perfil']];
   const misPend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === EQ.rol.miembro_id).length;
-  app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="img/mc-app-180.png" alt=""></div>
+  app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="${EQ_LOGO}" alt=""></div>
       <div class="eqa-marca"><b>${ccEsc((EQ.cfg && EQ.cfg.empresa) || 'MotoContable')}</b><small>Hola, ${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</small></div>
       <div class="eqa-yo-g"><button class="eqa-gear${EQ.tab === 'ajustes' ? ' activo' : ''}" onclick="eqTab('ajustes')" aria-label="Ajustes">${mcIco('ajustes', 19)}</button>
       <button class="eqa-yo${eqEnLinea(yo) ? ' en-linea' : ''}" onclick="eqTab('perfil')" aria-label="Mi perfil">${eqAvatar(yo, 38)}</button></div></header>
@@ -16754,7 +16898,7 @@ function eqAInventario(){
         <div class="eqa-tags"><span class="eq-tag ${s.cls}">SOAT ${s.txt.toLowerCase()}</span><span class="eq-tag ${t.cls}">Tecno ${t.txt.toLowerCase()}</span></div></div></div>`;
   };
   const rg = eqARango('venta');
-  return `<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
+  return `${eqAHeroHTML()}<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
     ${rg ? `<button class="eqa-com-chip" onclick="nvIr('comisiones')">${mcIco('billete', 17)}<span>Por cada venta ganas <b>${rg}</b></span>${mcIco('flecha', 15)}</button>` : ''}
     <div class="eqa-barra"><div class="ct-seg">${[['todos', 'Todos'], ['motos', 'Motos'], ['carros', 'Carros']].filter(([k])=>k === 'todos' || n[k]).map(([k, t])=>`<button class="${EQ.filtro === k ? 'activo' : ''}" onclick="EQ.filtro='${k}';eqPintarAyudante()">${t} <i>${n[k]}</i></button>`).join('')}</div>
       <div class="ct-buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><input type="text" id="eqa-buscar" placeholder="Buscar por nombre, modelo o placa…" value="${ccEsc(EQ.q || '')}" oninput="EQ.q=this.value;eqPintarAyudante()"></div></div>
@@ -16827,7 +16971,7 @@ function eqAPerfil(){
       <div class="eqa-h">${ccEsc(yo.nombre || '')}</div>
       <p>${ccEsc(yo.cargo || 'Equipo')}</p>
       <span class="eqp-mail">${ccEsc((_mcSesion && _mcSesion.user.email) || '')}</span>
-      ${!yo.foto ? `<button class="btn btn-primary btn-sm" onclick="eqAFoto()">${mcIco('camara', 14)} Subir mi foto</button>` : ''}
+      ${!yo.foto ? `<button class="btn btn-primary btn-sm" onclick="eqAFoto()">${mcIco('camara', 14)} Subir mi foto</button>` : `<button class="eqp-ini-btn" onclick="eqAUsarIniciales()">Usar mis iniciales</button>`}
     </div>
     ${pidio ? `<div class="eqp-pend">${eqAvatar({...yo, foto: yo.foto_pendiente}, 46)}<div><b>Tu foto nueva está por aprobar</b><small>El jefe la revisa y, si la acepta, cambia sola.</small></div>
       <button class="btn btn-ghost btn-sm" onclick="eqACancelarFoto()">Retirar</button></div>` : ''}
@@ -16866,6 +17010,15 @@ async function eqAFoto(){
     else { yo.foto = ref; mcNotificar({tipo:'ok', titulo:'Foto lista', texto:'Tu equipo ya la ve', sonido:false}); }
   } catch(e){ toast('No se pudo subir la foto: ' + (e.message || 'revisa tu internet'), 'err'); }
   eqPintarAyudante();
+}
+async function eqAUsarIniciales(){
+  const yo = eqYo(), antes = yo.foto;
+  const {error} = await _supa.rpc('mc_mi_foto_quitar');
+  if(error){ toast(eqErrorSinSQL(error) ? 'Pídele al jefe que active esta opción (archivo 16 en Supabase)' : 'No se pudo: ' + error.message, 'err'); return; }
+  yo.foto = ''; yo.foto_pendiente = ''; EQ._fotoPend = '';
+  eqPintarAyudante();
+  mcNotificar({tipo:'ok', titulo:'Ahora se ven tus iniciales', texto:'Puedes volver a poner una foto cuando quieras', sonido:false,
+    acciones: antes ? [{label:'Deshacer', fn:async ()=>{ const r = await _supa.rpc('mc_mi_perfil', {p_foto: antes, p_telefono: null}); if(!r.error){ eqYo().foto = antes; eqPintarAyudante(); } }}] : []});
 }
 async function eqACancelarFoto(){
   const {error} = await _supa.rpc('mc_mi_foto_cancelar');
@@ -17867,29 +18020,92 @@ async function avEstado(){
   const sub = await avSuscripcion();
   return {estado: sub && Notification.permission === 'granted' && localStorage.getItem('mc_avisos_on') === '1' ? 'activo' : 'apagado'};
 }
-async function avActivar(){
+function avConTiempo(p, ms, que){ return Promise.race([p, new Promise((_, mal)=>setTimeout(()=>mal(Object.assign(new Error(que), {tiempo:true})), ms))]); }
+async function avServicio(){
+  let reg = await navigator.serviceWorker.getRegistration();
+  if(!reg) reg = await navigator.serviceWorker.register('sw.js');
+  return avConTiempo(navigator.serviceWorker.ready, 12000, 'servicio');
+}
+function avMismaClave(sub, pk){
+  try { const k = sub.options && sub.options.applicationServerKey; if(!k) return true;
+    const a = new Uint8Array(k), b = avB64(pk); return a.length === b.length && a.every((x, i)=>x === b[i]); } catch(e){ return true; }
+}
+const AV_PASOS = [['permiso', 'Permiso del celular'], ['servicio', 'Servicio de avisos de la app'], ['servidor', 'Conexión con tu Supabase'], ['registro', 'Registro de este celular'], ['prueba', 'Aviso de prueba']];
+function avPaso(k, est, txt){
+  const el = document.querySelector(`#av-pasos [data-p="${k}"]`); if(!el) return;
+  el.className = 'av-paso ' + est;
+  el.querySelector('.av-paso-i').innerHTML = est === 'ok' ? mcIco('check', 14) : est === 'mal' ? mcIco('cerrar', 13) : est === 'va' ? '<i class="av-giro"></i>' : '';
+  if(txt != null) el.querySelector('small').textContent = txt;
+}
+function avAyudaAndroid(){
+  return `<div class="av-ayuda"><b>Si no te llega en un Samsung o Android:</b>
+    <div class="eq-pasos" style="margin:8px 0 0"><div><i>1</i><span><b>Ajustes del celular → Notificaciones →</b> busca <b>Chrome</b> (o Samsung Internet) y déjalo <b>permitido</b>, sin silencio.</span></div>
+    <div><i>2</i><span><b>Ajustes → Batería → Límites de uso en segundo plano:</b> quita Chrome de "Aplicaciones en suspensión".</span></div>
+    <div><i>3</i><span>Revisa que <b>No molestar</b> esté apagado.</span></div>
+    <div><i>4</i><span>Si agregaste la app al inicio, ábrela <b>desde ese ícono</b> y vuelve a intentar.</span></div></div></div>`;
+}
+async function avActivar(desdeCero){
   const est = await avEstado();
   if(est.estado === 'instalar'){ avMostrarComoInstalar(); return false; }
   if(est.estado === 'no'){ toast('Este navegador no permite avisos. Usa Safari (iPhone) o Chrome / Samsung Internet (Android).', 'err'); return false; }
-  if(est.estado === 'bloqueado'){ toast('Los avisos están bloqueados para esta app. Actívalos en Ajustes del celular → Notificaciones.', 'err'); return false; }
-  const perm = await Notification.requestPermission();
-  if(perm !== 'granted'){ toast('Sin permiso no se pueden enviar avisos', 'err'); return false; }
+  if(est.estado === 'bloqueado'){ avBloqueados(); return false; }
+  ccAbrirModal('Activando avisos', `<p class="form-hint" style="margin:0 0 12px">Revisamos cada paso. Si alguno falla, te decimos qué hacer.</p>
+    <div id="av-pasos">${AV_PASOS.map(([k, t])=>`<div class="av-paso" data-p="${k}"><span class="av-paso-i"></span><div><b>${t}</b><small></small></div></div>`).join('')}</div>
+    <div id="av-final"></div>`);
+  const fallo = (k, txt, extra)=>{ avPaso(k, 'mal', txt); document.getElementById('av-final').innerHTML = `${extra || ''}<div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cerrar</button><button class="btn btn-primary" onclick="avActivar(true)">Intentar de nuevo</button></div>`; mcSonido('borrar'); setTimeout(()=>{ const f = document.getElementById('av-final'); if(f) f.scrollIntoView({block:'end', behavior:'smooth'}); }, 50); return false; };
+  // 1. Permiso
+  avPaso('permiso', 'va');
+  const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if(perm !== 'granted') return fallo('permiso', perm === 'denied' ? 'Tocaste "Bloquear". Hay que permitirlo en los ajustes del celular.' : 'No se dio el permiso. Toca "Permitir" cuando el celular pregunte.', perm === 'denied' ? avAyudaAndroid() : '');
+  avPaso('permiso', 'ok', 'Permitido');
+  // 2. Servicio de la app (service worker)
+  avPaso('servicio', 'va');
+  let reg; try { reg = await avServicio(); } catch(e){ return fallo('servicio', 'El celular no dejó preparar los avisos. Abre la app en Chrome (no dentro de WhatsApp o Facebook), recarga la página y vuelve a intentar.'); }
+  avPaso('servicio', 'ok', 'Listo');
+  // 3. Llave pública
+  avPaso('servidor', 'va');
+  let publicKey; try { ({publicKey} = await avConTiempo(avLlamar({tipo: 'clave'}), 15000, 'servidor')); if(!publicKey) throw new Error('sin llave'); }
+  catch(e){ return fallo('servidor', e.sinFuncion ? 'Falta instalar la función "mc-push" en Supabase.' : e.tiempo ? 'Supabase no respondió. Revisa tu internet.' : 'No se pudo: ' + (e.message || '')); }
+  avPaso('servidor', 'ok', 'Conectado');
+  // 4. Registro (si el registro viejo no sirve, se hace uno nuevo)
+  avPaso('registro', 'va');
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const {publicKey} = await avLlamar({tipo: 'clave'});
     let sub = await reg.pushManager.getSubscription();
-    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: avB64(publicKey)});
+    if(sub && (desdeCero || !avMismaClave(sub, publicKey))){ try { await _supa.from('mc_push_suscripciones').delete().eq('endpoint', sub.endpoint); } catch(e){} try { await sub.unsubscribe(); } catch(e){} sub = null; }
+    if(!sub) sub = await avConTiempo(reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: avB64(publicKey)}), 20000, 'registro');
     const j = sub.toJSON();
     const {error} = await _supa.rpc('mc_push_registrar', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_dispositivo: avNombreDispositivo(), p_prefs: avPrefs()});
     if(error) throw error;
-    localStorage.setItem('mc_avisos_on', '1');
-    avLlamar({tipo: 'prueba'}).catch(()=>{});
-    mcNotificar({tipo:'ok', titulo:'Avisos activados', texto:'Te llegará uno de prueba en unos segundos.', sonido:false});
-    return true;
   } catch(e){
-    toast(e.sinFuncion || /mc_push_registrar/.test(e.message || '') ? 'Falta instalar los avisos en Supabase (ver LEEME, fase 17)' : 'No se pudo activar: ' + (e.message || 'revisa tu internet'), 'err');
-    return false;
+    return fallo('registro', /mc_push_registrar/.test(e.message || '') ? 'Falta correr 14_avisos.sql en Supabase.' : e.tiempo || /push service|AbortError|registration/i.test((e.name || '') + (e.message || ''))
+      ? 'El servicio de avisos de Google no respondió. Revisa que Chrome esté actualizado y que tengas internet.' : 'No se pudo registrar: ' + (e.message || ''), avAyudaAndroid());
   }
+  localStorage.setItem('mc_avisos_on', '1');
+  avPaso('registro', 'ok', avNombreDispositivo());
+  // 5. Prueba real
+  avPaso('prueba', 'va');
+  let r = {}; try { r = await avConTiempo(avLlamar({tipo: 'prueba'}), 20000, 'prueba') || {}; } catch(e){ r = {error: e.message}; }
+  if(!(Number(r.enviados) > 0)){
+    if(!desdeCero) return avActivar(true); // el registro viejo estaba dañado: se rehace una vez
+    return fallo('prueba', r.fallos && r.fallos.length ? `El servicio de avisos rechazó este celular (${r.fallos.join(', ')}). Toca "Intentar de nuevo".` : 'No se pudo enviar la prueba. Toca "Intentar de nuevo".');
+  }
+  avPaso('prueba', 'ok', 'Enviado. Debe llegarte en unos segundos.');
+  document.getElementById('av-final').innerHTML = `<div class="av-pregunta"><b>¿Te llegó la notificación "Avisos activados"?</b>
+    <div class="eq-botones" style="margin-top:10px"><button class="btn btn-ghost" onclick="avNoLlego()">No me llegó</button><button class="btn btn-primary" onclick="avSiLlego()">Sí, me llegó</button></div></div>`;
+  mcSonido('confirmar');
+  setTimeout(()=>{ const f = document.getElementById('av-final'); if(f) f.scrollIntoView({block:'end', behavior:'smooth'}); }, 50);
+  return true;
+}
+function avSiLlego(){ ccCerrarModal(); mcNotificar({tipo:'ok', titulo:'Avisos listos en este celular', sonido:false}); try { avPintarResumen(); } catch(e){} if(EQ.modo === 'dueno') try { eqRenderDueno(true); } catch(e){} }
+function avNoLlego(){
+  document.getElementById('av-final').innerHTML = `${avAyudaAndroid()}<div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cerrar</button><button class="btn btn-primary" onclick="avActivar(true)">Revisé, intentar de nuevo</button></div>`;
+}
+function avBloqueados(){
+  ccAbrirModal('Los avisos están bloqueados', `<p class="form-hint" style="margin:0 0 4px">Alguna vez se tocó "Bloquear". Desde la app no se puede cambiar; hay que permitirlo en el celular:</p>
+    <div class="eq-pasos" style="margin:10px 0 0"><div><i>1</i><span>En Chrome, toca el <b>candado</b> al lado de la dirección (o los tres puntos → <b>Información del sitio</b>).</span></div>
+    <div><i>2</i><span>Toca <b>Permisos → Notificaciones</b> y elige <b>Permitir</b>.</span></div>
+    <div><i>3</i><span>Recarga la app y vuelve a tocar <b>Activar avisos</b>.</span></div></div>
+    ${avAyudaAndroid()}<div class="eq-botones"><button class="btn btn-primary" onclick="ccCerrarModal()">Entendido</button></div>`);
 }
 async function avDesactivar(){
   const sub = await avSuscripcion();
@@ -17961,7 +18177,7 @@ async function avAbrir(){
   const txt = {activo:['Activados en este celular', 'ok'], apagado:['Apagados en este celular', ''], bloqueado:['Bloqueados en los ajustes del celular', 'mal'], instalar:['Instala la app para recibirlos', 'warn'], no:['Este navegador no los permite', 'mal']}[e.estado];
   ccAbrirModal('Avisos y seguridad', `
     <div class="av-estado"><span class="eq-tag ${txt[1]}">${txt[0]}</span>
-      ${e.estado === 'activo' ? `<button class="btn btn-ghost btn-sm" onclick="avDesactivar().then(()=>avAbrir())">Apagar</button>` : e.estado === 'no' ? '' : `<button class="btn btn-primary btn-sm" onclick="avActivar().then(ok=>ok&&avAbrir())">Activar avisos</button>`}</div>
+      ${e.estado === 'activo' ? `<button class="btn btn-ghost btn-sm" onclick="avDesactivar().then(()=>avAbrir())">Apagar</button>` : e.estado === 'no' ? '' : `<button class="btn btn-primary btn-sm" onclick="avActivar()">Activar avisos</button>`}</div>
     <p class="form-hint" style="margin:8px 0 14px">Te llegan como cualquier app, aunque MotoContable esté cerrada. Se activa en cada celular por separado.</p>
     <div style="display:grid;gap:8px">
       ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
