@@ -6546,7 +6546,7 @@ function ccAbrirModal(titulo, html){
 }
 function ccCerrarModal(){
   document.getElementById('modal-cc').classList.add('modal-hidden');
-  document.getElementById('modal-cc').classList.remove('cth-modal', 'cum-modal', 'fv-modal');
+  document.getElementById('modal-cc').classList.remove('cth-modal', 'cum-modal', 'fv-modal', 'eqe-modal');
   document.getElementById('cc-modal-cuerpo').innerHTML = '';
   _ccAj = null;
 }
@@ -15176,8 +15176,7 @@ html.mc-modo-ayudante #mc-hoja-fondo, html.mc-modo-ayudante .mc-hoja, html.mc-mo
 html.mc-modo-ayudante #eq-app{display:block}
 html.mc-modo-ayudante body{padding:0!important}
 
-.eq-av{position:relative;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:32%;color:#fff;font:700 15px 'Space Grotesk',sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 18px -10px rgba(0,0,0,.8)}
-.eq-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.eq-av{position:relative;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:32%;color:#fff;isolation:isolate;font:700 15px 'Space Grotesk',sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 18px -10px rgba(0,0,0,.8)}
 .eq-av .eq-pto{position:absolute;right:-2px;bottom:-2px;width:30%;height:30%;min-width:10px;min-height:10px;border-radius:50%;background:#5b5b78;border:2.5px solid var(--bg2);display:none}
 .en-linea .eq-av .eq-pto,.eq-av.en-linea .eq-pto{display:block;background:#00d68f;box-shadow:0 0 0 3px rgba(0,214,143,.18)}
 .eq-estado{font-size:12px;color:#8a8aa8;display:flex;align-items:center;gap:6px}
@@ -15229,6 +15228,118 @@ html.mc-modo-ayudante body{padding:0!important}
 .eq-interruptor input{width:20px;height:20px;accent-color:var(--accent)}
 .eq-botones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .eq-botones .btn-danger{margin-right:auto}
+/* ── Fotos de perfil: brillo mientras carga y fundido al aparecer ── */
+.eq-av{background:var(--c,#2a7fff);overflow:visible}
+.eq-av .eq-ini{font:inherit;line-height:1}
+.eq-av.con-foto{background:#1a1a2c}
+.eq-av.con-foto::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.09) 50%,rgba(255,255,255,0) 70%) #1a1a2c;background-size:220% 100%;animation:eqBrillo 1.3s linear infinite}
+.eq-av.con-foto .eq-ini{display:none}
+.eq-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;opacity:0;transition:opacity .28s ease}
+.eq-av.lista img{opacity:1}.eq-av.lista::before{display:none}
+.eq-av.sin-foto{background:var(--c,#2a7fff)}.eq-av.sin-foto::before,.eq-av.sin-foto img{display:none}.eq-av.sin-foto .eq-ini{display:block}
+.eq-av .eq-pto{z-index:1}
+@keyframes eqBrillo{from{background-position:120% 0}to{background-position:-120% 0}}
+.eqa-foto:has(img){background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.05) 50%,rgba(255,255,255,0) 70%) #11111f;background-size:220% 100%;animation:eqBrillo 1.4s linear infinite}
+@media (prefers-reduced-motion:reduce){.eq-av.con-foto::before,.eqa-foto:has(img){animation:none}}
+
+/* ── Personas (dueño) ── */
+.eq-cab-lista{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:12.5px;color:#8a8aa8;font-weight:600}
+button.eq-card{font:inherit;color:inherit;text-align:left;width:100%;position:relative;overflow:hidden}
+.eq-card::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--c);opacity:.75}
+.eq-card:active{transform:scale(.985)}
+.eq-card-ir{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#8a8aa8;background:rgba(255,255,255,.04);flex-shrink:0}
+.eq-card:hover .eq-card-ir{color:#fff;background:rgba(255,255,255,.08)}
+.eq-elim{margin-top:18px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);padding:0 14px}
+.eq-elim summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;font-size:13px;font-weight:600;color:#9a9ab8}
+.eq-elim summary::-webkit-details-marker{display:none}
+.eq-elim summary i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07)}
+.eq-elim>p{font-size:12px;color:#8a8aa8;margin:0 0 10px}
+.eq-elim-fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05)}
+.eq-elim-fila>div{flex:1;min-width:0}.eq-elim-fila b{display:block;font-size:13.5px}
+.eq-elim-fila small{display:block;font-size:11.5px;color:#8a8aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-elim-fila .eq-av{filter:grayscale(.8);opacity:.7}
+.eq-fp{display:grid;gap:10px;margin-bottom:14px}
+.eq-fp-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border-radius:16px;background:linear-gradient(90deg,rgba(245,181,71,.08),rgba(245,181,71,.02));border:1px solid rgba(245,181,71,.25)}
+.eq-fp-fotos{display:flex;align-items:center;gap:8px}.eq-fp-flecha{color:#f5b547;display:flex}
+.eq-fp-t{flex:1;min-width:160px}.eq-fp-t b{display:block;font-size:14px}.eq-fp-t small{font-size:12px;color:#8a8aa8}
+.eq-fp-acc{display:flex;gap:8px}
+
+/* ── Ventana de perfil (dueño) ── */
+#modal-cc.eqe-modal .cc-modal{max-width:620px;width:100%}
+.eqe{display:flex;flex-direction:column;gap:14px}
+.eqe-hero{position:relative;display:flex;align-items:center;gap:16px;padding:18px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c) 38%,transparent),transparent 65%),rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);transition:background .3s}
+.eqe-av{position:relative;flex-shrink:0}
+.eqe-cam,.eqp-cam{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;border-radius:50%;border:3px solid var(--bg2);background:#fff;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.eqe-cam:active,.eqp-cam:active{transform:scale(.92)}
+.eqp-cam.subiendo{animation:eqLatido 1s ease-in-out infinite}
+.eqe-hero-t{min-width:0}.eqe-hero-t b{display:block;font:700 20px 'Space Grotesk',sans-serif;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqe-hero-t span{display:block;font-size:13px;color:#c9c9dd;margin-top:2px}
+.eqe-hero-t small{display:inline-flex;margin-top:8px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.25);color:#b5b5cc}
+.eqe-hero-t small.on{color:#00d68f}
+.eqe-foto-acc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eqe-foto-acc .form-hint{flex:1 1 220px;margin:0}
+.eqe-pend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 14px;border-radius:14px;background:rgba(245,181,71,.08);border:1px solid rgba(245,181,71,.28)}
+.eqe-pend>div{flex:1 1 150px;min-width:0}.eqe-pend b{display:block;font-size:13.5px}.eqe-pend small{font-size:12px;color:#c9b98a}
+.eqe-sec{padding:16px;border-radius:18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.eqe-sec h4{display:flex;align-items:center;gap:7px;margin:0 0 12px;font:700 12px 'Inter',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#9a9ab8}
+.eqe-sec .form-group{margin:0}
+.eqe-priv{border-color:rgba(124,92,255,.25);background:rgba(124,92,255,.05)}.eqe-priv h4{color:#b9a8ff}
+.eqe-colores{display:flex;flex-wrap:wrap;gap:10px}
+.eqe-colores button{width:42px;height:42px;border-radius:13px;border:none;background:var(--c);cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s}
+.eqe-colores button svg{opacity:0;transform:scale(.6);transition:all .15s}
+.eqe-colores button.sel{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--c)}
+.eqe-colores button.sel svg{opacity:1;transform:none}
+.eqe-colores button:active{transform:scale(.92)}
+.eqe-switch{display:flex;align-items:center;gap:14px;cursor:pointer}
+.eqe-switch span{flex:1}.eqe-switch b{display:block;font-size:14px}.eqe-switch small{display:block;font-size:12px;color:#8a8aa8;margin-top:2px;line-height:1.45}
+.eqe-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.eqe-switch i{position:relative;flex-shrink:0;width:50px;height:30px;border-radius:999px;background:rgba(255,255,255,.14);transition:background .2s}
+.eqe-switch i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.eqe-switch input:checked+i{background:#00d68f}.eqe-switch input:checked+i::after{transform:translateX(20px)}
+.eqe-switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.eqe-peligro{border-color:rgba(255,61,107,.22);background:rgba(255,61,107,.04)}.eqe-peligro h4{color:#ff6b8b}
+.eqe-peligro p{font-size:12.5px;color:#a8a8c0;margin:0 0 12px;line-height:1.5}
+.eqe-botones{position:sticky;bottom:-1px;margin:14px -4px 0;padding:12px 4px 4px;background:linear-gradient(transparent,var(--bg2) 30%)}
+
+/* ── App del ayudante: sensación de app ── */
+.eqa-main.entra{animation:eqaEntra .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes eqaEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eqa-veh:active{transform:scale(.98)}
+.eqa-tabs button{transition:color .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.eqa-tabs button svg{transition:transform .25s var(--ease)}
+.eqa-hoja-fondo{animation:eqaFondo .22s ease}
+@keyframes eqaFondo{from{opacity:0}}
+.eqa-esq{border-radius:18px;overflow:hidden;background:var(--bg2);border:1px solid rgba(255,255,255,.05)}
+.eqa-esq>i{display:block;aspect-ratio:4/3}
+.eqa-esq>i,.eqa-esq b,.eqa-esq u{background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.05) 50%,rgba(255,255,255,0) 70%) #14142a;background-size:220% 100%;animation:eqBrillo 1.4s linear infinite}
+.eqa-esq div{padding:12px 14px 14px;display:grid;gap:8px}.eqa-esq b{display:block;height:14px;width:70%;border-radius:6px}.eqa-esq u{display:block;height:11px;width:45%;border-radius:6px}
+.eqp{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.eqp-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:26px 18px 20px;border-radius:24px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--c) 36%,transparent),transparent 70%),var(--bg2);border:1px solid rgba(255,255,255,.08)}
+.eqp-hero p{margin:0;color:#c9c9dd;font-size:13.5px}
+.eqp-mail{font-size:12px;color:#8a8aa8;margin-bottom:6px}
+.eqp-av{position:relative;margin-bottom:10px}
+.eqp-av .eq-av{box-shadow:0 0 0 4px rgba(255,255,255,.06),0 18px 40px -18px rgba(0,0,0,.9)}
+.eqp-pend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 14px;border-radius:16px;background:rgba(245,181,71,.08);border:1px solid rgba(245,181,71,.28);text-align:left}
+.eqp-pend>div{flex:1 1 150px;min-width:0}.eqp-pend b{display:block;font-size:13.5px}.eqp-pend small{font-size:12px;color:#c9b98a;line-height:1.4}
+.eqp-num{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.eqp-num div{padding:14px 10px;border-radius:16px;background:var(--bg2);border:1px solid rgba(255,255,255,.07);text-align:center;min-width:0}
+.eqp-num b{display:block;font:700 18px 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqp-num small{display:block;font-size:11px;color:#8a8aa8;margin-top:3px;line-height:1.3}
+.eqp-grupo{padding:16px;border-radius:18px;background:var(--bg2);border:1px solid rgba(255,255,255,.07);text-align:left}
+.eqp-grupo>small{display:block;font-size:11.5px;color:#8a8aa8;margin-top:8px}
+.eqp-tel{display:flex;gap:8px}.eqp-tel input{flex:1;min-width:0}.eqp-tel .btn{flex-shrink:0}
+.eqp-info{display:grid;gap:14px}
+.eqp-info>div{display:flex;gap:12px;align-items:flex-start}.eqp-info svg{flex-shrink:0;color:#9cc2ff;margin-top:2px}
+.eqp-info b{display:block;font-size:13.5px}.eqp-info small{display:block;font-size:12px;color:#8a8aa8;line-height:1.45;margin-top:2px}
+.eqp-salir{width:100%;justify-content:center;color:#ff6b8b}
+@media (max-width:760px){
+  .eqa-tabs button{position:relative}
+  .eqa-tabs button svg{padding:4px 16px;box-sizing:content-box;border-radius:999px;margin-bottom:-2px}
+  .eqa-tabs button.activo svg{background:rgba(var(--accent-rgb),.2)}
+  .eqa-hoja{animation:eqaSube .32s cubic-bezier(.2,.8,.2,1)}
+  .eqe-hero{padding:14px;gap:14px}
+  .eqp-hero{padding:22px 14px 18px}
+}
+@keyframes eqaSube{from{transform:translateY(40px);opacity:.4}}
 
 .eq-tramos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
 .eq-tr-card{padding:18px;border-radius:18px;background:var(--bg2);border:1px solid rgba(255,255,255,.07)}
@@ -15537,31 +15648,75 @@ function eqMiembroDeUsuario(u){ return EQ.miembros.find(m=>m.user_id === u); }
 function eqEnLinea(m){ return !!(m && m.user_id && EQ.enLinea[m.user_id]); }
 
 // ── Fotos de perfil (bucket privado 'equipo', referencias "eq:") ───────────
+// Para que al abrir la app la foto salga al instante (y no un cuadro de color
+// mientras carga), cada foto se guarda en el celular como miniatura. Mientras
+// llega una foto nueva se ve un brillo suave, y la foto aparece con un fundido.
+const EQ_AV_KEY = 'mc_eq_av_v1', EQ_URLS_KEY = 'mc_eq_urls_v1';
+function eqAvCache(){
+  if(!EQ.avCache){ EQ.avCache = eqLeerJSON(EQ_AV_KEY) || {};
+    const u = eqLeerJSON(EQ_URLS_KEY) || {}; Object.keys(u).forEach(k=>{ if(u[k] && u[k].exp > Date.now() && !EQ.fotoUrls[k]) EQ.fotoUrls[k] = u[k]; }); }
+  return EQ.avCache;
+}
+function eqGuardarUrls(){
+  const o = {}; Object.keys(EQ.fotoUrls).forEach(k=>{ const c = EQ.fotoUrls[k]; if(c && c.exp > Date.now() && /^https:/.test(c.url)) o[k] = c; });
+  eqGuardarJSON(EQ_URLS_KEY, o);
+}
+function eqMiniGuardar(ref, dataUrl){
+  const c = eqAvCache(); c[ref] = {d: dataUrl, t: Date.now()};
+  const k = Object.keys(c).sort((a, b)=>c[b].t - c[a].t); k.slice(40).forEach(x=>delete c[x]);
+  try { localStorage.setItem(EQ_AV_KEY, JSON.stringify(c)); } catch(e){ k.slice(10).forEach(x=>delete c[x]); eqGuardarJSON(EQ_AV_KEY, c); }
+}
+async function eqMiniDeBlob(blob){
+  const bmp = await createImageBitmap(blob);
+  const lado = 224, cv = document.createElement('canvas'); cv.width = cv.height = lado;
+  const s = Math.min(bmp.width, bmp.height), x = (bmp.width - s) / 2, y = (bmp.height - s) / 2;
+  cv.getContext('2d').drawImage(bmp, x, y, s, s, 0, 0, lado, lado);
+  try { bmp.close(); } catch(e){}
+  return cv.toDataURL('image/jpeg', .84);
+}
+async function eqMiniatura(ref){
+  EQ._miniHaciendo = EQ._miniHaciendo || {};
+  if(!ref || !ref.startsWith('eq:') || ref.startsWith('eq:tmp/') || eqAvCache()[ref] || EQ._miniHaciendo[ref] || !_supa) return;
+  EQ._miniHaciendo[ref] = true;
+  try { const {data, error} = await _supa.storage.from(EQ_BUCKET).download(ref.slice(3)); if(!error && data) eqMiniGuardar(ref, await eqMiniDeBlob(data)); } catch(e){}
+}
+function eqFotoSrc(ref){
+  if(!ref) return '';
+  if(!String(ref).startsWith('eq:')) return '';
+  const m = eqAvCache()[ref]; if(m) return m.d;
+  const c = EQ.fotoUrls[ref]; if(c && c.exp > Date.now()){ eqMiniatura(ref); return c.url; }
+  return '';
+}
 function eqFotoAttr(ref){
   if(!ref) return '';
   if(!String(ref).startsWith('eq:')) return mcFotoAttr(ref);
-  const c = EQ.fotoUrls[ref];
-  if(c && c.exp > Date.now()) return `src="${c.url}"`;
+  const src = eqFotoSrc(ref); if(src) return `src="${src}"`;
   clearTimeout(EQ._ft); EQ._ft = setTimeout(eqHidratarFotos, 0);
   return `src="${MC_PIXEL}" data-eqfoto="${String(ref).replace(/"/g, '')}"`;
 }
 async function eqHidratarFotos(){
   const imgs = [...document.querySelectorAll('img[data-eqfoto]')];
   if(!imgs.length || !_supa) return;
-  const faltan = [...new Set(imgs.map(i=>i.dataset.eqfoto))].filter(r=>!(EQ.fotoUrls[r] && EQ.fotoUrls[r].exp > Date.now()));
+  const faltan = [...new Set(imgs.map(i=>i.dataset.eqfoto))].filter(r=>!eqFotoSrc(r));
   if(faltan.length){
     try {
       const {data} = await _supa.storage.from(EQ_BUCKET).createSignedUrls(faltan.map(r=>r.slice(3)), 86400);
       (data || []).forEach(d=>{ if(d && d.signedUrl && !d.error) EQ.fotoUrls['eq:' + d.path] = {url:d.signedUrl, exp:Date.now() + 82800000}; });
+      eqGuardarUrls();
     } catch(e){}
   }
-  imgs.forEach(i=>{ const c = EQ.fotoUrls[i.dataset.eqfoto]; if(c){ i.src = c.url; i.removeAttribute('data-eqfoto'); } });
+  document.querySelectorAll('img[data-eqfoto]').forEach(i=>{ const r = i.dataset.eqfoto, s = eqFotoSrc(r); if(s){ i.removeAttribute('data-eqfoto'); i.src = s; eqMiniatura(r); }
+    else if(navigator.onLine && faltan.includes(r)){ i.removeAttribute('data-eqfoto'); eqAvFallo(i); } });
 }
+function eqAvListo(img){ if(img.src === MC_PIXEL || img.dataset.eqfoto) return; const s = img.parentNode; if(s) s.classList.add('lista'); }
+function eqAvFallo(img){ const s = img.parentNode; if(s){ s.classList.add('sin-foto'); s.classList.remove('lista'); } }
 function eqAvatar(m, t){
   t = t || 44;
-  const color = (m && m.color) || EQ_COLORES[0];
-  const dentro = m && m.foto ? `<img ${eqFotoAttr(m.foto)} alt="">` : eqIniciales(m && m.nombre);
-  return `<span class="eq-av" style="width:${t}px;height:${t}px;font-size:${Math.round(t * .36)}px;background:${ccEsc(color)}">${dentro}<i class="eq-pto"></i></span>`;
+  const color = (m && m.color) || EQ_COLORES[0], foto = m && m.foto;
+  const ini = `<b class="eq-ini">${ccEsc(eqIniciales(m && m.nombre))}</b>`;
+  if(!foto) return `<span class="eq-av" style="width:${t}px;height:${t}px;font-size:${Math.round(t * .36)}px;--c:${ccEsc(color)}">${ini}<i class="eq-pto"></i></span>`;
+  const attr = eqFotoAttr(foto), yaEsta = /^src="(data:image\/jpeg|blob:)/.test(attr);
+  return `<span class="eq-av con-foto${yaEsta ? ' lista' : ''}" style="width:${t}px;height:${t}px;font-size:${Math.round(t * .36)}px;--c:${ccEsc(color)}">${ini}<img ${attr} alt="" decoding="async" onload="eqAvListo(this)" onerror="eqAvFallo(this)"><i class="eq-pto"></i></span>`;
 }
 async function eqElegirImagen(){
   return new Promise(res=>{
@@ -15581,7 +15736,7 @@ async function eqSubirFotoPerfil(blob, carpeta, prefijo){
   const {error} = await _supa.storage.from(EQ_BUCKET).upload(ruta, blob, {contentType:'image/jpeg', upsert:true, cacheControl:'31536000'});
   if(error) throw error;
   const ref = 'eq:' + ruta;
-  EQ.fotoUrls[ref] = {url: URL.createObjectURL(blob), exp: Date.now() + 3600000};
+  try { eqMiniGuardar(ref, await eqMiniDeBlob(blob)); } catch(e){ EQ.fotoUrls[ref] = {url: URL.createObjectURL(blob), exp: Date.now() + 3600000}; }
   return ref;
 }
 
@@ -15722,7 +15877,7 @@ function eqVivoHTML(){
   </div>`;
 }
 function eqContador(){
-  const n = EQ.modo === 'dueno' ? EQ.sol.filter(x=>x.estado === 'pendiente').length : 0;
+  const n = EQ.modo === 'dueno' ? EQ.sol.filter(x=>x.estado === 'pendiente').length + eqFotosPend().length : 0;
   document.querySelectorAll('.eq-nav-n').forEach(el=>{ el.textContent = n || ''; el.title = n ? `${n} por aprobar` : ''; el.style.background = n ? 'rgba(245,181,71,.2)' : ''; el.style.color = n ? '#f5b547' : ''; });
 }
 
@@ -15742,6 +15897,9 @@ async function eqDuenoCargar(){
     if(mi.error){ if(eqErrorSinSQL(mi.error)) EQ.sql = false; else throw mi.error; }
     else {
       EQ.sql = true; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null; EQ.error = null;
+      if(EQ.miembros.length) EQ.sqlPerfiles = 'eliminado' in EQ.miembros[0];
+      else { const t = await _supa.from('mc_equipo').select('eliminado').limit(1); EQ.sqlPerfiles = !t.error; }
+      eqAvisarFotos();
       EQ.sol = so.error ? EQ.sol : (so.data || []); EQ.com = co.error ? EQ.com : (co.data || []);
       if(cf.data) EQ.sqlMetas = 'metas' in cf.data;
       else { const t = await _supa.from('mc_config_equipo').select('metas').limit(1); EQ.sqlMetas = !t.error; }
@@ -15761,6 +15919,13 @@ async function eqDuenoCargar(){
   const pg = document.getElementById('page-equipo'), act = document.activeElement;
   const escribiendo = act && /INPUT|TEXTAREA|SELECT/.test(act.tagName) && (pg && pg.contains(act) || act.closest('#modal-cc'));
   if(cambio && pg && pg.classList.contains('active') && !EQ.ed && !escribiendo) eqRenderDueno(true);
+}
+function eqAvisarFotos(){
+  const ahora = eqFotosPend().map(m=>m.id + ':' + m.foto_pendiente), antes = EQ._fpVistos; EQ._fpVistos = ahora;
+  if(!antes) return;
+  ahora.filter(k=>!antes.includes(k)).forEach(k=>{ const m = EQ.miembros.find(x=>x.id === k.split(':')[0]); if(!m) return;
+    mcNotificar({tipo:'info', titulo:`${m.nombre.split(' ')[0]} quiere cambiar su foto`, texto:'Revísala y decide si la aceptas', ms:9000,
+      acciones:[{label:'Ver', fn:()=>{ go('equipo'); EQ.tab = 'personas'; EQ.tabElegida = true; eqRenderDueno(true); }}]}); });
 }
 function eqDuenoArrancar(){
   if(EQ.modo) return;
@@ -15782,14 +15947,14 @@ function eqRenderDueno(yaCargado){
     return;
   }
   if(EQ.sql === null){ c.innerHTML = `<div class="eq-vacio"><p>${ccEsc(EQ.error || 'Sin conexión con la nube.')}</p><button class="btn btn-ghost" onclick="eqRenderDueno()">Reintentar</button></div>`; return; }
-  const activos = EQ.miembros.filter(m=>m.activo).length, pend = EQ.sol.filter(x=>x.estado === 'pendiente').length;
+  const activos = eqVigentes().length, fpend = eqFotosPend().length, pend = EQ.sol.filter(x=>x.estado === 'pendiente').length;
   if(!EQ.tabElegida) EQ.tab = pend ? 'solicitudes' : 'personas';
   const tab = (k, t, extra)=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="EQ.tab='${k}';EQ.tabElegida=true;EQ.edTr=null;eqRenderDueno(true)">${t}${extra || ''}</button>`;
   c.innerHTML = `${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}
     ${EQ.miembros.length ? eqVivoHTML() : ''}
     <div class="ct-barra"><div class="ct-seg eq-seg" role="tablist">
       ${EQ.miembros.length ? tab('solicitudes', 'Solicitudes', pend ? ` <i class="eq-pend">${pend}</i>` : '') : ''}
-      ${tab('personas', 'Personas', ` <i>${activos}</i>`)}
+      ${tab('personas', 'Personas', fpend ? ` <i class="eq-pend">${activos}</i>` : ` <i>${activos}</i>`)}
       ${EQ.miembros.length ? tab('nomina', 'Nómina') + tab('ranking', 'Ranking') + tab('metas', 'Metas') : ''}
       ${tab('comisiones', 'Topes')}
     </div></div>
@@ -15824,80 +15989,153 @@ async function eqVerifArreglar(){
   const w = eqVerif();
   mcNotificar(w && !w.faltan.length && !w.sobran.length ? {tipo:'ok', titulo:'Listo', texto:'Tu equipo ve tu inventario completo', sonido:false} : {tipo:'error', titulo:'No se pudo corregir del todo', texto:'Revisa tu internet e inténtalo de nuevo'});
 }
+function eqVigentes(){ return EQ.miembros.filter(m=>!m.eliminado); }
+function eqFotosPend(){ return eqVigentes().filter(m=>m.foto_pendiente); }
+function eqFaltaSQL15(){
+  ccAbrirModal('Falta un paso en Supabase', `<p style="color:#b5b5cc;font-size:13.5px;line-height:1.6;margin:0 0 14px">Para eliminar personas y aprobar sus fotos hay que ejecutar una vez el archivo nuevo. Solo agrega columnas y reglas: no borra nada.</p>
+    <div class="eq-pasos" style="margin:0 0 16px"><div><i>1</i><span>En Supabase abre <code>SQL Editor</code> y una pestaña nueva con <code>+</code>.</span></div>
+    <div><i>2</i><span>Pega todo el archivo <code>supabase/15_perfiles_equipo.sql</code> y toca <code>Run</code>.</span></div>
+    <div><i>3</i><span>Vuelve aquí y toca Listo.</span></div></div>
+    <div class="eq-botones"><button class="btn btn-primary" onclick="ccCerrarModal();eqDuenoCargar()">Listo</button></div>`);
+}
 function eqPersonasHTML(){
-  if(!EQ.miembros.length) return `<div class="eq-vacio">${mcIco('personas', 34)}<h3>Arma tu equipo</h3>
+  const vig = eqVigentes(), elim = EQ.miembros.filter(m=>m.eliminado);
+  if(!vig.length && !elim.length) return `<div class="eq-vacio">${mcIco('personas', 34)}<h3>Arma tu equipo</h3>
     <p>Cada persona tendrá su propia cuenta. Verá el inventario con fotos y papeles, pero nunca precios, gastos, ganancias ni sueldos.</p>
     <div class="eq-pasos"><div><i>1</i><span>Agrégala aquí con su nombre y su correo.</span></div>
     <div><i>2</i><span>Crea su usuario en Supabase con ese mismo correo (te digo cómo al guardar).</span></div>
     <div><i>3</i><span>Entra a la app con su correo y la app la reconoce sola como parte de tu equipo.</span></div></div>
     <button class="btn btn-primary" onclick="eqEditar()">+ Agregar la primera persona</button></div>`;
   const priv = cfgData.equipoPriv || {};
-  const orden = [...EQ.miembros].sort((a, b)=>(b.activo - a.activo) || (eqEnLinea(b) - eqEnLinea(a)) || a.nombre.localeCompare(b.nombre));
-  return `${eqVerifHTML()}<div id="av-resumen"></div><div class="eq-grid">${orden.map(m=>{
+  const orden = [...vig].sort((a, b)=>(b.activo - a.activo) || (eqEnLinea(b) - eqEnLinea(a)) || a.nombre.localeCompare(b.nombre));
+  const fp = eqFotosPend();
+  return `${eqVerifHTML()}<div id="av-resumen"></div>
+    ${fp.length ? eqFotosPendHTML() : ''}
+    <div class="eq-cab-lista"><span>${vig.length} ${vig.length === 1 ? 'persona' : 'personas'}</span><button class="btn btn-primary btn-sm" onclick="eqEditar()">+ Agregar persona</button></div>
+    <div class="eq-grid">${orden.map(m=>{
     const p = priv[m.id] || {};
-    return `<div class="eq-card${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqEditar('${m.id}')">
-      <div class="eq-top">${eqAvatar(m, 48)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}${m.telefono ? ' · ' + ccEsc(m.telefono) : ''}</span><div class="eq-estado">${eqEstadoTxt(m)}</div></div></div>
+    return `<button type="button" class="eq-card${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqEditar('${m.id}')" style="--c:${ccEsc(m.color || EQ_COLORES[0])}">
+      <div class="eq-top">${eqAvatar(m, 50)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}${m.telefono ? ' · ' + ccEsc(m.telefono) : ''}</span><div class="eq-estado">${eqEstadoTxt(m)}</div></div>
+        <span class="eq-card-ir">${mcIco('lapiz', 15)}</span></div>
       <div class="eq-pie">
         ${Number(p.sueldo) > 0 ? `<span class="eq-tag priv" title="Solo tú lo ves">${mcIco('candado', 12)}Sueldo ${fmt(p.sueldo)} · ${p.paga === 'socio' ? 'paga tu socio' : 'pagas tú'}</span>` : `<span class="eq-tag">Sin sueldo registrado</span>`}
-        ${!m.activo ? '<span class="eq-tag mal">Sin acceso</span>' : !m.user_id ? '<span class="eq-tag warn">Falta crear su usuario</span>' : ''}
-      </div></div>`;
-  }).join('')}</div>`;
+        ${m.foto_pendiente ? `<span class="eq-tag warn">${mcIco('camara', 12)}Foto por aprobar</span>` : ''}
+        ${!m.activo ? '<span class="eq-tag mal">Acceso pausado</span>' : !m.user_id ? '<span class="eq-tag warn">Falta crear su usuario</span>' : ''}
+      </div></button>`;
+  }).join('')}</div>
+  ${elim.length ? `<details class="eq-elim"><summary>${mcIco('papelera', 14)} Eliminados del equipo <i>${elim.length}</i></summary>
+    <p>No pueden entrar ni ver nada. Sus ventas, comisiones y pagos se conservan en tu historial.</p>
+    ${elim.map(m=>`<div class="eq-elim-fila">${eqAvatar(m, 36)}<div><b>${ccEsc(m.nombre)}</b><small>${ccEsc(m.email)} · eliminado ${mcFechaCorta(String(m.eliminado).slice(0, 10))}</small></div>
+      <button class="btn btn-ghost btn-sm" onclick="eqRestaurar('${m.id}')">Restaurar</button></div>`).join('')}</details>` : ''}`;
+}
+function eqFotosPendHTML(){
+  return `<div class="eq-fp">${eqFotosPend().map(m=>`<div class="eq-fp-card">
+    <div class="eq-fp-fotos">${eqAvatar(m, 52)}<span class="eq-fp-flecha">${mcIco('flecha', 16)}</span>${eqAvatar({...m, foto: m.foto_pendiente}, 52)}</div>
+    <div class="eq-fp-t"><b>${ccEsc(m.nombre.split(' ')[0])} quiere cambiar su foto</b><small>${m.foto_pedida ? 'Pedido ' + eqHace(m.foto_pedida) : 'Esperando tu respuesta'}</small></div>
+    <div class="eq-fp-acc"><button class="btn btn-ghost btn-sm" onclick="eqFotoResponder('${m.id}', false)">No aceptar</button><button class="btn btn-primary btn-sm" onclick="eqFotoResponder('${m.id}', true)">Aceptar foto</button></div>
+  </div>`).join('')}</div>`;
+}
+async function eqFotoResponder(id, aceptar){
+  const m = EQ.miembros.find(x=>x.id === id); if(!m || !m.foto_pendiente) return;
+  const cambio = aceptar ? {foto: m.foto_pendiente, foto_pendiente: '', foto_pedida: null} : {foto_pendiente: '', foto_pedida: null};
+  const {error} = await _supa.from('mc_equipo').update(cambio).eq('id', id);
+  if(error){ toast('No se pudo guardar: ' + error.message, 'err'); return; }
+  Object.assign(m, cambio);
+  mcNotificar({tipo: aceptar ? 'ok' : 'info', titulo: aceptar ? 'Foto aceptada' : 'Foto no aceptada', texto: aceptar ? `${m.nombre.split(' ')[0]} ya tiene su foto nueva` : `${m.nombre.split(' ')[0]} conserva su foto de antes`, sonido:false});
+  if(EQ.ed && EQ.ed.id === id){ EQ.ed.foto = m.foto; EQ.ed.pend = ''; const p = document.getElementById('eqe-pend'); if(p) p.remove(); eqEdAvatar(); }
+  eqRenderDueno(true); eqContador();
 }
 
 // ── Agregar / editar persona ────────────────────────────────────────────────
+const EQ_COLORES_ED = ['#2a7fff','#7c5cff','#00d68f','#f5b547','#ff6b8b','#2dd4bf','#ff8a5c','#9b8cff','#e05cff','#4cc3ff','#8bd450','#ff5c5c'];
 function eqEditar(id){
   const m = id ? EQ.miembros.find(x=>x.id === id) : null;
   if(EQ.sql !== true){ go('equipo'); return; }
   const p = (cfgData.equipoPriv || {})[id] || {};
-  EQ.ed = {id: id || null, foto: m ? m.foto : '', color: m ? (m.color || EQ_COLORES[0]) : EQ_COLORES[EQ.miembros.length % EQ_COLORES.length], paga: p.paga || 'yo', nuevaFoto: null};
+  const colorIni = m ? (m.color || EQ_COLORES[0]) : EQ_COLORES_ED[eqVigentes().length % EQ_COLORES_ED.length];
+  EQ.ed = {id: id || null, foto: m ? m.foto : '', color: colorIni, paga: p.paga || 'yo', nuevaFoto: null, quitarFoto: false, pend: m ? m.foto_pendiente || '' : ''};
   const v = (x)=>ccEsc(x == null ? '' : x);
-  ccAbrirModal(m ? 'Editar persona' : 'Agregar al equipo', `
-    <div class="eq-form">
-      <div class="eq-full eq-foto-ed"><span id="eq-ed-av">${eqAvatar({nombre: m ? m.nombre : '', foto: EQ.ed.foto, color: EQ.ed.color}, 64)}</span>
-        <div><button type="button" class="btn btn-ghost btn-sm" onclick="eqEdFoto()">${EQ.ed.foto ? 'Cambiar foto' : 'Subir foto'}</button>
-        <div class="form-hint" style="margin-top:6px">Opcional. También la puede subir ella desde su cuenta.</div></div></div>
-      <div class="form-group"><label class="form-label">Nombre <span>*</span></label><input type="text" id="eq-ed-nombre" maxlength="80" value="${v(m && m.nombre)}" placeholder="Ej: Juan Pérez" oninput="eqEdAvatar()"></div>
-      <div class="form-group"><label class="form-label">Correo <span>*</span></label><input type="email" id="eq-ed-email" maxlength="200" value="${v(m && m.email)}" placeholder="correo@ejemplo.com" autocapitalize="off" autocomplete="off"${m && m.user_id ? ' title="Ya está enlazado a su cuenta"' : ''}></div>
-      <div class="form-group"><label class="form-label">Cargo</label><input type="text" id="eq-ed-cargo" maxlength="60" value="${v(m && m.cargo)}" placeholder="Ej: Asesor comercial"></div>
-      <div class="form-group"><label class="form-label">Celular</label><input type="text" id="eq-ed-tel" maxlength="30" inputmode="tel" value="${v(m && m.telefono)}" placeholder="Ej: 3001234567"></div>
-      <div class="form-group eq-full"><label class="form-label">Color</label><div class="eq-colores" id="eq-ed-colores">${EQ_COLORES.map(c=>`<button type="button" style="background:${c}" class="${c === EQ.ed.color ? 'sel' : ''}" onclick="eqEdColor('${c}')" aria-label="Color"></button>`).join('')}</div></div>
-      <div class="eq-sep">${mcIco('candado', 12)} Solo tú ves esto</div>
-      <div class="form-group"><label class="form-label">Sueldo mensual</label><input type="number" id="eq-ed-sueldo" min="0" step="1000" value="${Number(p.sueldo) > 0 ? Number(p.sueldo) : ''}" placeholder="0"></div>
-      <div class="form-group"><label class="form-label">¿Quién le paga el sueldo?</label><div class="eq-opc" id="eq-ed-paga">
-        <button type="button" class="${EQ.ed.paga !== 'socio' ? 'sel' : ''}" onclick="eqEdPaga('yo')">Yo</button>
-        <button type="button" class="${EQ.ed.paga === 'socio' ? 'sel' : ''}" onclick="eqEdPaga('socio')">Mi socio</button></div></div>
-      <div class="form-hint eq-full">Las comisiones se calculan aparte del sueldo, según los topes de la pestaña Comisiones.</div>
-      ${m ? `<label class="eq-interruptor eq-full"><span>Tiene acceso a la app<small>Si lo quitas, no podrá entrar ni ver nada. Su historial se conserva.</small></span><input type="checkbox" id="eq-ed-activo"${m.activo ? ' checked' : ''}></label>` : ''}
+  const estado = !m ? 'Persona nueva' : eqEstadoTxt(m);
+  document.getElementById('modal-cc').classList.add('eqe-modal');
+  ccAbrirModal(m ? 'Perfil de ' + m.nombre.split(' ')[0] : 'Agregar al equipo', `
+    <div class="eqe">
+      <div class="eqe-hero" id="eqe-hero" style="--c:${ccEsc(colorIni)}">
+        <div class="eqe-av"><span id="eq-ed-av">${eqAvatar({nombre: m ? m.nombre : '', foto: EQ.ed.foto, color: colorIni}, 84)}</span>
+          <button type="button" class="eqe-cam" onclick="eqEdFoto()" aria-label="Cambiar foto">${mcIco('camara', 16)}</button></div>
+        <div class="eqe-hero-t"><b id="eqe-n">${v(m ? m.nombre : 'Nombre')}</b><span id="eqe-c">${v(m && m.cargo || 'Cargo')}</span><small class="${m && eqEnLinea(m) ? 'on' : ''}">${ccEsc(estado)}</small></div>
+      </div>
+      <div class="eqe-foto-acc"><button type="button" class="btn btn-ghost btn-sm" onclick="eqEdFoto()">${mcIco('camara', 14)} ${EQ.ed.foto ? 'Cambiar foto' : 'Subir foto'}</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="eqe-quitar-foto" onclick="eqEdQuitarFoto()"${EQ.ed.foto ? '' : ' hidden'}>Quitar foto</button>
+        <span class="form-hint">Tú la cambias cuando quieras. Si la cambia ${m ? ccEsc(m.nombre.split(' ')[0]) : 'la persona'}, te llega para aprobar.</span></div>
+      ${m && m.foto_pendiente ? `<div class="eqe-pend" id="eqe-pend">${eqAvatar({...m, foto: m.foto_pendiente}, 46)}<div><b>Pidió cambiar su foto</b><small>Así quedaría. ¿La aceptas?</small></div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="eqFotoResponder('${m.id}', false)">No</button><button type="button" class="btn btn-primary btn-sm" onclick="eqFotoResponder('${m.id}', true)">Aceptar</button></div>` : ''}
+
+      <div class="eqe-sec"><h4>Datos</h4><div class="eq-form">
+        <div class="form-group"><label class="form-label">Nombre <span>*</span></label><input type="text" id="eq-ed-nombre" maxlength="80" value="${v(m && m.nombre)}" placeholder="Ej: Juan Pérez" autocomplete="off" oninput="eqEdPrev()"></div>
+        <div class="form-group"><label class="form-label">Cargo</label><input type="text" id="eq-ed-cargo" maxlength="60" value="${v(m && m.cargo)}" placeholder="Ej: Asesor comercial" oninput="eqEdPrev()"></div>
+        <div class="form-group"><label class="form-label">Correo para entrar <span>*</span></label><input type="email" id="eq-ed-email" maxlength="200" value="${v(m && m.email)}" placeholder="correo@ejemplo.com" autocapitalize="off" autocomplete="off"${m && m.user_id ? ' readonly title="Ya está enlazado a su cuenta"' : ''}>${m && m.user_id ? '<div class="form-hint">Ya entró con este correo, por eso no se cambia.</div>' : ''}</div>
+        <div class="form-group"><label class="form-label">Celular</label><input type="text" id="eq-ed-tel" maxlength="30" inputmode="tel" value="${v(m && m.telefono)}" placeholder="Ej: 3001234567"></div>
+      </div></div>
+
+      <div class="eqe-sec"><h4>Color</h4><div class="eqe-colores" id="eq-ed-colores">${EQ_COLORES_ED.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" class="${c === colorIni ? 'sel' : ''}" onclick="eqEdColor('${c}')" aria-label="Color ${c}">${mcIco('check', 15)}</button>`).join('')}</div></div>
+
+      ${m ? `<div class="eqe-sec"><h4>Acceso</h4><label class="eqe-switch"><span><b>Puede entrar a la app</b><small>Si lo apagas, no podrá entrar ni ver nada hasta que lo vuelvas a prender.</small></span>
+        <input type="checkbox" id="eq-ed-activo"${m.activo ? ' checked' : ''}><i></i></label></div>` : ''}
+
+      <div class="eqe-sec eqe-priv"><h4>${mcIco('candado', 13)} Solo tú ves esto</h4><div class="eq-form">
+        <div class="form-group"><label class="form-label">Sueldo mensual</label><input type="number" id="eq-ed-sueldo" min="0" step="1000" value="${Number(p.sueldo) > 0 ? Number(p.sueldo) : ''}" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">¿Quién le paga el sueldo?</label><div class="eq-opc" id="eq-ed-paga">
+          <button type="button" class="${EQ.ed.paga !== 'socio' ? 'sel' : ''}" onclick="eqEdPaga('yo')">Yo</button>
+          <button type="button" class="${EQ.ed.paga === 'socio' ? 'sel' : ''}" onclick="eqEdPaga('socio')">Mi socio</button></div></div>
+        <div class="form-hint eq-full">Las comisiones se calculan aparte del sueldo, según los topes de la pestaña Topes.</div>
+      </div></div>
+
+      ${m ? `<div class="eqe-sec eqe-peligro"><h4>Eliminar del equipo</h4>
+        <p>${ccEsc(m.nombre.split(' ')[0])} deja de ver todo al instante y no puede volver a entrar. Sus ventas, comisiones y pagos se conservan.</p>
+        <button type="button" class="btn btn-danger btn-sm" onclick="eqEliminar('${m.id}')">${mcIco('papelera', 14)} Eliminar a ${ccEsc(m.nombre.split(' ')[0])}</button></div>` : ''}
     </div>
-    <div class="eq-botones">
-      ${m && !m.user_id ? `<button class="btn btn-danger" onclick="eqQuitar('${m.id}')">Quitar</button>` : ''}
+    <div class="eq-botones eqe-botones">
       <button class="btn btn-ghost" onclick="EQ.ed=null;ccCerrarModal()">Cancelar</button>
-      <button class="btn btn-primary" id="eq-ed-guardar" onclick="eqGuardarPersona()">${m ? 'Guardar cambios' : 'Agregar'}</button>
+      <button class="btn btn-primary" id="eq-ed-guardar" onclick="eqGuardarPersona()">${m ? 'Guardar cambios' : 'Agregar al equipo'}</button>
     </div>`);
 }
-function eqEdAvatar(){ const el = document.getElementById('eq-ed-av'); if(el && EQ.ed) el.innerHTML = eqAvatar({nombre: document.getElementById('eq-ed-nombre').value, foto: EQ.ed.foto, color: EQ.ed.color}, 64); }
-function eqEdColor(c){ if(!EQ.ed) return; EQ.ed.color = c; document.querySelectorAll('#eq-ed-colores button').forEach(b=>b.classList.toggle('sel', b.style.background && b.getAttribute('onclick').includes(c))); eqEdAvatar(); }
+function eqEdAvatar(){ const el = document.getElementById('eq-ed-av'); if(el && EQ.ed) el.innerHTML = eqAvatar({nombre: document.getElementById('eq-ed-nombre').value, foto: EQ.ed.foto, color: EQ.ed.color}, 84);
+  const q = document.getElementById('eqe-quitar-foto'); if(q) q.hidden = !EQ.ed.foto; }
+function eqEdPrev(){
+  const n = document.getElementById('eq-ed-nombre').value.trim(), c = document.getElementById('eq-ed-cargo').value.trim();
+  document.getElementById('eqe-n').textContent = n || 'Nombre'; document.getElementById('eqe-c').textContent = c || 'Cargo';
+  if(EQ.ed && !EQ.ed.foto) eqEdAvatar();
+}
+function eqEdColor(c){
+  if(!EQ.ed) return; EQ.ed.color = c;
+  document.querySelectorAll('#eq-ed-colores button').forEach(b=>b.classList.toggle('sel', b.dataset.c === c));
+  const h = document.getElementById('eqe-hero'); if(h) h.style.setProperty('--c', c);
+  eqEdAvatar();
+}
 function eqEdPaga(p){ if(!EQ.ed) return; EQ.ed.paga = p; document.querySelectorAll('#eq-ed-paga button').forEach((b, i)=>b.classList.toggle('sel', (i === 1) === (p === 'socio'))); }
 async function eqEdFoto(){
   const blob = await eqElegirImagen(); if(!blob || !EQ.ed) return;
-  EQ.ed.nuevaFoto = blob;
+  EQ.ed.nuevaFoto = blob; EQ.ed.quitarFoto = false;
   const tmp = 'eq:tmp/' + Date.now(); EQ.fotoUrls[tmp] = {url: URL.createObjectURL(blob), exp: Date.now() + 3600000};
   EQ.ed.foto = tmp; eqEdAvatar();
 }
+function eqEdQuitarFoto(){ if(!EQ.ed) return; EQ.ed.foto = ''; EQ.ed.nuevaFoto = null; EQ.ed.quitarFoto = true; eqEdAvatar(); }
 async function eqGuardarPersona(){
   const ed = EQ.ed; if(!ed) return;
   const val = id=>document.getElementById(id).value.trim();
-  const nombre = val('eq-ed-nombre'), email = val('eq-ed-email').toLowerCase();
+  const nombre = val('eq-ed-nombre'), email = val('eq-ed-email').toLowerCase(), tel = val('eq-ed-tel');
   if(!nombre){ toast('Escribe el nombre', 'err'); mcMarcarFalta && mcMarcarFalta('eq-ed-nombre'); return; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Escribe un correo válido', 'err'); mcMarcarFalta && mcMarcarFalta('eq-ed-email'); return; }
-  if(EQ.miembros.some(m=>m.email === email && m.id !== ed.id)){ toast('Ese correo ya está en tu equipo', 'err'); return; }
+  if(tel && !/^[0-9 +()-]{1,30}$/.test(tel)){ toast('En celular escribe solo el número', 'err'); mcMarcarFalta && mcMarcarFalta('eq-ed-tel'); return; }
+  const otro = EQ.miembros.find(m=>m.email === email && m.id !== ed.id);
+  if(otro){ toast(otro.eliminado ? `Ese correo es de ${otro.nombre}, que eliminaste. Restáuralo en "Eliminados del equipo".` : 'Ese correo ya está en tu equipo', 'err'); return; }
   if(_mcSesion && _mcSesion.user.email && _mcSesion.user.email.toLowerCase() === email){ toast('Ese es tu propio correo: usa el de la otra persona', 'err'); return; }
   const btn = document.getElementById('eq-ed-guardar'); btn.disabled = true; btn.textContent = 'Guardando…';
   try {
     const uid = _mcSesion.user.id;
     let foto = ed.foto && !ed.foto.startsWith('eq:tmp/') ? ed.foto : '';
     if(ed.nuevaFoto) foto = await eqSubirFotoPerfil(ed.nuevaFoto, uid, 'm-');
-    const fila = {nombre, email, cargo: val('eq-ed-cargo'), telefono: val('eq-ed-tel'), color: ed.color, foto};
+    const fila = {nombre, email, cargo: val('eq-ed-cargo'), telefono: tel, color: ed.color, foto};
     const act = document.getElementById('eq-ed-activo'); if(act) fila.activo = act.checked;
     let id = ed.id, nuevo = !id;
     if(id){ const {error} = await _supa.from('mc_equipo').update(fila).eq('id', id); if(error) throw error; }
@@ -15913,7 +16151,7 @@ async function eqGuardarPersona(){
     else mcNotificar({tipo:'guardar', titulo:'Cambios guardados', texto:nombre, sonido:false});
   } catch(e){
     toast(/duplicate|unique/i.test(e.message || '') ? 'Ese correo ya está registrado en un equipo' : 'No se pudo guardar: ' + (e.message || 'revisa tu internet'), 'err');
-    btn.disabled = false; btn.textContent = ed.id ? 'Guardar cambios' : 'Agregar';
+    btn.disabled = false; btn.textContent = ed.id ? 'Guardar cambios' : 'Agregar al equipo';
   }
 }
 function eqMostrarPasos(f){
@@ -15929,16 +16167,36 @@ function eqCopiarAcceso(email){
   const txt = `Hola, ya tienes acceso a la app del negocio.\nEntra aquí: ${location.origin + location.pathname}\nUsuario: ${email}\nTe paso la contraseña por aparte.\nEn el iPhone: ábrela en Safari, toca Compartir y "Agregar a inicio" para tenerla como app.`;
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>toast('Mensaje copiado'), ()=>toast('No se pudo copiar', 'err'));
 }
-async function eqQuitar(id){
+// Eliminar: si nunca entró ni tiene historial, se borra; si no, pierde el acceso y se conserva su historial
+async function eqEliminar(id){
   const m = EQ.miembros.find(x=>x.id === id); if(!m) return;
-  if(m.user_id){ toast('Ya entró a la app: mejor quítale el acceso para conservar su historial', 'err'); return; }
-  const ok = await mcPreguntar({titulo:'Quitar del equipo', texto:`${m.nombre} todavía no ha entrado a la app. Se quitará de tu equipo.`, si:'Quitar', no:'Cancelar'});
+  const tieneHistoria = !!m.user_id || EQ.com.some(c=>c.miembro_id === id) || EQ.sol.some(s=>s.miembro_id === id);
+  if(tieneHistoria && !EQ.sqlPerfiles){ eqFaltaSQL15(); return; }
+  const nom = m.nombre.split(' ')[0];
+  const ok = await mcPreguntar({titulo:`Eliminar a ${nom}`, texto: tieneHistoria
+    ? `${nom} dejará de ver todo desde este momento y no podrá volver a entrar. Sus ventas, comisiones y pagos se quedan en tu historial. Si te equivocas, lo puedes restaurar.`
+    : `${nom} todavía no ha entrado a la app ni tiene historial. Se quitará de tu equipo.`, si:'Eliminar', no:'Cancelar', peligro:true});
   if(!ok) return;
-  const {error} = await _supa.from('mc_equipo').delete().eq('id', id).is('user_id', null);
-  if(error){ toast('No se pudo quitar: ' + error.message, 'err'); return; }
-  if(cfgData.equipoPriv && cfgData.equipoPriv[id]){ delete cfgData.equipoPriv[id]; saveCfg(); }
-  EQ.ed = null; ccCerrarModal(); await eqDuenoCargar();
+  if(!(await fidConfirmar('No se confirmó con Face ID. No se eliminó a nadie.'))) return;
+  let error;
+  if(tieneHistoria) ({error} = await _supa.from('mc_equipo').update({activo:false, eliminado: new Date().toISOString()}).eq('id', id));
+  else { ({error} = await _supa.from('mc_equipo').delete().eq('id', id).is('user_id', null));
+    if(!error && cfgData.equipoPriv && cfgData.equipoPriv[id]){ delete cfgData.equipoPriv[id]; saveCfg(); } }
+  if(error){ toast('No se pudo eliminar: ' + error.message, 'err'); return; }
+  EQ.ed = null; ccCerrarModal();
+  mcNotificar({tipo:'info', titulo:`${nom} ya no está en tu equipo`, texto: tieneHistoria ? 'Perdió el acceso. Su historial se conserva.' : '', sonido:false});
+  await eqDuenoCargar(); eqRenderDueno(true);
 }
+async function eqRestaurar(id){
+  const m = EQ.miembros.find(x=>x.id === id); if(!m) return;
+  const ok = await mcPreguntar({titulo:`Restaurar a ${m.nombre.split(' ')[0]}`, texto:'Vuelve a tu equipo y puede entrar otra vez con su mismo correo y contraseña.', si:'Restaurar', no:'Cancelar'});
+  if(!ok) return;
+  const {error} = await _supa.from('mc_equipo').update({activo:true, eliminado:null}).eq('id', id);
+  if(error){ toast('No se pudo restaurar: ' + error.message, 'err'); return; }
+  mcNotificar({tipo:'ok', titulo:`${m.nombre.split(' ')[0]} volvió al equipo`, sonido:false});
+  await eqDuenoCargar(); eqRenderDueno(true);
+}
+function eqQuitar(id){ return eqEliminar(id); }
 
 // ── Topes de comisión ──────────────────────────────────────────────────────
 function eqEdTramosIni(){
@@ -16038,8 +16296,8 @@ function eqIniciarAyudante(r){
   if(window.mcQuitarSplash) mcQuitarSplash();
   if(typeof _mcRecuperacion !== 'undefined' && _mcRecuperacion) setTimeout(()=>mcMostrarLogin('nueva'), 0);
   if(r.rol !== 'ayudante'){
-    app.innerHTML = `<div class="eqa-main" style="padding-top:18vh"><div class="eq-vacio">${mcIco('candado', 34)}<h3>Tu acceso está pausado</h3>
-      <p>${r.rol === 'inactivo' ? 'El dueño del negocio quitó tu acceso a la app por ahora.' : 'Tu cuenta no está en ningún equipo.'} Si crees que es un error, escríbele.</p>
+    app.innerHTML = `<div class="eqa-main" style="padding-top:18vh"><div class="eq-vacio">${mcIco('candado', 34)}<h3>${r.rol === 'eliminado' ? 'Ya no tienes acceso' : 'Tu acceso está pausado'}</h3>
+      <p>${r.rol === 'inactivo' ? 'El dueño del negocio quitó tu acceso a la app por ahora.' : r.rol === 'eliminado' ? 'Ya no haces parte del equipo, así que no puedes ver el inventario ni las ventas.' : 'Tu cuenta no está en ningún equipo.'} Si crees que es un error, escríbele.</p>
       <button class="btn btn-ghost" onclick="eqCerrarSesion()">Cerrar sesión</button></div></div>`;
     return;
   }
@@ -16068,7 +16326,7 @@ async function eqCargarAyudante(){
       const desde = (new Date().getFullYear() - 1) + '-01-01';
       const [inv, mi, cf, so, co] = await eqConTiempo(Promise.all([
         _supa.from('mc_inventario_equipo').select('coleccion,id,data,actualizado').eq('empresa_id', E),
-        _supa.from('mc_equipo').select('id,user_id,nombre,cargo,telefono,color,foto,activo,unido_en,visto_en').eq('empresa_id', E).order('creado'),
+        _supa.rpc('mc_equipo_companeros').then(r=>{ const ok = !r.error && Array.isArray(r.data); EQ.sqlPerfiles = ok; return !ok ? _supa.from('mc_equipo').select('id,user_id,nombre,cargo,telefono,color,foto,activo,unido_en,visto_en').eq('empresa_id', E).order('creado') : r; }),
         _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra,metas').eq('empresa_id', E).maybeSingle()
           .then(r=>r.error && /metas/.test(r.error.message || '') ? _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra').eq('empresa_id', E).maybeSingle() : r),
         _supa.from('mc_solicitudes').select('*').eq('empresa_id', E).order('creado', {ascending:false}).limit(100),
@@ -16084,6 +16342,7 @@ async function eqCargarAyudante(){
         if(nuevos.length) mcNotificar({tipo:'agregar', titulo: nuevos.length === 1 ? 'Llegó un vehículo nuevo' : `Llegaron ${nuevos.length} vehículos nuevos`, texto: nuevos.map(x=>x.data.nombre || 'Vehículo').slice(0, 3).join(', '), acciones:[{label:'Ver', fn:()=>eqVerVeh(nuevos[0].coleccion, nuevos[0].id)}], ms:8000}); }
       eqAvisarRespuestas();
       eqRevisarMetas();
+      eqARevisarFoto();
       eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg, sol: EQ.sol, com: EQ.com});
       if(!EQ.miembros.some(m=>m.user_id === _mcSesion.user.id)){
         // Ya no está en el equipo (o le quitaron el acceso): se revisa de nuevo, sin recargar en bucle
@@ -16112,12 +16371,17 @@ function eqPintarAyudante(suave){
       <div class="eqa-marca"><b>${ccEsc((EQ.cfg && EQ.cfg.empresa) || 'MotoContable')}</b><small>Hola, ${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</small></div>
       <button class="eqa-yo${eqEnLinea(yo) ? ' en-linea' : ''}" onclick="eqTab('perfil')" aria-label="Mi perfil">${eqAvatar(yo, 38)}</button></header>
     <nav class="eqa-tabs">${tabs.map(([k, ic, t])=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="eqTab('${k}')">${mcIco(ic, 20)}${t}${k === 'ventas' && misPend ? `<i class="eqa-tab-n">${misPend}</i>` : ''}</button>`).join('')}</nav>
-    <main class="eqa-main">${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}${EQ.tab === 'equipo' ? eqAEquipo() : EQ.tab === 'perfil' ? eqAPerfil() : EQ.tab === 'ventas' ? eqAVentas() : eqAInventario()}</main>`;
+    <main class="eqa-main${EQ._entra ? ' entra' : ''}">${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}${EQ.tab === 'equipo' ? eqAEquipo() : EQ.tab === 'perfil' ? eqAPerfil() : EQ.tab === 'ventas' ? eqAVentas() : eqAInventario()}</main>`;
   if(buscando){ const b = document.getElementById('eqa-buscar'); if(b){ b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }
   eqPintarVivo();
   if(EQ.tab === 'perfil') avPintarResumen();
 }
-function eqTab(t){ EQ.tab = t; eqPintarAyudante(); window.scrollTo(0, 0); }
+function eqTab(t){
+  EQ.scrolls = EQ.scrolls || {}; EQ.scrolls[EQ.tab] = window.scrollY;
+  const mismo = EQ.tab === t; EQ.tab = t; EQ._entra = !mismo;
+  eqPintarAyudante(); EQ._entra = false;
+  window.scrollTo(0, mismo ? 0 : (EQ.scrolls[t] || 0));
+}
 
 // Inventario sin valores
 function eqPapel(d, campo){
@@ -16148,7 +16412,7 @@ function eqAInventario(){
   return `<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
     <div class="eqa-barra"><div class="ct-seg">${[['todos', 'Todos'], ['motos', 'Motos'], ['carros', 'Carros']].filter(([k])=>k === 'todos' || n[k]).map(([k, t])=>`<button class="${EQ.filtro === k ? 'activo' : ''}" onclick="EQ.filtro='${k}';eqPintarAyudante()">${t} <i>${n[k]}</i></button>`).join('')}</div>
       <div class="ct-buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><input type="text" id="eqa-buscar" placeholder="Buscar por nombre, modelo o placa…" value="${ccEsc(EQ.q || '')}" oninput="EQ.q=this.value;eqPintarAyudante()"></div></div>
-    ${lista.length ? `<div class="eqa-inv">${lista.map(tarjeta).join('')}</div>` : `<div class="eq-vacio">${mcIco('caja', 34)}<h3>${n.todos ? 'Nada coincide' : EQ.cargando ? 'Cargando…' : 'Sin vehículos por ahora'}</h3><p>${n.todos ? 'Prueba con otra búsqueda.' : 'Cuando entre un vehículo al inventario aparece aquí al instante.'}</p></div>`}`;
+    ${lista.length ? `<div class="eqa-inv">${lista.map(tarjeta).join('')}</div>` : !n.todos && EQ._firma === undefined && !EQ.error ? `<div class="eqa-inv" aria-label="Cargando">${'<div class="eqa-esq"><i></i><div><b></b><u></u></div></div>'.repeat(6)}</div>` : `<div class="eq-vacio">${mcIco('caja', 34)}<h3>${n.todos ? 'Nada coincide' : EQ.cargando ? 'Cargando…' : 'Sin vehículos por ahora'}</h3><p>${n.todos ? 'Prueba con otra búsqueda.' : 'Cuando entre un vehículo al inventario aparece aquí al instante.'}</p></div>`}`;
 }
 function eqVerVeh(col, id){
   const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
@@ -16199,35 +16463,86 @@ function eqAEquipo(){
 }
 
 // Perfil
+function eqAMisNumeros(){
+  const yo = EQ.rol.miembro_id, mes = eqMesActual();
+  const mias = eqComDe(mes, mes).filter(c=>c.miembro_id === yo);
+  const R = eqRanking('mes'), pos = R.findIndex(r=>r.id === yo);
+  return {ventas: mias.filter(c=>c.tipo === 'venta').length, total: eqSuma(mias), puesto: pos >= 0 && R.length > 1 && (R[pos].ventas || R[pos].total) ? pos + 1 : null, de: R.length};
+}
 function eqAPerfil(){
-  const yo = eqYo();
-  return `<div class="eqa-perfil"><div class="${eqEnLinea(yo) ? 'en-linea' : ''}">${eqAvatar(yo, 104)}</div>
-    <button class="btn btn-ghost btn-sm" id="eqa-foto-btn" onclick="eqAFoto()">${yo.foto ? 'Cambiar foto' : 'Subir mi foto'}</button>
-    <div class="eqa-h" style="margin-top:6px">${ccEsc(yo.nombre || '')}</div>
-    <p class="eqa-sub" style="margin:0">${ccEsc(yo.cargo || 'Equipo')} · ${ccEsc((_mcSesion && _mcSesion.user.email) || '')}</p>
-    <div class="form-group" style="margin-top:16px"><label class="form-label">Mi celular</label><input type="text" id="eqa-tel" inputmode="tel" maxlength="30" value="${ccEsc(yo.telefono || '')}" placeholder="Ej: 3001234567"></div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="eqAGuardarPerfil()">Guardar</button>
-    <p class="form-hint">Tu nombre y cargo los cambia el jefe.</p>
-    <div id="av-resumen" style="width:100%;margin-top:14px"></div>
-    <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:18px" onclick="eqCerrarSesion()">Cerrar sesión</button></div>`;
+  const yo = eqYo(), n = eqAMisNumeros(), nomMes = MESES[Number(eqMesActual().slice(5, 7)) - 1].toLowerCase();
+  const pidio = !!yo.foto_pendiente;
+  return `<div class="eqp">
+    <div class="eqp-hero" style="--c:${ccEsc(yo.color || EQ_COLORES[0])}">
+      <div class="eqp-av ${eqEnLinea(yo) ? 'en-linea' : ''}">${eqAvatar(yo, 108)}
+        <button class="eqp-cam" id="eqa-foto-btn" onclick="eqAFoto()" aria-label="${yo.foto ? 'Cambiar foto' : 'Subir mi foto'}">${mcIco('camara', 17)}</button></div>
+      <div class="eqa-h">${ccEsc(yo.nombre || '')}</div>
+      <p>${ccEsc(yo.cargo || 'Equipo')}</p>
+      <span class="eqp-mail">${ccEsc((_mcSesion && _mcSesion.user.email) || '')}</span>
+      ${!yo.foto ? `<button class="btn btn-primary btn-sm" onclick="eqAFoto()">${mcIco('camara', 14)} Subir mi foto</button>` : ''}
+    </div>
+    ${pidio ? `<div class="eqp-pend">${eqAvatar({...yo, foto: yo.foto_pendiente}, 46)}<div><b>Tu foto nueva está por aprobar</b><small>El jefe la revisa y, si la acepta, cambia sola.</small></div>
+      <button class="btn btn-ghost btn-sm" onclick="eqACancelarFoto()">Retirar</button></div>` : ''}
+    <div class="eqp-num">
+      <div><b>${n.ventas}</b><small>${n.ventas === 1 ? 'venta' : 'ventas'} en ${nomMes}</small></div>
+      <div><b>${fmt(n.total)}</b><small>ganado en ${nomMes}</small></div>
+      <div><b>${n.puesto ? n.puesto + '°' : '—'}</b><small>${n.puesto ? `puesto de ${n.de}` : 'en el ranking'}</small></div>
+    </div>
+    <div class="eqp-grupo">
+      <label class="form-label" for="eqa-tel">Mi celular</label>
+      <div class="eqp-tel"><input type="text" id="eqa-tel" inputmode="tel" maxlength="30" value="${ccEsc(yo.telefono || '')}" placeholder="Ej: 3001234567" onkeydown="if(event.key==='Enter')eqAGuardarPerfil()">
+        <button class="btn btn-primary" id="eqa-tel-btn" onclick="eqAGuardarPerfil()">Guardar</button></div>
+      <small>Solo tú y el jefe lo ven.</small>
+    </div>
+    <div id="av-resumen" style="width:100%"></div>
+    <div class="eqp-grupo eqp-info">
+      <div>${mcIco('candado', 16)}<span><b>Tu cuenta es privada</b><small>Tus compañeros solo ven tu nombre, tu cargo y tu foto. Nadie del equipo ve precios ni sueldos.</small></span></div>
+      <div>${mcIco('lapiz', 16)}<span><b>Nombre y cargo</b><small>Los cambia el jefe. ${yo.foto ? 'Si cambias tu foto, él la aprueba primero.' : 'Tu primera foto queda de una vez.'}</small></span></div>
+    </div>
+    <button class="btn btn-ghost eqp-salir" onclick="eqCerrarSesion()">Cerrar sesión</button></div>`;
 }
 async function eqAFoto(){
+  const yo = eqYo(), aprobar = !!yo.foto && EQ.sqlPerfiles;
+  if(aprobar){
+    const ok = await mcPreguntar({titulo:'Cambiar tu foto', texto:'Tu foto nueva le llega al jefe para que la apruebe. Mientras tanto sigues con la que tienes.', si:'Elegir foto', no:'Cancelar'});
+    if(!ok) return;
+  }
   const blob = await eqElegirImagen(); if(!blob) return;
-  const b = document.getElementById('eqa-foto-btn'); if(b){ b.disabled = true; b.textContent = 'Subiendo…'; }
+  const b = document.getElementById('eqa-foto-btn'); if(b){ b.disabled = true; b.classList.add('subiendo'); }
   try {
     const ref = await eqSubirFotoPerfil(blob, EQ.rol.empresa_id, _mcSesion.user.id + '-');
     const {error} = await _supa.rpc('mc_mi_perfil', {p_foto: ref, p_telefono: null}); if(error) throw error;
-    const yo = eqYo(); yo.foto = ref;
-    mcNotificar({tipo:'ok', titulo:'Foto actualizada', texto:'Tu equipo ya la ve', sonido:false});
+    if(aprobar){ yo.foto_pendiente = ref; yo.foto_pedida = new Date().toISOString(); EQ._fotoPend = ref;
+      mcNotificar({tipo:'info', titulo:'Foto enviada al jefe', texto:'Te avisamos cuando la apruebe', sonido:false}); }
+    else { yo.foto = ref; mcNotificar({tipo:'ok', titulo:'Foto lista', texto:'Tu equipo ya la ve', sonido:false}); }
   } catch(e){ toast('No se pudo subir la foto: ' + (e.message || 'revisa tu internet'), 'err'); }
+  eqPintarAyudante();
+}
+async function eqACancelarFoto(){
+  const {error} = await _supa.rpc('mc_mi_foto_cancelar');
+  if(error){ toast('No se pudo retirar: ' + error.message, 'err'); return; }
+  const yo = eqYo(); yo.foto_pendiente = ''; yo.foto_pedida = null; EQ._fotoPend = '';
   eqPintarAyudante();
 }
 async function eqAGuardarPerfil(){
   const tel = document.getElementById('eqa-tel').value.trim();
+  if(tel && !/^[0-9 +()-]{1,30}$/.test(tel)){ toast('Escribe solo el número de celular', 'err'); mcMarcarFalta && mcMarcarFalta('eqa-tel'); return; }
+  const b = document.getElementById('eqa-tel-btn'); if(b){ b.disabled = true; b.textContent = 'Guardando…'; }
   const {error} = await _supa.rpc('mc_mi_perfil', {p_foto: null, p_telefono: tel});
+  if(b){ b.disabled = false; b.textContent = 'Guardar'; }
   if(error){ toast('No se pudo guardar: ' + error.message, 'err'); return; }
   eqYo().telefono = tel; document.activeElement && document.activeElement.blur();
   mcNotificar({tipo:'guardar', titulo:'Perfil guardado', sonido:false});
+}
+// Cuando el jefe responde la foto, se le avisa a la persona
+function eqARevisarFoto(){
+  const yo = eqYo(), antes = EQ._fotoPend;
+  if(antes === undefined){ EQ._fotoPend = yo.foto_pendiente || ''; return; }
+  if(antes && !yo.foto_pendiente){
+    if(yo.foto === antes) mcNotificar({tipo:'ok', titulo:'El jefe aprobó tu foto', texto:'Ya la ve todo el equipo', sonido:true});
+    else mcNotificar({tipo:'info', titulo:'Tu foto nueva no fue aprobada', texto:'Sigues con la de antes. Puedes enviar otra.', sonido:false});
+  }
+  EQ._fotoPend = yo.foto_pendiente || '';
 }
 async function eqCerrarSesion(){
   const ok = await mcPreguntar({titulo:'Cerrar sesión', texto:'Para volver a entrar necesitarás tu correo y tu contraseña.', si:'Cerrar sesión', no:'Cancelar'});
@@ -16300,6 +16615,10 @@ function eqAvisarRespuestas(){
 
 // ── Dueño: pestaña Solicitudes ─────────────────────────────────────────────
 function eqSolicitudesHTML(){
+  const fp = eqFotosPend().length ? `<div class="eq-sol-tit" style="margin:0 0 10px;font-weight:700;font-size:14px">Fotos por aprobar</div>${eqFotosPendHTML()}` : '';
+  return fp + eqSolicitudesHTML0();
+}
+function eqSolicitudesHTML0(){
   const pend = EQ.sol.filter(x=>x.estado === 'pendiente');
   const hechas = EQ.sol.filter(x=>x.estado !== 'pendiente').slice(0, 20);
   const tarjeta = s=>{
@@ -16464,7 +16783,8 @@ function eqSuma(l){ return l.reduce((a, c)=>a + (Number(c.comision) || 0), 0); }
 // ── Ranking (lo ven todos) ──
 function eqRanking(k){
   const p = eqPeriodo(k), L = eqComDe(p.desde, p.hasta);
-  const ids = new Set([...EQ.miembros.filter(m=>m.activo).map(m=>m.id), ...L.map(c=>c.miembro_id)]);
+  let ids = new Set([...EQ.miembros.filter(m=>m.activo).map(m=>m.id), ...L.map(c=>c.miembro_id)]);
+  if(EQ.modo === 'ayudante') ids = new Set([...ids].filter(id=>EQ.miembros.some(m=>m.id === id)));
   return [...ids].map(id=>{ const mine = L.filter(c=>c.miembro_id === id);
     return {m: eqMiembro(id), id, ventas: mine.filter(c=>c.tipo === 'venta').length, compras: mine.filter(c=>c.tipo === 'compra').length, total: eqSuma(mine)}; })
     .sort((a, b)=>b.ventas - a.ventas || b.total - a.total || b.compras - a.compras || a.m.nombre.localeCompare(b.m.nombre));
@@ -17270,12 +17590,12 @@ async function fidActivar(){
 }
 function fidDesactivar(){ localStorage.removeItem(FID_KEY); mcNotificar({tipo:'info', titulo:'Face ID desactivado para aprobar', sonido:false}); }
 // true si se puede seguir (no está activado, o se confirmó con Face ID / huella)
-async function fidConfirmar(){
+async function fidConfirmar(msg){
   const d = fidDatos(); if(!d) return true;
   try {
     await navigator.credentials.get({publicKey: {challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{type: 'public-key', id: fidBuf(d.id)}], userVerification: 'required', timeout: 60000}});
     return true;
-  } catch(e){ toast('No se confirmó con Face ID. No se aprobó nada.', 'err'); return false; }
+  } catch(e){ toast(msg || 'No se confirmó con Face ID. No se aprobó nada.', 'err'); return false; }
 }
 
 // ── Pantalla "Avisos y seguridad" ──

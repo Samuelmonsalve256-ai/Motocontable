@@ -508,3 +508,13 @@ Te llega una notificación como cualquier app cuando: alguien de tu equipo **ent
 - Equipo: **Perfil → Avisos al celular → Activar avisos**.
 
 En esa misma pantalla el dueño puede activar **Face ID o huella para aprobar** (en cada dispositivo).
+
+---
+
+## FASE 18: Perfiles del equipo más seguros (`15_perfiles_equipo.sql`)
+
+Activa: **eliminar** a alguien del equipo (pierde el acceso al instante, su historial se conserva y se puede restaurar), **aprobar las fotos** que tu equipo quiera cambiar, y que cada persona vea de sus compañeros solo nombre, cargo y foto (ya no sus correos ni celulares). Solo agrega columnas y reglas; no borra nada.
+
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/15_perfiles_equipo.sql` → **Run**.
+2. Debe salir una tabla con 3 filas: `eliminado`, `foto_pedida`, `foto_pendiente`.
+3. Se puede ejecutar más de una vez sin problema.
