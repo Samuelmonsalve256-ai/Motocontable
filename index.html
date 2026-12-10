@@ -3608,6 +3608,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
     <div class="page-sub">SOAT, tecnomecánica e impuesto de tu inventario en orden de urgencia</div>
   </div>
   <div id="pap-resumen" class="ct-resumen pap-resumen"></div>
+  <div id="pap-cal"></div>
   <div class="ct-barra"><div class="ct-seg" id="pap-seg" role="tablist" aria-label="Ver"></div></div>
   <div id="pap-lista"></div>
 </div>
@@ -7217,7 +7218,8 @@ function mcRenderHero(){
       <div class="mc-hero-mini">
         <button type="button" onclick="go('inventario')"><small>En inventario</small><b>${inv}</b></button>
         <button type="button" onclick="go('cobros')"><small>Por cobrar</small><b style="color:${t.falta ? 'var(--amber)' : 'inherit'}">${fmt(t.falta)}</b></button>
-        <button type="button" onclick="go('motos')"><small>Separadas</small><b style="color:${sep ? '#4fe0cc' : 'inherit'}">${sep}</b></button>
+        <button type="button" onclick="go('motos')"><small>Separadas</small><b>${sep}</b></button>
+        <button type="button" onclick="go('analisis')"><small>Tu ritmo</small><b>${(()=>{ const c = datos.slice(0, 5).filter(x=>x.n); const pr = c.length ? Math.round(c.reduce((a, x)=>a + x.gan, 0) / c.length) : 0; return pr ? (typeof eqPlata === 'function' ? eqPlata(pr) : fmt(pr)) + '/mes' : '—'; })()}</b></button>
       </div>
     </div>
     <div class="mc-hero-graf"><span class="mc-hero-cap">Últimos 6 meses</span><canvas id="mc-hero-canvas" role="img" aria-label="Ganancia de los últimos 6 meses"></canvas></div>`;
@@ -8977,12 +8979,27 @@ function papContador(){
   const el = document.getElementById('nav-pap-n'); if(el) el.textContent = n || '';
   const m = document.getElementById('mc-mas-pap-n'); if(m) m.textContent = n || '';
 }
+// Próximos 30 días: una línea con "Hoy" y un punto por cada papel que vence
+function papCalendario(){
+  const el = document.getElementById('pap-cal'); if(!el) return;
+  const L = papItems().filter(i=>i.doc !== 'imp' && i.d != null && i.d <= 30), venc = L.filter(i=>i.d < 0), prox = L.filter(i=>i.d >= 0).sort((a, b)=>a.d - b.d);
+  if(!L.length){ el.innerHTML = ''; return; }
+  const dias = {}; prox.forEach(i=>{ (dias[i.d] = dias[i.d] || []).push(i); });
+  const nom = i=>`${i.doc === 'soat' ? 'SOAT' : 'Tecnomecánica'} · ${ccEsc(i.v.nombre || 'Vehículo')}`;
+  const fecha = d=>{ const f = new Date(); f.setDate(f.getDate() + d); return f.getDate() + ' ' + MESES[f.getMonth()].slice(0, 3).toLowerCase(); };
+  el.innerHTML = `<section class="cal30"><div class="cal30-cab"><b>Próximos 30 días</b><span>${prox.length ? `${prox.length} ${prox.length === 1 ? 'papel vence' : 'papeles vencen'}` : 'Nada vence'}${venc.length ? ` · <em>${venc.length} ya ${venc.length === 1 ? 'vencido' : 'vencidos'}</em>` : ''}</span></div>
+    <div class="cal30-linea"><i class="cal30-hoy"><span>Hoy</span></i>
+      ${Object.keys(dias).map(d=>{ const g = dias[d], cls = d <= 7 ? 'urg' : 'pronto'; return `<button class="cal30-pt ${cls}" style="left:${Math.min(100, d / 30 * 100)}%" title="${g.map(nom).join(' · ')} — ${d == 0 ? 'hoy' : fecha(Number(d))}">${g.length > 1 ? g.length : ''}</button>`; }).join('')}</div>
+    <div class="cal30-esc"><span>Hoy</span><span>${fecha(10)}</span><span>${fecha(20)}</span><span>${fecha(30)}</span></div>
+    ${prox.length ? `<div class="cal30-sig">${mcIco('reloj', 14)}<span>Lo próximo: <b>${nom(prox[0])}</b> ${prox[0].d === 0 ? 'vence hoy' : `en ${prox[0].d} ${prox[0].d === 1 ? 'día' : 'días'} (${fecha(prox[0].d)})`}</span></div>` : ''}</section>`;
+}
 function renderPapeles(){
   papContador();
   const cont = document.getElementById('pap-lista'); if(!cont) return;
   const vs = papVehiculos(), c = e => vs.filter(o=>o.peor === e).length;
   const r = document.getElementById('pap-resumen');
   if(r) r.innerHTML = `<div class="${c('mal') ? 'mal' : ''}"><b>${c('mal')}</b><small>con papeles vencidos</small></div><div class="${c('semana') ? 'sem' : ''}"><b>${c('semana')}</b><small>vencen esta semana</small></div><div><b>${c('mes')}</b><small>vencen este mes</small></div><div class="ok"><b>${c('ok')}</b><small>con todo al día</small></div>`;
+  try { papCalendario(); } catch(e){}
   const ver = _papVer, orden = {mal:0, semana:1, mes:2, ok:3};
   const vis = vs.filter(o=>ver === 'todos' || o.malos.length).sort((a,b)=>orden[a.peor] - orden[b.peor] || a.dmin - b.dmin);
   const seg = document.getElementById('pap-seg');
@@ -15884,6 +15901,39 @@ html.mc-modo-ayudante .btn-primary,html.mc-modo-ayudante .btn.btn-primary,html.m
 .ia-txt{flex:1;min-width:0}.ia-txt b{display:block;font-size:13.5px}.ia-txt p{margin:2px 0 0;font-size:12.5px;color:var(--text2);line-height:1.45}
 .ia-btn{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:7px 11px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--text);font:600 12px 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
 .ia-btn:hover{border-color:rgba(var(--accent-rgb),.5)}
+/* Pestañas de página: una línea debajo de la elegida (sin cápsulas de colores) */
+.an-tabs,.inv-tabs,#metas-tabs .vt-seg,#pap-seg,#in-seg,.eq-seg{display:flex!important;gap:2px!important;width:100%!important;max-width:100%;padding:0!important;margin-left:0;margin-right:0;background:none!important;border:none!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;box-shadow:none!important;overflow-x:auto;scrollbar-width:none}
+.an-tabs::-webkit-scrollbar,.inv-tabs::-webkit-scrollbar,#pap-seg::-webkit-scrollbar,#in-seg::-webkit-scrollbar,.eq-seg::-webkit-scrollbar{display:none}
+.an-tabs>button,.inv-tabs>button,#metas-tabs .vt-seg>button,#pap-seg>button,#in-seg>button,.eq-seg>button{flex:0 0 auto!important;background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:11px 14px!important;margin-bottom:-1px;border-bottom:2px solid transparent!important;color:var(--text2)!important;min-height:0!important}
+.an-tabs>button:hover,.inv-tabs>button:hover,#metas-tabs .vt-seg>button:hover,#pap-seg>button:hover,#in-seg>button:hover,.eq-seg>button:hover{color:var(--text)!important}
+.an-tabs>button.activa,.inv-tabs>button.active,#metas-tabs .vt-seg>button.on,#pap-seg>button.activo,#in-seg>button.activo,.eq-seg>button.activo{color:var(--text)!important;border-bottom-color:var(--accent)!important}
+.an-tabs>button.activa svg,.eq-seg>button.activo svg,#metas-tabs .vt-seg>button.on svg{color:var(--accent)!important;opacity:1}
+.an-tabs{margin:-.5rem 0 1.5rem}.inv-tabs{margin-bottom:1.1rem}
+/* Barra con hitos (25 · 50 · 75 % y el trofeo al final) */
+.hitos{position:relative;height:26px;margin:14px 6px 8px 0}
+.hitos-pista{position:absolute;left:0;right:12px;top:10px;height:6px;border-radius:4px;background:var(--bg4);overflow:hidden}
+.hitos-pista i{display:block;height:100%;border-radius:4px;background:var(--accent);transition:width .5s var(--ease)}
+.hitos.ok .hitos-pista i{background:var(--green)}
+.hitos-h{position:absolute;top:5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg3);border:2px solid var(--bg4);display:flex;align-items:center;justify-content:center;color:#fff}
+.hitos-h.paso{background:var(--accent);border-color:var(--accent)}.hitos.ok .hitos-h.paso{background:var(--green);border-color:var(--green)}
+.hitos-fin{position:absolute;right:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--text3)}
+.hitos-fin.paso{background:var(--green);border-color:var(--green);color:#fff}
+.hitos-yo{position:absolute;top:-16px;transform:translateX(-50%);font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--text);color:var(--bg)}
+/* Próximos 30 días (Papeles) */
+.cal30{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:var(--bg2);border:1px solid var(--border)}
+.cal30-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.cal30-cab b{font:700 15px 'Space Grotesk',sans-serif}.cal30-cab span{font-size:12.5px;color:var(--text2)}.cal30-cab em{font-style:normal;color:var(--red)}
+.cal30-linea{position:relative;height:30px;margin:22px 10px 4px}
+.cal30-linea::before{content:'';position:absolute;left:0;right:0;top:14px;height:2px;border-radius:2px;background:var(--bg4)}
+.cal30-hoy{position:absolute;left:0;top:4px;width:2px;height:22px;background:var(--text)}
+.cal30-hoy span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:700 10px 'Inter',sans-serif;font-style:normal;padding:1px 6px;border-radius:6px;background:var(--text);color:var(--bg)}
+.cal30-pt{position:absolute;top:6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:2px solid var(--bg2);background:var(--amber);color:#1a1205;font:700 9.5px 'Inter',sans-serif;cursor:help;padding:0}
+.cal30-pt.urg{background:var(--red);color:#fff}
+.cal30-esc{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin:0 0 0 0}
+.cal30-sig{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text2)}.cal30-sig b{color:var(--text)}
+.mc-hero-mini{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:560px}
+.mc-hero-mini button{text-align:left;min-width:0}.mc-hero-mini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){ html .mc-hero-mini{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:none} }
+.papv{border-top:1px solid var(--border)!important;box-shadow:inset 0 3px 0 -1px color-mix(in srgb,var(--c) 55%,transparent)}
 @media (max-width:760px){ .ia{padding:14px} .ia-item{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start} .ia-btn{grid-column:2;justify-self:start;margin-top:2px} .ia-cab{flex-wrap:wrap} }
 
 </style>
@@ -16665,6 +16715,8 @@ function eqARevisarTramos(){
 const MC_VERSION = '2026.12.12';
 const MC_NOVEDADES = [
   {v:'2026.12.12', fecha:'2026-12-12', importante:true, titulo:'Diseño nuevo, más limpio y con asistente', items:[
+    {para:'dueno', ico:'reloj', t:'Próximos 30 días en Papeles', d:'Una línea con "Hoy" y cada SOAT o tecnomecánica que vence en el mes, para que nada te tome por sorpresa.'},
+    {para:'todos', ico:'objetivo', t:'Metas con hitos', d:'La barra marca 25, 50 y 75 % y te dice si a este ritmo llegas y más o menos qué día.'},
     {para:'todos', ico:'ajustes', t:'Diseño más limpio', d:'Fondo oscuro neutro y un solo color de acento. El verde y el rojo quedan solo para la plata que entra y para las alertas.'},
     {para:'dueno', ico:'rayo', t:'Asistente', d:'En el Resumen ves lo más importante del momento según tus datos: solicitudes, papeles vencidos, cobros, plata quieta y cómo va el mes.'},
     {para:'equipo', ico:'rayo', t:'Para ti hoy', d:'Al abrir el inventario ves lo que más te conviene: metas cerca, vehículos nuevos y los que más urge vender.', ir:'inventario'},
@@ -17742,6 +17794,19 @@ function eqMetaAvance(meta, mes, miembroId){
   return r;
 }
 function eqBonos(mes, miembroId){ return eqMetasDelMes(mes).filter(m=>Number(m.bono) > 0 && eqMetaAvance(m, mes, miembroId).logro).map(m=>({meta: m, bono: Number(m.bono)})); }
+function eqBarraHitos(pct, ok, yo){
+  return `<div class="hitos${ok ? ' ok' : ''}"><div class="hitos-pista"><i style="width:${pct}%"></i></div>
+    ${[25, 50, 75].map(h=>`<span class="hitos-h${pct >= h ? ' paso' : ''}" style="left:${h}%">${pct >= h ? mcIco('check', 10) : ''}</span>`).join('')}
+    <span class="hitos-fin${ok ? ' paso' : ''}">${mcIco('trofeo', 12)}</span>${yo && pct > 0 && pct < 100 ? `<span class="hitos-yo" style="left:${pct}%">${yo}</span>` : ''}</div>`;
+}
+// A este ritmo: proyección para el resto del mes
+function eqRitmoTxt(m, a){
+  const d = new Date(), dia = d.getDate(), dm = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  if(a.logro || a.cerrada || dia < 3 || !a.n) return '';
+  const proy = Math.round(a.n / dia * dm);
+  if(proy >= a.obj){ const enDia = Math.min(dm, Math.ceil(a.obj / (a.n / dia))); return `A este ritmo la logras alrededor del <b>${enDia} de ${MESES[d.getMonth()].toLowerCase()}</b>.`; }
+  return `A este ritmo cerrarías con <b>${eqCorto(m, proy)}</b>. Te faltan ${eqCorto(m, a.faltan)} en ${dm - dia} ${dm - dia === 1 ? 'día' : 'días'}.`;
+}
 function eqMedidaTxt(m, n){ const t = EQ_MEDIDAS[m.medida] || EQ_MEDIDAS.ventas; return n === 1 ? t[0] : t[1]; }
 // "5 ventas" o "$100.000.000 vendidos"
 function eqCant(m, n){ return m.medida === 'valor' ? fmt(n) + ' en ventas' : n + ' ' + eqMedidaTxt(m, n); }
@@ -17784,7 +17849,7 @@ function eqMetasTablero(){
     let cuerpo, estado = '';
     if(m.alcance === 'equipo'){
       const a = eqMetaAvance(m, mes);
-      cuerpo = `<div class="eq-mt-barra grande${a.logro ? ' ok' : ''}"><i style="width:${a.pct}%"></i></div>
+      cuerpo = `${eqBarraHitos(a.pct, a.logro)}
         <div class="eq-mt-num"><b>${eqCorto(m, a.n)} de ${eqCorto(m, a.obj)}</b>${m.medida === 'valor' ? ' en ventas' : ' ' + eqMedidaTxt(m, a.obj)} entre todos${a.logro ? ' · <span class="ok">lograda</span>' : ` · faltan ${eqCorto(m, a.faltan)}`}</div>`;
     } else {
       const k = m.alcance === 'primero' ? eqCarrera(m, mes) : null;
@@ -17815,8 +17880,8 @@ function eqAMisMetas(){
       else if(a.n > 0) txt += `<br><small>Vas de primero.</small>`; }
     return `<div class="eqa-mm${a.logro ? ' ok' : car && a.cerrada ? ' cerrada' : ''}"><div class="eqa-mm-cab">${mcIco(a.logro ? 'trofeo' : car ? 'bandera' : 'objetivo', 18)}<b>${ccEsc(m.nombre || 'Meta del mes')}</b><span class="eqa-mm-tipo">${eqAlcanceTxt(m)}</span></div>
       <div class="eqa-mm-num"><b>${eqCorto(m, a.n)}</b> / ${eqCant(m, a.obj)}${eqp ? ' del equipo' : ''}</div>
-      <div class="eq-mt-barra grande${a.logro ? ' ok' : ''}"><i style="width:${a.pct}%"></i></div>
-      <div class="eqa-mm-txt">${txt}</div></div>`; }).join('')}</div>`;
+      ${eqBarraHitos(a.pct, a.logro, 'Tú')}
+      <div class="eqa-mm-txt">${txt}${eqRitmoTxt(m, a) ? `<br><small>${eqRitmoTxt(m, a)}</small>` : ''}</div></div>`; }).join('')}</div>`;
 }
 
 // ── Dueño: pestaña Metas ──
