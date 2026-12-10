@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="MotoContable">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="motocontable.webmanifest">
-<link rel="apple-touch-icon" href="img/mc-app-180.png">
-<link rel="icon" type="image/png" sizes="32x32" href="img/mc-app-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="img/mc-app-192.png">
+<link rel="apple-touch-icon" href="img/mc-app-180.png?v=14">
+<link rel="icon" type="image/png" sizes="32x32" href="img/mc-app-32.png?v=14">
+<link rel="icon" type="image/png" sizes="192x192" href="img/mc-app-192.png?v=14">
 <title>MotoContable</title>
 <style>html,body{background:#080810}
 #mc-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(600px 420px at 50% 38%,rgba(245,184,0,.10),transparent 70%),#080810;transition:opacity .45s ease,visibility .45s}
@@ -3529,7 +3529,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 </style>
 </head>
 <body>
-<div id="mc-splash" aria-hidden="true"><img src="img/mc-app-180.png" alt=""><b>MotoContable</b><small>Compraventa SID</small><i></i></div>
+<div id="mc-splash" aria-hidden="true"><img src="img/mc-app-180.png?v=14" alt=""><b>MotoContable</b><small>Compraventa SID</small><i></i></div>
 <script>
 // Pantalla de carga: se ve al abrir y se va sola cuando la app está lista (máximo 4 s)
 (function(){
@@ -3545,7 +3545,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <!-- SIDEBAR -->
 <div class="sidebar">
   <div class="logo">
-    <div class="logo-mark mc-logo-mark" id="logo-icon-el" onclick="go('resumen')" style="cursor:pointer"><img src="img/mc-app-180.png" alt="" class="mc-logo-img"></div>
+    <div class="logo-mark mc-logo-mark" id="logo-icon-el" onclick="go('resumen')" style="cursor:pointer"><img src="img/mc-app-180.png?v=14" alt="" class="mc-logo-img"></div>
     <div class="logo-name" id="logo-name-el" onclick="editLogoName()" title="Clic para editar nombre" style="cursor:pointer;user-select:none">MotoContable</div>
     <div class="logo-sub">Compraventa SID</div>
   </div>
@@ -3625,7 +3625,6 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <div class="page active" id="page-resumen">
   <div class="page-header"><div class="page-title">Resumen general</div><div class="page-sub">Visión consolidada de todas tus motos</div></div>
   <div class="mc-hero" id="mc-hero"></div>
-  <div id="res-asistente"></div>
   <div id="res-interesados"></div>
   <div class="metrics-grid" id="metrics-general"></div>
   <div class="card dp-card">
@@ -4258,7 +4257,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <!-- INICIO DE SESIÓN -->
 <div id="mc-login" class="modal-hidden" style="position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;z-index:900;padding:1rem;overflow-y:auto">
   <div class="modal" style="width:100%;max-width:380px">
-    <div style="text-align:center;margin-bottom:.7rem"><img src="img/mc-app-180.png" alt="" style="width:64px;height:64px;border-radius:16px;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)"></div>
+    <div style="text-align:center;margin-bottom:.7rem"><img src="img/mc-app-180.png?v=14" alt="" style="width:64px;height:64px;border-radius:16px;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)"></div>
     <div class="modal-title" id="mc-login-titulo" style="text-align:center">Inicia sesión</div>
     <div class="modal-sub" id="mc-login-sub" style="text-align:center">Tus datos se guardan en la nube y los verás en cualquier dispositivo.</div>
     <form id="mc-login-form" onsubmit="event.preventDefault();mcLoginEnviar()">
@@ -4302,7 +4301,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 
 <!-- ── INTERFAZ DEL IPHONE (solo se ve en pantallas pequeñas) ── -->
 <header id="mc-top">
-  <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo"><img src="img/mc-app-180.png" alt="" class="mc-logo-img"></span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
+  <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo"><img src="img/mc-app-180.png?v=14" alt="" class="mc-logo-img"></span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
   <button class="mt-btn mt-sync" id="mc-top-sync" onclick="sincronizarAhora()" aria-label="Estado de la nube"><i></i><span id="mc-top-sync-txt">Nube</span></button>
   <button class="mt-btn" onclick="mcMostrarAviso()" aria-label="Ver aviso del día"></button>
 </header>
@@ -9987,7 +9986,6 @@ function mcComprasMes(mes){
 // ── RESUMEN ───────────────────────────────────────────────────────────────────
 function renderResumen(){
   mcRenderHero();
-  try { iaPintarResumen(); } catch(e){}
   try { intAvisoResumen(); } catch(e){}
   setTimeout(()=>{ try { mcMetasMotivar(); } catch(e){} }, 1600);
   const ahora    = new Date();
@@ -16254,7 +16252,6 @@ async function eqDuenoCargar(){
     }
   } catch(e){ EQ.error = navigator.onLine ? 'No se pudo cargar el equipo. Inténtalo de nuevo.' : 'Sin internet: el equipo se ve cuando vuelva la conexión.'; }
   eqContador();
-  try { if(document.getElementById('page-resumen').classList.contains('active')) iaPintarResumen(); } catch(e){}
   if(EQ.sql && EQ.miembros.length) eqConectarVivo(uid, ['mc_equipo', 'mc_solicitudes', 'mc_comisiones', 'mc_inventario_equipo']);
   // Solo se redibuja si algo cambió y no estás escribiendo
   const firma = JSON.stringify([EQ.sql, EQ.error, EQ.miembros, EQ.cfg, EQ.sol, EQ.com, EQ.invEquipo, (eqVerif() || {}).pend > 0]);
@@ -17105,7 +17102,7 @@ function eqPintarAyudante(suave){
   const buscando = document.activeElement && document.activeElement.id === 'eqa-buscar';
   const tabs = [['inventario', 'caja', 'Inventario'], ['ventas', 'billete', 'Mis ventas'], ['equipo', 'personas', 'Equipo'], ['perfil', 'usuario', 'Perfil']];
   const misPend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === EQ.rol.miembro_id).length;
-  app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="img/mc-app-180.png" alt=""></div>
+  app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="img/mc-app-180.png?v=14" alt=""></div>
       <div class="eqa-marca"><b>${ccEsc((EQ.cfg && EQ.cfg.empresa) || 'MotoContable')}</b><small>Hola, ${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</small></div>
       <div class="eqa-yo-g"><button class="eqa-gear${EQ.tab === 'ajustes' ? ' activo' : ''}" onclick="eqTab('ajustes')" aria-label="Ajustes">${mcIco('ajustes', 19)}</button>
       <button class="eqa-yo${eqEnLinea(yo) ? ' en-linea' : ''}" onclick="eqTab('perfil')" aria-label="Mi perfil">${eqAvatar(yo, 38)}</button></div></header>

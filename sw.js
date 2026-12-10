@@ -4,15 +4,15 @@
 // - Las librerías, letras e íconos se sirven de la copia guardada y se
 //   actualizan por detrás.
 // - Los datos (Supabase) nunca pasan por aquí: los maneja la app.
-const VERSION = 'mc-v4';
+const VERSION = 'mc-v5';
 const NUCLEO = [
   './',
   './index.html',
   './motocontable.webmanifest',
-  './img/mc-app-32.png',
-  './img/mc-app-180.png',
-  './img/mc-app-192.png',
-  './img/mc-app-512.png',
+  './img/mc-app-32.png?v=14',
+  './img/mc-app-180.png?v=14',
+  './img/mc-app-192.png?v=14',
+  './img/mc-app-512.png?v=14',
   './img/sid-logo.png',
   'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js',
@@ -79,7 +79,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch(err){ d = {titulo: 'MotoContable', texto: e.data ? e.data.text() : ''}; }
   e.waitUntil(self.registration.showNotification(d.titulo || 'MotoContable', {
-    body: d.texto || '', icon: './img/mc-app-192.png', badge: './img/mc-app-192.png',
+    body: d.texto || '', icon: './img/mc-app-192.png?v=14', badge: './img/mc-app-192.png?v=14',
     tag: d.tag || undefined, renotify: !!d.tag, data: {url: d.url || './'}
   }));
 });

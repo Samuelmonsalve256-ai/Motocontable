@@ -9,8 +9,8 @@
   "background_color": "#080810",
   "theme_color": "#080810",
   "icons": [
-    {"src": "img/mc-app-180.png", "sizes": "180x180", "type": "image/png"},
-    {"src": "img/mc-app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "img/mc-app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {"src": "img/mc-app-180.png?v=14", "sizes": "180x180", "type": "image/png"},
+    {"src": "img/mc-app-192.png?v=14", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/mc-app-512.png?v=14", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }
