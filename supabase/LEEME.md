@@ -518,3 +518,14 @@ Activa: **eliminar** a alguien del equipo (pierde el acceso al instante, su hist
 1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/15_perfiles_equipo.sql` → **Run**.
 2. Debe salir una tabla con 3 filas: `eliminado`, `foto_pedida`, `foto_pendiente`.
 3. Se puede ejecutar más de una vez sin problema.
+
+---
+
+## FASE 19: Aviso "Hicimos una actualización" al celular del equipo (opcional)
+
+Cuando la app tiene algo nuevo o importante, cada persona ve al abrirla la ventana **"Hicimos una actualización"** (eso ya funciona sin hacer nada). Para que además a tu equipo le llegue la **notificación al celular**, aunque tenga la app cerrada, vuelve a instalar la función `mc-push` con el código nuevo:
+
+1. Supabase → **Edge Functions** → abre **`mc-push`** → pestaña **Code**.
+2. Borra todo (Cmd + A, Borrar), pega **todo** `supabase/functions/mc-push/index.ts` y pulsa **Deploy**.
+
+El aviso se envía una sola vez por actualización, la primera vez que tú abres la app nueva. Los cambios pequeños no envían nada.

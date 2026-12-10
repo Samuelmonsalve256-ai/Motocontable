@@ -8,6 +8,7 @@
 //                        Máximo un aviso cada 20 minutos por persona.
 //   tipo "solicitud"  → (ayudante) avisa al dueño que pidió aprobar algo.
 //   tipo "respuesta"  → (dueño) avisa al ayudante que su solicitud fue respondida.
+//   tipo "novedad"    → (dueño) la app tiene algo nuevo: avisa una vez a su equipo.
 //
 // Seguridad: solo responde a usuarios con sesión iniciada; cada aviso se
 // comprueba contra la base de datos (quién es, de qué equipo, si la solicitud
@@ -142,6 +143,18 @@ Deno.serve(async (req) => {
         ? { titulo: s.tipo === "venta" ? "Venta aprobada" : "Compra aprobada", texto: `${veh}${Number(r.comision) > 0 ? " · ganaste " + pesos(r.comision) : ""}${r.nota ? " · " + r.nota : ""}`, url: "./#ir=misventas", tag: "resp-" + s.id }
         : { titulo: "Solicitud no aprobada", texto: `${veh}${r.motivo ? " · " + r.motivo : ""}`, url: "./#ir=misventas", tag: "resp-" + s.id };
       const n = await enviar(admin, m.user_id, aviso, "respuestas");
+      return responder({ enviados: n });
+    }
+
+    if (tipo === "novedad") {
+      // (dueño) la app se actualizó con algo nuevo: avisa una vez a cada persona de su equipo
+      const version = String(cuerpo.version || "").slice(0, 20);
+      if (!/^[0-9.]{6,20}$/.test(version)) return responder({ enviados: 0, motivo: "no válida" });
+      if (!(await unaVez(admin, "nov:" + user.id + ":" + version, null))) return responder({ enviados: 0, motivo: "ya avisada" });
+      const { data: gente } = await admin.from("mc_equipo").select("user_id").eq("empresa_id", user.id).eq("activo", true).not("user_id", "is", null);
+      const texto = String(cuerpo.texto || "").replace(/\s+/g, " ").slice(0, 140) || "Ábrela para ver lo nuevo.";
+      let n = 0;
+      for (const p of gente ?? []) n += await enviar(admin, p.user_id, { titulo: "Hicimos una actualización", texto: texto + " · Mírala", url: "./#ir=novedades", tag: "novedad-" + version }, "novedades");
       return responder({ enviados: n });
     }
 

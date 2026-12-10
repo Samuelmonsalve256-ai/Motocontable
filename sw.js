@@ -4,7 +4,7 @@
 // - Las librerías, letras e íconos se sirven de la copia guardada y se
 //   actualizan por detrás.
 // - Los datos (Supabase) nunca pasan por aquí: los maneja la app.
-const VERSION = 'mc-v3';
+const VERSION = 'mc-v4';
 const NUCLEO = [
   './',
   './index.html',
@@ -64,6 +64,7 @@ self.addEventListener('fetch', e => {
   if(req.method !== 'GET') return;
   const url = new URL(req.url);
   if(/supabase\.co$/.test(url.hostname) || url.protocol !== 'https:' && url.protocol !== 'http:') return;
+  if(url.origin === self.location.origin && /\/version\.json$/.test(url.pathname)) return; // siempre a internet: así se sabe si hay versión nueva
   if(req.mode === 'navigate' || (url.origin === self.location.origin && /\.html?$|\/$/.test(url.pathname))){
     e.respondWith(redPrimero(req));
     return;

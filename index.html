@@ -4039,6 +4039,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
     <a href="#aj-apariencia" onclick="return ajIr('aj-apariencia')">Apariencia</a>
     <a href="#aj-cuenta" onclick="return ajIr('aj-cuenta')">Cuenta y nube</a>
     <a href="#aj-sonidos" onclick="return ajIr('aj-sonidos')">Sonidos</a>
+    <a href="#aj-avisos" onclick="return ajIr('aj-avisos')">Avisos y novedades</a>
     <a href="#aj-datos" onclick="return ajIr('aj-datos')">Tus datos</a>
     <a href="#aj-fotos" onclick="return ajIr('aj-fotos')">Fotos</a>
     <a href="#aj-textos" onclick="return ajIr('aj-textos')">Textos de pantallas</a>
@@ -4099,6 +4100,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
         <button class="aj-switch" id="btn-sonidos" onclick="mcAlternarSonidos()">Sonidos activados</button>
         <div id="aj-audio-estado" class="aj-audio"></div>
       </div>
+      <div id="aj-sonidos-extra" class="aj-sw-lista"></div>
       <div class="aj-card-tit" style="margin-top:14px">Probar los sonidos</div>
       <div class="aj-chips">
         <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('agregar')">Ingresar</button>
@@ -4112,6 +4114,12 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
       </div>
       <p class="aj-nota">En el iPhone, si no oyes nada: sube el volumen y revisa que el modo "No molestar" o el modo silencio no estén activos.</p>
     </div>
+  </section>
+
+  <!-- AVISOS Y NOVEDADES -->
+  <section class="aj-sec" id="aj-avisos">
+    <div class="aj-sec-tit"><i data-ico="campana"></i><div><b>Avisos y novedades</b><span>Avisos al celular, Face ID para aprobar y lo nuevo de cada actualización.</span></div></div>
+    <div class="aj-card"><div id="aj-av-resumen"></div><div id="aj-novedades"></div></div>
   </section>
 
   <!-- TUS DATOS -->
@@ -5376,7 +5384,7 @@ function go(page){
   intContador();
   papContador();
   if(typeof mcTabActiva === 'function') mcTabActiva(page);
-  if(page==='ajustes')    { renderPaletaColores(); renderPanelesEditor(); mcRenderRespaldos();
+  if(page==='ajustes')    { try { ajPintarExtras(); } catch(e){} renderPaletaColores(); renderPanelesEditor(); mcRenderRespaldos();
     document.getElementById('cfg-appname').value=cfgData.appName||'';
     if(cfgData.fontSize) document.getElementById('cfg-fontsize').value=cfgData.fontSize;
   }
@@ -5412,6 +5420,8 @@ const MC_NOTAS = {
   borrar:    [[659,0,.16],[440,.11,.34]],                     // baja: eliminar
   foto:      [[1568,0,.05],[2093,.045,.09],[2637,.1,.18]],    // clic de cámara
   restaurar: [[523,0,.12],[659,.08,.12],[784,.16,.3]],        // vuelve
+  toque:     [[1480,0,.032]],                                 // clic suave al tocar
+  enviar:    [[587,0,.09],[880,.05,.1],[1319,.1,.26]],         // sube: enviado
 };
 function mcSonido(tipo){
   if(!mcSonidosActivos()) return;
@@ -5419,9 +5429,9 @@ function mcSonido(tipo){
   mcAudioTocar((ctx, t0)=>{
     notas.forEach(([f,d,dur])=>{
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = tipo==='foto' ? 'square' : 'sine';
+      o.type = tipo==='foto' ? 'square' : tipo==='toque' ? 'triangle' : 'sine';
       o.frequency.setValueAtTime(f, t0+d);
-      const vol = tipo==='foto' ? 0.05 : tipo==='borrar' ? 0.16 : 0.12;
+      const vol = tipo==='foto' ? 0.05 : tipo==='toque' ? 0.07 : tipo==='borrar' ? 0.16 : 0.12;
       g.gain.setValueAtTime(0.0001, t0+d);
       g.gain.exponentialRampToValueAtTime(vol, t0+d+0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0+d+dur);
@@ -5450,6 +5460,7 @@ const MC_NOTIF_ICO = {ok:'check', agregar:'mas', guardar:'check', confirmar:'che
 // tocándola (en el iPhone) o deslizándola hacia un lado o hacia arriba.
 function mcNotificar({tipo='ok', titulo='', texto='', acciones=[], sonido, ms}){
   if(sonido !== false) mcSonido(sonido || tipo);
+  if(typeof mcVibrar === 'function') mcVibrar(tipo === 'error' ? [25, 60, 25] : 14);
   const cont = document.getElementById('mc-notifs');
   if(!cont){ const t = document.getElementById('toast'); if(t){ t.textContent = titulo; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2800); } return; }
   const n = document.createElement('div');
@@ -11816,7 +11827,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 
-function borrarFoto(tipo, id){
+function borrarFoto(tipo, id, ya){
+  if(!ya){ confirm2('Quitar foto', '¿Quitar la foto de portada de este vehículo?', ()=>borrarFoto(tipo, id, true)); return; }
   if(tipo==='carro'){
     const ca=carros.find(c=>c.id===id); if(!ca) return;
     ca.foto=''; saveCarros();
@@ -15228,6 +15240,90 @@ html.mc-modo-ayudante body{padding:0!important}
 .eq-interruptor input{width:20px;height:20px;accent-color:var(--accent)}
 .eq-botones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .eq-botones .btn-danger{margin-right:auto}
+/* ── Novedades ── */
+#modal-cc.nv-modal .cc-modal{max-width:560px;width:100%}
+.nv-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:14px;background:radial-gradient(120% 140% at 0% 0%,rgba(124,92,255,.35),transparent 65%),rgba(255,255,255,.03);border:1px solid rgba(124,92,255,.3)}
+.nv-hero>span{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--grad);color:#fff;flex-shrink:0;box-shadow:0 10px 24px -10px rgba(124,92,255,.8)}
+.nv-hero b{display:block;font:700 17px 'Space Grotesk',sans-serif}.nv-hero small{font-size:12px;color:#a9a9c4}
+.nv-lista{display:grid;gap:16px}
+.nv-ver-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 8px}.nv-ver-t b{font-size:13.5px}.nv-ver-t small{font-size:11.5px;color:#8a8aa8}
+.nv-ver{display:grid;gap:8px}
+.nv-item{display:flex;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.nv-ico{width:36px;height:36px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.15);color:#9cc2ff}
+.nv-item b{display:block;font-size:14px}.nv-item p{margin:3px 0 0;font-size:12.5px;color:#a3a3bd;line-height:1.5}
+.nv-ir{margin-top:6px;display:inline-flex;align-items:center;gap:4px;padding:0;border:none;background:none;color:#7fb0ff;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+#nv-barra{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:rgba(20,20,36,.96);border:1px solid rgba(124,92,255,.4);box-shadow:0 18px 40px -14px rgba(0,0,0,.9);font-size:13px;white-space:nowrap;animation:eqaEntra .3s ease;max-width:calc(100vw - 24px)}
+#nv-barra>span{color:#b9a8ff;display:flex}
+#nv-barra button{border:none;border-radius:999px;padding:8px 14px;background:var(--grad);color:#fff;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+#nv-barra .nv-x{background:transparent;color:#8a8aa8;padding:6px}
+html.mc-modo-ayudante #nv-barra{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}
+#mc-pregunta-texto{white-space:pre-line}
+
+/* ── Ajustes ── */
+.aj-sw{padding:12px 0;border-top:1px solid rgba(255,255,255,.06)}
+.aj-sw:first-child{border-top:none;padding-top:2px}
+.aj-grupo h4+.aj-sw,.aj-sw-lista>.aj-sw:first-child{border-top:none;padding-top:2px}
+.aj-sw-lista{margin-top:10px}
+.aj-probar{padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
+.aj-probar>small{display:block;font-size:11.5px;color:#8a8aa8;margin-bottom:8px;font-weight:600}
+.aj-probar>div{display:flex;gap:6px;flex-wrap:wrap}
+.aj-version{margin:12px 0 0;font-size:11.5px;color:#6f6f8c;text-align:center}
+.aj-grupo h4{margin:0 0 10px;font:700 12px 'Inter',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#9a9ab8}
+.aj-grupo .av-fila{margin-bottom:6px}
+.aj-cuenta{display:flex;align-items:center;gap:12px;margin-bottom:12px}.aj-cuenta b{display:block;font-size:14px}.aj-cuenta small{font-size:12px;color:#8a8aa8}
+.eqa-yo-g{display:flex;align-items:center;gap:8px}
+.eqa-gear{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#c9c9dd;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.eqa-gear.activo{color:#fff;background:rgba(var(--accent-rgb),.2);border-color:rgba(var(--accent-rgb),.45)}
+.eqa-gear:active{transform:scale(.94)}
+
+/* ── Topes (dueño) ── */
+.tp-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.tp-cab b{display:block;font:700 17px 'Space Grotesk',sans-serif}.tp-cab span:not(.eq-tag){font-size:12.5px;color:#8a8aa8}
+.tp-card-cab{display:flex;gap:12px;margin-bottom:14px}.tp-card-cab h3{margin:0}.tp-card-cab p{margin:3px 0 0;font-size:12.5px;color:#8a8aa8;line-height:1.5}
+.tp-ico{width:38px;height:38px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,214,143,.14);color:#00d68f}
+.tp-ico.compra{background:rgba(42,127,255,.15);color:#6aa5ff}
+.tp-esc{display:grid;gap:8px}
+.tp-fila{position:relative;display:grid;grid-template-columns:26px 1fr 18px 1fr 34px;gap:8px;align-items:end;padding:10px 10px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.tp-fila label{display:block;font-size:11px;color:#8a8aa8;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-fila input{width:100%;min-width:0}
+.tp-fila .tp-rango b{display:flex;align-items:center;min-height:42px;font-size:14px}
+.tp-n{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;align-self:center;font:700 12px 'Space Grotesk',sans-serif;background:rgba(255,255,255,.06);color:#b5b5cc}
+.tp-flecha{align-self:center;color:#6f6f8c;display:flex;margin-top:16px}
+.tp-fila .eq-x{height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:transparent;color:#8a8aa8;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tp-fila .eq-x:hover{color:#ff6b8b;border-color:rgba(255,61,107,.35)}
+.tp-barra{position:absolute;left:0;bottom:0;height:3px;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#00d68f,#2a7fff);transition:width .3s var(--ease)}
+.tp-mas{background:rgba(255,255,255,.015);border-style:dashed}
+.tp-vacio{margin:0;color:#8a8aa8;font-size:12.5px}
+.tp-agregar{margin-top:10px}
+.tp-avisos{display:grid;gap:6px;margin-top:10px}.tp-avisos:empty{display:none}
+.tp-avisos div{display:flex;gap:8px;align-items:center;font-size:12px;color:#f5c86f;padding:8px 10px;border-radius:10px;background:rgba(245,181,71,.08)}
+.tp-calc{margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,214,143,.06);border:1px solid rgba(0,214,143,.16)}
+.tp-calc label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#a8e8cf;margin-bottom:8px}
+.tp-calc>div{display:flex;align-items:center;gap:12px}.tp-calc input{flex:1;min-width:0}
+.tp-calc span{flex:1;font-size:13px;color:#a8e8cf}.tp-calc span b{color:#fff;font-size:16px;font-family:'Space Grotesk',sans-serif}
+.tp-pie{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:5;display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;padding:12px 14px;border-radius:16px;background:rgba(18,18,32,.94);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tp-estado{margin-right:auto;font-size:12.5px;color:#00d68f;font-weight:600}.tp-estado.cambio{color:#f5b547}
+@media (max-width:760px){ .tp-fila{grid-template-columns:22px 1fr 14px 1fr 34px;gap:6px;padding:10px 8px 14px} .tp-pie{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)} }
+
+/* ── Comisiones en el celular del equipo ── */
+.eqa-com-card{margin:0 0 16px;padding:16px;border-radius:20px;background:radial-gradient(120% 120% at 100% 0%,rgba(0,214,143,.16),transparent 60%),var(--bg2);border:1px solid rgba(0,214,143,.22);scroll-margin-top:80px}
+.eqa-com-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.eqa-com-cab small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7fe0bd}
+.eqa-com-cab b{display:block;font:700 22px 'Space Grotesk',sans-serif;letter-spacing:-.4px;margin-top:2px}
+.eqa-com-cab span{font-size:12px;color:#a3a3bd}
+.eqa-com-seg button{min-height:34px;padding:0 14px;font-size:12.5px}
+.eqa-esc{display:grid;gap:6px}
+.eqa-esc-f{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);overflow:hidden}
+.eqa-esc-n{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:700 11px 'Space Grotesk',sans-serif;background:rgba(0,214,143,.15);color:#00d68f;flex-shrink:0}
+.eqa-esc-r{flex:1;font-size:12.5px;color:#c9c9dd;min-width:0}
+.eqa-esc-f b{font:700 15px 'Space Grotesk',sans-serif}.eqa-esc-f b em{font:500 12px 'Inter',sans-serif;color:#8a8aa8}
+.eqa-esc-f i{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#00d68f,#2a7fff);border-radius:0 3px 3px 0}
+.eqa-calc{display:flex;align-items:center;gap:12px;margin-top:12px}.eqa-calc input{flex:1;min-width:0}
+.eqa-calc span{flex:1;font-size:13px;color:#a8e8cf;text-align:right}.eqa-calc span b{color:#fff;font:700 18px 'Space Grotesk',sans-serif}
+.eqa-com-nota{margin:10px 0 0;font-size:11.5px;color:#8a8aa8;line-height:1.5}
+.eqa-com-chip{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid rgba(0,214,143,.25);background:rgba(0,214,143,.07);color:#c9f2e2;font:500 13px 'Inter',sans-serif;text-align:left;cursor:pointer}
+.eqa-com-chip svg{color:#00d68f;flex-shrink:0}.eqa-com-chip span{flex:1}.eqa-com-chip b{color:#fff}
+.eqa-com-veh{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(0,214,143,.07);font-size:12.5px;color:#c9f2e2}.eqa-com-veh svg{color:#00d68f}
 /* ── Fotos de perfil: brillo mientras carga y fundido al aparecer ── */
 .eq-av{background:var(--c,#2a7fff);overflow:visible}
 .eq-av .eq-ini{font:inherit;line-height:1}
@@ -15930,6 +16026,7 @@ function eqAvisarFotos(){
 function eqDuenoArrancar(){
   if(EQ.modo) return;
   EQ.modo = 'dueno';
+  setTimeout(nvRevisar, 2500);
   eqDuenoCargar();
   if(/ir=/.test(location.hash)) setTimeout(()=>avIrDestino(location.hash), 200);
 }
@@ -16204,28 +16301,76 @@ function eqEdTramosIni(){
   const desde = (t, ini)=>{ const o = eqTramosOrden(t && t.length ? t : ini); return {filas: o.filter(x=>x.hasta != null), mas: (o.find(x=>x.hasta == null) || {}).comision ?? null}; };
   EQ.edTr = {venta: desde(EQ.cfg && EQ.cfg.tramos_venta, EQ_TRAMOS_VENTA_INI), compra: desde(EQ.cfg && EQ.cfg.tramos_compra, [])};
 }
+const EQ_TR_TXT = {venta:['Comisión por venta', 'Lo que gana quien vende, según el precio de venta del vehículo. Va aparte del sueldo.'], compra:['Comisión por compra', 'Lo que gana quien te ayuda a conseguir un vehículo, según lo que pagas por él.']};
 function eqComisionesHTML(){
   eqEdTramosIni();
   const nuevo = !(EQ.cfg && EQ.cfg.tramos_venta && EQ.cfg.tramos_venta.length);
-  return `${nuevo ? '<div class="eqa-aviso">Estos son los topes que me diste. Revísalos y toca Guardar para que tu equipo los vea.</div>' : ''}
-    <div class="eq-tramos">
-      ${eqTrCard('venta', 'Comisión por venta', 'Lo que gana quien vende, según el precio de venta del vehículo. Aparte del sueldo.')}
-      ${eqTrCard('compra', 'Comisión por compra', 'Lo que gana quien te ayuda a conseguir un vehículo, según lo que pagas por él.')}
-    </div>
-    <div class="eq-botones"><span class="form-hint" style="margin-right:auto;align-self:center">Tu equipo ve estos topes. Los cambios aplican a lo que se apruebe desde hoy.</span><button class="btn btn-primary" id="eq-tr-guardar" onclick="eqGuardarTramos()">Guardar comisiones</button></div>`;
+  const act = EQ.cfg && EQ.cfg.actualizado;
+  return `<div class="tp-cab"><div><b>Topes de comisión</b><span>${nuevo ? 'Revisa estos topes y toca Guardar para que tu equipo los vea.' : `Tu equipo los ve en su celular${act ? ' · cambiados ' + eqHace(act) : ''}.`}</span></div>
+      <span class="eq-tag ${nuevo ? 'warn' : 'ok'}">${nuevo ? 'Sin publicar' : 'Publicados'}</span></div>
+    <div class="eq-tramos">${eqTrCard('venta')}${eqTrCard('compra')}</div>
+    <div class="tp-pie" id="tp-pie">${eqTrPieHTML()}</div>`;
 }
-function eqTrCard(tipo, titulo, texto){
-  const e = EQ.edTr[tipo];
-  const filas = e.filas.map((f, i)=>`<div class="eq-tr-fila">
-    <div><label>${i ? `Desde ${fmt((Number(e.filas[i - 1].hasta) || 0) + 1)} hasta` : 'Hasta'}</label><input type="number" min="0" step="100000" value="${f.hasta || ''}" placeholder="Precio tope" oninput="eqTrSet('${tipo}',${i},'hasta',this.value)" onchange="eqTrPintar('${tipo}')"></div>
-    <div><label>Comisión</label><input type="number" min="0" step="10000" value="${f.comision ?? ''}" placeholder="0" oninput="eqTrSet('${tipo}',${i},'comision',this.value)"></div>
-    <button type="button" class="eq-x" onclick="eqTrQuitar('${tipo}',${i})" aria-label="Quitar tope">${mcIco('cerrar', 15)}</button></div>`).join('');
+function eqTrCambios(){
+  const antes = {venta: eqTramosOrden(EQ.cfg && EQ.cfg.tramos_venta), compra: eqTramosOrden(EQ.cfg && EQ.cfg.tramos_compra)};
+  const out = [];
+  ['venta', 'compra'].forEach(tipo=>{
+    const a = eqTramosTexto(antes[tipo]), d = eqTramosTexto(eqTrTramos(tipo)), nom = tipo === 'venta' ? 'Venta' : 'Compra';
+    if(JSON.stringify(a) === JSON.stringify(d)) return;
+    const ka = new Map(a.map(x=>[x.rango, x.comision])), kd = new Map(d.map(x=>[x.rango, x.comision]));
+    d.forEach(x=>{ if(!ka.has(x.rango)) out.push(`${nom} · ${x.rango}: nuevo, ${x.comision != null ? fmt(x.comision) : 'por definir'}`);
+      else if(ka.get(x.rango) !== x.comision) out.push(`${nom} · ${x.rango}: ${ka.get(x.rango) != null ? fmt(ka.get(x.rango)) : 'por definir'} → ${x.comision != null ? fmt(x.comision) : 'por definir'}`); });
+    a.forEach(x=>{ if(!kd.has(x.rango)) out.push(`${nom} · ${x.rango}: se quita`); });
+  });
+  return out;
+}
+function eqTrPieHTML(){
+  const n = eqTrCambios().length, nuevo = !(EQ.cfg && EQ.cfg.tramos_venta && EQ.cfg.tramos_venta.length);
+  return `<span class="tp-estado ${n || nuevo ? 'cambio' : ''}">${n ? `${n} cambio${n === 1 ? '' : 's'} sin guardar` : nuevo ? 'Sin publicar' : 'Todo guardado'}</span>
+    ${n ? `<button class="btn btn-ghost" onclick="EQ.edTr=null;eqRenderDueno(true)">Deshacer</button>` : ''}
+    <button class="btn btn-primary" id="eq-tr-guardar" onclick="eqGuardarTramos()" ${n || nuevo ? '' : 'disabled'}>Guardar y publicar</button>`;
+}
+function eqTrAvisos(tipo){
+  const t = eqTrTramos(tipo), out = [];
+  for(let i = 1; i < t.length; i++) if(t[i].comision != null && t[i - 1].comision != null && t[i].comision < t[i - 1].comision) out.push(`Ojo: ${eqTramosTexto(t)[i].rango.toLowerCase()} paga menos que el tope anterior.`);
+  const e = EQ.edTr[tipo]; if(e.filas.some(f=>f.comision == null)) out.push('Falta escribir la comisión de algún tope.');
+  return out;
+}
+function eqTrCard(tipo){
+  const e = EQ.edTr[tipo], [titulo, texto] = EQ_TR_TXT[tipo];
+  const t = eqTrTramos(tipo), max = Math.max(1, ...t.map(x=>Number(x.comision) || 0), Number(e.mas) || 0);
+  const fila = (f, i)=>{ const desde = i ? (Number(e.filas[i - 1].hasta) || 0) + 1 : 0;
+    return `<div class="tp-fila"><span class="tp-n">${i + 1}</span>
+      <div class="tp-rango"><label>${i ? `Desde ${fmt(desde)} hasta` : 'Precio hasta'}</label><input type="number" min="0" step="100000" inputmode="numeric" value="${f.hasta || ''}" placeholder="Precio tope" oninput="eqTrSet('${tipo}',${i},'hasta',this.value)" onchange="eqTrPintar('${tipo}')"></div>
+      <span class="tp-flecha">${mcIco('flecha', 15)}</span>
+      <div class="tp-gana"><label>Gana</label><input type="number" min="0" step="10000" inputmode="numeric" value="${f.comision ?? ''}" placeholder="0" oninput="eqTrSet('${tipo}',${i},'comision',this.value)"></div>
+      <button type="button" class="eq-x" onclick="eqTrQuitar('${tipo}',${i})" aria-label="Quitar tope ${i + 1}">${mcIco('cerrar', 15)}</button>
+      <i class="tp-barra" style="width:${Math.round((Number(f.comision) || 0) / max * 100)}%"></i></div>`; };
   const ult = e.filas.length ? Number(e.filas[e.filas.length - 1].hasta) || 0 : 0;
-  return `<div class="eq-tr-card" id="eq-tr-${tipo}"><h3>${titulo}</h3><p>${texto}</p>
-    ${filas || '<p style="margin:0 0 12px;color:#8a8aa8;font-size:12.5px">Aún no hay topes. Agrega el primero.</p>'}
-    ${e.filas.length ? `<div class="eq-tr-mas"><div>Más de ${fmt(ult)}</div><div><label style="font-size:11px;color:#8a8aa8;font-weight:600;display:block;margin-bottom:4px">Comisión</label><input type="number" min="0" step="10000" value="${e.mas ?? ''}" placeholder="Por definir" oninput="eqTrSet('${tipo}',-1,'mas',this.value)"></div><span></span></div>` : ''}
-    <div class="eq-tr-acc"><button type="button" class="btn btn-ghost btn-sm" onclick="eqTrAgregar('${tipo}')">+ Agregar tope</button></div>
-    <div class="eq-tr-prev" id="eq-tr-prev-${tipo}">${eqTrPrevia(tipo)}</div></div>`;
+  const av = eqTrAvisos(tipo);
+  return `<div class="eq-tr-card tp-card" id="eq-tr-${tipo}"><div class="tp-card-cab"><span class="tp-ico ${tipo}">${mcIco(tipo === 'venta' ? 'billete' : 'caja', 18)}</span><div><h3>${titulo}</h3><p>${texto}</p></div></div>
+    <div class="tp-esc">${e.filas.map(fila).join('') || '<p class="tp-vacio">Aún no hay topes. Agrega el primero.</p>'}
+    ${e.filas.length ? `<div class="tp-fila tp-mas"><span class="tp-n">+</span><div class="tp-rango"><label>Más de</label><b>${fmt(ult)}</b></div><span class="tp-flecha">${mcIco('flecha', 15)}</span>
+      <div class="tp-gana"><label>Gana</label><input type="number" min="0" step="10000" inputmode="numeric" value="${e.mas ?? ''}" placeholder="Por definir" oninput="eqTrSet('${tipo}',-1,'mas',this.value)"></div><span></span>
+      <i class="tp-barra" style="width:${Math.round((Number(e.mas) || 0) / max * 100)}%"></i></div>` : ''}</div>
+    <button type="button" class="btn btn-ghost btn-sm tp-agregar" onclick="eqTrAgregar('${tipo}')">+ Agregar tope</button>
+    <div class="tp-avisos" id="tp-av-${tipo}">${av.map(a=>`<div>${mcIco('alerta', 13)}${a}</div>`).join('')}</div>
+    <div class="tp-calc"><label>${mcIco('billete', 14)} Prueba un precio</label><div><input type="number" min="0" step="100000" inputmode="numeric" id="tp-calc-${tipo}" placeholder="Ej: 12000000" value="${EQ['tpCalc' + tipo] || ''}" oninput="EQ['tpCalc${tipo}']=this.value;eqTrCalc('${tipo}')"><span id="tp-calc-r-${tipo}">${eqTrCalcTxt(tipo)}</span></div></div>
+    <div class="eq-tr-prev" id="eq-tr-prev-${tipo}" hidden>${eqTrPrevia(tipo)}</div></div>`;
+}
+function eqTrCalcTxt(tipo){
+  const p = Number(EQ['tpCalc' + tipo]) || 0; if(!p) return 'y te digo cuánto gana';
+  const c = eqComision(p, eqTrTramos(tipo));
+  return c != null ? `gana <b>${fmt(c)}</b>` : 'comisión por definir';
+}
+function eqTrCalc(tipo){ const r = document.getElementById('tp-calc-r-' + tipo); if(r) r.innerHTML = eqTrCalcTxt(tipo); }
+function eqTrRefrescar(tipo){
+  eqTrCalc(tipo);
+  const av = document.getElementById('tp-av-' + tipo); if(av) av.innerHTML = eqTrAvisos(tipo).map(a=>`<div>${mcIco('alerta', 13)}${a}</div>`).join('');
+  const t = eqTrTramos(tipo), e = EQ.edTr[tipo], max = Math.max(1, ...t.map(x=>Number(x.comision) || 0), Number(e.mas) || 0);
+  const card = document.getElementById('eq-tr-' + tipo);
+  if(card) card.querySelectorAll('.tp-fila').forEach((f, i)=>{ const v = i < e.filas.length ? e.filas[i].comision : e.mas; const b = f.querySelector('.tp-barra'); if(b) b.style.width = Math.round((Number(v) || 0) / max * 100) + '%'; });
+  const pie = document.getElementById('tp-pie'); if(pie) pie.innerHTML = eqTrPieHTML();
 }
 function eqTrTramos(tipo){
   const e = EQ.edTr[tipo];
@@ -16244,21 +16389,25 @@ function eqTrSet(tipo, i, campo, v){
   if(campo === 'mas') e.mas = v === '' ? null : Number(v);
   else e.filas[i][campo] = v === '' ? null : Number(v);
   const pv = document.getElementById('eq-tr-prev-' + tipo); if(pv) pv.innerHTML = eqTrPrevia(tipo);
+  eqTrRefrescar(tipo);
 }
 function eqTrPintar(tipo){
   const card = document.getElementById('eq-tr-' + tipo); if(!card) return;
   const e = EQ.edTr[tipo];
   e.filas.sort((a, b)=>(a.hasta == null) - (b.hasta == null) || a.hasta - b.hasta);
-  const t = {venta:['Comisión por venta', 'Lo que gana quien vende, según el precio de venta del vehículo. Aparte del sueldo.'], compra:['Comisión por compra', 'Lo que gana quien te ayuda a conseguir un vehículo, según lo que pagas por él.']}[tipo];
-  card.outerHTML = eqTrCard(tipo, t[0], t[1]);
+  card.outerHTML = eqTrCard(tipo);
   mcEcoMontos(document.getElementById('eq-tr-' + tipo));
+  const pie = document.getElementById('tp-pie'); if(pie) pie.innerHTML = eqTrPieHTML();
 }
 function eqTrAgregar(tipo){
   const e = EQ.edTr[tipo]; const ult = e.filas.length ? Number(e.filas[e.filas.length - 1].hasta) || 0 : 0;
   e.filas.push({hasta: ult ? ult + 10000000 : 10000000, comision: null});
-  eqTrPintar(tipo);
+  eqTrPintar(tipo); mcToque();
 }
-function eqTrQuitar(tipo, i){ EQ.edTr[tipo].filas.splice(i, 1); eqTrPintar(tipo); }
+function eqTrQuitar(tipo, i){
+  const f = EQ.edTr[tipo].filas[i]; EQ.edTr[tipo].filas.splice(i, 1); eqTrPintar(tipo);
+  mcNotificar({tipo:'borrar', titulo:'Tope quitado', texto:'Se aplica cuando toques Guardar', acciones:[{label:'Deshacer', fn:()=>{ EQ.edTr[tipo].filas.splice(i, 0, f); eqTrPintar(tipo); }}], ms:6000});
+}
 async function eqGuardarTramos(){
   for(const tipo of ['venta', 'compra']){
     const f = EQ.edTr[tipo].filas;
@@ -16266,15 +16415,197 @@ async function eqGuardarTramos(){
     if(f.some(x=>x.comision == null || x.comision === '' || Number(x.comision) < 0)){ toast('Escribe la comisión de cada tope (puede ser 0)', 'err'); return; }
     const hs = f.map(x=>Number(x.hasta)); if(new Set(hs).size !== hs.length){ toast('Hay dos topes con el mismo precio', 'err'); return; }
   }
+  const cambios = eqTrCambios();
+  const n = eqVigentes().filter(m=>m.activo).length;
+  const ok = await mcPreguntar({titulo:'Publicar comisiones', texto:(cambios.length ? cambios.slice(0, 6).join('\n') + (cambios.length > 6 ? `\n… y ${cambios.length - 6} más` : '') + '\n\n' : '') +
+    `${n ? `Tu equipo (${n} ${n === 1 ? 'persona' : 'personas'}) lo ve al instante y le llega un aviso. ` : ''}Aplica a lo que apruebes desde hoy; lo ya aprobado no cambia.`, si:'Guardar y publicar', no:'Revisar'});
+  if(!ok) return;
   const btn = document.getElementById('eq-tr-guardar'); btn.disabled = true; btn.textContent = 'Guardando…';
   const fila = {empresa_id: _mcSesion.user.id, empresa: (MC_EMPRESA && MC_EMPRESA.nombre) || 'Compraventa SID', dueno: (cfgData.duenoNombre || 'Samuel'),
     tramos_venta: eqTrTramos('venta'), tramos_compra: eqTrTramos('compra'), actualizado: new Date().toISOString()};
   const {error} = await _supa.from('mc_config_equipo').upsert(fila);
-  btn.disabled = false; btn.textContent = 'Guardar comisiones';
+  btn.disabled = false; btn.textContent = 'Guardar y publicar';
   if(error){ toast('No se pudo guardar: ' + error.message, 'err'); return; }
   EQ.cfg = {...(EQ.cfg || {}), ...fila}; EQ.edTr = null;
-  mcNotificar({tipo:'guardar', titulo:'Comisiones guardadas', texto:'Tu equipo ya ve los topes nuevos', sonido:false});
+  mcNotificar({tipo:'guardar', titulo:'Comisiones publicadas', texto:'Tu equipo ya ve los topes nuevos', sonido:'confirmar'});
   eqRenderDueno(true);
+}
+
+// ── Comisiones en el celular del equipo: siempre a la vista ──
+function eqARango(tipo){
+  const t = eqTramosOrden(tipo === 'compra' ? EQ.cfg && EQ.cfg.tramos_compra : EQ.cfg && EQ.cfg.tramos_venta).map(x=>x.comision).filter(c=>c != null);
+  if(!t.length) return null;
+  const a = Math.min(...t), b = Math.max(...t);
+  return a === b ? fmt(a) : `${fmt(a)} a ${fmt(b)}`;
+}
+function eqAComCard(){
+  const tipo = EQ.aComTipo || 'venta';
+  const tr = eqTramosTexto(tipo === 'compra' ? EQ.cfg && EQ.cfg.tramos_compra : EQ.cfg && EQ.cfg.tramos_venta);
+  const max = Math.max(1, ...tr.map(x=>Number(x.comision) || 0));
+  return `<div class="eqa-com-card" id="eqa-com-card">
+    <div class="eqa-com-cab"><div><small>Cuánto ganas</small><b>${eqARango(tipo) || 'Por definir'}</b><span>por cada ${tipo === 'venta' ? 'vehículo que vendas' : 'vehículo que ayudes a comprar'}</span></div>
+      <div class="ct-seg eqa-com-seg"><button class="${tipo === 'venta' ? 'activo' : ''}" onclick="EQ.aComTipo='venta';mcToque();eqPintarAyudante()">Venta</button><button class="${tipo === 'compra' ? 'activo' : ''}" onclick="EQ.aComTipo='compra';mcToque();eqPintarAyudante()">Compra</button></div></div>
+    ${tr.length ? `<div class="eqa-esc">${tr.map((x, i)=>`<div class="eqa-esc-f"><span class="eqa-esc-n">${i + 1}</span><span class="eqa-esc-r">${x.rango}</span><b>${x.comision != null ? fmt(x.comision) : '<em>El jefe decide</em>'}</b><i style="width:${Math.round((Number(x.comision) || 0) / max * 100)}%"></i></div>`).join('')}</div>
+      <div class="eqa-calc"><input type="number" inputmode="numeric" min="0" step="100000" id="eqa-calc" placeholder="${tipo === 'venta' ? '¿En cuánto se vende?' : '¿En cuánto se compra?'}" value="${EQ.aCalc || ''}" oninput="EQ.aCalc=this.value;eqACalc()"><span id="eqa-calc-r">${eqACalcTxt()}</span></div>
+      <p class="eqa-com-nota">Precio de ${tipo === 'venta' ? 'venta' : 'compra'} del vehículo. Va aparte de tu sueldo y se suma cuando el jefe aprueba.</p>`
+      : `<p class="eqa-com-nota">El jefe todavía no ha publicado estas comisiones. Te avisamos cuando lo haga.</p>`}
+  </div>`;
+}
+function eqACalcTxt(){
+  const p = Number(EQ.aCalc) || 0; if(!p) return 'Escribe un precio';
+  const c = eqComision(p, (EQ.aComTipo || 'venta') === 'compra' ? EQ.cfg && EQ.cfg.tramos_compra : EQ.cfg && EQ.cfg.tramos_venta);
+  return c != null ? `Ganas <b>${fmt(c)}</b>` : 'El jefe decide';
+}
+function eqACalc(){ const r = document.getElementById('eqa-calc-r'); if(r) r.innerHTML = eqACalcTxt(); }
+// Si el jefe cambia las comisiones, a cada persona le llega un aviso (aunque tuviera la app cerrada)
+function eqARevisarTramos(){
+  if(!EQ.cfg) return;
+  const firma = JSON.stringify([eqTramosOrden(EQ.cfg.tramos_venta), eqTramosOrden(EQ.cfg.tramos_compra)]);
+  let antes = null; try { antes = localStorage.getItem('mc_eq_tramos_visto'); } catch(e){}
+  try { localStorage.setItem('mc_eq_tramos_visto', firma); } catch(e){}
+  if(antes && antes !== firma) mcNotificar({tipo:'info', titulo:'El jefe actualizó las comisiones', texto:'Mira cuánto ganas ahora por cada venta', ms:9000, sonido:'confirmar',
+    acciones:[{label:'Ver', fn:()=>nvIr('comisiones')}]});
+}
+
+// ══ NOVEDADES: "Hicimos una actualización" ═════════════════════════════════
+// Cada vez que se publica algo nuevo o importante, se agrega arriba en
+// MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
+// Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
+//   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
+const MC_VERSION = '2026.12.10';
+const MC_NOVEDADES = [
+  {v:'2026.12.10', fecha:'2026-12-10', importante:true, titulo:'Ajustes, sonidos y comisiones más claras', items:[
+    {para:'todos', ico:'ajustes', t:'Ajustes propios', d:'Sonidos, sonido al tocar, vibración, avisos al celular y novedades, todo en un solo lugar.', ir:'ajustes'},
+    {para:'equipo', ico:'billete', t:'Tus comisiones siempre a la vista', d:'En Mis ventas ves cuánto ganas por cada venta y compra, y puedes calcularla con cualquier precio.', ir:'comisiones'},
+    {para:'dueno', ico:'billete', t:'Topes de comisión más fáciles', d:'Escalera clara, calculadora para probar precios y un resumen de los cambios antes de guardar.', ir:'topes'},
+    {para:'dueno', ico:'alerta', t:'Confirmación antes de lo importante', d:'Antes de registrar un pago de nómina o cambiar los topes, la app te muestra el resumen y te pregunta.'},
+    {para:'equipo', ico:'alerta', t:'Revisas antes de enviar', d:'Antes de enviar una venta al jefe ves el resumen: vehículo, precio, cliente y tu comisión.'},
+    {para:'todos', ico:'campana', t:'Te avisamos de lo nuevo', d:'Cuando la app tenga algo nuevo o importante te llega este aviso. Los cambios pequeños no te interrumpen.'}]},
+  {v:'2026.12.09', fecha:'2026-12-09', importante:true, titulo:'Perfiles del equipo', items:[
+    {para:'dueno', ico:'usuario', t:'Perfiles nuevos', d:'Editas nombre, cargo, color y foto con vista previa. Puedes eliminar o restaurar a alguien sin perder su historial.', ir:'personas'},
+    {para:'dueno', ico:'camara', t:'Fotos con tu permiso', d:'Si alguien cambia su foto, te llega para que la apruebes.', ir:'personas'},
+    {para:'equipo', ico:'usuario', t:'Tu perfil nuevo', d:'Con tus números del mes. Si cambias tu foto, el jefe la aprueba primero.', ir:'perfil'}]}
+];
+const NV_VISTO_KEY = 'mc_nov_visto', NV_MOSTRAR_KEY = 'mc_nov_mostrar';
+function nvPara(){ return typeof EQ !== 'undefined' && EQ.modo === 'ayudante' ? 'equipo' : 'dueno'; }
+function nvItems(n){ const p = nvPara(); return n.items.filter(i=>i.para === 'todos' || i.para === p); }
+function nvMostrarAlAbrir(){ try { return localStorage.getItem(NV_MOSTRAR_KEY) !== '0'; } catch(e){ return true; } }
+function nvVisto(){ try { return localStorage.getItem(NV_VISTO_KEY) || ''; } catch(e){ return ''; } }
+function nvMarcarVisto(){ try { localStorage.setItem(NV_VISTO_KEY, MC_VERSION); } catch(e){} }
+// Al abrir la app: si hay algo importante que esta persona no ha visto, se le muestra una vez
+function nvRevisar(){
+  if(nvPara() === 'dueno') nvAvisarEquipo();
+  let visto = nvVisto();
+  if(!visto){ visto = '2026.12.09'; } // quien ya usaba la app ve lo de esta versión una vez
+  const nuevas = MC_NOVEDADES.filter(n=>n.importante && n.v > visto && nvItems(n).length);
+  if(!nuevas.length){ nvMarcarVisto(); return; }
+  if(!nvMostrarAlAbrir()){ nvMarcarVisto(); return; }
+  // Espera a que no haya ninguna ventana abierta: nunca tapa lo que la persona está haciendo
+  let intentos = 0;
+  const probar = ()=>{
+    const libre = document.getElementById('modal-cc').classList.contains('modal-hidden') && !document.getElementById('eqa-hoja')
+      && (document.getElementById('mc-pregunta') || {classList:{contains:()=>true}}).classList.contains('modal-hidden')
+      && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if(libre && document.visibilityState === 'visible') nvMostrar(nuevas);
+    else if(++intentos < 60) setTimeout(probar, 5000);
+  };
+  setTimeout(probar, 1600);
+}
+function nvMostrar(lista, historial){
+  lista = lista || MC_NOVEDADES.filter(n=>nvItems(n).length);
+  const html = lista.map((n, k)=>`<div class="nv-ver">${historial || lista.length > 1 ? `<div class="nv-ver-t"><b>${ccEsc(n.titulo)}</b><small>${mcFechaCorta(n.fecha)}</small></div>` : ''}
+    ${nvItems(n).map(i=>`<div class="nv-item"><span class="nv-ico">${mcIco(i.ico, 18)}</span><div><b>${ccEsc(i.t)}</b><p>${ccEsc(i.d)}</p>${i.ir ? `<button class="nv-ir" onclick="nvIr('${i.ir}')">Ver ${mcIco('flecha', 13)}</button>` : ''}</div></div>`).join('')}</div>`).join('');
+  document.getElementById('modal-cc').classList.add('nv-modal');
+  ccAbrirModal(historial ? 'Novedades de la app' : 'Hicimos una actualización', `
+    ${historial ? '' : `<div class="nv-hero"><span>${mcIco('regalo', 26)}</span><div><b>${ccEsc(lista[0].titulo)}</b><small>Esto es lo nuevo para ti · versión ${MC_VERSION}</small></div></div>`}
+    <div class="nv-lista">${html}</div>
+    <div class="eq-botones"><button class="btn btn-primary" onclick="nvCerrar()">Entendido</button></div>`);
+  if(!historial) mcSonido('confirmar');
+  nvMarcarVisto();
+}
+function nvCerrar(){ ccCerrarModal(); }
+function nvIr(d){
+  ccCerrarModal();
+  if(nvPara() === 'equipo'){
+    if(d === 'comisiones'){ eqTab('ventas'); setTimeout(()=>{ const c = document.getElementById('eqa-com-card'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); }, 250); }
+    else if(['ajustes', 'perfil', 'ventas', 'equipo', 'inventario'].includes(d)) eqTab(d);
+    return;
+  }
+  if(d === 'ajustes'){ go('ajustes'); setTimeout(()=>{ try { ajIr('aj-avisos'); } catch(e){} }, 200); return; }
+  EQ.tab = d === 'topes' ? 'comisiones' : 'personas'; EQ.tabElegida = true; go('equipo'); eqRenderDueno(true);
+}
+// El dueño, la primera vez que abre una versión importante, avisa al celular de su equipo
+function nvAvisarEquipo(){
+  const n = MC_NOVEDADES.find(x=>x.v === MC_VERSION && x.importante); if(!n) return;
+  if(!n.items.some(i=>i.para === 'equipo' || i.para === 'todos')) return;
+  const k = 'mc_nov_push_' + MC_VERSION;
+  try { if(localStorage.getItem(k)) return; } catch(e){}
+  setTimeout(()=>{
+    if(typeof EQ === 'undefined' || EQ.sql !== true || !eqVigentes().some(m=>m.activo && m.user_id)) return;
+    const pr = n.items.filter(i=>i.para !== 'dueno').map(i=>i.t).slice(0, 2).join(' · ');
+    avLlamar({tipo: 'novedad', version: MC_VERSION, texto: pr}).then(()=>{ try { localStorage.setItem(k, '1'); } catch(e){} }, ()=>{});
+  }, 8000);
+}
+// ¿Se publicó una versión nueva mientras la app estaba abierta?
+let _nvBuscando = 0;
+async function nvBuscarVersion(){
+  if(Date.now() - _nvBuscando < 60000 || !navigator.onLine) return; _nvBuscando = Date.now();
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'}); if(!r.ok) return;
+    const v = String((await r.json()).v || '');
+    if(v && v > MC_VERSION) nvBarra();
+  } catch(e){}
+}
+function nvBarra(){
+  if(document.getElementById('nv-barra')) return;
+  const b = document.createElement('div'); b.id = 'nv-barra'; b.setAttribute('role', 'status');
+  b.innerHTML = `<span>${mcIco('regalo', 16)}</span><b>Hay una actualización lista</b><button onclick="location.reload()">Actualizar</button><button class="nv-x" aria-label="Después" onclick="this.parentNode.remove()">${mcIco('cerrar', 14)}</button>`;
+  document.body.appendChild(b);
+  mcSonido('guardar');
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') nvBuscarVersion(); });
+setInterval(()=>{ if(document.visibilityState === 'visible') nvBuscarVersion(); }, 20 * 60000);
+
+// ══ SONIDO Y VIBRACIÓN AL TOCAR ═══════════════════════════════════════════
+const MC_TOQUES_KEY = 'mc_toques', MC_VIBRAR_KEY = 'mc_vibrar';
+function mcToquesActivos(){ try { return localStorage.getItem(MC_TOQUES_KEY) !== '0'; } catch(e){ return true; } }
+function mcVibrarActivo(){ try { return localStorage.getItem(MC_VIBRAR_KEY) !== '0'; } catch(e){ return true; } }
+function mcPuedeVibrar(){ return typeof navigator.vibrate === 'function'; }
+function mcVibrar(p){ if(mcVibrarActivo() && mcPuedeVibrar()) try { navigator.vibrate(p); } catch(e){} }
+let _mcToqueUlt = 0;
+function mcToque(){
+  if(Date.now() - _mcToqueUlt < 70) return; _mcToqueUlt = Date.now();
+  mcVibrar(8);
+  if(mcToquesActivos()) mcSonido('toque');
+}
+function mcAjuste(k, v){
+  try { localStorage.setItem(k, v ? '1' : '0'); } catch(e){}
+  if(k === MC_SONIDOS_KEY){ mcActualizarBotonSonidos(); if(v) mcSonido('confirmar'); }
+  else if(k === MC_TOQUES_KEY && v) mcSonido('toque');
+  else if(k === MC_VIBRAR_KEY && v) mcVibrar([12, 50, 12]);
+}
+function mcSwitch(k, activo, titulo, texto, extra){
+  return `<label class="eqe-switch aj-sw"><span><b>${titulo}</b><small>${texto}</small></span><input type="checkbox" ${activo ? 'checked' : ''} ${extra || ''} onchange="mcAjuste('${k}', this.checked)"><i></i></label>`;
+}
+function mcAjustesSonidoHTML(){
+  return `${mcSwitch(MC_SONIDOS_KEY, mcSonidosActivos(), 'Sonidos de la app', 'Al guardar, enviar, recibir respuestas y avisos.')}
+    ${mcSwitch(MC_TOQUES_KEY, mcToquesActivos(), 'Sonido al tocar', 'Un clic suave al cambiar de pestaña y abrir cosas.')}
+    ${mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración corta al tocar y con cada aviso.') : ''}
+    <div class="aj-probar"><small>Probar</small><div>
+      <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('toque')">Toque</button>
+      <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('enviar')">Enviar</button>
+      <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('confirmar')">Listo</button>
+      <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('borrar')">Eliminar</button></div></div>`;
+}
+function ajPintarExtras(){
+  const x = document.getElementById('aj-sonidos-extra'); if(x) x.innerHTML = mcSwitch(MC_TOQUES_KEY, mcToquesActivos(), 'Sonido al tocar', 'Un clic suave al tocar botones y pestañas de Mi equipo.') + (mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración corta al tocar y con cada aviso.') : '');
+  const n = document.getElementById('aj-novedades'); if(n) n.innerHTML = mcAjustesNovedadesHTML();
+  const a = document.getElementById('aj-av-resumen'); if(a && typeof avResumenHTML === 'function') avResumenHTML().then(h=>{ a.innerHTML = h; });
+}
+function mcAjustesNovedadesHTML(){
+  return `<button class="av-fila" onclick="nvMostrar(null, true)">${mcIco('regalo', 18)}<span><b>Novedades de la app</b><small>Lo nuevo de cada actualización</small></span>${mcIco('flecha', 16)}</button>
+    <label class="eqe-switch aj-sw"><span><b>Mostrarme lo nuevo al abrir</b><small>Solo cuando hay algo nuevo o importante.</small></span><input type="checkbox" ${nvMostrarAlAbrir() ? 'checked' : ''} onchange="try{localStorage.setItem('${NV_MOSTRAR_KEY}', this.checked ? '1' : '0')}catch(e){}"><i></i></label>
+    <p class="aj-version">MotoContable · versión ${MC_VERSION}</p>`;
 }
 
 // ══ AYUDANTE ═══════════════════════════════════════════════════════════════
@@ -16309,6 +16640,7 @@ function eqIniciarAyudante(r){
   eqVisto();
   avAvisarEntrada();
   setTimeout(()=>avIrDestino(location.hash), 400);
+  nvRevisar();
   setInterval(()=>{ if(document.visibilityState === 'visible') eqVisto(); }, 5 * 60000);
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ eqCargarAyudante(); eqVisto(); eqRetrack(); avAvisarEntrada(); } else eqVisto(); });
   window.addEventListener('pagehide', ()=>eqVisto());
@@ -16343,6 +16675,7 @@ async function eqCargarAyudante(){
       eqAvisarRespuestas();
       eqRevisarMetas();
       eqARevisarFoto();
+      eqARevisarTramos();
       eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg, sol: EQ.sol, com: EQ.com});
       if(!EQ.miembros.some(m=>m.user_id === _mcSesion.user.id)){
         // Ya no está en el equipo (o le quitaron el acceso): se revisa de nuevo, sin recargar en bucle
@@ -16369,14 +16702,25 @@ function eqPintarAyudante(suave){
   const misPend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === EQ.rol.miembro_id).length;
   app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="img/mc-app-180.png" alt=""></div>
       <div class="eqa-marca"><b>${ccEsc((EQ.cfg && EQ.cfg.empresa) || 'MotoContable')}</b><small>Hola, ${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</small></div>
-      <button class="eqa-yo${eqEnLinea(yo) ? ' en-linea' : ''}" onclick="eqTab('perfil')" aria-label="Mi perfil">${eqAvatar(yo, 38)}</button></header>
+      <div class="eqa-yo-g"><button class="eqa-gear${EQ.tab === 'ajustes' ? ' activo' : ''}" onclick="eqTab('ajustes')" aria-label="Ajustes">${mcIco('ajustes', 19)}</button>
+      <button class="eqa-yo${eqEnLinea(yo) ? ' en-linea' : ''}" onclick="eqTab('perfil')" aria-label="Mi perfil">${eqAvatar(yo, 38)}</button></div></header>
     <nav class="eqa-tabs">${tabs.map(([k, ic, t])=>`<button class="${EQ.tab === k ? 'activo' : ''}" onclick="eqTab('${k}')">${mcIco(ic, 20)}${t}${k === 'ventas' && misPend ? `<i class="eqa-tab-n">${misPend}</i>` : ''}</button>`).join('')}</nav>
-    <main class="eqa-main${EQ._entra ? ' entra' : ''}">${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}${EQ.tab === 'equipo' ? eqAEquipo() : EQ.tab === 'perfil' ? eqAPerfil() : EQ.tab === 'ventas' ? eqAVentas() : eqAInventario()}</main>`;
+    <main class="eqa-main${EQ._entra ? ' entra' : ''}">${EQ.error ? `<div class="eqa-aviso">${ccEsc(EQ.error)}</div>` : ''}${EQ.tab === 'equipo' ? eqAEquipo() : EQ.tab === 'perfil' ? eqAPerfil() : EQ.tab === 'ajustes' ? eqAAjustes() : EQ.tab === 'ventas' ? eqAVentas() : eqAInventario()}</main>`;
   if(buscando){ const b = document.getElementById('eqa-buscar'); if(b){ b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }
   eqPintarVivo();
-  if(EQ.tab === 'perfil') avPintarResumen();
+  if(EQ.tab === 'perfil' || EQ.tab === 'ajustes') avPintarResumen();
+}
+function eqAAjustes(){
+  const yo = eqYo();
+  return `<div class="eqp"><div><div class="eqa-h">Ajustes</div><p class="eqa-sub" style="margin:0">Tus preferencias en este celular.</p></div>
+    <div class="eqp-grupo aj-grupo"><h4>Sonidos y vibración</h4>${mcAjustesSonidoHTML()}</div>
+    <div class="eqp-grupo aj-grupo"><h4>Avisos al celular</h4><div id="av-resumen"></div></div>
+    <div class="eqp-grupo aj-grupo"><h4>Novedades</h4>${mcAjustesNovedadesHTML()}</div>
+    <div class="eqp-grupo aj-grupo"><h4>Cuenta</h4><div class="aj-cuenta">${eqAvatar(yo, 42)}<div><b>${ccEsc(yo.nombre || '')}</b><small>${ccEsc((_mcSesion && _mcSesion.user.email) || '')}</small></div></div>
+      <button class="btn btn-ghost eqp-salir" onclick="eqCerrarSesion()">Cerrar sesión</button></div></div>`;
 }
 function eqTab(t){
+  mcToque();
   EQ.scrolls = EQ.scrolls || {}; EQ.scrolls[EQ.tab] = window.scrollY;
   const mismo = EQ.tab === t; EQ.tab = t; EQ._entra = !mismo;
   eqPintarAyudante(); EQ._entra = false;
@@ -16409,13 +16753,16 @@ function eqAInventario(){
       <div class="eqa-info"><div><b>${ccEsc(d.nombre || 'Vehículo')}</b><br><small>${[d.modelo, d.color, d.placa].filter(Boolean).map(ccEsc).join(' · ')}</small></div>
         <div class="eqa-tags"><span class="eq-tag ${s.cls}">SOAT ${s.txt.toLowerCase()}</span><span class="eq-tag ${t.cls}">Tecno ${t.txt.toLowerCase()}</span></div></div></div>`;
   };
+  const rg = eqARango('venta');
   return `<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
+    ${rg ? `<button class="eqa-com-chip" onclick="nvIr('comisiones')">${mcIco('billete', 17)}<span>Por cada venta ganas <b>${rg}</b></span>${mcIco('flecha', 15)}</button>` : ''}
     <div class="eqa-barra"><div class="ct-seg">${[['todos', 'Todos'], ['motos', 'Motos'], ['carros', 'Carros']].filter(([k])=>k === 'todos' || n[k]).map(([k, t])=>`<button class="${EQ.filtro === k ? 'activo' : ''}" onclick="EQ.filtro='${k}';eqPintarAyudante()">${t} <i>${n[k]}</i></button>`).join('')}</div>
       <div class="ct-buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><input type="text" id="eqa-buscar" placeholder="Buscar por nombre, modelo o placa…" value="${ccEsc(EQ.q || '')}" oninput="EQ.q=this.value;eqPintarAyudante()"></div></div>
     ${lista.length ? `<div class="eqa-inv">${lista.map(tarjeta).join('')}</div>` : !n.todos && EQ._firma === undefined && !EQ.error ? `<div class="eqa-inv" aria-label="Cargando">${'<div class="eqa-esq"><i></i><div><b></b><u></u></div></div>'.repeat(6)}</div>` : `<div class="eq-vacio">${mcIco('caja', 34)}<h3>${n.todos ? 'Nada coincide' : EQ.cargando ? 'Cargando…' : 'Sin vehículos por ahora'}</h3><p>${n.todos ? 'Prueba con otra búsqueda.' : 'Cuando entre un vehículo al inventario aparece aquí al instante.'}</p></div>`}`;
 }
 function eqVerVeh(col, id){
   const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  if(!document.getElementById('eqa-hoja')) mcToque();
   EQ.hoja = {tipo:'ver', col, id};
   const d = x.data, fs = eqFotos(d), s = eqPapel(d, 'soat'), t = eqPapel(d, 'tecno');
   const dato = (k, v)=>v ? `<div><small>${k}</small><b>${ccEsc(v)}</b></div>` : '';
@@ -16429,6 +16776,7 @@ function eqVerVeh(col, id){
         <div><small>SOAT</small><b class="eq-tag ${s.cls}" style="margin-top:4px">${s.txt}</b>${d.soatTiene && d.soat ? `<small style="margin-top:4px">${mcFechaCorta(d.soat)}</small>` : ''}</div>
         <div><small>Tecnomecánica</small><b class="eq-tag ${t.cls}" style="margin-top:4px">${t.txt}</b>${d.tecnoTiene && d.tecno ? `<small style="margin-top:4px">${mcFechaCorta(d.tecno)}</small>` : ''}</div>
         <div><small>Impuesto</small><b class="eq-tag ${d.impuestoPago ? 'ok' : 'warn'}" style="margin-top:4px">${d.impuestoPago ? 'Al día' : 'Debe ' + ccEsc(d.impuesto || 'años anteriores')}</b></div></div>
+      ${eqARango('venta') ? `<div class="eqa-com-veh">${mcIco('billete', 15)}<span>Si la vendes ganas <b>${eqARango('venta')}</b> según el precio. <a href="#" onclick="document.getElementById('eqa-hoja').remove();nvIr('comisiones');return false" style="color:#7fe0bd">Ver topes</a></span></div>` : ''}
       ${eqABotonVenta(x)}</div></div>`;
   document.body.appendChild(f);
 }
@@ -16499,6 +16847,7 @@ function eqAPerfil(){
       <div>${mcIco('candado', 16)}<span><b>Tu cuenta es privada</b><small>Tus compañeros solo ven tu nombre, tu cargo y tu foto. Nadie del equipo ve precios ni sueldos.</small></span></div>
       <div>${mcIco('lapiz', 16)}<span><b>Nombre y cargo</b><small>Los cambia el jefe. ${yo.foto ? 'Si cambias tu foto, él la aprueba primero.' : 'Tu primera foto queda de una vez.'}</small></span></div>
     </div>
+    <button class="av-fila" onclick="eqTab('ajustes')">${mcIco('ajustes', 18)}<span><b>Ajustes</b><small>Sonidos, vibración, avisos y novedades</small></span>${mcIco('flecha', 16)}</button>
     <button class="btn btn-ghost eqp-salir" onclick="eqCerrarSesion()">Cerrar sesión</button></div>`;
 }
 async function eqAFoto(){
@@ -16891,14 +17240,21 @@ async function eqPagarItem(key, mes, miembroId){
   if(P[key]){
     const ok = await mcPreguntar({titulo:'Desmarcar pago', texto:`${it ? it.label + ' · ' + fmt(it.valor) : 'Este pago'} volverá a quedar pendiente.`, si:'Desmarcar', no:'Cancelar'});
     if(!ok) return; delete P[key];
-  } else P[key] = {fecha: hoyLocal(), valor: it ? it.valor : 0};
+  } else {
+    const ok = await mcPreguntar({titulo:'Registrar pago', texto:`${eqMiembro(miembroId).nombre}\n${it ? it.label + ': ' + fmt(it.valor) : 'Este pago'} · ${eqMesNombre(mes)}\n\nQueda como pagado hoy y se descuenta de tu utilidad real.`, si:'Sí, ya lo pagué', no:'Cancelar'});
+    if(!ok) return;
+    P[key] = {fecha: hoyLocal(), valor: it ? it.valor : 0};
+  }
   saveCfg(); eqTrasPago();
   if(P[key]) mcNotificar({tipo:'ok', titulo:'Pago registrado', texto:`${eqMiembro(miembroId).nombre.split(' ')[0]} · ${it ? it.label + ' · ' + fmt(it.valor) : ''}`, sonido:false});
 }
 function eqNomPagar(id){ eqPagarTodo(id, EQ.nomMes || eqMesActual()); }
-function eqPagarTodo(miembroId, mes){
+async function eqPagarTodo(miembroId, mes){
   eqNomExpandir(mes, miembroId);
   const P = eqPagos(), r = eqNomina(mes).find(x=>x.id === miembroId); if(!r) return;
+  const faltan = r.items.filter(it=>!P[it.key]); if(!faltan.length) return;
+  const ok = await mcPreguntar({titulo:'Pagar todo lo pendiente', texto:`${r.m.nombre} · ${eqMesNombre(mes)}\n${faltan.slice(0, 6).map(it=>it.label + ': ' + fmt(it.valor)).join('\n')}${faltan.length > 6 ? `\n… y ${faltan.length - 6} más` : ''}\n\nTotal: ${fmt(faltan.reduce((a, it)=>a + it.valor, 0))}`, si:'Sí, ya lo pagué', no:'Cancelar'});
+  if(!ok) return;
   let n = 0, v = 0; r.items.forEach(it=>{ if(!P[it.key]){ P[it.key] = {fecha: hoyLocal(), valor: it.valor}; n++; v += it.valor; } });
   saveCfg(); eqTrasPago();
   if(n) mcNotificar({tipo:'ok', titulo:'Pagos registrados', texto:`${r.m.nombre.split(' ')[0]} · ${n} pago${n === 1 ? '' : 's'} · ${fmt(v)}`, sonido:false});
@@ -17490,7 +17846,7 @@ function eqDestinoVinculo(v){
 // supabase/functions/mc-push). En iPhone funcionan con la app agregada a la
 // pantalla de inicio (iOS 16.4 o más nuevo); en Android, en Chrome o Samsung.
 const AV_FN = 'mc-push', AV_PREFS_KEY = 'mc_avisos_prefs_v1', FID_KEY = 'mc_faceid_v1';
-const AV_PREFS_INI = {solicitudes: true, entradas: true, respuestas: true};
+const AV_PREFS_INI = {solicitudes: true, entradas: true, respuestas: true, novedades: true};
 function avSoportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function avEsIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function avInstalada(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
@@ -17565,7 +17921,7 @@ function avIrDestino(url){
   const m = String(url || location.hash || '').match(/ir=([a-z]+)/); if(!m) return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   const d = m[1];
-  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(d === 'misventas') eqTab('ventas'); return; }
+  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(d === 'misventas') eqTab('ventas'); else if(d === 'novedades') nvMostrar([MC_NOVEDADES[0]]); else if(d === 'comisiones') nvIr('comisiones'); return; }
   if(d === 'solicitudes' || d === 'equipo'){ EQ.tab = d === 'solicitudes' ? 'solicitudes' : 'personas'; EQ.tabElegida = true; go('equipo'); if(typeof eqDuenoCargar === 'function') eqDuenoCargar(); }
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.tipo === 'abrir') setTimeout(()=>avIrDestino(e.data.url), 300); });
@@ -17608,7 +17964,7 @@ async function avAbrir(){
       ${e.estado === 'activo' ? `<button class="btn btn-ghost btn-sm" onclick="avDesactivar().then(()=>avAbrir())">Apagar</button>` : e.estado === 'no' ? '' : `<button class="btn btn-primary btn-sm" onclick="avActivar().then(ok=>ok&&avAbrir())">Activar avisos</button>`}</div>
     <p class="form-hint" style="margin:8px 0 14px">Te llegan como cualquier app, aunque MotoContable esté cerrada. Se activa en cada celular por separado.</p>
     <div style="display:grid;gap:8px">
-      ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes')}
+      ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
     </div>
     ${dueno ? `<div class="eq-sep" style="margin-top:18px">${mcIco('candado', 12)} Seguridad para aprobar</div>
       <label class="eq-interruptor" style="margin-top:10px"><span>Pedir Face ID o huella para aprobar<small>${fidSoportado() ? 'En este dispositivo. Si alguien toma tu celular desbloqueado, no puede aprobar.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${fid ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="this.checked ? fidActivar().then(ok=>{ if(!ok) this.checked=false; }) : fidDesactivar()"></label>` : ''}
@@ -17660,6 +18016,11 @@ function eqAFormVenta(col, id){
 }
 function eqAOpc(b, v){ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel', x === b)); b.parentNode.dataset.v = v; }
 async function eqAEnviar(tipo, col, id, datos){
+  const com = eqComision(datos.precio, tipo === 'compra' ? EQ.cfg && EQ.cfg.tramos_compra : EQ.cfg && EQ.cfg.tramos_venta);
+  const ok = await mcPreguntar({titulo: tipo === 'venta' ? 'Enviar venta al jefe' : 'Enviar compra al jefe', texto:
+    `${[datos.vehiculo, datos.modelo].filter(Boolean).join(' ')}${datos.placa ? ' · ' + datos.placa : ''}\n${tipo === 'venta' ? 'Precio acordado' : 'Precio que piden'}: ${fmt(datos.precio)}\n${tipo === 'venta' ? 'Cliente: ' + datos.cliente : datos.vendedor ? 'Vende: ' + datos.vendedor : ''}\n${com != null ? 'Tu comisión si aprueba: ' + fmt(com) : 'La comisión la decide el jefe'}`.replace(/\n\n/g, '\n'),
+    si:'Enviar', no:'Revisar'});
+  if(!ok) return;
   const btn = document.getElementById('eqa-f-btn'); btn.disabled = true; btn.textContent = 'Enviando…';
   const {data: solId, error} = await _supa.rpc('mc_solicitar', {p_tipo: tipo, p_coleccion: col, p_vehiculo_id: id, p_datos: datos});
   if(!error && solId) avAvisar({tipo: 'solicitud', id: solId});
@@ -17669,7 +18030,7 @@ async function eqAEnviar(tipo, col, id, datos){
     return;
   }
   const h = document.getElementById('eqa-hoja'); if(h) h.remove();
-  mcNotificar({tipo:'ok', titulo:'Enviada al jefe', texto:'Te aviso apenas responda', sonido:false});
+  mcNotificar({tipo:'ok', titulo:'Enviada al jefe', texto:'Te aviso apenas responda', sonido:'enviar'});
   EQ.tab = 'ventas'; await eqCargarAyudante(); eqPintarAyudante();
 }
 function eqAEnviarVenta(col, id){
@@ -17722,6 +18083,7 @@ function eqAVentas(){
   const nomMes = MESES[Number(mes.slice(5, 7)) - 1];
   return `<div class="eqa-h">Mis ventas</div><p class="eqa-sub">Lo que has pedido aprobar y lo que llevas ganado en comisiones.</p>
     <div class="eqa-ganado"><small>Comisiones de ${nomMes.toLowerCase()}</small><b>${fmt(tot)}</b><span>${nV} venta${nV === 1 ? '' : 's'} y ${nC} compra${nC === 1 ? '' : 's'} con comisión este mes</span></div>
+    ${eqAComCard()}
     ${eqAMisMetas()}
     <div class="eqa-acc2"><button class="btn btn-primary" onclick="eqTab('inventario')">${mcIco('billete', 15)}Pedir una venta</button><button class="btn btn-ghost" onclick="eqAFormCompra()">${mcIco('mas', 15)}Proponer una compra</button></div>
     <div class="form-hint" style="margin:-4px 0 14px">Para pedir una venta abre el vehículo en el inventario.</div>
