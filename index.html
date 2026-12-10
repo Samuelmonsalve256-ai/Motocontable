@@ -3624,6 +3624,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <div class="page active" id="page-resumen">
   <div class="page-header"><div class="page-title">Resumen general</div><div class="page-sub">Visión consolidada de todas tus motos</div></div>
   <div class="mc-hero" id="mc-hero"></div>
+  <div id="res-asistente"></div>
   <div id="res-interesados"></div>
   <div class="metrics-grid" id="metrics-general"></div>
   <div class="card dp-card">
@@ -4091,7 +4092,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 
   <!-- SONIDOS -->
   <section class="aj-sec" id="aj-sonidos">
-    <div class="aj-sec-tit"><i data-ico="campana"></i><div><b>Sonidos y notificaciones</b><span>Cada acción tiene su sonido y su aviso en pantalla: ingresar o modificar un vehículo, gastos, fotos, eliminar y restaurar.</span></div></div>
+    <div class="aj-sec-tit"><i data-ico="campana"></i><div><b>Sonidos y notificaciones</b><span>Tonos suaves que suenan solo al terminar una acción: guardar, ingresar, eliminar, restaurar. Navegar por la app no suena.</span></div></div>
     <div class="aj-card">
       <div class="aj-fila aj-sonido">
         <button class="aj-switch" id="btn-sonidos" onclick="mcAlternarSonidos()">Sonidos activados</button>
@@ -5410,15 +5411,18 @@ document.fonts && document.fonts.ready && document.fonts.ready.then(mcProgramarC
 // Tonos cortos generados con Web Audio (sin archivos). Se pueden apagar en Ajustes.
 const MC_SONIDOS_KEY = 'mc_sonidos';
 function mcSonidosActivos(){ try { return localStorage.getItem(MC_SONIDOS_KEY) !== '0'; } catch(e){ return true; } }
+// Tonos suaves y cortos (tipo notificación de iPhone). Solo suenan al completar una acción.
 const MC_NOTAS = {
-  agregar:   [[784,0,.18],[1175,.09,.32]],                    // sube: ingresar / agregar
-  guardar:   [[988,0,.12],[1319,.06,.22]],                    // corto: modificar
-  confirmar: [[659,0,.14],[880,.08,.16],[1319,.16,.36]],      // listo
-  borrar:    [[659,0,.16],[440,.11,.34]],                     // baja: eliminar
-  foto:      [[1568,0,.05],[2093,.045,.09],[2637,.1,.18]],    // clic de cámara
-  restaurar: [[523,0,.12],[659,.08,.12],[784,.16,.3]],        // vuelve
-  toque:     [[1480,0,.032]],                                 // clic suave al tocar
-  enviar:    [[587,0,.09],[880,.05,.1],[1319,.1,.26]],         // sube: enviado
+  agregar:   [[659,0,.16],[988,.07,.26]],
+  guardar:   [[784,0,.12],[1047,.06,.2]],
+  confirmar: [[659,0,.12],[880,.06,.14],[1175,.12,.3]],
+  ok:        [[784,0,.12],[1047,.06,.2]],
+  borrar:    [[494,0,.12],[370,.08,.24]],
+  foto:      [[1319,0,.05],[1760,.04,.08]],
+  restaurar: [[523,0,.1],[659,.06,.1],[784,.12,.22]],
+  enviar:    [[587,0,.09],[880,.06,.22]],
+  error:     [[330,0,.16],[294,.1,.22]],
+  toque:     [[1400,0,.02]],
 };
 function mcSonido(tipo){
   if(!mcSonidosActivos()) return;
@@ -5426,11 +5430,11 @@ function mcSonido(tipo){
   mcAudioTocar((ctx, t0)=>{
     notas.forEach(([f,d,dur])=>{
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = tipo==='foto' ? 'square' : tipo==='toque' ? 'triangle' : 'sine';
+      o.type = 'sine';
       o.frequency.setValueAtTime(f, t0+d);
-      const vol = tipo==='foto' ? 0.05 : tipo==='toque' ? 0.07 : tipo==='borrar' ? 0.16 : 0.12;
+      const vol = tipo==='foto' || tipo==='toque' ? 0.035 : tipo==='borrar' || tipo==='error' ? 0.07 : 0.06;
       g.gain.setValueAtTime(0.0001, t0+d);
-      g.gain.exponentialRampToValueAtTime(vol, t0+d+0.012);
+      g.gain.exponentialRampToValueAtTime(vol, t0+d+0.018);
       g.gain.exponentialRampToValueAtTime(0.0001, t0+d+dur);
       o.connect(g); g.connect(ctx.destination);
       o.start(t0+d); o.stop(t0+d+dur+0.02);
@@ -5456,8 +5460,8 @@ const MC_NOTIF_ICO = {ok:'check', agregar:'mas', guardar:'check', confirmar:'che
 // Avisos de cada acción: tarjeta flotante limpia. Se cierra sola, con la X,
 // tocándola (en el iPhone) o deslizándola hacia un lado o hacia arriba.
 function mcNotificar({tipo='ok', titulo='', texto='', acciones=[], sonido, ms}){
-  if(sonido !== false) mcSonido(sonido || tipo);
-  if(typeof mcVibrar === 'function') mcVibrar(tipo === 'error' ? [25, 60, 25] : 14);
+  if(sonido !== false && (sonido || tipo !== 'info')) mcSonido(sonido || tipo);
+  if(typeof mcVibrar === 'function' && tipo !== 'info') mcVibrar(tipo === 'error' ? [25, 60, 25] : 12);
   const cont = document.getElementById('mc-notifs');
   if(!cont){ const t = document.getElementById('toast'); if(t){ t.textContent = titulo; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2800); } return; }
   const n = document.createElement('div');
@@ -7140,6 +7144,7 @@ mcAplicarIconos();
 
 // Paletas: cada una es un degradado de dos tonos (como en Traspasos)
 const MC_PALETAS = [
+  {id:'indigo',    nombre:'Índigo',    a:'#7a7dff', b:'#6e66ff'},
   {id:'electrico', nombre:'Eléctrico', a:'#2a7fff', b:'#7c5cff'},
   {id:'aurora',    nombre:'Aurora',    a:'#06b6d4', b:'#6366f1'},
   {id:'esmeralda', nombre:'Esmeralda', a:'#10b981', b:'#06b6d4'},
@@ -9964,6 +9969,7 @@ function mcComprasMes(mes){
 // ── RESUMEN ───────────────────────────────────────────────────────────────────
 function renderResumen(){
   mcRenderHero();
+  try { iaPintarResumen(); } catch(e){}
   try { intAvisoResumen(); } catch(e){}
   setTimeout(()=>{ try { mcMetasMotivar(); } catch(e){} }, 1600);
   const ahora    = new Date();
@@ -13881,8 +13887,11 @@ function aplicarConfigInicial(){
     document.title=cfgData.appName+' – Control Financiero';
   }
   // El ícono de la app es siempre el propio (ya no se cambia por un emoji)
+  // Diseño 2: quien tenía el color de antes por defecto pasa una vez al nuevo (en Ajustes puede volver)
+  if(!cfgData.disenoV2){ if(!cfgData.paleta || cfgData.paleta === 'electrico' || cfgData.accentColor === '#2a7fff'){ cfgData.paleta = 'indigo'; delete cfgData.accentColor; } cfgData.disenoV2 = 1; }
   if(cfgData.paleta && MC_PALETAS.some(p=>p.id===cfgData.paleta)) aplicarPaleta(cfgData.paleta, false);
   else if(cfgData.accentColor) _aplicarAccent(cfgData.accentColor);
+  else aplicarPaleta('indigo', false);
   if(cfgData.fontSize) document.body.style.fontSize=cfgData.fontSize;
   if(cfgData.paneles){
     cfgData.paneles.forEach(p=>{
@@ -13913,7 +13922,7 @@ function aplicarColor(hex, save){
 }
 
 function renderPaletaColores(){
-  const cur = cfgData.paleta || (cfgData.accentColor ? '' : 'electrico');
+  const cur = cfgData.paleta || (cfgData.accentColor ? '' : 'indigo');
   const el = document.getElementById('color-paleta');
   el.style.width = '100%';
   el.innerHTML = `<div class="pal-grid">${MC_PALETAS.map(p=>`<button type="button" class="pal-op${p.id===cur?' activo':''}" onclick="aplicarPaleta('${p.id}',true)" aria-pressed="${p.id===cur}"><i style="background:linear-gradient(135deg,${p.a},${p.b})"></i>${p.nombre}</button>`).join('')}</div>`;
@@ -15283,8 +15292,7 @@ html.mc-modo-ayudante body{padding:0!important}
 html.mc-modo-ayudante body{--grad:var(--sid-grad);--accent-rgb:var(--sid-rgb)}
 html.mc-modo-ayudante .btn-primary,html.mc-modo-ayudante .btn.btn-primary{color:#1b1300;font-weight:700}
 html.mc-modo-ayudante .btn-primary svg{color:#1b1300}
-#eq-app .eqa-logo{width:auto;height:40px;border-radius:0;overflow:visible}
-#eq-app .eqa-logo img{height:40px;width:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+
 @media (min-width:761px){ #eq-app .eqa-tabs button.activo{color:#fff;background:linear-gradient(135deg,rgba(var(--sid-rgb),.28),rgba(var(--sid-rgb),.1));box-shadow:inset 0 0 0 1px rgba(var(--sid-rgb),.45)} }
 #eq-app .eqa-tabs button.activo svg{color:var(--sid)}
 @media (max-width:760px){ #eq-app .eqa-tabs button.activo{color:var(--sid);background:none;box-shadow:none} #eq-app .eqa-tabs button.activo svg{background:rgba(var(--sid-rgb),.16)} }
@@ -15298,7 +15306,8 @@ html.mc-modo-ayudante .btn-primary svg{color:#1b1300}
 .eqah-n{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .eqah-n button{padding:11px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.25);color:inherit;text-align:left;cursor:pointer;font-family:inherit;min-width:0}
 .eqah-n button:active{transform:scale(.97)}
-.eqah-n b{display:block;font:700 16px 'Space Grotesk',sans-serif;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqah-n b{display:block;font:700 17px 'Space Grotesk',sans-serif;letter-spacing:-.4px;white-space:nowrap}
+@media (max-width:420px){ .eqah-n b{font-size:14.5px} .eqah-n button{padding:10px 8px} }
 .eqah-n small{display:block;font-size:11px;color:#8a8aa8;line-height:1.3}
 .eqp-ini-btn{border:none;background:none;color:#a3a3bd;font:600 12.5px 'Inter',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 .eqp-hero{background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(180deg,#14131a,var(--bg2))}
@@ -15775,6 +15784,108 @@ button.eq-card{font:inherit;color:inherit;text-align:left;width:100%;position:re
   .eq-hist:has(.eq-hist-v) .eq-id{flex:1 1 0}
   .eqa-sol-der,.eq-hist>.eq-tag,.eq-hist>.btn{margin-left:45px}
   .eqa-sol-der{flex-direction:row;align-items:center;justify-content:space-between;width:calc(100% - 45px)} }
+
+/* ════════════════════════════════════════════════════════════════════════
+   DISEÑO 2: oscuro, limpio y con un solo color de acento.
+   Solo cambia cómo se ve. Ninguna función ni dato cambia.
+   - Fondo grafito neutro (sin tinte azul)
+   - Un solo acento (índigo eléctrico, se cambia en Ajustes → Apariencia)
+   - Verde = dinero que entra / ganancia · Rojo = pérdida o alerta · Ámbar = por vencer
+   - Tarjetas sin brillos de colores: el color queda solo en los números que lo necesitan
+   ════════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#09090c;--bg2:#111115;--bg3:#16161b;--bg4:#1c1c22;--bg5:#23232a;
+  --border:rgba(255,255,255,.065);--border2:rgba(255,255,255,.1);--border3:rgba(255,255,255,.16);
+  --text:#ededf2;--text2:#9b9ba8;--text3:#62626e;
+  --green:#34d399;--green2:rgba(52,211,153,.12);--red:#ff5c6c;--red2:rgba(255,92,108,.12);--amber:#f5b547;
+  --blue:var(--accent);--purple:var(--accent);
+  --sup:rgba(255,255,255,.028);--sup2:rgba(255,255,255,.045);
+}
+body{background:var(--bg)}
+/* Tarjetas de cifras: neutras, el color solo en el número */
+.metric-card{--glow:transparent!important;background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important}
+.metric-card::before{display:none!important}
+.metric-card::after{display:none!important}
+.metric-card:hover{border-color:var(--border2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -18px rgba(0,0,0,.8)!important}
+.metric-value.blue,.metric-value.purple,.metric-value.accent{color:var(--text)!important}
+.metric-label{color:var(--text2)!important}
+/* Encabezado del resumen: sobrio, con el acento apenas como luz */
+.mc-hero{background:radial-gradient(700px 300px at 0% 0%,rgba(var(--accent-rgb),.13),transparent 70%),var(--bg2)!important;border-color:var(--border)!important}
+.mc-hero::after{background:linear-gradient(135deg,rgba(var(--accent-rgb),.35),transparent 40%)!important}
+/* Menú lateral */
+.sidebar{background:#0c0c10!important;border-right:1px solid var(--border)!important}
+.nav-item.active{background:rgba(var(--accent-rgb),.1)!important}
+.nav-item.active .nav-ico{filter:none!important;color:var(--accent)}
+.nav-item.active .nav-dot{box-shadow:none!important}
+/* Botón principal: un solo color, sin arcoíris */
+:root{--grad:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff),var(--accent))}
+.btn-primary,.btn.btn-primary{box-shadow:0 6px 18px -8px rgba(var(--accent-rgb),.7),inset 0 1px 0 rgba(255,255,255,.18)!important}
+/* Avatares y chips con un solo color neutro cuando son decorativos */
+.page-title{letter-spacing:-.6px}
+.page-sub{color:var(--text2)}
+/* Números con ancho fijo: se alinean y se leen mejor */
+.metric-value,.mc-hero-v,.eqh-kpi b,.eq-card-num b,.eqah-n b,.tp-calc b,.eqa-com-cab b{font-variant-numeric:tabular-nums}
+/* Detalle tecnológico: retícula muy sutil detrás del encabezado de cada página */
+.main::before{content:'';position:fixed;inset:0 0 auto 0;height:260px;pointer-events:none;z-index:-1;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:32px 32px;
+  -webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+
+/* ── Mi equipo con el diseño nuevo (sin colores de marca) ── */
+:root{--sid:var(--accent);--sid2:var(--accent);--sid-rgb:var(--accent-rgb);--sid-grad:var(--grad)}
+.eqh{background:radial-gradient(90% 140% at 100% 0%,rgba(var(--accent-rgb),.12),transparent 60%),var(--bg2)!important;border-color:var(--border)!important}
+.eqh::after{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px)!important;background-size:22px 22px!important;transform:none!important;right:0!important;top:0!important;width:45%!important;height:100%!important;opacity:1!important;
+  -webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+.eqh-marca img{display:none}
+.eqh-agregar{color:#fff!important}
+.eqah{background:radial-gradient(100% 140% at 100% 0%,rgba(var(--accent-rgb),.14),transparent 60%),var(--bg2)!important;border-color:var(--border)!important}
+.eqah::after{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px)!important;background-size:20px 20px!important;transform:none!important;right:0!important;top:0!important;width:50%!important;height:100%!important;opacity:1!important;
+  -webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+html.mc-modo-ayudante .btn-primary,html.mc-modo-ayudante .btn.btn-primary,html.mc-modo-ayudante .btn-primary svg{color:#fff!important}
+.eq-card::before{opacity:.45!important}
+.eq-tr-card,.eqe-sec,.eqp-grupo,.eqp-num div,.eq-rk,.eq-vivo{background:var(--bg2)}
+/* Avisos y recuadros: superficie neutra, el color solo como una línea fina y en el ícono */
+.av-tarjeta,.dorm{background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--a,var(--d)) 70%,transparent)!important}
+.dorm{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--d) 70%,transparent)!important}
+.av-ico,.dorm-ico{background:color-mix(in srgb,var(--a,var(--d)) 14%,transparent)!important;color:var(--a,var(--d))!important;box-shadow:none!important}
+.dorm-ico{background:color-mix(in srgb,var(--d) 14%,transparent)!important;color:var(--d)!important}
+/* Tarjetas de vehículo: sin borde de color; los días se leen en la etiqueta */
+.moto-card.vc{border-left:1px solid var(--border)!important}
+.moto-card.veh-separada,.moto-card.vc.veh-separada{border-color:var(--border)!important;box-shadow:none!important}
+.moto-card{background:var(--bg2)!important}
+.eq-mt-gente{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.eq-mt-p{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--border2);background:var(--sup);color:var(--text2);font:600 13px 'Inter',sans-serif;cursor:pointer}
+.eq-mt-p>svg{display:none;color:var(--accent)}
+.eq-mt-p.sel{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.14);color:#fff}.eq-mt-p.sel>svg{display:block}
+.eq-mt.personal .eq-mt-ico{background:rgba(var(--accent-rgb),.16);color:var(--accent)}
+.eq-podio{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:8px 0 18px;padding:10px 0 0}
+.eq-podio-p{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 1 150px;text-align:center;min-width:0}
+.eq-podio-p b{font-size:14px;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eq-podio-p small{font-size:11.5px;color:var(--text2)}
+.eq-podio-base{width:100%;margin-top:8px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--bg4),var(--bg3));border:1px solid var(--border);border-bottom:none;display:flex;justify-content:center;padding-top:10px;color:var(--text2);font:700 18px 'Space Grotesk',sans-serif}
+.eq-podio-p.p1 .eq-podio-base{height:86px;background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),var(--bg3));border-color:rgba(var(--accent-rgb),.35);color:var(--accent)}
+.eq-podio-p.p2 .eq-podio-base{height:62px}.eq-podio-p.p3 .eq-podio-base{height:44px}
+.eq-podio-p.yo b{color:var(--accent)}
+.eq-rk-d{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-style:normal;font-size:11px;font-weight:600}
+.eq-rk-d.up{color:var(--green)}.eq-rk-d.up svg{transform:rotate(-90deg)}.eq-rk-d.down{color:var(--red)}.eq-rk-d.down svg{transform:rotate(90deg)}
+.eq-rk-fila.primero{background:rgba(var(--accent-rgb),.07)!important}.primero .eq-rk-pos{color:var(--accent)!important}
+.eq-rk-barra i{background:var(--accent)!important}
+.eq-nm-prog{height:6px;border-radius:4px;background:var(--bg4);overflow:hidden;margin:12px 0 4px}.eq-nm-prog i{display:block;height:100%;border-radius:4px;background:var(--green);transition:width .4s var(--ease)}
+.eq-nm-prog-t{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:6px}
+.eq-mt.carrera{background:var(--bg2)!important;border-color:var(--border)!important}
+/* ── Asistente ── */
+.ia{margin:0 0 1.25rem;padding:16px;border-radius:20px;background:radial-gradient(600px 200px at 0% 0%,rgba(var(--accent-rgb),.09),transparent 70%),var(--bg2);border:1px solid var(--border)}
+.ia-cab{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ia-cab>div{flex:1;min-width:0}.ia-cab b{display:block;font:700 15px 'Space Grotesk',sans-serif}.ia-cab small{display:block;font-size:12px;color:var(--text2);margin-top:1px}
+.ia-logo{width:34px;height:34px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--grad);box-shadow:0 6px 16px -6px rgba(var(--accent-rgb),.8)}
+.ia-mas{border:none;background:none;color:var(--accent);font:600 12.5px 'Inter',sans-serif;cursor:pointer;flex-shrink:0}
+.ia-lista{display:grid;gap:8px}
+.ia-item{--t:var(--accent);display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--sup);border:1px solid var(--border)}
+.ia-item.ok{--t:var(--green)}.ia-item.warn{--t:var(--amber)}.ia-item.mal{--t:var(--red)}
+.ia-ico{width:32px;height:32px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--t);background:color-mix(in srgb,var(--t) 13%,transparent)}
+.ia-txt{flex:1;min-width:0}.ia-txt b{display:block;font-size:13.5px}.ia-txt p{margin:2px 0 0;font-size:12.5px;color:var(--text2);line-height:1.45}
+.ia-btn{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:7px 11px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--text);font:600 12px 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.ia-btn:hover{border-color:rgba(var(--accent-rgb),.5)}
+@media (max-width:760px){ .ia{padding:14px} .ia-item{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start} .ia-btn{grid-column:2;justify-self:start;margin-top:2px} .ia-cab{flex-wrap:wrap} }
+
 </style>
 
 <script>
@@ -16084,6 +16195,7 @@ async function eqDuenoCargar(){
     }
   } catch(e){ EQ.error = navigator.onLine ? 'No se pudo cargar el equipo. Inténtalo de nuevo.' : 'Sin internet: el equipo se ve cuando vuelva la conexión.'; }
   eqContador();
+  try { if(document.getElementById('page-resumen').classList.contains('active')) iaPintarResumen(); } catch(e){}
   if(EQ.sql && EQ.miembros.length) eqConectarVivo(uid, ['mc_equipo', 'mc_solicitudes', 'mc_comisiones', 'mc_inventario_equipo']);
   // Solo se redibuja si algo cambió y no estás escribiendo
   const firma = JSON.stringify([EQ.sql, EQ.error, EQ.miembros, EQ.cfg, EQ.sol, EQ.com, EQ.invEquipo, (eqVerif() || {}).pend > 0]);
@@ -16216,7 +16328,7 @@ async function eqFotoResponder(id, aceptar){
   const {error} = await _supa.from('mc_equipo').update(cambio).eq('id', id);
   if(error){ toast('No se pudo guardar: ' + error.message, 'err'); return; }
   Object.assign(m, cambio);
-  mcNotificar({tipo: aceptar ? 'ok' : 'info', titulo: aceptar ? 'Foto aceptada' : 'Foto no aceptada', texto: aceptar ? `${m.nombre.split(' ')[0]} ya tiene su foto nueva` : `${m.nombre.split(' ')[0]} conserva su foto de antes`, sonido:false});
+  mcNotificar({tipo: aceptar ? 'ok' : 'info', titulo: aceptar ? 'Foto aceptada' : 'Foto no aceptada', texto: aceptar ? `${m.nombre.split(' ')[0]} ya tiene su foto nueva` : `${m.nombre.split(' ')[0]} conserva su foto de antes`, sonido: aceptar ? 'confirmar' : false});
   if(EQ.ed && EQ.ed.id === id){ EQ.ed.foto = m.foto; EQ.ed.pend = ''; const p = document.getElementById('eqe-pend'); if(p) p.remove(); eqEdAvatar(); }
   eqRenderDueno(true); eqContador();
 }
@@ -16323,7 +16435,7 @@ async function eqGuardarPersona(){
     EQ.ed = null; ccCerrarModal();
     await eqDuenoCargar();
     if(nuevo) eqMostrarPasos(fila);
-    else mcNotificar({tipo:'guardar', titulo:'Cambios guardados', texto:nombre, sonido:false});
+    else mcNotificar({tipo:'guardar', titulo:'Cambios guardados', texto:nombre, sonido:'guardar'});
   } catch(e){
     toast(/duplicate|unique/i.test(e.message || '') ? 'Ese correo ya está registrado en un equipo' : 'No se pudo guardar: ' + (e.message || 'revisa tu internet'), 'err');
     btn.disabled = false; btn.textContent = ed.id ? 'Guardar cambios' : 'Agregar al equipo';
@@ -16359,7 +16471,7 @@ async function eqEliminar(id){
     if(!error && cfgData.equipoPriv && cfgData.equipoPriv[id]){ delete cfgData.equipoPriv[id]; saveCfg(); } }
   if(error){ toast('No se pudo eliminar: ' + error.message, 'err'); return; }
   EQ.ed = null; ccCerrarModal();
-  mcNotificar({tipo:'info', titulo:`${nom} ya no está en tu equipo`, texto: tieneHistoria ? 'Perdió el acceso. Su historial se conserva.' : '', sonido:false});
+  mcNotificar({tipo:'info', titulo:`${nom} ya no está en tu equipo`, texto: tieneHistoria ? 'Perdió el acceso. Su historial se conserva.' : '', sonido:'borrar'});
   await eqDuenoCargar(); eqRenderDueno(true);
 }
 async function eqRestaurar(id){
@@ -16368,7 +16480,7 @@ async function eqRestaurar(id){
   if(!ok) return;
   const {error} = await _supa.from('mc_equipo').update({activo:true, eliminado:null}).eq('id', id);
   if(error){ toast('No se pudo restaurar: ' + error.message, 'err'); return; }
-  mcNotificar({tipo:'ok', titulo:`${m.nombre.split(' ')[0]} volvió al equipo`, sonido:false});
+  mcNotificar({tipo:'ok', titulo:`${m.nombre.split(' ')[0]} volvió al equipo`, sonido:'restaurar'});
   await eqDuenoCargar(); eqRenderDueno(true);
 }
 function eqQuitar(id){ return eqEliminar(id); }
@@ -16550,8 +16662,15 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.11';
+const MC_VERSION = '2026.12.12';
 const MC_NOVEDADES = [
+  {v:'2026.12.12', fecha:'2026-12-12', importante:true, titulo:'Diseño nuevo, más limpio y con asistente', items:[
+    {para:'todos', ico:'ajustes', t:'Diseño más limpio', d:'Fondo oscuro neutro y un solo color de acento. El verde y el rojo quedan solo para la plata que entra y para las alertas.'},
+    {para:'dueno', ico:'rayo', t:'Asistente', d:'En el Resumen ves lo más importante del momento según tus datos: solicitudes, papeles vencidos, cobros, plata quieta y cómo va el mes.'},
+    {para:'equipo', ico:'rayo', t:'Para ti hoy', d:'Al abrir el inventario ves lo que más te conviene: metas cerca, vehículos nuevos y los que más urge vender.', ir:'inventario'},
+    {para:'dueno', ico:'objetivo', t:'Metas para una persona', d:'Al crear una meta eliges "Personas que yo elija". Solo esa persona la ve y el bono va solo a su nómina.', ir:'personas'},
+    {para:'dueno', ico:'trofeo', t:'Ranking con podio', d:'Los 3 primeros en podio y cuánto subió o bajó cada uno frente al mes pasado.'},
+    {para:'todos', ico:'campana', t:'Sonidos más suaves', d:'Ya no suena al tocar pestañas. Solo un tono suave al terminar algo: guardar, enviar, aprobar o eliminar.'}]},
   {v:'2026.12.11', fecha:'2026-12-11', importante:true, titulo:'Diseño nuevo con la marca SID', items:[
     {para:'dueno', ico:'personas', t:'Mi equipo con resumen', d:'Arriba ves lo que está por aprobar, las comisiones del mes, lo que te falta pagar y quién va adelante. Cada tarjeta muestra los números del mes de esa persona.', ir:'personas'},
     {para:'dueno', ico:'candado', t:'Más privacidad', d:'Tu equipo solo ve las fotos de los vehículos del inventario y el precio de sus propias ventas.'},
@@ -16659,8 +16778,7 @@ function mcVibrar(p){ if(mcVibrarActivo() && mcPuedeVibrar()) try { navigator.vi
 let _mcToqueUlt = 0;
 function mcToque(){
   if(Date.now() - _mcToqueUlt < 70) return; _mcToqueUlt = Date.now();
-  mcVibrar(8);
-  if(mcToquesActivos()) mcSonido('toque');
+  mcVibrar(6);
 }
 function mcAjuste(k, v){
   try { localStorage.setItem(k, v ? '1' : '0'); } catch(e){}
@@ -16672,17 +16790,15 @@ function mcSwitch(k, activo, titulo, texto, extra){
   return `<label class="eqe-switch aj-sw"><span><b>${titulo}</b><small>${texto}</small></span><input type="checkbox" ${activo ? 'checked' : ''} ${extra || ''} onchange="mcAjuste('${k}', this.checked)"><i></i></label>`;
 }
 function mcAjustesSonidoHTML(){
-  return `${mcSwitch(MC_SONIDOS_KEY, mcSonidosActivos(), 'Sonidos de la app', 'Al guardar, enviar, recibir respuestas y avisos.')}
-    ${mcSwitch(MC_TOQUES_KEY, mcToquesActivos(), 'Sonido al tocar', 'Un clic suave al cambiar de pestaña y abrir cosas.')}
-    ${mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración corta al tocar y con cada aviso.') : ''}
+  return `${mcSwitch(MC_SONIDOS_KEY, mcSonidosActivos(), 'Sonidos de la app', 'Suaves y solo al terminar algo: guardar, enviar, aprobar o eliminar.')}
+    ${mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración muy corta al tocar botones y al terminar una acción.') : ''}
     <div class="aj-probar"><small>Probar</small><div>
-      <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('toque')">Toque</button>
       <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('enviar')">Enviar</button>
       <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('confirmar')">Listo</button>
       <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('borrar')">Eliminar</button></div></div>`;
 }
 function ajPintarExtras(){
-  const x = document.getElementById('aj-sonidos-extra'); if(x) x.innerHTML = mcSwitch(MC_TOQUES_KEY, mcToquesActivos(), 'Sonido al tocar', 'Un clic suave al tocar botones y pestañas de Mi equipo.') + (mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración corta al tocar y con cada aviso.') : '');
+  const x = document.getElementById('aj-sonidos-extra'); if(x) x.innerHTML = mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración muy corta al tocar botones y al terminar una acción.') : '';
   const n = document.getElementById('aj-novedades'); if(n) n.innerHTML = mcAjustesNovedadesHTML();
   const a = document.getElementById('aj-av-resumen'); if(a && typeof avResumenHTML === 'function') avResumenHTML().then(h=>{ a.innerHTML = h; });
 }
@@ -16693,6 +16809,8 @@ function mcAjustesNovedadesHTML(){
 }
 // ── Diseño con la marca (logo SID, amarillo de señal de tránsito) ──
 const EQ_LOGO = 'img/sid-logo-192.png';
+// Plata corta para espacios pequeños: $150 mil · $1,2 M
+function eqPlata(n){ n = Math.round(Number(n) || 0); if(Math.abs(n) >= 1e6) return '$' + (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' M'; if(Math.abs(n) >= 1000) return '$' + Math.round(n / 1000) + ' mil'; return fmt(n); }
 function eqSaludo(){ const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
 function eqMesCorto(){ return MESES[Number(eqMesActual().slice(5, 7)) - 1].toLowerCase(); }
 function eqHeroHTML(){
@@ -16727,11 +16845,91 @@ function eqAHeroHTML(){
       <span>${pend ? `Tienes ${pend} solicitud${pend === 1 ? '' : 'es'} esperando al jefe` : n.ventas ? `Vas muy bien este mes` : 'Hoy es un buen día para vender'}</span></div>
     <div class="eqah-n">
       <button onclick="eqTab('ventas')"><b>${n.ventas}</b><small>venta${n.ventas === 1 ? '' : 's'} en ${eqMesCorto()}</small></button>
-      <button onclick="eqTab('ventas')"><b>${fmt(n.total)}</b><small>ganado</small></button>
+      <button onclick="eqTab('ventas')"><b>${eqPlata(n.total)}</b><small>ganado</small></button>
       <button onclick="eqTab('equipo')"><b>${n.puesto ? n.puesto + '°' : '—'}</b><small>${n.puesto ? 'en el ranking' : 'ranking'}</small></button>
     </div>
   </section>`;
 }
+
+// ══ ASISTENTE: lo más importante ahora, calculado con tus propios datos ════
+// No envía nada a internet: revisa tus vehículos, ventas, cobros y equipo y
+// te dice qué atender primero y por qué. Cada sugerencia lleva su botón.
+function iaDiasEntre(a, b){ return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+function iaDueno(){
+  const out = [], hoy = hoyLocal(), mes = hoy.slice(0, 7);
+  const T = (prio, ico, tono, titulo, texto, accion, boton)=>out.push({prio, ico, tono, titulo, texto, accion, boton});
+  const s = (n, a, b)=>n === 1 ? a : b;
+  // Equipo esperando respuesta
+  try { if(typeof EQ !== 'undefined' && EQ.sql === true){
+    const P = EQ.sol.filter(x=>x.estado === 'pendiente'), F = eqFotosPend();
+    if(P.length){ const vieja = P.slice().sort((a, b)=>String(a.creado).localeCompare(String(b.creado)))[0];
+      T(100, 'campana', 'acc', `${P.length} ${s(P.length, 'solicitud espera', 'solicitudes esperan')} tu respuesta`, `${eqMiembro(vieja.miembro_id).nombre.split(' ')[0]} pidió ${vieja.tipo === 'venta' ? 'vender' : 'comprar'} ${eqSolVeh(vieja)} ${eqHace(vieja.creado)}. Mientras no respondas, no puede cerrar el negocio.`,
+        "EQ.tab='solicitudes';EQ.tabElegida=true;go('equipo')", 'Revisar'); }
+    if(F.length) T(50, 'camara', 'acc', `${F.length} ${s(F.length, 'foto de perfil por aprobar', 'fotos de perfil por aprobar')}`, 'Tu equipo cambió su foto y la verá cuando la aceptes.', "EQ.tab='personas';EQ.tabElegida=true;go('equipo')", 'Ver');
+    // Alguien cerca de una meta con bono
+    eqMetasDelMes(mes).filter(m=>m.alcance !== 'equipo' && Number(m.bono) > 0 && m.medida !== 'valor').forEach(m=>{
+      eqVigentes().filter(x=>x.activo && eqParticipa(m, x.id)).forEach(x=>{ const a = eqMetaAvance(m, mes, x.id);
+        if(!a.logro && !a.cerrada && a.faltan === 1) T(45, 'objetivo', 'ok', `${x.nombre.split(' ')[0]} está a 1 ${eqMedidaTxt(m, 1)} de su bono`, `${m.nombre || 'Meta'}: si lo logra, ganará ${fmt(m.bono)}. Tenlo en cuenta en tu nómina.`, "EQ.tab='metas';EQ.tabElegida=true;go('equipo')", 'Ver meta'); }); });
+    // Fin de mes con nómina pendiente
+    const d = new Date(), finMes = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate();
+    if(finMes <= 5){ let falta = 0; eqNomina(mes).forEach(r=>{ falta += r.pendiente; });
+      if(falta > 0) T(80, 'billete', 'warn', `Faltan ${finMes} ${s(finMes, 'día', 'días')} para cerrar el mes`, `Aún te falta pagar ${fmt(falta)} a tu equipo (sueldos, comisiones y bonos).`, "EQ.tab='nomina';EQ.tabElegida=true;go('equipo')", 'Ver nómina'); }
+  } } catch(e){}
+  // Papeles vencidos o por vencer en lo que tienes para vender
+  try { let venc = [], pronto = [];
+    [...motos, ...carros].forEach(v=>['soat', 'tecno'].forEach(k=>{ if(!v[k + 'Tiene'] || !v[k]) return; const dd = iaDiasEntre(hoy, v[k]);
+      if(dd < 0) venc.push(v); else if(dd <= 15) pronto.push(v); }));
+    if(venc.length) T(90, 'alerta', 'mal', `${venc.length} ${s(venc.length, 'papel vencido', 'papeles vencidos')} en tu inventario`, `${venc[0].nombre || 'Un vehículo'}${venc.length > 1 ? ' y otros' : ''}. Un comprador lo nota de una y pide rebaja.`, "go('papeles')", 'Ver papeles');
+    else if(pronto.length) T(55, 'reloj', 'warn', `${pronto.length} ${s(pronto.length, 'papel vence', 'papeles vencen')} en menos de 15 días`, `${pronto[0].nombre || 'Un vehículo'}${pronto.length > 1 ? ' y otros' : ''}. Renovarlo antes evita que se te caiga una venta.`, "go('papeles')", 'Ver papeles');
+  } catch(e){}
+  // Plata por cobrar
+  try { const t = ccTotales();
+    if(t.pendientes) T(t.masVieja > 30 ? 85 : 52, 'recibo', t.masVieja > 30 ? 'mal' : 'warn', `${FP_FINANCIERA} te debe ${fmt(t.falta)}`, `${t.pendientes} ${s(t.pendientes, 'venta financiada', 'ventas financiadas')}; la más antigua lleva ${t.masVieja} días sin pagarse.`, "go('cobros')", 'Ver cobros');
+  } catch(e){}
+  // Capital quieto
+  try { const q = [...motos, ...carros].filter(v=>(diasEnInventario(v.fechaCompra) || 0) >= DIAS_ALERTA);
+    if(q.length){ const cap = q.reduce((a, v)=>a + (parseFloat(v.precioCompra) || 0) + (v.gastos || []).reduce((x, g)=>x + (Number(g.monto) || 0), 0), 0);
+      T(70, 'caja', 'warn', `${fmt(cap)} quietos en ${q.length} ${s(q.length, 'vehículo', 'vehículos')}`, `Llevan más de ${DIAS_ALERTA} días sin venderse. Venderlos, aunque sea con algo de rebaja, te libera plata para comprar otro.`, "go('inventario')", 'Ver cuáles'); }
+  } catch(e){}
+  // Ritmo del mes
+  try { const d = new Date(), dia = d.getDate(), dm = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const n = ventas.filter(v=>String(v.fecha).slice(0, 7) === mes).length, ant = eqMesMas ? eqMesMas(mes, -1) : '', na = ventas.filter(v=>String(v.fecha).slice(0, 7) === ant).length;
+    if(dia >= 7 && dia < dm){ const proy = Math.round(n / dia * dm);
+      if(proy > na && n) T(20, 'barras', 'ok', `Vas mejor que el mes pasado`, `Llevas ${n} ${s(n, 'venta', 'ventas')}. A este ritmo cierras el mes con unas ${proy} (el mes pasado fueron ${na}).`, "go('analisis')", 'Ver análisis');
+      else if(na && proy < na) T(40, 'barras', 'warn', `Vas un poco por debajo del mes pasado`, `Llevas ${n} ${s(n, 'venta', 'ventas')}; a este ritmo cerrarías con unas ${proy} y el mes pasado fueron ${na}. Revisa a quién le puedes ofrecer lo que tienes.`, "go('interesados')", 'Ver interesados'); }
+  } catch(e){}
+  return out.sort((a, b)=>b.prio - a.prio);
+}
+function iaAyudante(){
+  const out = [], hoy = hoyLocal(), mes = eqMesActual(), yo = EQ.rol.miembro_id;
+  const T = (prio, ico, tono, titulo, texto, accion, boton)=>out.push({prio, ico, tono, titulo, texto, accion, boton});
+  try { const P = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === yo);
+    if(P.length) T(90, 'reloj', 'acc', P.length === 1 ? 'Tu solicitud está con el jefe' : `${P.length} solicitudes con el jefe`, `${eqSolVeh(P[0])}, enviada ${eqHace(P[0].creado)}. Te avisamos apenas responda.`, "eqTab('ventas')", 'Ver'); } catch(e){}
+  try { eqMetasVisibles(mes).forEach(m=>{ const a = eqMetaAvance(m, mes, yo);
+    if(!a.logro && !a.cerrada && a.faltan > 0 && (m.medida === 'valor' ? a.pct >= 60 : a.faltan <= 2)) T(80, 'objetivo', 'ok', `Te ${a.faltan === 1 ? 'falta' : 'faltan'} ${eqCant(m, a.faltan)} para tu premio`, `${m.nombre || 'Meta'}: ${eqPremioTxt(m)}.`, "eqTab('ventas')", 'Ver meta'); }); } catch(e){}
+  try { const R = eqRanking('mes'), i = R.findIndex(r=>r.id === yo);
+    if(i > 0 && R[i - 1].ventas > 0){ const d = R[i - 1].ventas - R[i].ventas;
+      if(d <= 2) T(50, 'trofeo', 'acc', d === 0 ? `Estás empatado con ${R[i - 1].m.nombre.split(' ')[0]}` : `Estás a ${d} ${d === 1 ? 'venta' : 'ventas'} de ${R[i - 1].m.nombre.split(' ')[0]}`, 'Una venta más y subes en el ranking del mes.', "eqTab('equipo')", 'Ver ranking'); }
+    else if(i === 0 && R[0].ventas > 0) T(30, 'trofeo', 'ok', 'Vas de primero este mes', 'Sigue así: el ranking se reinicia cada mes.', "eqTab('equipo')", 'Ver ranking');
+  } catch(e){}
+  try { const nuevos = EQ.inv.filter(x=>x.data.fechaCompra && iaDiasEntre(x.data.fechaCompra, hoy) <= 7);
+    if(nuevos.length) T(60, 'caja', 'acc', `${nuevos.length} ${nuevos.length === 1 ? 'vehículo nuevo' : 'vehículos nuevos'} esta semana`, `${nuevos.map(x=>x.data.nombre).filter(Boolean).slice(0, 2).join(', ')}. Los clientes preguntan por lo recién llegado.`, `eqVerVeh('${nuevos[0].coleccion}','${ccEsc(nuevos[0].id)}')`, 'Ver');
+    const viejo = EQ.inv.filter(x=>x.data.fechaCompra && !x.data.separada).sort((a, b)=>String(a.data.fechaCompra).localeCompare(String(b.data.fechaCompra)))[0];
+    if(viejo && iaDiasEntre(viejo.data.fechaCompra, hoy) >= 60) T(55, 'rayo', 'warn', `${viejo.data.nombre || 'Un vehículo'} lleva ${iaDiasEntre(viejo.data.fechaCompra, hoy)} días`, 'Es el que más urge vender. Ofrécelo primero a tus clientes.', `eqVerVeh('${viejo.coleccion}','${ccEsc(viejo.id)}')`, 'Ver');
+    const venc = EQ.inv.find(x=>['soat', 'tecno'].some(k=>x.data[k + 'Tiene'] && x.data[k] && iaDiasEntre(hoy, x.data[k]) < 0));
+    if(venc) T(65, 'alerta', 'mal', `${venc.data.nombre || 'Un vehículo'} tiene papeles vencidos`, 'Avísale al jefe antes de ofrecerlo, para que el cliente no se lleve una sorpresa.', `eqVerVeh('${venc.coleccion}','${ccEsc(venc.id)}')`, 'Ver');
+  } catch(e){}
+  return out.sort((a, b)=>b.prio - a.prio);
+}
+function iaHTML(lista, opc){
+  opc = opc || {};
+  const max = opc.max || 4, L = lista.slice(0, EQ._iaTodo ? 20 : max);
+  if(!lista.length) return opc.vacio === false ? '' : `<section class="ia"><div class="ia-cab"><span class="ia-logo">${mcIco('rayo', 16)}</span><div><b>Asistente</b><small>Todo en orden por ahora. Te aviso aquí cuando algo necesite tu atención.</small></div></div></section>`;
+  return `<section class="ia"><div class="ia-cab"><span class="ia-logo">${mcIco('rayo', 16)}</span><div><b>${opc.titulo || 'Asistente'}</b><small>${opc.sub || 'Lo más importante ahora, según tus datos'}</small></div>
+      ${lista.length > max ? `<button class="ia-mas" onclick="EQ._iaTodo=!EQ._iaTodo;${opc.repintar || ''}">${EQ._iaTodo ? 'Ver menos' : `Ver ${lista.length - max} más`}</button>` : ''}</div>
+    <div class="ia-lista">${L.map(x=>`<div class="ia-item ${x.tono}"><span class="ia-ico">${mcIco(x.ico, 16)}</span><div class="ia-txt"><b>${ccEsc(x.titulo)}</b><p>${ccEsc(x.texto)}</p></div>${x.accion ? `<button class="ia-btn" onclick="${x.accion}">${x.boton || 'Ver'}${mcIco('flecha', 13)}</button>` : ''}</div>`).join('')}</div></section>`;
+}
+function iaPintarResumen(){ const el = document.getElementById('res-asistente'); if(!el) return; try { el.innerHTML = iaHTML(iaDueno(), {repintar: 'iaPintarResumen()'}); } catch(e){ el.innerHTML = ''; } }
 
 // ══ AYUDANTE ═══════════════════════════════════════════════════════════════
 function eqIniciarAyudante(r){
@@ -16844,7 +17042,7 @@ function eqPintarAyudante(suave){
   const buscando = document.activeElement && document.activeElement.id === 'eqa-buscar';
   const tabs = [['inventario', 'caja', 'Inventario'], ['ventas', 'billete', 'Mis ventas'], ['equipo', 'personas', 'Equipo'], ['perfil', 'usuario', 'Perfil']];
   const misPend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === EQ.rol.miembro_id).length;
-  app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="${EQ_LOGO}" alt=""></div>
+  app.innerHTML = `<header class="eqa-top"><div class="eqa-logo"><img src="img/mc-app-180.png" alt=""></div>
       <div class="eqa-marca"><b>${ccEsc((EQ.cfg && EQ.cfg.empresa) || 'MotoContable')}</b><small>Hola, ${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</small></div>
       <div class="eqa-yo-g"><button class="eqa-gear${EQ.tab === 'ajustes' ? ' activo' : ''}" onclick="eqTab('ajustes')" aria-label="Ajustes">${mcIco('ajustes', 19)}</button>
       <button class="eqa-yo${eqEnLinea(yo) ? ' en-linea' : ''}" onclick="eqTab('perfil')" aria-label="Mi perfil">${eqAvatar(yo, 38)}</button></div></header>
@@ -16898,7 +17096,7 @@ function eqAInventario(){
         <div class="eqa-tags"><span class="eq-tag ${s.cls}">SOAT ${s.txt.toLowerCase()}</span><span class="eq-tag ${t.cls}">Tecno ${t.txt.toLowerCase()}</span></div></div></div>`;
   };
   const rg = eqARango('venta');
-  return `${eqAHeroHTML()}<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
+  return `${eqAHeroHTML()}${iaHTML(iaAyudante(), {max: 3, vacio: false, titulo: 'Para ti hoy', sub: 'Lo que más te conviene atender', repintar: 'eqPintarAyudante()'})}<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
     ${rg ? `<button class="eqa-com-chip" onclick="nvIr('comisiones')">${mcIco('billete', 17)}<span>Por cada venta ganas <b>${rg}</b></span>${mcIco('flecha', 15)}</button>` : ''}
     <div class="eqa-barra"><div class="ct-seg">${[['todos', 'Todos'], ['motos', 'Motos'], ['carros', 'Carros']].filter(([k])=>k === 'todos' || n[k]).map(([k, t])=>`<button class="${EQ.filtro === k ? 'activo' : ''}" onclick="EQ.filtro='${k}';eqPintarAyudante()">${t} <i>${n[k]}</i></button>`).join('')}</div>
       <div class="ct-buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><input type="text" id="eqa-buscar" placeholder="Buscar por nombre, modelo o placa…" value="${ccEsc(EQ.q || '')}" oninput="EQ.q=this.value;eqPintarAyudante()"></div></div>
@@ -16945,7 +17143,7 @@ function eqAEquipo(){
   return `<div class="eqa-h">Equipo</div><p class="eqa-sub">Quién va adelante, tus compañeros y cómo se pagan las comisiones.</p>
     ${eqVivoHTML()}
     ${eqRankingHTML('eqPintarAyudante()')}
-    ${eqMetasDelMes(eqMesActual()).length ? `<div class="eq-mts" style="margin-bottom:16px">${eqMetasTablero()}</div>` : ''}
+    ${eqMetasVisibles(eqMesActual()).length ? `<div class="eq-mts" style="margin-bottom:16px">${eqMetasTablero()}</div>` : ''}
     <div class="eq-grid">${activos.map(m=>`<div class="eq-card${eqEnLinea(m) ? ' en-linea' : ''}" style="cursor:default" data-eq-uid="${m.user_id || ''}">
       <div class="eq-top">${eqAvatar(m, 48)}<div class="eq-id"><b>${ccEsc(m.nombre)}${m.user_id === _mcSesion.user.id ? ' <small style="color:#8a8aa8;font-weight:500">(tú)</small>' : ''}</b><span>${ccEsc(m.cargo || 'Equipo')}</span><div class="eq-estado">${eqEstadoTxt(m)}</div></div></div></div>`).join('')}</div>
     <div class="eqa-sec eq-tramos">
@@ -17006,8 +17204,8 @@ async function eqAFoto(){
     const ref = await eqSubirFotoPerfil(blob, EQ.rol.empresa_id, _mcSesion.user.id + '-');
     const {error} = await _supa.rpc('mc_mi_perfil', {p_foto: ref, p_telefono: null}); if(error) throw error;
     if(aprobar){ yo.foto_pendiente = ref; yo.foto_pedida = new Date().toISOString(); EQ._fotoPend = ref;
-      mcNotificar({tipo:'info', titulo:'Foto enviada al jefe', texto:'Te avisamos cuando la apruebe', sonido:false}); }
-    else { yo.foto = ref; mcNotificar({tipo:'ok', titulo:'Foto lista', texto:'Tu equipo ya la ve', sonido:false}); }
+      mcNotificar({tipo:'info', titulo:'Foto enviada al jefe', texto:'Te avisamos cuando la apruebe', sonido:'enviar'}); }
+    else { yo.foto = ref; mcNotificar({tipo:'ok', titulo:'Foto lista', texto:'Tu equipo ya la ve', sonido:'foto'}); }
   } catch(e){ toast('No se pudo subir la foto: ' + (e.message || 'revisa tu internet'), 'err'); }
   eqPintarAyudante();
 }
@@ -17034,7 +17232,7 @@ async function eqAGuardarPerfil(){
   if(b){ b.disabled = false; b.textContent = 'Guardar'; }
   if(error){ toast('No se pudo guardar: ' + error.message, 'err'); return; }
   eqYo().telefono = tel; document.activeElement && document.activeElement.blur();
-  mcNotificar({tipo:'guardar', titulo:'Perfil guardado', sonido:false});
+  mcNotificar({tipo:'guardar', titulo:'Perfil guardado', sonido:'guardar'});
 }
 // Cuando el jefe responde la foto, se le avisa a la persona
 function eqARevisarFoto(){
@@ -17211,7 +17409,7 @@ async function eqRechazarConfirmar(id){
   s.estado = 'rechazada'; s.respuesta = {motivo}; s.respondido = new Date().toISOString();
   avAvisar({tipo: 'respuesta', id});
   ccCerrarModal(); eqContador(); eqRenderDueno(true);
-  mcNotificar({tipo:'info', titulo:'Respuesta enviada', texto:eqSolVeh(s), sonido:false});
+  mcNotificar({tipo:'info', titulo:'Respuesta enviada', texto:eqSolVeh(s), sonido:'enviar'});
 }
 
 // Al aprobar: formularios llenos con lo que mandó el ayudante
@@ -17296,13 +17494,23 @@ function eqRankingHTML(dondeFn){
   const max = Math.max(1, ...R.map(r=>r.ventas * 1e9 + r.total));
   const yo = EQ.modo === 'ayudante' ? EQ.rol.miembro_id : null;
   const hay = R.some(r=>r.ventas || r.compras);
+  // Periodo anterior del mismo largo (para ver quién sube y quién baja)
+  const largo = k === '6m' ? 6 : k === 'anio' ? Number(eqMesActual().slice(5, 7)) : 1;
+  const antD = eqMesMas(p.desde, -largo), antH = eqMesMas(p.desde, -1), LA = eqComDe(antD, antH);
+  const antes = id=>LA.filter(c=>c.miembro_id === id && c.tipo === 'venta').length;
+  const nomAnt = k === 'mes' ? MESES[Number(antH.slice(5, 7)) - 1].toLowerCase() : 'el periodo anterior';
+  const delta = r=>{ const d = r.ventas - antes(r.id); return d > 0 ? `<em class="eq-rk-d up">${mcIco('flecha', 11)}${d} más que ${nomAnt}</em>` : d < 0 ? `<em class="eq-rk-d down">${mcIco('flecha', 11)}${-d} menos que ${nomAnt}</em>` : ''; };
+  const top = hay ? R.filter(r=>r.ventas || r.compras).slice(0, 3) : [];
+  const podio = top.length >= 2 ? `<div class="eq-podio">${[1, 0, 2].filter(i=>top[i]).map(i=>{ const r = top[i];
+    return `<div class="eq-podio-p p${i + 1}${r.id === yo ? ' yo' : ''}">${eqAvatar(r.m, i ? 46 : 58)}<b>${ccEsc(r.m.nombre.split(' ')[0])}</b><small>${r.ventas} venta${r.ventas === 1 ? '' : 's'} · ${fmt(r.total)}</small>
+      <div class="eq-podio-base"><span>${i === 0 ? mcIco('trofeo', 18) : i + 1}</span></div></div>`; }).join('')}</div>` : '';
   return `<div class="eq-rk">
     <div class="eq-rk-cab"><div><h3>Quién vende más</h3><p>Ventas y compras aprobadas ${p.nombre}</p></div>
       <div class="ct-seg eq-rk-seg">${[['mes', 'Mes'], ['6m', '6 meses'], ['anio', 'Año']].map(([x, t])=>`<button class="${k === x ? 'activo' : ''}" onclick="EQ.rk='${x}';${dondeFn}">${t}</button>`).join('')}</div></div>
-    ${hay ? R.map((r, i)=>{ const pos = r.ventas || r.compras ? i + 1 : null;
+    ${podio}${hay ? R.map((r, i)=>{ const pos = r.ventas || r.compras ? i + 1 : null;
       return `<div class="eq-rk-fila${r.id === yo ? ' yo' : ''}${pos === 1 ? ' primero' : ''}">
         <span class="eq-rk-pos">${pos === 1 ? mcIco('trofeo', 16) : pos || '–'}</span>${eqAvatar(r.m, 36)}
-        <div class="eq-rk-id"><b>${ccEsc(r.m.nombre)}${r.id === yo ? ' <small>(tú)</small>' : ''}</b><span>${r.ventas} venta${r.ventas === 1 ? '' : 's'}${r.compras ? ` · ${r.compras} compra${r.compras === 1 ? '' : 's'}` : ''}</span>
+        <div class="eq-rk-id"><b>${ccEsc(r.m.nombre)}${r.id === yo ? ' <small>(tú)</small>' : ''}</b><span>${r.ventas} venta${r.ventas === 1 ? '' : 's'}${r.compras ? ` · ${r.compras} compra${r.compras === 1 ? '' : 's'}` : ''}${delta(r)}</span>
           <i class="eq-rk-barra"><i style="width:${Math.max(2, (r.ventas * 1e9 + r.total) / max * 100)}%"></i></i></div>
         <div class="eq-rk-val"><b>${fmt(r.total)}</b><small>en comisiones</small></div></div>`; }).join('')
       : `<div class="eq-rk-vacio">Aún no hay ventas aprobadas ${p.nombre}. La primera que se apruebe pone a alguien de primero.</div>`}
@@ -17369,6 +17577,7 @@ function eqNominaHTML(){
       <div class="eq-nm-cab">${eqAvatar(r.m, 42)}<div class="eq-id"><b>${ccEsc(r.m.nombre)}</b><span>${r.paga === 'socio' ? 'Sueldo: tu socio · comisiones: tú' : 'Le pagas todo tú'}${r.m.activo === false ? ' · sin acceso' : ''}</span></div>
         <div class="eq-nm-tot"><b>${fmt(r.tuyo)}</b><small class="eq-nm-tuyo">${r.pendiente ? 'te falta ' + fmt(r.pendiente) : r.tuyo ? 'todo pagado' : 'nada este mes'}</small>
           ${r.pendiente && r.items.filter(x=>!x.pago).length > 1 ? `<button class="btn btn-ghost btn-sm" onclick="eqPagarTodo('${r.id}','${mes}')">Pagar todo lo pendiente</button>` : ''}</div></div>
+      ${r.tuyo ? `<div class="eq-nm-prog" title="Pagado ${fmt(r.pagado)} de ${fmt(r.tuyo)}"><i style="width:${Math.round(r.pagado / r.tuyo * 100)}%"></i></div><div class="eq-nm-prog-t"><span>Pagado ${fmt(r.pagado)}</span><span>${Math.round(r.pagado / r.tuyo * 100)}%</span></div>` : ''}
       ${r.paga === 'yo' ? (r.items.find(x=>x.tipo === 'sueldo') ? filaItem(r.items.find(x=>x.tipo === 'sueldo'), r) : `<div class="eq-nm-lin"><span>Sueldo</span><b><small>sin registrar</small></b></div>`)
         : `<div class="eq-nm-lin"><span>Sueldo <small>lo paga tu socio</small></span><b>${r.sueldo ? fmt(r.sueldo) : '<small>sin registrar</small>'}</b></div>`}
       <div class="eq-nm-lin"><span>Comisiones <small>${coms.length}</small>${comPend.length ? ` <em class="eq-nm-pend">${comPend.length} sin pagar</em>` : coms.length ? ' <em class="eq-nm-ok">pagadas</em>' : ''}</span><b>${fmt(r.comision)}</b></div>
@@ -17399,7 +17608,7 @@ async function eqPagarItem(key, mes, miembroId){
     P[key] = {fecha: hoyLocal(), valor: it ? it.valor : 0};
   }
   saveCfg(); eqTrasPago();
-  if(P[key]) mcNotificar({tipo:'ok', titulo:'Pago registrado', texto:`${eqMiembro(miembroId).nombre.split(' ')[0]} · ${it ? it.label + ' · ' + fmt(it.valor) : ''}`, sonido:false});
+  if(P[key]) mcNotificar({tipo:'ok', titulo:'Pago registrado', texto:`${eqMiembro(miembroId).nombre.split(' ')[0]} · ${it ? it.label + ' · ' + fmt(it.valor) : ''}`, sonido:'confirmar'});
 }
 function eqNomPagar(id){ eqPagarTodo(id, EQ.nomMes || eqMesActual()); }
 async function eqPagarTodo(miembroId, mes){
@@ -17410,7 +17619,7 @@ async function eqPagarTodo(miembroId, mes){
   if(!ok) return;
   let n = 0, v = 0; r.items.forEach(it=>{ if(!P[it.key]){ P[it.key] = {fecha: hoyLocal(), valor: it.valor}; n++; v += it.valor; } });
   saveCfg(); eqTrasPago();
-  if(n) mcNotificar({tipo:'ok', titulo:'Pagos registrados', texto:`${r.m.nombre.split(' ')[0]} · ${n} pago${n === 1 ? '' : 's'} · ${fmt(v)}`, sonido:false});
+  if(n) mcNotificar({tipo:'ok', titulo:'Pagos registrados', texto:`${r.m.nombre.split(' ')[0]} · ${n} pago${n === 1 ? '' : 's'} · ${fmt(v)}`, sonido:'confirmar'});
 }
 // Marcar pagada una comisión desde el gasto del vehículo
 function eqPagarComDesdeGasto(comId){
@@ -17475,7 +17684,7 @@ async function eqComManualGuardar(){
   if(error){ b.disabled = false; toast('No se pudo guardar: ' + error.message, 'err'); return; }
   EQ.com.push(fila); EQ.nomMes = fecha.slice(0, 7);
   ccCerrarModal(); eqRenderDueno(true);
-  mcNotificar({tipo:'agregar', titulo:'Comisión agregada', texto:`${eqMiembro(fila.miembro_id).nombre} · ${fmt(fila.comision)}`, sonido:false});
+  mcNotificar({tipo:'agregar', titulo:'Comisión agregada', texto:`${eqMiembro(fila.miembro_id).nombre} · ${fmt(fila.comision)}`, sonido:'agregar'});
 }
 
 // ── Ayudante: su historial de comisiones del mes ──
@@ -17505,6 +17714,12 @@ function eqAMisComisiones(){
 const EQ_MEDIDAS = {ventas:['venta', 'ventas'], compras:['compra', 'compras'], negocios:['venta o compra', 'ventas o compras'], valor:['vendido', 'vendidos']};
 function eqMetas(){ return Array.isArray(EQ.cfg && EQ.cfg.metas) ? EQ.cfg.metas.filter(m=>m && m.id && Number(m.objetivo) > 0) : []; }
 function eqMetasDelMes(mes){ return eqMetas().filter(m=>String(m.desde || '') <= mes && (!m.hasta || m.hasta >= mes)); }
+// Metas para personas específicas: m.para = [ids]. Sin "para", es para todo el equipo.
+function eqMetaPara(m){ return Array.isArray(m && m.para) && m.para.length ? m.para : null; }
+function eqParticipa(m, id){ const p = eqMetaPara(m); return !p || p.includes(id); }
+function eqMetaNombres(m){ const p = eqMetaPara(m); return p ? p.map(id=>eqMiembro(id).nombre.split(' ')[0]).join(', ') : ''; }
+// El ayudante solo ve las metas que son para él (o para todos)
+function eqMetasVisibles(mes){ const M = eqMetasDelMes(mes); return EQ.modo === 'ayudante' ? M.filter(m=>eqParticipa(m, EQ.rol.miembro_id)) : M; }
 // Cuánto suma una comisión para la meta (1 por negocio, o el valor de la venta)
 function eqAporte(c, medida){
   if(medida === 'valor') return c.tipo === 'venta' ? Math.max(0, Number(c.valor) || 0) : 0;
@@ -17515,13 +17730,14 @@ function eqOrdenCom(a, b){ return String(a.fecha).localeCompare(String(b.fecha))
 // Carrera: quién llegó primero a la meta (por fecha y hora de la venta aprobada)
 function eqCarrera(meta, mes){
   const obj = Number(meta.objetivo) || 1, L = eqComDe(mes, mes).slice().sort(eqOrdenCom), acum = {};
-  for(const c of L){ const v = eqAporte(c, meta.medida); if(!v) continue; acum[c.miembro_id] = (acum[c.miembro_id] || 0) + v; if(acum[c.miembro_id] >= obj) return {ganador: c.miembro_id, fecha: String(c.fecha).slice(0, 10)}; }
+  for(const c of L){ if(!eqParticipa(meta, c.miembro_id)) continue; const v = eqAporte(c, meta.medida); if(!v) continue; acum[c.miembro_id] = (acum[c.miembro_id] || 0) + v; if(acum[c.miembro_id] >= obj) return {ganador: c.miembro_id, fecha: String(c.fecha).slice(0, 10)}; }
   return {ganador: null};
 }
 function eqMetaAvance(meta, mes, miembroId){
-  const L = eqComDe(mes, mes).filter(c=>meta.alcance === 'equipo' || c.miembro_id === miembroId);
+  const L = eqComDe(mes, mes).filter(c=>meta.alcance === 'equipo' ? eqParticipa(meta, c.miembro_id) : c.miembro_id === miembroId);
   const n = eqConteo(L, meta.medida), obj = Number(meta.objetivo) || 1;
   const r = {n, obj, pct: Math.min(100, Math.round(n / obj * 100)), logro: n >= obj, faltan: Math.max(0, obj - n)};
+  if(miembroId && !eqParticipa(meta, miembroId)){ r.logro = false; r.fuera = true; }
   if(meta.alcance === 'primero'){ const k = eqCarrera(meta, mes); r.ganador = k.ganador; r.fechaGano = k.fecha; r.logro = !!k.ganador && k.ganador === miembroId; r.cerrada = !!k.ganador; }
   return r;
 }
@@ -17531,12 +17747,17 @@ function eqMedidaTxt(m, n){ const t = EQ_MEDIDAS[m.medida] || EQ_MEDIDAS.ventas;
 function eqCant(m, n){ return m.medida === 'valor' ? fmt(n) + ' en ventas' : n + ' ' + eqMedidaTxt(m, n); }
 function eqCorto(m, n){ return m.medida === 'valor' ? (n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' M' : fmt(n)) : String(n); }
 function eqPremioTxt(m){ return [m.premio, Number(m.bono) > 0 ? 'bono de ' + fmt(m.bono) : ''].filter(Boolean).join(' + ') || 'Sin premio'; }
-function eqAlcanceTxt(m){ return m.alcance === 'equipo' ? 'Todo el equipo junto' : m.alcance === 'primero' ? 'Solo el primero que llegue' : 'Cada uno que llegue'; }
+function eqAlcanceTxt(m){
+  const p = eqMetaPara(m);
+  if(p && p.length === 1) return 'Meta personal de ' + eqMetaNombres(m);
+  const base = m.alcance === 'equipo' ? (p ? 'Juntos' : 'Todo el equipo junto') : m.alcance === 'primero' ? 'Solo el primero que llegue' : 'Cada uno que llegue';
+  return p ? base + ' · ' + eqMetaNombres(m) : base;
+}
 
 // Avisos en vivo cuando alguien cumple una meta o gana una carrera
 function eqRevisarMetas(){
   const mes = eqMesActual(), ya = new Set();
-  eqMetasDelMes(mes).forEach(m=>{
+  eqMetasVisibles(mes).forEach(m=>{
     if(m.alcance === 'equipo'){ if(eqMetaAvance(m, mes).logro) ya.add(m.id + ':equipo:' + mes); }
     else if(m.alcance === 'primero'){ const k = eqCarrera(m, mes); if(k.ganador) ya.add(m.id + ':' + k.ganador + ':' + mes); }
     else EQ.miembros.filter(x=>x.activo).forEach(x=>{ if(eqMetaAvance(m, mes, x.id).logro) ya.add(m.id + ':' + x.id + ':' + mes); });
@@ -17556,9 +17777,9 @@ function eqRevisarMetas(){
 
 // Tablero de metas (dueño y equipo lo ven igual; el ayudante se ve resaltado)
 function eqMetasTablero(){
-  const mes = eqMesActual(), M = eqMetasDelMes(mes), yo = EQ.modo === 'ayudante' ? EQ.rol.miembro_id : null;
+  const mes = eqMesActual(), M = eqMetasVisibles(mes), yo = EQ.modo === 'ayudante' ? EQ.rol.miembro_id : null;
   if(!M.length) return '';
-  const act = EQ.miembros.filter(x=>x.activo), nomMes = MESES[Number(mes.slice(5, 7)) - 1].toLowerCase();
+  const act = EQ.miembros.filter(x=>x.activo && !x.eliminado), nomMes = MESES[Number(mes.slice(5, 7)) - 1].toLowerCase();
   return M.map(m=>{
     let cuerpo, estado = '';
     if(m.alcance === 'equipo'){
@@ -17567,12 +17788,12 @@ function eqMetasTablero(){
         <div class="eq-mt-num"><b>${eqCorto(m, a.n)} de ${eqCorto(m, a.obj)}</b>${m.medida === 'valor' ? ' en ventas' : ' ' + eqMedidaTxt(m, a.obj)} entre todos${a.logro ? ' · <span class="ok">lograda</span>' : ` · faltan ${eqCorto(m, a.faltan)}`}</div>`;
     } else {
       const k = m.alcance === 'primero' ? eqCarrera(m, mes) : null;
-      const filas = act.map(x=>({x, a: eqMetaAvance(m, mes, x.id)})).sort((p, q)=>(q.a.logro - p.a.logro) || q.a.n - p.a.n);
+      const filas = act.filter(x=>eqParticipa(m, x.id)).map(x=>({x, a: eqMetaAvance(m, mes, x.id)})).sort((p, q)=>(q.a.logro - p.a.logro) || q.a.n - p.a.n);
       if(k && k.ganador) estado = `<div class="eq-mt-gano">${mcIco('trofeo', 15)}<span>Ganó <b>${ccEsc(eqMiembro(k.ganador).nombre.split(' ')[0])}</b> el ${mcFechaCorta(k.fecha)}. La carrera de ${nomMes} terminó.</span></div>`;
       cuerpo = filas.map(({x, a})=>`<div class="eq-mt-fila${x.id === yo ? ' yo' : ''}${a.logro && m.alcance === 'primero' ? ' gano' : ''}">${eqAvatar(x, 28)}<span class="eq-mt-nom">${ccEsc(x.nombre.split(' ')[0])}${x.id === yo ? ' <small>(tú)</small>' : ''}</span>
         <div class="eq-mt-barra${a.logro ? ' ok' : ''}"><i style="width:${a.pct}%"></i></div><span class="eq-mt-cnt${m.medida === 'valor' ? ' ancho' : ''}">${a.logro ? mcIco(m.alcance === 'primero' ? 'trofeo' : 'check', 14) : ''}${eqCorto(m, a.n)}${m.medida === 'valor' ? '' : '/' + a.obj}</span></div>`).join('');
     }
-    return `<div class="eq-mt${m.alcance === 'primero' ? ' carrera' : ''}">
+    return `<div class="eq-mt${m.alcance === 'primero' ? ' carrera' : ''}${eqMetaPara(m) ? ' personal' : ''}">
       <div class="eq-mt-cab"><span class="eq-mt-ico">${mcIco(m.alcance === 'primero' ? 'bandera' : 'objetivo', 18)}</span><div><b>${ccEsc(m.nombre || 'Meta del mes')}</b>
         <span>${eqAlcanceTxt(m)}: ${eqCant(m, Number(m.objetivo))} en ${nomMes}</span></div>
         ${EQ.modo === 'dueno' ? `<button class="btn btn-ghost btn-sm btn-icon" onclick="eqMetaEditar('${m.id}')" aria-label="Editar meta">${mcIco('lapiz', 14)}</button>` : ''}</div>
@@ -17582,14 +17803,14 @@ function eqMetasTablero(){
 }
 // Ayudante: su avance personal, grande
 function eqAMisMetas(){
-  const mes = eqMesActual(), yo = EQ.rol.miembro_id, M = eqMetasDelMes(mes);
+  const mes = eqMesActual(), yo = EQ.rol.miembro_id, M = eqMetasVisibles(mes);
   if(!M.length) return '';
   return `<div class="eqa-mismetas">${M.map(m=>{ const a = eqMetaAvance(m, mes, yo), eqp = m.alcance === 'equipo', car = m.alcance === 'primero';
     let txt;
     if(car && a.cerrada && !a.logro) txt = `Ganó <b>${ccEsc(eqMiembro(a.ganador).nombre.split(' ')[0])}</b> el ${mcFechaCorta(a.fechaGano)}. ¡El próximo mes vas tú!`;
     else if(a.logro) txt = `${car ? '¡Llegaste de primero!' : 'Lograda.'} Premio: <b>${ccEsc(eqPremioTxt(m))}</b>`;
     else txt = `Te falta${a.faltan === 1 ? '' : 'n'} <b>${eqCant(m, a.faltan)}</b>${eqp ? ' entre todos' : ''} para: <b>${ccEsc(eqPremioTxt(m))}</b>${car ? '. ¡Gana solo el primero que llegue!' : ''}`;
-    if(car && !a.cerrada){ const lider = EQ.miembros.filter(x=>x.activo && x.id !== yo).map(x=>({x, n: eqMetaAvance(m, mes, x.id).n})).sort((p, q)=>q.n - p.n)[0];
+    if(car && !a.cerrada){ const lider = EQ.miembros.filter(x=>x.activo && x.id !== yo && eqParticipa(m, x.id)).map(x=>({x, n: eqMetaAvance(m, mes, x.id).n})).sort((p, q)=>q.n - p.n)[0];
       if(lider && lider.n > a.n) txt += `<br><small>Va adelante ${ccEsc(lider.x.nombre.split(' ')[0])} con ${eqCorto(m, lider.n)}.</small>`;
       else if(a.n > 0) txt += `<br><small>Vas de primero.</small>`; }
     return `<div class="eqa-mm${a.logro ? ' ok' : car && a.cerrada ? ' cerrada' : ''}"><div class="eqa-mm-cab">${mcIco(a.logro ? 'trofeo' : car ? 'bandera' : 'objetivo', 18)}<b>${ccEsc(m.nombre || 'Meta del mes')}</b><span class="eqa-mm-tipo">${eqAlcanceTxt(m)}</span></div>
@@ -17610,11 +17831,14 @@ function eqMetasHTML(){
 }
 function eqMetaEditar(id){
   const m = id ? eqMetas().find(x=>x.id === id) : null;
-  EQ.mtEd = {alcance: m ? m.alcance || 'persona' : 'persona', medida: m ? m.medida || 'ventas' : 'ventas'};
+  EQ.mtEd = {alcance: m ? m.alcance || 'persona' : 'persona', medida: m ? m.medida || 'ventas' : 'ventas', para: eqMetaPara(m) ? eqMetaPara(m).slice() : [], quien: eqMetaPara(m) ? 'elegir' : 'todos'};
+  const gente = eqVigentes().filter(x=>x.activo);
   const opc = (grupo, val, txt)=>`<button type="button" class="${EQ.mtEd[grupo] === val ? 'sel' : ''}" onclick="EQ.mtEd.${grupo}='${val}';eqAOpc(this,'${val}');eqMtForm()">${txt}</button>`;
   ccAbrirModal(m ? 'Editar meta' : 'Nueva meta', `
     <div class="eq-form">
       <div class="form-group eq-full"><label class="form-label">Nombre</label><input type="text" id="eq-mt-n" maxlength="60" value="${m ? ccEsc(m.nombre || '') : 'Meta del mes'}" placeholder="Ej: La carrera de diciembre"></div>
+      <div class="form-group eq-full"><label class="form-label">¿Para quién es?</label><div class="eq-opc">${opc('quien', 'todos', 'Todo el equipo')}${opc('quien', 'elegir', 'Personas que yo elija')}</div>
+        <div class="eq-mt-gente" id="eq-mt-gente">${gente.map(x=>`<button type="button" class="eq-mt-p${EQ.mtEd.para.includes(x.id) ? ' sel' : ''}" data-id="${x.id}" onclick="eqMtPersona('${x.id}')">${eqAvatar(x, 26)}<span>${ccEsc(x.nombre.split(' ')[0])}</span>${mcIco('check', 13)}</button>`).join('')}</div></div>
       <div class="form-group eq-full"><label class="form-label">¿Quién gana?</label><div class="eq-opc eq-opc3">${opc('alcance', 'persona', 'Cada uno que llegue')}${opc('alcance', 'primero', 'Solo el primero que llegue')}${opc('alcance', 'equipo', 'Todo el equipo junto')}</div></div>
       <div class="form-group eq-full"><label class="form-label">¿Qué cuenta?</label><div class="eq-opc eq-opc4">${opc('medida', 'ventas', 'Ventas')}${opc('medida', 'compras', 'Compras')}${opc('medida', 'negocios', 'Ventas y compras')}${opc('medida', 'valor', 'Dinero vendido')}</div></div>
       <div class="form-group"><label class="form-label" id="eq-mt-ol">Cuántas en el mes <span>*</span></label><input type="number" id="eq-mt-o" min="1" step="1" inputmode="numeric" value="${m ? m.objetivo : ''}" placeholder="Ej: 5"></div>
@@ -17626,16 +17850,23 @@ function eqMetaEditar(id){
   eqMtForm();
 }
 // Ajusta el formulario según lo elegido (dinero → valor en pesos; explicación de quién gana)
+function eqMtPersona(id){
+  const e = EQ.mtEd, i = e.para.indexOf(id); if(i >= 0) e.para.splice(i, 1); else e.para.push(id);
+  document.querySelectorAll('#eq-mt-gente .eq-mt-p').forEach(b=>b.classList.toggle('sel', e.para.includes(b.dataset.id)));
+  eqMtForm();
+}
 function eqMtForm(){
   const e = EQ.mtEd, o = document.getElementById('eq-mt-o'), ol = document.getElementById('eq-mt-ol'), ay = document.getElementById('eq-mt-ayuda'); if(!o) return;
+  const g = document.getElementById('eq-mt-gente'); if(g) g.hidden = e.quien !== 'elegir';
+  const solo = e.quien === 'elegir' && e.para.length === 1;
   const dinero = e.medida === 'valor';
   ol.innerHTML = (dinero ? 'Cuánto dinero vendido en el mes' : 'Cuántas en el mes') + ' <span>*</span>';
   o.step = dinero ? '1000000' : '1'; o.placeholder = dinero ? 'Ej: 100000000' : 'Ej: 5';
   try { mcEcoMonto(o); } catch(x){}
-  const quien = e.alcance === 'primero' ? 'Gana solo la primera persona que llegue (por la fecha y hora en que se aprobó su venta). Cuando alguien gana, la carrera de ese mes se cierra.'
+  const quien = solo ? 'Es una meta personal: solo esa persona la ve y solo ella puede ganarla.' : e.alcance === 'primero' ? 'Gana solo la primera persona que llegue (por la fecha y hora en que se aprobó su venta). Cuando alguien gana, la carrera de ese mes se cierra.'
     : e.alcance === 'equipo' ? 'Cuenta lo de todos juntos. Si pones bono, es para cada persona.' : 'Gana cada persona que llegue, sin importar el orden.';
   const sinValor = dinero && EQ.sqlValor === false ? ' <b style="color:#f5c86f">Para contar dinero vendido falta ejecutar supabase/13_metas_valor.sql en Supabase.</b>' : '';
-  ay.innerHTML = quien + (dinero ? ' Cuenta el precio de las ventas aprobadas.' : '') + ' Rige desde este mes y se repite cada mes hasta que la termines.' + sinValor;
+  ay.innerHTML = (e.quien === 'elegir' && !solo && e.para.length ? 'Solo las personas elegidas la ven y participan. ' : '') + quien + (dinero ? ' Cuenta el precio de las ventas aprobadas.' : '') + ' Rige desde este mes y se repite cada mes hasta que la termines.' + sinValor;
 }
 async function eqMetasGuardarTodas(lista){
   const {error} = await _supa.from('mc_config_equipo').upsert({empresa_id: _mcSesion.user.id, metas: lista, actualizado: new Date().toISOString()});
@@ -17648,8 +17879,9 @@ async function eqMetaGuardar(id){
   if(obj < 1){ toast(EQ.mtEd.medida === 'valor' ? 'Escribe cuánto dinero deben vender' : 'Escribe cuántas debe lograr en el mes', 'err'); mcMarcarFalta('eq-mt-o'); return; }
   if(EQ.mtEd.medida === 'valor' && obj < 100000){ toast('Escribe el valor completo en pesos, ej: 100000000', 'err'); mcMarcarFalta('eq-mt-o'); return; }
   if(EQ.mtEd.medida === 'valor' && EQ.sqlValor === false){ toast('Primero ejecuta supabase/13_metas_valor.sql en Supabase', 'err'); return; }
+  if(EQ.mtEd.quien === 'elegir' && !EQ.mtEd.para.length){ toast('Elige al menos una persona para esta meta', 'err'); return; }
   const mes = eqMesActual();
-  const nueva = {id: 'mt' + Date.now().toString(36), nombre: g('eq-mt-n').value.trim() || 'Meta del mes', alcance: ['equipo', 'primero'].includes(EQ.mtEd.alcance) ? EQ.mtEd.alcance : 'persona',
+  const nueva = {para: EQ.mtEd.quien === 'elegir' ? EQ.mtEd.para.slice() : null, id: 'mt' + Date.now().toString(36), nombre: g('eq-mt-n').value.trim() || 'Meta del mes', alcance: ['equipo', 'primero'].includes(EQ.mtEd.alcance) ? EQ.mtEd.alcance : 'persona',
     medida: ['ventas', 'compras', 'negocios', 'valor'].includes(EQ.mtEd.medida) ? EQ.mtEd.medida : 'ventas', objetivo: obj, bono: Math.max(0, Math.round(Number(g('eq-mt-b').value) || 0)),
     premio: g('eq-mt-p').value.trim(), desde: mes, hasta: null};
   let lista = eqMetas().slice();
@@ -17662,7 +17894,7 @@ async function eqMetaGuardar(id){
   const b = g('eq-mt-btn'); b.disabled = true;
   try { await eqMetasGuardarTodas(lista); } catch(e){ b.disabled = false; if(EQ.sqlMetas !== false) toast('No se pudo guardar: ' + (e.message || 'revisa tu internet'), 'err'); return; }
   ccCerrarModal(); eqRenderDueno(true);
-  mcNotificar({tipo:'guardar', titulo: id ? 'Meta actualizada' : 'Meta creada', texto:'Tu equipo ya la ve', sonido:false});
+  mcNotificar({tipo:'guardar', titulo: id ? 'Meta actualizada' : 'Meta creada', texto:'Tu equipo ya la ve', sonido:'guardar'});
 }
 async function eqMetaTerminar(id){
   const v = eqMetas().find(x=>x.id === id); if(!v) return;
@@ -18096,7 +18328,7 @@ async function avActivar(desdeCero){
   setTimeout(()=>{ const f = document.getElementById('av-final'); if(f) f.scrollIntoView({block:'end', behavior:'smooth'}); }, 50);
   return true;
 }
-function avSiLlego(){ ccCerrarModal(); mcNotificar({tipo:'ok', titulo:'Avisos listos en este celular', sonido:false}); try { avPintarResumen(); } catch(e){} if(EQ.modo === 'dueno') try { eqRenderDueno(true); } catch(e){} }
+function avSiLlego(){ ccCerrarModal(); mcNotificar({tipo:'ok', titulo:'Avisos listos en este celular', sonido:'confirmar'}); try { avPintarResumen(); } catch(e){} if(EQ.modo === 'dueno') try { eqRenderDueno(true); } catch(e){} }
 function avNoLlego(){
   document.getElementById('av-final').innerHTML = `${avAyudaAndroid()}<div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cerrar</button><button class="btn btn-primary" onclick="avActivar(true)">Revisé, intentar de nuevo</button></div>`;
 }
