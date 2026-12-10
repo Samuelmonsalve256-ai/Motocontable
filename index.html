@@ -4118,7 +4118,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
   <!-- AVISOS Y NOVEDADES -->
   <section class="aj-sec" id="aj-avisos">
     <div class="aj-sec-tit"><i data-ico="campana"></i><div><b>Avisos y novedades</b><span>Avisos al celular, Face ID para aprobar y lo nuevo de cada actualización.</span></div></div>
-    <div class="aj-card"><div id="aj-av-resumen"></div><div id="aj-novedades"></div></div>
+    <div class="aj-card"><div id="aj-av-resumen"></div><div id="aj-proteger"></div><div id="aj-novedades"></div></div>
   </section>
 
   <!-- TUS DATOS -->
@@ -5360,6 +5360,7 @@ function go(page){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   const el = document.getElementById('page-'+page);
   if(el) el.classList.add('active');
+  try { if(page === 'analisis') setTimeout(()=>prVelo('analisis'), 0); } catch(e){}
   const idx = NAV_PAGES.indexOf(page);
   if(idx>=0) document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
   if(page==='resumen')     renderResumen();
@@ -15931,6 +15932,14 @@ html.mc-modo-ayudante .btn-primary,html.mc-modo-ayudante .btn.btn-primary,html.m
 .cal30-esc{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin:0 0 0 0}
 .cal30-sig{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text2)}.cal30-sig b{color:var(--text)}
 .mc-hero-mini{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:560px}
+/* Protegido con Face ID */
+.pr-cerrada{position:relative;min-height:70vh}
+.pr-cerrada>:not(.pr-velo){filter:blur(18px);pointer-events:none;user-select:none}
+.pr-velo{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding-top:12vh}
+.pr-caja{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-width:380px;padding:28px 24px;border-radius:24px;background:rgba(17,17,21,.92);border:1px solid var(--border2);box-shadow:0 30px 80px -30px rgba(0,0,0,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pr-ico{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--accent);background:rgba(var(--accent-rgb),.13);margin-bottom:4px}
+.pr-caja b{font:700 18px 'Space Grotesk',sans-serif}.pr-caja p{margin:0 0 8px;font-size:13px;color:var(--text2);line-height:1.5}.pr-caja small{font-size:11.5px;color:var(--text3);margin-top:4px}
+.pr-tarjeta{display:flex;justify-content:center;padding:30px 0}
 .mc-hero-mini button{text-align:left;min-width:0}.mc-hero-mini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){ html .mc-hero-mini{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:none} }
 .papv{border-top:1px solid var(--border)!important;box-shadow:inset 0 3px 0 -1px color-mix(in srgb,var(--c) 55%,transparent)}
@@ -16294,7 +16303,7 @@ function eqRenderDueno(yaCargado){
       ${EQ.miembros.length ? tab('nomina', 'Nómina') + tab('ranking', 'Ranking') + tab('metas', 'Metas') : ''}
       ${tab('comisiones', 'Topes')}
     </div></div>
-    <div id="eq-cont" data-av="1">${EQ.tab === 'comisiones' ? eqComisionesHTML() : EQ.tab === 'nomina' && EQ.miembros.length ? eqNominaHTML() : EQ.tab === 'ranking' && EQ.miembros.length ? eqRankingHTML('eqRenderDueno(true)') : EQ.tab === 'metas' && EQ.miembros.length ? eqMetasHTML() : EQ.tab === 'solicitudes' && EQ.miembros.length ? eqSolicitudesHTML() : eqPersonasHTML()}</div>`;
+    <div id="eq-cont" data-av="1">${EQ.tab === 'comisiones' ? eqComisionesHTML() : EQ.tab === 'nomina' && EQ.miembros.length ? (prBloqueado() ? `<div class="pr-tarjeta">${prCandadoHTML('La nómina', 'Sueldos, comisiones y pagos de tu equipo están protegidos en este dispositivo.', "prAbrir('nomina')")}</div>` : eqNominaHTML()) : EQ.tab === 'ranking' && EQ.miembros.length ? eqRankingHTML('eqRenderDueno(true)') : EQ.tab === 'metas' && EQ.miembros.length ? eqMetasHTML() : EQ.tab === 'solicitudes' && EQ.miembros.length ? eqSolicitudesHTML() : eqPersonasHTML()}</div>`;
   eqPintarVivo();
   avPintarResumen();
 }
@@ -16715,6 +16724,7 @@ function eqARevisarTramos(){
 const MC_VERSION = '2026.12.12';
 const MC_NOVEDADES = [
   {v:'2026.12.12', fecha:'2026-12-12', importante:true, titulo:'Diseño nuevo, más limpio y con asistente', items:[
+    {para:'dueno', ico:'candado', t:'Análisis y Nómina con Face ID', d:'Actívalo en Ajustes → Avisos y novedades. Para abrirlos en ese dispositivo hay que confirmar con Face ID o huella.', ir:'ajustes'},
     {para:'dueno', ico:'reloj', t:'Próximos 30 días en Papeles', d:'Una línea con "Hoy" y cada SOAT o tecnomecánica que vence en el mes, para que nada te tome por sorpresa.'},
     {para:'todos', ico:'objetivo', t:'Metas con hitos', d:'La barra marca 25, 50 y 75 % y te dice si a este ritmo llegas y más o menos qué día.'},
     {para:'todos', ico:'ajustes', t:'Diseño más limpio', d:'Fondo oscuro neutro y un solo color de acento. El verde y el rojo quedan solo para la plata que entra y para las alertas.'},
@@ -16852,6 +16862,7 @@ function mcAjustesSonidoHTML(){
 function ajPintarExtras(){
   const x = document.getElementById('aj-sonidos-extra'); if(x) x.innerHTML = mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración muy corta al tocar botones y al terminar una acción.') : '';
   const n = document.getElementById('aj-novedades'); if(n) n.innerHTML = mcAjustesNovedadesHTML();
+  const pr = document.getElementById('aj-proteger'); if(pr) pr.innerHTML = `<label class="eqe-switch aj-sw"><span><b>Proteger Análisis y Nómina con Face ID</b><small>${fidSoportado() ? 'En este dispositivo, para abrirlos hay que confirmar con Face ID, Touch ID o huella. Queda abierto 10 minutos.' : 'Este dispositivo no tiene Face ID ni huella para la app.'}</small></span><input type="checkbox" ${prActivo() ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="prActivar(this.checked).then(ok=>{ if(!ok) this.checked=!this.checked; })"><i></i></label>`;
   const a = document.getElementById('aj-av-resumen'); if(a && typeof avResumenHTML === 'function') avResumenHTML().then(h=>{ a.innerHTML = h; });
 }
 function mcAjustesNovedadesHTML(){
@@ -16882,7 +16893,7 @@ function eqHeroHTML(){
     ${EQ.sql === true && EQ.miembros.length ? `<div class="eqh-kpis">
       <button class="eqh-kpi${pend ? ' alerta' : ''}" onclick="${ir('solicitudes')}"><small>${mcIco('campana', 13)}Por aprobar</small><b>${pend}</b><span>${pend ? 'te están esperando' : 'todo al día'}</span></button>
       <button class="eqh-kpi" onclick="${ir('ranking')}"><small>${mcIco('billete', 13)}Comisiones de ${eqMesCorto()}</small><b>${fmt(tot)}</b><span>${nV} venta${nV === 1 ? '' : 's'} · ${nC} compra${nC === 1 ? '' : 's'}</span></button>
-      <button class="eqh-kpi" onclick="${ir('nomina')}"><small>${mcIco('candado', 13)}Te falta pagar</small><b>${fmt(falta)}</b><span>${tuyo ? `de ${fmt(tuyo)} este mes` : 'nada este mes'}</span></button>
+      <button class="eqh-kpi" onclick="${ir('nomina')}"><small>${mcIco('candado', 13)}Te falta pagar</small><b>${prBloqueado() ? '••••••' : fmt(falta)}</b><span>${prBloqueado() ? 'protegido con Face ID' : tuyo ? `de ${fmt(tuyo)} este mes` : 'nada este mes'}</span></button>
       <button class="eqh-kpi" onclick="${ir('ranking')}"><small>${mcIco('trofeo', 13)}Va adelante</small><b>${lider ? ccEsc(lider.m.nombre.split(' ')[0]) : '—'}</b><span>${lider ? `${lider.ventas} venta${lider.ventas === 1 ? '' : 's'} · ${fmt(lider.total)}` : 'aún nadie este mes'}</span></button>
     </div>` : ''}
   </section>`;
@@ -18444,7 +18455,55 @@ function fidSoportado(){ return !!(window.PublicKeyCredential && navigator.crede
 function fidDatos(){ try { const d = JSON.parse(localStorage.getItem(FID_KEY) || 'null'); return d && _mcSesion && d.uid === _mcSesion.user.id ? d : null; } catch(e){ return null; } }
 function fidB64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
 function fidBuf(b64){ return Uint8Array.from(atob(b64), c=>c.charCodeAt(0)); }
-async function fidActivar(){
+// ── Proteger con Face ID: Análisis y Nómina (en este dispositivo) ──
+// Usa la misma huella / Face ID del dispositivo. Al desbloquear queda abierto
+// 10 minutos; si sales de la app más de 1 minuto, se vuelve a cerrar.
+const PR_KEY = 'mc_proteger_v1';
+let _prHasta = 0, _prOculto = 0;
+function prActivo(){ try { const d = JSON.parse(localStorage.getItem(PR_KEY) || 'null'); return !!(d && _mcSesion && d.uid === _mcSesion.user.id && fidDatos()); } catch(e){ return false; } }
+function prBloqueado(){ return prActivo() && Date.now() > _prHasta; }
+function prMantener(){ if(prActivo() && Date.now() <= _prHasta) _prHasta = Date.now() + 10 * 60000; }
+async function prDesbloquear(){
+  const d = fidDatos(); if(!d) return true;
+  try {
+    await navigator.credentials.get({publicKey: {challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{type: 'public-key', id: fidBuf(d.id)}], userVerification: 'required', timeout: 60000}});
+    _prHasta = Date.now() + 10 * 60000; mcSonido('confirmar'); return true;
+  } catch(e){ toast('No se confirmó con Face ID. Sigue protegido.', 'err'); return false; }
+}
+async function prActivar(on){
+  if(!on){ localStorage.removeItem(PR_KEY); if(fidDatos() && fidDatos().aprobar === false) localStorage.removeItem(FID_KEY); prPintar(); mcNotificar({tipo:'info', titulo:'Protección quitada', texto:'Análisis y Nómina se abren sin Face ID en este dispositivo'}); return true; }
+  if(!fidDatos() && !(await fidActivar('proteger'))) return false;
+  localStorage.setItem(PR_KEY, JSON.stringify({uid: _mcSesion.user.id, desde: hoyLocal()}));
+  _prHasta = 0; prPintar();
+  mcNotificar({tipo:'ok', titulo:'Análisis y Nómina protegidos', texto:'Este dispositivo pide Face ID para abrirlos', sonido:'confirmar'});
+  return true;
+}
+// Velo con desenfoque sobre la página protegida
+function prVelo(pg){
+  const el = document.getElementById('page-' + pg); if(!el) return;
+  const v = el.querySelector(':scope > .pr-velo');
+  if(pg !== 'analisis' || !prBloqueado()){ if(v) v.remove(); el.classList.remove('pr-cerrada'); return; }
+  el.classList.add('pr-cerrada');
+  if(!v){ const d = document.createElement('div'); d.className = 'pr-velo'; d.innerHTML = prCandadoHTML('Análisis', 'Tus ganancias, ventas por mes y la utilidad real están protegidas en este dispositivo.', "prAbrir('analisis')"); el.prepend(d); }
+}
+function prCandadoHTML(que, texto, accion){
+  return `<div class="pr-caja"><span class="pr-ico">${mcIco('candado', 26)}</span><b>${que} está protegido</b><p>${texto}</p>
+    <button class="btn btn-primary" onclick="${accion}">${mcIco('usuario', 16)} Desbloquear con Face ID</button><small>Queda abierto 10 minutos. Se cambia en Ajustes → Avisos y novedades.</small></div>`;
+}
+async function prAbrir(pg){
+  if(!(await prDesbloquear())) return;
+  if(pg === 'analisis'){ prVelo('analisis'); try { renderAnalisis && renderAnalisis(); } catch(e){} }
+  else { eqRenderDueno(true); }
+}
+function prPintar(){ try { prVelo('analisis'); } catch(e){} try { if(document.getElementById('page-equipo').classList.contains('active')) eqRenderDueno(true); } catch(e){} try { ajPintarExtras(); } catch(e){} }
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'hidden') _prOculto = Date.now();
+  else { if(_prOculto && Date.now() - _prOculto > 60000 && prActivo()){ _prHasta = 0; prPintar(); } _prOculto = 0; }
+});
+document.addEventListener('pointerdown', ()=>prMantener(), {passive: true});
+setInterval(()=>{ if(prActivo() && _prHasta && Date.now() > _prHasta){ _prHasta = 0; prPintar(); } }, 30000);
+
+async function fidActivar(paraQue){
   if(!fidSoportado() || !(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false))){ toast('Este dispositivo no tiene Face ID ni huella disponible para la app', 'err'); return false; }
   try {
     const uidBytes = new TextEncoder().encode(_mcSesion.user.id).slice(0, 64);
@@ -18452,15 +18511,16 @@ async function fidActivar(){
       user: {id: uidBytes, name: (_mcSesion.user.email || 'dueño'), displayName: 'Aprobar en MotoContable'},
       pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
       authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, timeout: 60000, attestation: 'none'}});
-    localStorage.setItem(FID_KEY, JSON.stringify({uid: _mcSesion.user.id, id: fidB64(cred.rawId), desde: hoyLocal()}));
-    mcNotificar({tipo:'ok', titulo:'Face ID activado', texto:'Desde ahora este dispositivo te lo pide para aprobar.', sonido:false});
+    localStorage.setItem(FID_KEY, JSON.stringify({uid: _mcSesion.user.id, id: fidB64(cred.rawId), desde: hoyLocal(), aprobar: paraQue !== 'proteger'}));
+    if(paraQue !== 'proteger') mcNotificar({tipo:'ok', titulo:'Face ID activado', texto:'Desde ahora este dispositivo te lo pide para aprobar.', sonido:'confirmar'});
     return true;
   } catch(e){ toast(e && e.name === 'NotAllowedError' ? 'Se canceló. No se activó.' : 'No se pudo activar: ' + (e.message || ''), 'err'); return false; }
 }
-function fidDesactivar(){ localStorage.removeItem(FID_KEY); mcNotificar({tipo:'info', titulo:'Face ID desactivado para aprobar', sonido:false}); }
+async function fidAprobarOn(){ const d = fidDatos(); if(d){ d.aprobar = true; localStorage.setItem(FID_KEY, JSON.stringify(d)); mcNotificar({tipo:'ok', titulo:'Face ID activado para aprobar', sonido:'confirmar'}); return true; } return fidActivar(); }
+function fidDesactivar(){ if(prActivo()){ const d = fidDatos(); d.aprobar = false; localStorage.setItem(FID_KEY, JSON.stringify(d)); } else localStorage.removeItem(FID_KEY); mcNotificar({tipo:'info', titulo:'Face ID desactivado para aprobar', sonido:false}); }
 // true si se puede seguir (no está activado, o se confirmó con Face ID / huella)
 async function fidConfirmar(msg){
-  const d = fidDatos(); if(!d) return true;
+  const d = fidDatos(); if(!d || d.aprobar === false) return true;
   try {
     await navigator.credentials.get({publicKey: {challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{type: 'public-key', id: fidBuf(d.id)}], userVerification: 'required', timeout: 60000}});
     return true;
@@ -18480,13 +18540,14 @@ async function avAbrir(){
       ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
     </div>
     ${dueno ? `<div class="eq-sep" style="margin-top:18px">${mcIco('candado', 12)} Seguridad para aprobar</div>
-      <label class="eq-interruptor" style="margin-top:10px"><span>Pedir Face ID o huella para aprobar<small>${fidSoportado() ? 'En este dispositivo. Si alguien toma tu celular desbloqueado, no puede aprobar.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${fid ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="this.checked ? fidActivar().then(ok=>{ if(!ok) this.checked=false; }) : fidDesactivar()"></label>` : ''}
+      <label class="eq-interruptor" style="margin-top:10px"><span>Pedir Face ID o huella para aprobar<small>${fidSoportado() ? 'En este dispositivo. Si alguien toma tu celular desbloqueado, no puede aprobar.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${fid && fid.aprobar !== false ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="this.checked ? fidAprobarOn().then(ok=>{ if(!ok) this.checked=false; }) : fidDesactivar()"></label>
+      <label class="eq-interruptor" style="margin-top:8px"><span>Proteger Análisis y Nómina con Face ID<small>${fidSoportado() ? 'Para abrirlos en este dispositivo hay que confirmar con Face ID o huella. Ideal si prestas el celular.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${prActivo() ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="prActivar(this.checked).then(ok=>{ if(!ok) this.checked=!this.checked; })"></label>` : ''}
     <div class="eq-botones"><button class="btn btn-primary" onclick="ccCerrarModal();try{eqRenderDueno(true)}catch(e){}">Listo</button></div>`);
 }
 function avCambiarPref(k, v){ const p = avPrefs(); p[k] = !!v; avGuardarPrefs(p); }
 async function avResumenHTML(){
   const e = await avEstado(), fid = fidDatos();
-  return `<button class="av-fila" onclick="avAbrir()">${mcIco('campana', 18)}<span><b>Avisos al celular: ${e.estado === 'activo' ? 'activados' : e.estado === 'instalar' ? 'instala la app primero' : e.estado === 'bloqueado' ? 'bloqueados' : 'apagados'}</b><small>${EQ.modo === 'dueno' ? `Solicitudes y quién entra a la app${fidSoportado() ? ' · Face ID para aprobar: ' + (fid ? 'sí' : 'no') : ''}` : 'Respuestas del jefe a tus solicitudes'}</small></span>${mcIco('flecha', 16)}</button>`;
+  return `<button class="av-fila" onclick="avAbrir()">${mcIco('campana', 18)}<span><b>Avisos al celular: ${e.estado === 'activo' ? 'activados' : e.estado === 'instalar' ? 'instala la app primero' : e.estado === 'bloqueado' ? 'bloqueados' : 'apagados'}</b><small>${EQ.modo === 'dueno' ? `Solicitudes y quién entra a la app${fidSoportado() ? ' · Face ID para aprobar: ' + (fid && fid.aprobar !== false ? 'sí' : 'no') : ''}` : 'Respuestas del jefe a tus solicitudes'}</small></span>${mcIco('flecha', 16)}</button>`;
 }
 async function avPintarResumen(){ const el = document.getElementById('av-resumen'); if(el) el.innerHTML = await avResumenHTML(); }
 
