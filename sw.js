@@ -4,7 +4,7 @@
 // - Las librerías, letras e íconos se sirven de la copia guardada y se
 //   actualizan por detrás.
 // - Los datos (Supabase) nunca pasan por aquí: los maneja la app.
-const VERSION = 'mc-v8';
+const VERSION = 'mc-v9';
 const NUCLEO = [
   './',
   './index.html',

@@ -2,6 +2,25 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>
+// Vista previa "así lo ve tu empleado": solo cuando la app se abre DENTRO de la propia app del dueño.
+// Todo lo que guarde va a una memoria aparte que se borra al cerrar: nunca toca los datos del dueño.
+(function(){ try {
+  var id = new URLSearchParams(location.search).get('vista');
+  if(!id || window.parent === window) return;
+  var P = window.parent; if(P.location.origin !== location.origin || typeof P.mcVistaDatos !== 'function') return;
+  window.MC_VISTA = id;
+  function mem(seed){ var d = {}; Object.keys(seed || {}).forEach(function(k){ d[k] = seed[k]; });
+    return {getItem:function(k){ return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; }, setItem:function(k, v){ d[k] = String(v); }, removeItem:function(k){ delete d[k]; },
+      clear:function(){ d = {}; }, key:function(i){ return Object.keys(d)[i] || null; }, get length(){ return Object.keys(d).length; }}; }
+  var seed = {mc_nov_visto:'9999.99.99', mc_sonidos:'0', mc_toques:'0'};
+  ['mc_fotos_urls','mc_eq_urls_v1','mc_eq_av_v1'].forEach(function(k){ try { var v = P.localStorage.getItem(k); if(v != null) seed[k] = v; } catch(e){} });
+  Object.defineProperty(window, 'localStorage', {value: mem(seed), configurable: true});
+  Object.defineProperty(window, 'sessionStorage', {value: mem({}), configurable: true});
+  try { if(navigator.serviceWorker) navigator.serviceWorker.register = function(){ return new Promise(function(){}); }; } catch(e){}
+  document.documentElement.classList.add('mc-vista');
+} catch(e){ window.MC_VISTA = null; } })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#080810">
 <meta name="color-scheme" content="dark">
@@ -5251,6 +5270,7 @@ function mcRegistrarEventos(){
   setInterval(()=>{ if(document.visibilityState==='visible'){ mcSincronizar('periodico'); mcSubirFotosPendientes(); mcRespaldoSemanal(); try { ccRevisarAprobaciones(); } catch(e){} } }, 60000);
 }
 async function mcIniciar(){
+  if(window.MC_VISTA){ mcVistaArrancar(); return; }
   try { if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
   mcCargarEstado();
   if(!_supa){ mcActualizarIndicador(); return; }
@@ -10267,13 +10287,13 @@ function renderResumen(){
     </div>`;
   document.getElementById('metrics-general').innerHTML = `
     <div class="mc-sec">${mcIco('calendario',16)}${mesNombre} ${anioAct} · mes actual</div>
-    ${_tarj({cls:'green', label:'Ventas del mes', valor: fmt(vtaMesIng), linea: vtaMesSubtexto, spark:_serie.ventas, delta: gxDelta(vtaMesIng, _ingAnt, _nomAnt, true), expl:'Lo que te pagaron por los vehículos que vendiste este mes.', accion:"go('ventas')", tit:'Ver ventas'})}
+    ${_tarj({cls:'green', vcls:'neutro', label:'Ventas del mes', valor: fmt(vtaMesIng), linea: vtaMesSubtexto, spark:_serie.ventas, delta: gxDelta(vtaMesIng, _ingAnt, _nomAnt, true), expl:'Lo que te pagaron por los vehículos que vendiste este mes.', accion:"go('ventas')", tit:'Ver ventas'})}
     ${_tarj({cls: vtaMesGan >= 0 ? 'green' : 'red', label:'Ganancia neta del mes', valor: fmt(vtaMesGan), linea: vtaMesCant ? 'en ' + vtaMesCant + ' venta' + (vtaMesCant !== 1 ? 's' : '') + (vtaMesCant ? ' · ' + fmt(Math.round(vtaMesGan / vtaMesCant)) + ' por venta' : '') : 'sin ventas todavía', spark:_serie.gan, delta: gxDelta(vtaMesGan, _ganAnt, _nomAnt, true), expl:'Ventas del mes menos lo que costó cada vehículo vendido: compra, arreglos y trámites.'})}
     ${_tarj({cls:'blue', label:'Compras del mes', valor: fmt(comprasMes), linea: comprasMesSubtexto, spark:_serie.compras, delta: gxDelta(comprasMes, _compAnt, _nomAnt, null), expl:'Lo que pagaste por los vehículos que compraste este mes.', accion:'mcComprasMes(gxMesKey(new Date()))', tit:'Ver cuáles compraste'})}
     ${_tarj({cls:'accent', label:'Vehículos en inventario', valor: motos.length + carros.length, linea: `${motos.length} moto${motos.length!==1?'s':''} · ${carros.length} carro${carros.length!==1?'s':''}`, expl: _promDias != null ? `Sin vender todavía. En promedio llevan ${_promDias} día${_promDias !== 1 ? 's' : ''} contigo.` : 'Vehículos que tienes sin vender.', accion:"go('inventario')", tit:'Ver inventario'})}
 
     <div class="mc-sec" style="margin-top:14px">${mcIco('historia',16)}Totales históricos · todos los tiempos</div>
-    ${_tarj({cls:'green', label:'Ingresos por ventas', valor: fmt(totVenta), expl:'Todo lo que has vendido desde que empezaste a usar el sistema.'})}
+    ${_tarj({cls:'green', vcls:'neutro', label:'Ingresos por ventas', valor: fmt(totVenta), expl:'Todo lo que has vendido desde que empezaste a usar el sistema.'})}
     ${_tarj({cls: ganTotal >= 0 ? 'green' : 'red', label:'Ganancia neta global', valor: fmt(ganTotal), linea: ventas.length ? fmt(Math.round(totGanV / ventas.length)) + ' en promedio por venta' : '', expl:'Lo que te han dejado todas las ventas después de compra y gastos.'})}
     ${_tarj({cls:'blue', label:'Capital en inventario', valor: fmt(capitalActivo), expl:'Plata que tienes invertida en vehículos sin vender (compra más gastos). Se recupera al venderlos.', accion:"go('inventario')", tit:'Ver inventario'})}
     ${_tarj({cls:'amber', label:'Gastos en vehículos', valor: fmt(_gTot), linea: `Arreglos ${gxCorto(_gArr)} · Trámites ${gxCorto(_gTram)}`, expl: `Todo lo que les has metido a los vehículos. Este mes: ${fmt(_gMes)}.`, accion:"go('analisis');anTab('gastos')", tit:'Ver en qué se va'})}
@@ -11615,7 +11635,7 @@ function renderAnalisis(){
 
   document.getElementById('analisis-metrics').innerHTML= `
     <div class="metric-card accent"><div class="metric-label">Vehículos vendidos</div><div class="metric-value accent">${totCnt}</div></div>
-    <div class="metric-card green"><div class="metric-label">Ingresos ventas</div><div class="metric-value green">${fmt(totVta)}</div></div>
+    <div class="metric-card green"><div class="metric-label">Ingresos ventas</div><div class="metric-value neutro">${fmt(totVta)}</div></div>
     <div class="metric-card green"><div class="metric-label">Ganancia total</div><div class="metric-value green">${fmt(totGan)}</div></div>
     <div class="metric-card blue"><div class="metric-label">Mejor mes</div><div class="metric-value blue">${mejor?MESES[mejor.mes].slice(0,3):'—'}</div></div>
     <div class="metric-card red"><div class="metric-label">Mes más bajo</div><div class="metric-value red">${peor&&peor!==mejor?MESES[peor.mes].slice(0,3):'—'}</div></div>
@@ -14602,6 +14622,7 @@ function mcHayVentanaAbierta(){
     .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('modal-hidden') && getComputedStyle(el).display !== 'none'; });
 }
 function mcRevisarAviso(){
+  if(window.MC_VISTA) return;
   if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante') return;
   if(document.visibilityState === 'hidden' || mcAvisoAbierto() || mcHayVentanaAbierta()) return;
   if(!(motos.length + carros.length + ventas.length)) return;
@@ -16608,6 +16629,47 @@ html.bq-abierta{overflow:hidden}
 .spark{display:block;width:100%;height:30px;margin:10px 0 2px;color:var(--sec,var(--accent));overflow:visible}
 .spark.vacio{height:30px;margin:10px 0 2px;border-bottom:1px dashed var(--border2)}
 
+/* La ganancia siempre en verde (y la pérdida en rojo), para encontrarla de un vistazo */
+.metric-value.green{color:var(--green)!important}
+.metric-value.neutro,.metric-value.amber{color:var(--text)!important}
+.mc-hero-v{color:var(--green)!important}.mc-hero-v.neg{color:var(--red)!important}
+.vp-metricas .metric-card.green{border-color:rgba(52,211,153,.35)!important;background:linear-gradient(180deg,rgba(52,211,153,.09),rgba(52,211,153,.02)),var(--bg2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px -18px rgba(52,211,153,.6)!important}
+.vp-metricas .metric-card.red{border-color:rgba(255,92,108,.35)!important;background:linear-gradient(180deg,rgba(255,92,108,.09),rgba(255,92,108,.02)),var(--bg2)!important}
+.vp-metricas .metric-card.green .metric-label,.vp-metricas .metric-card.red .metric-label{color:var(--text2)!important}
+
+/* ── Vista previa: así lo ve tu empleado ── */
+.eqh-botones{display:flex;gap:8px;flex-wrap:wrap}
+.eqh-ver{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--text);font:550 13px var(--f-sans);cursor:pointer}
+.eqh-ver:hover{background:rgba(255,255,255,.08);border-color:var(--border3)}
+.vp{position:fixed;inset:0;z-index:9400;display:none;flex-direction:column;background:radial-gradient(900px 500px at 50% 0%,rgba(var(--accent-rgb),.14),transparent 70%),rgba(6,6,8,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vp.on{display:flex;animation:bqFondo .2s ease}
+.vp-cab{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 60px 6px;text-align:center}
+.vp-t small{display:block;font:500 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3)}
+.vp-t b{display:block;margin-top:4px;font:650 20px var(--f-sans);letter-spacing:-.03em}
+.vp-t span{display:block;margin-top:3px;font-size:12.5px;color:var(--text2)}
+.vp-x{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:12px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vp-gente{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.vp-gente button{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 3px;border-radius:999px;border:1px solid var(--border2);background:rgba(255,255,255,.03);color:var(--text2);font:500 12.5px var(--f-sans);cursor:pointer}
+.vp-gente button.sel{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.14);color:#fff}
+.vp-escena{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:8px}
+.vp-cel{position:relative;flex:none;width:410px;height:860px;padding:46px 10px 10px;border-radius:58px;background:linear-gradient(145deg,#2a2a31,#111115);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),inset 0 0 0 9px #050507,0 40px 100px -30px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.6);transform-origin:top center}
+.vp-cel iframe{display:block;width:390px;height:804px;border:0;border-radius:0 0 48px 48px;background:#08080a}
+.vp-cel::before{content:'';position:absolute;left:10px;right:10px;top:10px;height:36px;border-radius:48px 48px 0 0;background:#08080a}
+.vp-hora{position:absolute;z-index:2;top:22px;left:44px;font:600 14px var(--f-sans);color:#fff;letter-spacing:-.01em}
+.vp-bat{position:absolute;z-index:2;top:24px;right:42px;width:24px;height:11px;border-radius:3px;border:1.5px solid rgba(255,255,255,.8)}.vp-bat::after{content:'';position:absolute;inset:1.5px 5px 1.5px 1.5px;border-radius:1px;background:#fff}
+.vp-isla{position:absolute;z-index:2;top:16px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000;pointer-events:none}
+@media (max-width:760px){
+  .vp-cab{padding:calc(env(safe-area-inset-top) + 10px) 56px 8px}
+  .vp-t span{display:none}
+  .vp-escena{padding:0}
+  .vp-cel{width:100%;height:100%;padding:0;border-radius:0;background:none;box-shadow:none}
+  .vp-cel iframe{width:100%;height:100%;border-radius:18px 18px 0 0}
+  .vp-isla,.vp-hora,.vp-bat,.vp-cel::before{display:none}
+}
+/* Dentro de la vista previa: un aviso fijo para no confundirla con la app real */
+html.mc-vista .eqa-top::after{content:'Vista previa';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:2px 9px;border-radius:999px;font:600 9.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--accent);z-index:5}
+html.mc-vista .eqa-top{position:relative}
+
 /* ── Celular ── */
 @media (max-width:760px){
   #mc-tabs{background:rgba(10,10,12,.82)!important;backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--border)!important}
@@ -17021,6 +17083,67 @@ document.addEventListener('keydown', e=>{
 });
 let _eqAnchoAntes = null;
 window.addEventListener('resize', ()=>{ const a = window.innerWidth >= 1100; if(_eqAnchoAntes === null){ _eqAnchoAntes = a; return; } if(a !== _eqAnchoAntes){ _eqAnchoAntes = a; if(typeof EQ !== 'undefined' && EQ.modo === 'dueno' && EQ.tab === 'personas' && document.getElementById('eq-cont')) eqRenderDueno(true); } }, {passive:true});
+// ══ VISTA PREVIA: ASÍ LO VE TU EMPLEADO ═══════════════════════════════════
+// Lo que ve cada persona del equipo, armado con tus datos y las mismas reglas de la nube:
+// inventario sin precios ni gastos, solo sus propias solicitudes y el valor solo de sus ventas.
+function mcVistaLimpio(d){
+  const o = {nombre:d.nombre, modelo:d.modelo, color:d.color, placa:d.placa, km: d.km != null ? d.km : d.ficha && d.ficha.km, cilindraje:d.cilindraje, tipoVehiculo:d.tipoVehiculo,
+    foto:d.foto, fotos:d.fotos, fechaCompra:d.fechaCompra, soatTiene:d.soatTiene, soat:d.soat, tecnoTiene:d.tecnoTiene, tecno:d.tecno, impuestoPago:d.impuestoPago, impuesto:d.impuesto,
+    separada: !!d.separacion};
+  Object.keys(o).forEach(k=>{ if(o[k] == null) delete o[k]; });
+  return o;
+}
+function mcVistaDatos(id){
+  if(typeof EQ === 'undefined' || !EQ.miembros) return null;
+  const yo = EQ.miembros.find(m=>m.id === id); if(!yo) return null;
+  const desde = (new Date().getFullYear() - 1) + '-01-01';
+  const inv = [...motos.map(v=>({coleccion:'motos', id:v.id, data:mcVistaLimpio(v)})), ...carros.map(v=>({coleccion:'carros', id:v.id, data:mcVistaLimpio(v)}))];
+  const miembros = EQ.miembros.filter(m=>m.activo && !m.eliminado || m.id === id).map(m=>m.id === id ? {...m, activo: true}
+    : {id:m.id, user_id:m.user_id, nombre:m.nombre, cargo:m.cargo, color:m.color, foto:m.foto, activo:m.activo, unido_en:m.unido_en, visto_en:m.visto_en});
+  const c = EQ.cfg || {};
+  const datos = {empresa: (_mcSesion && _mcSesion.user.id) || 'vista', yo: {...yo, email: yo.email || ''}, inv, miembros,
+    cfg: {empresa: c.empresa || (MC_EMPRESA && MC_EMPRESA.nombre) || '', dueno: c.dueno || '', tramos_venta: c.tramos_venta || [], tramos_compra: c.tramos_compra || [], metas: c.metas || []},
+    sol: (EQ.sol || []).filter(x=>x.miembro_id === id),
+    com: (EQ.com || []).filter(x=>String(x.fecha) >= desde).map(x=>x.miembro_id === id ? {...x} : {...x, valor: null})};
+  return JSON.parse(JSON.stringify(datos));
+}
+function mcVistaArrancar(){
+  const D = (()=>{ try { return window.parent.mcVistaDatos(window.MC_VISTA); } catch(e){ return null; } })();
+  if(window.mcQuitarSplash) mcQuitarSplash();
+  if(!D){ document.body.innerHTML = '<p style="color:#a1a1aa;padding:40vh 24px 0;text-align:center;font:14px system-ui">No se pudo abrir la vista previa.</p>'; return; }
+  _mcSesion = {user: {id: D.yo.user_id || 'vista-' + D.yo.id, email: D.yo.email}};
+  D.miembros.forEach(m=>{ if(m.id === D.yo.id) m.user_id = _mcSesion.user.id; });
+  // Nada sale a internet ni se guarda en la nube
+  const nada = ()=>{}, aviso = ()=>{ try { mcNotificar({tipo:'info', titulo:'Es una vista previa', texto:'Aquí puedes mirar y tocar todo, pero nada se envía ni se guarda.', sonido:false, ms:3200}); } catch(e){} };
+  ['eqConectarVivo','eqVisto','eqRetrack','avAvisarEntrada','avIrDestino','avPintarResumen','mcSincronizar','mcGuardarAhora','sincronizarAhora'].forEach(n=>{ if(typeof window[n] === 'function') window[n] = nada; });
+  window.eqCargarAyudante = async ()=>{ eqPintarAyudante(true); };
+  ['eqAEnviar','eqAEnviarVenta','eqAEnviarCompra','eqACancelar','eqAGuardarPerfil','eqAFoto','eqAUsarIniciales','eqACancelarFoto','eqCerrarSesion','avActivar'].forEach(n=>{ if(typeof window[n] === 'function') window[n] = aviso; });
+  localStorage.setItem(EQ_CACHE_KEY, JSON.stringify({empresa: D.empresa, inv: D.inv, miembros: D.miembros, cfg: D.cfg, sol: D.sol, com: D.com}));
+  try { if(window.parent._mcFotoLocal) Object.assign(_mcFotoLocal, window.parent._mcFotoLocal); } catch(e){}
+  eqIniciarAyudante({rol:'ayudante', empresa_id: D.empresa, miembro_id: D.yo.id, nombre: D.yo.nombre});
+  EQ._firma = 'vista';
+  eqPintarAyudante();
+}
+// Ventana del dueño: el celular de la persona con su app adentro
+function eqVistaAbrir(id){
+  const vig = eqVigentes().filter(m=>m.activo); if(!vig.length){ toast('Agrega a alguien a tu equipo primero', 'err'); return; }
+  const m = vig.find(x=>x.id === id) || vig[0];
+  let ov = document.getElementById('vp');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'vp'; ov.className = 'vp'; document.body.appendChild(ov);
+    ov.addEventListener('mousedown', e=>{ if(e.target === ov) eqVistaCerrar(); }); }
+  ov.innerHTML = `<div class="vp-cab">
+      <div class="vp-t"><small>Vista previa</small><b>Así lo ve ${ccEsc(m.nombre.split(' ')[0])}</b><span>Con tus datos de ahora. Puedes tocar todo: nada se envía ni se guarda.</span></div>
+      <button class="vp-x" onclick="eqVistaCerrar()" aria-label="Cerrar">${mcIco('cerrar', 18)}</button>
+      ${vig.length > 1 ? `<div class="vp-gente">${vig.map(x=>`<button class="${x.id === m.id ? 'sel' : ''}" onclick="eqVistaAbrir('${x.id}')">${eqAvatar(x, 26)}<span>${ccEsc(x.nombre.split(' ')[0])}</span></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="vp-escena"><div class="vp-cel"><i class="vp-isla"></i><span class="vp-hora">${new Date().toTimeString().slice(0, 5)}</span><i class="vp-bat"></i><iframe id="vp-if" title="App de ${ccEsc(m.nombre)}" src="index.html?vista=${encodeURIComponent(m.id)}"></iframe></div></div>`;
+  ov.classList.add('on'); document.documentElement.classList.add('bq-abierta');
+  eqVistaEscala(); try { mcToque(); } catch(e){}
+}
+function eqVistaEscala(){ const e = document.querySelector('.vp-escena'), c = document.querySelector('.vp-cel'); if(!e || !c) return;
+  const k = Math.min(1, (e.clientHeight - 16) / 860, (e.clientWidth - 16) / 410); c.style.transform = window.innerWidth <= 760 ? '' : `scale(${k.toFixed(3)})`; }
+window.addEventListener('resize', ()=>{ if(document.querySelector('.vp.on')) eqVistaEscala(); }, {passive:true});
+function eqVistaCerrar(){ const ov = document.getElementById('vp'); if(!ov) return; ov.classList.remove('on'); ov.innerHTML = ''; document.documentElement.classList.remove('bq-abierta'); }
 function eqVigentes(){ return EQ.miembros.filter(m=>!m.eliminado); }
 function eqFotosPend(){ return eqVigentes().filter(m=>m.foto_pendiente); }
 function eqFaltaSQL15(){
@@ -17107,7 +17230,7 @@ function eqFichaHTML(m){
       <div class="eqf-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}</span>
         <em class="eqf-estado${eqEnLinea(m) ? ' on' : ''}"><i></i>${eqEstadoTxt(m)}</em></div>
       <div class="eqf-acc">${tel ? `<a class="btn btn-ghost btn-sm" href="https://wa.me/57${tel}" target="_blank" rel="noopener">${mcIco('chat', 14)}WhatsApp</a>` : ''}
-        <button class="btn btn-primary btn-sm" onclick="eqEditar('${m.id}')">${mcIco('lapiz', 14)}Editar perfil</button></div>
+        ${m.activo ? `<button class="btn btn-ghost btn-sm" onclick="eqVistaAbrir('${m.id}')">${mcIco('telefono', 14)}Ver como la ve</button>` : ''}<button class="btn btn-primary btn-sm" onclick="eqEditar('${m.id}')">${mcIco('lapiz', 14)}Editar perfil</button></div>
     </div>
     ${aviso ? `<div class="eqf-aviso ${aviso[0]}"><b>${aviso[1]}</b><span>${aviso[2]}</span></div>` : ''}
     <div class="eqf-kpis">
@@ -17478,8 +17601,12 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.15';
+const MC_VERSION = '2026.12.16';
 const MC_NOVEDADES = [
+  {v:'2026.12.16', fecha:'2026-12-16', importante:false, titulo:'Ganancias en verde y vista de tu equipo', items:[
+    {para:'dueno', ico:'telefono', t:'Mira lo que ve tu equipo', d:'En Mi equipo toca "Ver como lo ven": se abre el celular de esa persona con su app, con tus datos de ahora. Puedes tocar todo; nada se envía ni se guarda.', ir:'personas'},
+    {para:'dueno', ico:'billete', t:'La ganancia en verde', d:'Al registrar una venta, en el Resumen y en Análisis la ganancia se ve en verde (y en rojo si hay pérdida).'}
+  ]},
   {v:'2026.12.15', fecha:'2026-12-15', importante:true, titulo:'Búsqueda rápida y cada sección con su identidad', items:[
     {para:'dueno', ico:'buscar', t:'Busca lo que sea', d:'En el Mac presiona ⌘K; en el celular toca la lupa de arriba. Escribe una placa, un cliente, un modelo o una acción como "registrar venta" y te lleva directo.'},
     {para:'dueno', ico:'barras', t:'Tendencia en el Resumen', d:'Las tarjetas de ventas, ganancia y compras del mes muestran una mini gráfica de los últimos 6 meses.', ir:'resumen'},
@@ -17534,6 +17661,7 @@ function nvVisto(){ try { return localStorage.getItem(NV_VISTO_KEY) || ''; } cat
 function nvMarcarVisto(){ try { localStorage.setItem(NV_VISTO_KEY, MC_VERSION); } catch(e){} }
 // Al abrir la app: si hay algo importante que esta persona no ha visto, se le muestra una vez
 function nvRevisar(){
+  if(window.MC_VISTA) return;
   if(nvPara() === 'dueno') nvAvisarEquipo();
   let visto = nvVisto();
   if(!visto){ visto = '2026.12.09'; } // quien ya usaba la app ve lo de esta versión una vez
@@ -17664,7 +17792,7 @@ function eqHeroHTML(){
     <div class="eqh-top">
       <div class="eqh-marca"><img src="${EQ_LOGO}" alt="" width="58" height="70"><div><small>Mi equipo</small><b>${ccEsc(nombre)}</b>
         <span>${vig.length ? `${vig.length} ${vig.length === 1 ? 'persona' : 'personas'} · ven el inventario sin precios ni gastos` : 'Arma tu equipo de ventas'}</span></div></div>
-      <button class="eqh-agregar" onclick="eqEditar()">${mcIco('mas', 16)}<span>Agregar persona</span></button>
+      <div class="eqh-botones">${eqVigentes().some(m=>m.activo) ? `<button class="eqh-ver" onclick="eqVistaAbrir()">${mcIco('telefono', 16)}<span>Ver como lo ven</span></button>` : ''}<button class="eqh-agregar" onclick="eqEditar()">${mcIco('mas', 16)}<span>Agregar persona</span></button></div>
     </div>
     ${EQ.sql === true && EQ.miembros.length ? `<div class="eqh-kpis">
       <button class="eqh-kpi${pend ? ' alerta' : ''}" onclick="${ir('solicitudes')}"><small>${mcIco('campana', 13)}Por aprobar</small><b>${pend}</b><span>${pend ? 'te están esperando' : 'todo al día'}</span></button>
@@ -19516,6 +19644,7 @@ document.addEventListener('keydown', e=>{
   if(e.key !== 'Escape' || e.defaultPrevented) return;
   const vis = id=>{ const el = document.getElementById(id); return el && !el.classList.contains('modal-hidden') && getComputedStyle(el).display !== 'none'; };
   { const b = document.getElementById('bq'); if(b && b.classList.contains('on')){ bqCerrar(); return; } }
+  { const v = document.getElementById('vp'); if(v && v.classList.contains('on')){ eqVistaCerrar(); return; } }
   if(vis('mc-pregunta')){ const no = document.getElementById('mc-pregunta-no'); if(no && no.style.display !== 'none') no.click(); return; }
   if(vis('modal-overlay')){ closeModal(); return; }
   if(vis('modal-cc')){ ccCerrarModal(); return; }
