@@ -5311,7 +5311,8 @@ function nomVeh(tipo, forma='singular'){
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────────
-const fmt   = n => '$' + Math.round(n).toLocaleString('es-CO');
+const _mcNumFmt = new Intl.NumberFormat('es-CO');
+const fmt   = n => '$' + _mcNumFmt.format(Math.round(n));
 const uid   = () => 'id' + Date.now() + Math.random().toString(36).slice(2,6);
 // Fecha (AAAA-MM-DD) en la hora del dispositivo. No usar toISOString(): usa la hora
 // universal y en Colombia, después de las 7 pm, daba la fecha del día siguiente.
@@ -5393,14 +5394,12 @@ function go(page){
 // Con montos grandes (más de mil millones) la cifra se salía de la tarjeta:
 // se achica la letra lo justo para que quepa completa.
 function mcAjustarCifras(){
-  document.querySelectorAll('.metric-value').forEach(el=>{
-    if(!el.offsetParent) return;
-    el.style.fontSize = '';
-    if(el.scrollWidth <= el.clientWidth + 1) return;
-    const base = parseFloat(getComputedStyle(el).fontSize) || 20;
-    let t = base;
-    while(el.scrollWidth > el.clientWidth + 1 && t > base * 0.5){ t -= 0.5; el.style.fontSize = t + 'px'; }
-  });
+  // Primero se escribe todo, luego se mide todo (así el navegador recalcula la pantalla una sola vez)
+  const els = [...document.querySelectorAll('.metric-value,.eqf-kpis b,.eqh-kpi b')].filter(el=>el.offsetParent);
+  els.forEach(el=>{ if(el.style.fontSize) el.style.removeProperty('font-size'); });
+  const grandes = els.filter(el=>el.scrollWidth > el.clientWidth + 1).map(el=>({el, sw: el.scrollWidth, cw: el.clientWidth, base: parseFloat(getComputedStyle(el).fontSize) || 20}));
+  grandes.forEach(g=>{ g.t = Math.max(g.base * 0.5, Math.floor(g.base * g.cw / g.sw * 2) / 2); g.el.style.setProperty('font-size', g.t + 'px', 'important'); });
+  grandes.forEach(g=>{ let t = g.t; while(g.el.scrollWidth > g.el.clientWidth + 1 && t > g.base * 0.5){ t -= 0.5; g.el.style.setProperty('font-size', t + 'px', 'important'); } });
 }
 let _mcCifrasPend = false;
 function mcProgramarCifras(){ if(_mcCifrasPend) return; _mcCifrasPend = true; requestAnimationFrame(()=>{ _mcCifrasPend = false; mcAjustarCifras(); }); }
@@ -13520,7 +13519,8 @@ function mcLogros(temp){
   const lista = ventas.map((v,i)=>({v,i})).filter(x=>x.v && x.v.fecha && (temp !== 2 || String(x.v.fecha) >= inicioT2))
     .sort((a,b)=>String(a.v.fecha).localeCompare(String(b.v.fecha)) || a.i - b.i).map(x=>x.v);
   const st = {total:0, ganTotal:0, maxMesN:0, maxMesGan:0, maxRacha:0, maxMesesSeg:0, nEpicas:0, nLegend:0, nRapidas:0, nLiberado:0, nCarros:0};
-  const porMesN = {}, porMesG = {}, dias = new Set(), meses = new Set();
+  const porMesN = {}, porMesG = {}, dias = new Set(), meses = new Set(), rachaD = {}, rachaM = {};
+  const mesClave = n => `${Math.floor((n-1)/12)}-${String((n-1)%12+1).padStart(2,'0')}`;
   const ganados = {};   // 'familia:i' -> {fecha, venta}
   const revisar = v => FAMS.forEach(f=>f.pasos.forEach((p,i)=>{ const k = f.id+':'+i; if(!ganados[k] && st[f.clave] >= p[0]) ganados[k] = {fecha:v.fecha, ventaId:v.id, veh:v.motoNombre||''}; }));
   let mayor = null, mejorRapida = null;
@@ -13529,8 +13529,13 @@ function mcLogros(temp){
     st.total++; st.ganTotal += g;
     porMesN[mes] = (porMesN[mes]||0) + 1; porMesG[mes] = (porMesG[mes]||0) + g;
     st.maxMesN = Math.max(st.maxMesN, porMesN[mes]); st.maxMesGan = Math.max(st.maxMesGan, porMesG[mes]);
-    dias.add(v.fecha); { let r = 0; const d = new Date(v.fecha+'T00:00:00'); while(dias.has(hoyLocal(d))){ r++; d.setDate(d.getDate()-1); } st.maxRacha = Math.max(st.maxRacha, r); }
-    meses.add(mes); { let r = 0, n = lgMesNum(mes); while(meses.has(`${Math.floor((n-1)/12)}-${String((n-1)%12+1).padStart(2,'0')}`)){ r++; n--; } st.maxMesesSeg = Math.max(st.maxMesesSeg, r); }
+    // Rachas: las ventas van en orden de fecha, así que cada día (o mes) suma 1 a la racha del anterior
+    dias.add(v.fecha); { const d = new Date(v.fecha+'T00:00:00'), k = hoyLocal(d); let r = 0;
+      if(k === v.fecha){ if(rachaD[k] == null){ d.setDate(d.getDate()-1); rachaD[k] = (rachaD[hoyLocal(d)] || 0) + 1; } r = rachaD[k]; }
+      st.maxRacha = Math.max(st.maxRacha, r); }
+    meses.add(mes); { const n = lgMesNum(mes); let r = 0;
+      if(mesClave(n) === mes){ if(rachaM[mes] == null) rachaM[mes] = (rachaM[mesClave(n-1)] || 0) + 1; r = rachaM[mes]; }
+      st.maxMesesSeg = Math.max(st.maxMesesSeg, r); }
     if(g >= 1500000) st.nEpicas++;
     if(g >= 3000000) st.nLegend++;
     const d = lgDias(v.fechaCompra, v.fecha);
@@ -16113,7 +16118,10 @@ button,input,select,textarea{font-family:inherit}
 .vc-dias span{font:500 9.5px var(--f-mono)!important;letter-spacing:.1em!important;color:var(--text3)}
 .vc-num>div{background:rgba(255,255,255,.02)!important;border-color:var(--border)!important;border-radius:11px!important}
 .vc-num small{font:500 9.5px var(--f-mono)!important;letter-spacing:.1em!important;color:var(--text3)!important}
-.vc-num b{font:600 15px var(--f-sans)!important;letter-spacing:-.02em}
+.vc-num b{font:600 14px var(--f-sans)!important;letter-spacing:-.035em}
+.vc-num>div{padding:9px 10px!important}
+.vc-num>div{container-type:inline-size}
+.vc-num b{font-size:min(14px, calc(100cqi / 6.4))!important}
 .vc-num .vc-tot{background:rgba(255,255,255,.045)!important;border-color:var(--border2)!important}
 .vc-chip{font:500 11px var(--f-sans)!important;border-radius:6px!important;background:rgba(255,255,255,.05)!important;color:var(--text2)!important;padding:2px 8px!important}
 .vc-chip.sep,.vc-chip.ret,.vc-chip.in-chip,.vc-chip.in-chip.cal,.vc-chip.in-chip.busca{background:rgba(255,255,255,.05)!important;color:var(--text)!important}
@@ -16237,6 +16245,168 @@ body{font-variant-numeric:tabular-nums}
 .papv-chip svg{color:var(--green)}
 /* Cifras de interesados */
 .ic-hero{background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:var(--linea)!important;border-radius:var(--rc)!important}
+
+/* ════════════════════════════════════════════════════════════════════════
+   ETAPA C · Mi equipo como centro de control
+   ════════════════════════════════════════════════════════════════════════ */
+/* Encabezado del equipo */
+.eqh{background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:var(--linea)!important;border-radius:var(--rc)!important;padding:22px 22px 18px!important}
+.eqh::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(700px 260px at 0% 0%,rgba(var(--accent-rgb),.1),transparent 70%)}
+.eqh-marca small{font:500 10.5px var(--f-mono)!important;letter-spacing:.14em!important;color:var(--text3)!important}
+.eqh-marca b{font:650 28px/1.1 var(--f-sans)!important;letter-spacing:-.04em!important}
+.eqh-marca span{color:var(--text2)!important}
+.eqh-agregar{background:var(--accent)!important;border-radius:10px!important;min-height:38px!important;font:550 13px var(--f-sans)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important}
+.eqh-kpi{background:rgba(255,255,255,.025)!important;border:1px solid var(--border)!important;border-radius:12px!important;transition:border-color .15s,background .15s!important}
+.eqh-kpi:hover{transform:none!important;border-color:var(--border3)!important;background:rgba(255,255,255,.045)!important}
+.eqh-kpi small{font:500 10px var(--f-mono)!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--text3)!important}
+.eqh-kpi small svg{color:var(--text3)!important}
+.eqh-kpi b{font:600 24px var(--f-sans)!important;letter-spacing:-.035em!important;margin-top:6px}
+.eqh-kpi span{color:var(--text2)!important}
+.eqh-kpi.alerta{background:rgba(255,255,255,.025)!important;border-color:rgba(var(--accent-rgb),.45)!important;box-shadow:inset 0 -2px 0 var(--accent)}
+.eqh-kpi.alerta b{color:#fff!important}.eqh-kpi.alerta small svg{color:var(--accent)!important}
+/* En línea ahora: una franja delgada */
+.eq-vivo{min-height:0!important;padding:9px 14px!important;border-radius:12px!important;background:transparent!important;border:1px dashed var(--border2)!important}
+.eq-vivo-t{font:500 10.5px var(--f-mono)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)!important;display:flex;align-items:center;gap:8px}
+.eq-vivo-t b{display:inline!important;font:inherit!important;color:var(--text2)!important}
+.eq-vivo-t::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.18);animation:mcLatido 2s ease-in-out infinite}
+@keyframes mcLatido{50%{box-shadow:0 0 0 6px rgba(52,211,153,0)}}
+.eq-vivo-l .eq-chip{background:rgba(255,255,255,.04)!important;border-color:var(--border)!important;font-weight:500!important}
+.eq-seg button.activo svg{color:var(--accent)!important}
+.eq-pend{background:var(--accent)!important;color:#fff!important}
+
+/* Personas en el Mac: lista + ficha */
+.eq-split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start;margin-top:6px}
+.eq-split-l{position:sticky;top:64px;display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:var(--rc);background:var(--bg2);border:1px solid var(--border);box-shadow:var(--linea);max-height:calc(100vh - 90px);overflow:auto}
+.eq-split-cab{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 8px;font:500 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.eq-split-cab small{font:inherit;letter-spacing:.04em;text-transform:none;color:#4d4d57}
+.eq-card.eq-fila{all:unset;box-sizing:border-box;position:relative;display:flex!important;align-items:center;gap:11px;padding:9px 10px!important;border-radius:10px!important;cursor:pointer;background:none!important;border:1px solid transparent!important;box-shadow:none!important;transition:background .12s}
+.eq-card.eq-fila::before{display:none!important}
+.eq-card.eq-fila:hover{background:rgba(255,255,255,.035)!important}
+.eq-card.eq-fila.sel{background:rgba(255,255,255,.06)!important;border-color:var(--border)!important}
+.eq-card.eq-fila.sel::after{content:'';position:absolute;left:-8px;top:30%;bottom:30%;width:2px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.8)}
+.eq-card.eq-fila:focus-visible{outline:2px solid rgba(var(--accent-rgb),.6)}
+.eq-fila .eq-id{flex:1;min-width:0}
+.eq-fila .eq-id b{display:block;font-size:13.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-fila .eq-estado{font-size:11.5px;color:var(--text3);margin:1px 0 0}
+.eq-fila.en-linea .eq-estado{color:var(--green)}
+.eq-fila .eq-card-num{display:flex!important;flex-direction:column;align-items:flex-end;gap:0;grid-template-columns:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+.eq-fila .eq-card-num b{font:600 13px var(--f-sans)!important;letter-spacing:-.02em}
+.eq-fila .eq-card-num small{font-size:11px;color:var(--text3)}
+.eq-fila.inactivo{opacity:.55}
+.eq-fila-alerta{position:absolute;top:8px;left:38px;width:8px;height:8px;border-radius:50%;background:var(--amber);border:2px solid var(--bg2)}
+.eq-split-r{min-width:0}
+.eq-split-r.entra .eqf{animation:mc3Entra .25s cubic-bezier(.2,.8,.2,1)}
+.eqf{padding:22px;border-radius:var(--rc);background:var(--bg2);border:1px solid var(--border);box-shadow:var(--linea);position:relative;overflow:hidden}
+.eqf::before{content:'';position:absolute;inset:0 0 auto 0;height:140px;pointer-events:none;background:radial-gradient(500px 140px at 0% 0%,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%)}
+.eqf-cab{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.eqf-id{flex:1;min-width:180px}
+.eqf-id b{display:block;font:650 24px/1.15 var(--f-sans);letter-spacing:-.035em}
+.eqf-id span{display:block;font-size:13px;color:var(--text2);margin-top:3px}
+.eqf-estado{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:500 11px var(--f-mono);letter-spacing:.04em;font-style:normal;color:var(--text3)}
+.eqf-estado i{width:7px;height:7px;border-radius:50%;background:var(--text3)}
+.eqf-estado.on{color:var(--green)}.eqf-estado.on i{background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.eqf-acc{display:flex;gap:8px;flex-wrap:wrap}
+.eqf-acc .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.eqf-aviso{position:relative;display:flex;flex-direction:column;gap:2px;margin-top:16px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid var(--border);box-shadow:inset 2px 0 0 var(--amber);font-size:12.5px;color:var(--text2)}
+.eqf-aviso.mal{box-shadow:inset 2px 0 0 var(--red)}.eqf-aviso b{color:var(--text);font-size:13px}
+.eqf-kpis{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:18px;border-radius:12px;overflow:hidden;background:var(--border);border:1px solid var(--border)}
+.eqf-kpis>div{padding:12px 14px;background:var(--bg2)}
+.eqf-kpis small{display:flex;align-items:center;gap:5px;font:500 10px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.eqf-kpis b{display:block;margin-top:6px;font:600 20px var(--f-sans);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.eqf-sec{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid var(--border);min-width:0}
+.eqf-sec h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:500 10.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.eqf-sec h4 i{font-style:normal;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--text)}
+.eqf-lin{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)}
+.eqf-lin:last-of-type{border-bottom:0}
+.eqf-lin span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eqf-lin small{display:block;font-size:11.5px;color:var(--text3);margin-top:1px}
+.eqf-lin b{font-weight:600;white-space:nowrap}
+.eqf-meta .eq-nm-prog{margin:4px 0 8px}
+.eqf-vacio{margin:0;font-size:12.5px;color:var(--text3)}
+.eqf-mas{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:0;border:0;background:none;color:var(--text2);font:500 12px var(--f-sans);cursor:pointer}
+.eqf-mas:hover{color:var(--accent)}
+.eqf-pie{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font:500 11px var(--f-mono);color:var(--text3)}
+@media (max-width:1300px){ .eqf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* Personas en celular / pantallas medianas */
+.eq-card:not(.eq-fila){background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:var(--linea)!important;border-radius:var(--rc)!important}
+.eq-card:not(.eq-fila)::before{height:2px!important;opacity:.7!important}
+
+/* Solicitudes: bandeja */
+.eq-bandeja-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
+.eq-bandeja-cab b{font:600 15px var(--f-sans);letter-spacing:-.02em}
+.eq-bandeja-cab span{font-size:12px;color:var(--text3)}
+.eq-sol{position:relative;background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:var(--linea),inset 2px 0 0 var(--accent)!important;border-radius:var(--rc)!important;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .15s}
+.eq-sol.t-compra{box-shadow:var(--linea),inset 2px 0 0 #2dd4bf!important}
+.eq-sol.arrastra{transition:none}
+.eq-sol.va-si{box-shadow:var(--linea),inset 0 0 0 1px rgba(52,211,153,.6)!important}
+.eq-sol.va-no{box-shadow:var(--linea),inset 0 0 0 1px rgba(255,92,108,.6)!important}
+.eq-sol.va-si::after,.eq-sol.va-no::after{position:absolute;top:14px;font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+.eq-sol.va-si::after{content:'Aprobar';left:14px;color:var(--green);background:rgba(52,211,153,.12)}
+.eq-sol.va-no::after{content:'No aprobar';right:14px;color:var(--red);background:rgba(255,92,108,.12)}
+.eq-sol-datos>div{background:rgba(255,255,255,.02)!important;border-color:var(--border)!important;border-radius:10px!important}
+.eq-sol-datos small{font:500 9.5px var(--f-mono)!important;letter-spacing:.09em!important;text-transform:uppercase;color:var(--text3)!important}
+.eq-sol-datos b{font-weight:600!important;letter-spacing:-.02em}
+.eq-sol-veh{font:600 16px var(--f-sans)!important;letter-spacing:-.02em}
+.eq-sol-acc .btn{flex:1;justify-content:center}
+
+/* Nómina: tabla */
+.eq-nm-nota{display:flex;align-items:center;gap:8px;margin:-2px 0 14px;font-size:12.5px;color:var(--text3)}
+.eq-nm-res>div{background:var(--bg2)!important;border-color:var(--border)!important;box-shadow:var(--linea)!important;border-radius:12px!important}
+.eq-nm-res small{font:500 10px var(--f-mono)!important;letter-spacing:.1em!important;text-transform:uppercase;color:var(--text3)!important}
+.eq-nm-res b{font-weight:600!important;letter-spacing:-.03em!important}
+.eq-nm-tabla{margin:0 0 16px;border-radius:var(--rc);background:var(--bg2);border:1px solid var(--border);box-shadow:var(--linea);overflow:hidden}
+.eq-nm-tr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(170px,1.6fr) repeat(5,minmax(90px,1fr)) minmax(120px,1.1fr);gap:10px;align-items:center;width:100%;padding:10px 16px;border-top:1px solid var(--border);font-size:13px;cursor:pointer;transition:background .12s}
+.eq-nm-tr:hover{background:rgba(255,255,255,.03)}
+.eq-nm-tr.th{border-top:0;cursor:default;padding:10px 16px 8px;font:500 10px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3);background:rgba(255,255,255,.015)}
+.eq-nm-tr.th:hover{background:rgba(255,255,255,.015)}
+.eq-nm-tr>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-nm-tr>span small{margin-left:5px;font-size:10.5px;color:var(--text3)}
+.eq-nm-tp{display:flex;align-items:center;gap:9px}.eq-nm-tp b{font-weight:550;overflow:hidden;text-overflow:ellipsis}
+.eq-nm-est{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12px;color:var(--text3)}
+.eq-nm-est::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.eq-nm-est.falta{color:var(--amber)}.eq-nm-est.ok{color:var(--green)}
+.eq-nm{background:var(--bg2)!important;border-color:var(--border)!important;box-shadow:var(--linea)!important;border-radius:var(--rc)!important;scroll-margin-top:80px}
+.eq-nm.foco{animation:mcFoco 1.4s ease}
+@keyframes mcFoco{0%,40%{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.7)}100%{box-shadow:var(--linea)}}
+@media (max-width:900px){ .eq-nm-tabla{display:none} }
+
+/* App del empleado: tarjeta tipo billetera */
+.eqw{padding:20px 18px 16px!important;border-radius:22px!important;background:radial-gradient(120% 90% at 100% 0%,rgba(var(--accent-rgb),.28),transparent 55%),linear-gradient(160deg,#17171d,#0e0e12)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 50px -28px rgba(0,0,0,.9)!important}
+.eqw::after{display:block!important;content:''!important;position:absolute;inset:0;transform:none!important;width:auto!important;height:auto!important;opacity:1!important;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px)!important;background-size:22px 22px!important;-webkit-mask:radial-gradient(80% 90% at 100% 0%,#000,transparent 70%);mask:radial-gradient(80% 90% at 100% 0%,#000,transparent 70%)}
+.eqw>*{position:relative;z-index:1}
+.eqw-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.eqw-top small{font:500 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
+.eqw-saludo{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqw-v{all:unset;display:block;margin-top:8px;font:600 42px/1.05 var(--f-sans);letter-spacing:-.05em;color:#fff;cursor:pointer;font-variant-numeric:tabular-nums}
+.eqw-msg{margin-top:6px;font-size:13px;color:var(--text2)}
+.eqw-n{margin-top:16px!important}
+.eqw-n button{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.07)!important;border-radius:12px!important}
+.eqw-n b{font:600 18px var(--f-sans)!important;letter-spacing:-.03em}
+.eqw-n small{font:500 9.5px var(--f-mono)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)!important}
+.eqw-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.eqw-acc button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:550 12px var(--f-sans);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.eqw-acc button+button{background:rgba(255,255,255,.07);color:var(--text)}
+.eqw-acc button:active{transform:scale(.96)}
+.eqw-acc span{white-space:nowrap}
+.eqa-ganado{background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:var(--linea)!important;border-radius:var(--rc)!important}
+.eqa-ganado small{font:500 10.5px var(--f-mono)!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--text3)!important}
+.eqa-ganado b{font-weight:600!important;letter-spacing:-.04em!important;color:#fff!important}
+.eqa-top{background:rgba(10,10,12,.85)!important;backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px)}
+.eqa-tabs{background:rgba(10,10,12,.85)!important;backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--border)!important}
+.eqa-veh{background:var(--bg2)!important;border:1px solid var(--border)!important;box-shadow:var(--linea)!important}
+
+.eqw-acc span{white-space:normal!important;text-align:center;line-height:1.2}
+.ia-logo{background:rgba(var(--accent-rgb),.13)!important;color:var(--accent)!important;box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.25)!important}
+.ia{background:var(--bg2)!important;border-radius:var(--rc)!important;box-shadow:var(--linea)}
+.ia-item{background:rgba(255,255,255,.02)!important;border-radius:12px!important}
+.ia-ico{background:rgba(255,255,255,.04)!important}
+
+/* ── Rendimiento: lo que está fuera de la pantalla no se dibuja hasta que llegas a él ── */
+.moto-card,.vta-item,.inv-ficha,.ivm,.papv,.eqa-veh,.ct-card,.cc-item,.in-card{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.vta-item,.ct-card,.in-card{contain-intrinsic-size:auto 260px}
+.inv-ficha,.eqa-veh{contain-intrinsic-size:auto 170px}
 
 /* ── Celular ── */
 @media (max-width:760px){
@@ -16640,6 +16810,17 @@ async function eqVerifArreglar(){
   const w = eqVerif();
   mcNotificar(w && !w.faltan.length && !w.sobran.length ? {tipo:'ok', titulo:'Listo', texto:'Tu equipo ve tu inventario completo', sonido:false} : {tipo:'error', titulo:'No se pudo corregir del todo', texto:'Revisa tu internet e inténtalo de nuevo'});
 }
+document.addEventListener('keydown', e=>{
+  if(!document.querySelector('.eq-split') || !document.getElementById('page-equipo') || !document.getElementById('page-equipo').classList.contains('active')) return;
+  if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const t = e.target; if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if(document.querySelector('#modal-cc:not(.modal-hidden),#mc-pregunta:not(.modal-hidden),#modal-overlay:not(.modal-hidden)')) return;
+  const filas = [...document.querySelectorAll('.eq-fila')], i = filas.findIndex(b=>b.classList.contains('sel'));
+  const j = Math.max(0, Math.min(filas.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+  if(filas[j] && j !== i){ e.preventDefault(); filas[j].click(); filas[j].focus({preventScroll:true}); filas[j].scrollIntoView({block:'nearest'}); }
+});
+let _eqAnchoAntes = null;
+window.addEventListener('resize', ()=>{ const a = window.innerWidth >= 1100; if(_eqAnchoAntes === null){ _eqAnchoAntes = a; return; } if(a !== _eqAnchoAntes){ _eqAnchoAntes = a; if(typeof EQ !== 'undefined' && EQ.modo === 'dueno' && EQ.tab === 'personas' && document.getElementById('eq-cont')) eqRenderDueno(true); } }, {passive:true});
 function eqVigentes(){ return EQ.miembros.filter(m=>!m.eliminado); }
 function eqFotosPend(){ return eqVigentes().filter(m=>m.foto_pendiente); }
 function eqFaltaSQL15(){
@@ -16660,6 +16841,23 @@ function eqPersonasHTML(){
   const priv = cfgData.equipoPriv || {};
   const orden = [...vig].sort((a, b)=>(b.activo - a.activo) || (eqEnLinea(b) - eqEnLinea(a)) || a.nombre.localeCompare(b.nombre));
   const fp = eqFotosPend();
+  if(eqAncho() && orden.length){
+    if(!EQ.perSel || !orden.some(m=>m.id === EQ.perSel)) EQ.perSel = orden[0].id;
+    const sel = orden.find(m=>m.id === EQ.perSel);
+    return `${eqVerifHTML()}<div id="av-resumen"></div>
+    ${fp.length ? eqFotosPendHTML() : ''}
+    <div class="eq-split">
+      <div class="eq-split-l" role="listbox" aria-label="Personas"><div class="eq-split-cab"><span>${vig.length} ${vig.length === 1 ? 'persona' : 'personas'}</span><small>↑ ↓ para moverte</small></div>
+        ${orden.map(m=>{ const nm = eqMesDe(m.id);
+          return `<button type="button" role="option" aria-selected="${m.id === sel.id}" class="eq-card eq-fila${m.id === sel.id ? ' sel' : ''}${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqPerElegir('${m.id}')" style="--c:${ccEsc(m.color || EQ_COLORES[0])}">
+            ${eqAvatar(m, 38)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><div class="eq-estado">${eqEstadoTxt(m)}</div></div>
+            <div class="eq-card-num"><b>${fmt(nm.t)}</b><small>${nm.v} venta${nm.v === 1 ? '' : 's'}</small></div>
+            ${m.foto_pendiente || !m.user_id || !m.activo ? '<i class="eq-fila-alerta" title="Tiene algo pendiente"></i>' : ''}</button>`; }).join('')}
+      </div>
+      <div class="eq-split-r" id="eq-ficha">${eqFichaHTML(sel)}</div>
+    </div>
+    ${eqElimHTML(elim)}`;
+  }
   return `${eqVerifHTML()}<div id="av-resumen"></div>
     ${fp.length ? eqFotosPendHTML() : ''}
     <div class="eq-cab-lista"><span>${vig.length} ${vig.length === 1 ? 'persona' : 'personas'} · toca una para ver o editar su perfil</span></div>
@@ -16675,10 +16873,63 @@ function eqPersonasHTML(){
         ${!m.activo ? '<span class="eq-tag mal">Acceso pausado</span>' : !m.user_id ? '<span class="eq-tag warn">Falta crear su usuario</span>' : ''}
       </div></button>`;
   }).join('')}</div>
-  ${elim.length ? `<details class="eq-elim"><summary>${mcIco('papelera', 14)} Eliminados del equipo <i>${elim.length}</i></summary>
+  ${eqElimHTML(elim)}`;
+}
+function eqElimHTML(elim){
+  return `${elim.length ? `<details class="eq-elim"><summary>${mcIco('papelera', 14)} Eliminados del equipo <i>${elim.length}</i></summary>
     <p>No pueden entrar ni ver nada. Sus ventas, comisiones y pagos se conservan en tu historial.</p>
     ${elim.map(m=>`<div class="eq-elim-fila">${eqAvatar(m, 36)}<div><b>${ccEsc(m.nombre)}</b><small>${ccEsc(m.email)} · eliminado ${mcFechaCorta(String(m.eliminado).slice(0, 10))}</small></div>
       <button class="btn btn-ghost btn-sm" onclick="eqRestaurar('${m.id}')">Restaurar</button></div>`).join('')}</details>` : ''}`;
+}
+// ¿Pantalla ancha? (Mac / computador): lista y ficha lado a lado
+function eqAncho(){ return window.innerWidth >= 1100; }
+function eqPerElegir(id){
+  if(EQ.perSel === id) return;
+  EQ.perSel = id; mcToque();
+  document.querySelectorAll('.eq-fila').forEach(b=>{ const on = b.getAttribute('onclick').includes(`'${id}'`); b.classList.toggle('sel', on); b.setAttribute('aria-selected', on); });
+  const f = document.getElementById('eq-ficha'), m = EQ.miembros.find(x=>x.id === id);
+  if(f && m){ f.innerHTML = eqFichaHTML(m); f.classList.remove('entra'); void f.offsetWidth; f.classList.add('entra'); eqHidratarFotos && eqHidratarFotos(); }
+}
+// Ficha de una persona: todo lo suyo en un solo lugar
+function eqFichaHTML(m){
+  const p = (cfgData.equipoPriv || {})[m.id] || {}, mes = eqMesActual(), nm = eqMesDe(m.id), bloq = prBloqueado();
+  const pend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === m.id);
+  const r = (()=>{ try { return eqNomina(mes).find(x=>x.id === m.id); } catch(e){ return null; } })();
+  const ult = EQ.com.filter(c=>c.miembro_id === m.id).sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha))).slice(0, 5);
+  const metas = (()=>{ try { return eqMetasDelMes(mes).filter(x=>eqParticipa(x, m.id)); } catch(e){ return []; } })();
+  const ir = t=>`EQ.tab='${t}';EQ.tabElegida=true;mcToque();eqRenderDueno(true)`;
+  const tel = String(m.telefono || '').replace(/\D/g, '');
+  const aviso = !m.activo ? ['mal', 'Acceso pausado', 'No puede entrar a la app hasta que lo reactives.']
+    : !m.user_id ? ['warn', 'Falta crear su usuario', 'Créalo en Supabase con su correo para que pueda entrar.']
+    : m.foto_pendiente ? ['warn', 'Pidió cambiar su foto', 'Acéptala o recházala arriba.'] : null;
+  return `<div class="eqf" style="--c:${ccEsc(m.color || EQ_COLORES[0])}">
+    <div class="eqf-cab">${eqAvatar(m, 64)}
+      <div class="eqf-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}</span>
+        <em class="eqf-estado${eqEnLinea(m) ? ' on' : ''}"><i></i>${eqEstadoTxt(m)}</em></div>
+      <div class="eqf-acc">${tel ? `<a class="btn btn-ghost btn-sm" href="https://wa.me/57${tel}" target="_blank" rel="noopener">${mcIco('chat', 14)}WhatsApp</a>` : ''}
+        <button class="btn btn-primary btn-sm" onclick="eqEditar('${m.id}')">${mcIco('lapiz', 14)}Editar perfil</button></div>
+    </div>
+    ${aviso ? `<div class="eqf-aviso ${aviso[0]}"><b>${aviso[1]}</b><span>${aviso[2]}</span></div>` : ''}
+    <div class="eqf-kpis">
+      <div><small>Ventas ${eqMesCorto()}</small><b>${nm.v}</b></div>
+      <div><small>Compras ${eqMesCorto()}</small><b>${nm.c}</b></div>
+      <div><small>Comisión ${eqMesCorto()}</small><b>${fmt(nm.t)}</b></div>
+      <div><small>${mcIco('candado', 11)} Sueldo</small><b>${bloq ? '••••••' : Number(p.sueldo) > 0 ? fmt(p.sueldo) : '—'}</b></div>
+    </div>
+    <div class="eqf-grid">
+      <section class="eqf-sec"><h4>Por responder <i>${pend.length}</i></h4>
+        ${pend.length ? pend.slice(0, 3).map(s=>`<div class="eqf-lin"><span>${ccEsc(eqSolVeh(s))}<small>${s.tipo === 'venta' ? 'Venta' : 'Compra'} · ${eqHace(s.creado)}</small></span><b>${fmt(eqSolPrecio(s))}</b></div>`).join('') + `<button class="eqf-mas" onclick="${ir('solicitudes')}">Ir a solicitudes ${mcIco('flecha', 12)}</button>` : '<p class="eqf-vacio">Nada pendiente.</p>'}</section>
+      <section class="eqf-sec"><h4>Nómina de ${eqMesCorto()}</h4>
+        ${bloq ? '<p class="eqf-vacio">Protegida con Face ID.</p>' : r && r.tuyo ? `<div class="eqf-lin"><span>Te toca pagarle</span><b>${fmt(r.tuyo)}</b></div><div class="eqf-lin"><span>Ya pagaste</span><b>${fmt(r.pagado)}</b></div>
+          <div class="eq-nm-prog"><i style="width:${Math.round(r.pagado / r.tuyo * 100)}%"></i></div>
+          <button class="eqf-mas" onclick="${ir('nomina')}">${r.pendiente ? 'Te falta ' + fmt(r.pendiente) + ' · ver nómina' : 'Todo pagado · ver nómina'} ${mcIco('flecha', 12)}</button>` : '<p class="eqf-vacio">Nada por pagar este mes.</p>'}</section>
+      <section class="eqf-sec"><h4>Últimas comisiones</h4>
+        ${ult.length ? ult.map(c=>`<div class="eqf-lin"><span>${ccEsc(c.vehiculo || 'Vehículo')}<small>${c.tipo === 'venta' ? 'Venta' : 'Compra'} · ${mcFechaCorta(String(c.fecha).slice(0, 10))}</small></span><b>${fmt(c.comision)}</b></div>`).join('') : '<p class="eqf-vacio">Todavía no tiene comisiones.</p>'}</section>
+      <section class="eqf-sec"><h4>Metas de ${eqMesCorto()}</h4>
+        ${metas.length ? metas.slice(0, 3).map(x=>{ const a = eqMetaAvance(x, mes, m.id); return `<div class="eqf-meta"><div class="eqf-lin"><span>${ccEsc(x.nombre || 'Meta')}</span><b>${a.pct}%</b></div><div class="eq-nm-prog"><i style="width:${a.pct}%"></i></div></div>`; }).join('') + `<button class="eqf-mas" onclick="${ir('metas')}">Ver metas ${mcIco('flecha', 12)}</button>` : '<p class="eqf-vacio">No participa en metas este mes.</p>'}</section>
+    </div>
+    <div class="eqf-pie"><span>${ccEsc(m.email || '')}</span>${m.telefono ? `<span>${ccEsc(m.telefono)}</span>` : ''}<span>En el equipo desde ${m.creado ? mcFechaCorta(String(m.creado).slice(0, 10)) : '—'}</span></div>
+  </div>`;
 }
 function eqFotosPendHTML(){
   return `<div class="eq-fp">${eqFotosPend().map(m=>`<div class="eq-fp-card">
@@ -17027,8 +17278,15 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.13';
+const MC_VERSION = '2026.12.14';
 const MC_NOVEDADES = [
+  {v:'2026.12.14', fecha:'2026-12-14', importante:true, titulo:'Mi equipo como centro de control', items:[
+    {para:'dueno', ico:'personas', t:'Ficha de cada persona', d:'En el Mac, la lista de tu equipo queda a la izquierda y al tocar a alguien ves todo lo suyo a la derecha: números del mes, nómina, comisiones, metas y lo que tiene pendiente. Con las flechas ↑ ↓ pasas de una persona a otra.', ir:'personas'},
+    {para:'dueno', ico:'campana', t:'Solicitudes como bandeja', d:'La más antigua primero. En el celular desliza a la derecha para aprobar o a la izquierda para no aprobar.'},
+    {para:'dueno', ico:'billete', t:'Nómina en una tabla', d:'Persona, sueldo, comisiones, bonos, lo pagado y lo que falta, en una sola mirada. Toca una fila para ir al detalle.'},
+    {para:'equipo', ico:'billete', t:'Tu billetera', d:'Al abrir la app ves en grande lo que llevas ganado en el mes y los botones para pedir una venta, proponer una compra o ver tus metas.'},
+    {para:'todos', ico:'rayo', t:'Más rápida y sin duplicados', d:'Las pantallas con muchos vehículos y ventas abren hasta el doble de rápido. Si tocas Guardar dos veces seguidas, solo se guarda una vez.'}
+  ]},
   {v:'2026.12.13', fecha:'2026-12-13', importante:true, titulo:'La app estrena diseño', items:[
     {para:'todos', ico:'ajustes', t:'Letra nueva y más clara', d:'Los números se alinean como en un tablero financiero y se leen de un vistazo.'},
     {para:'todos', ico:'check', t:'Menos colores, más orden', d:'Tarjetas, botones y etiquetas iguales en toda la app. El color solo aparece cuando dice algo: verde la plata que entra, rojo las alertas.'},
@@ -17215,15 +17473,27 @@ function eqMesDe(id){ const mes = eqMesActual(), L = eqComDe(mes, mes).filter(c=
 // Ayudante: saludo con sus números del mes
 function eqAHeroHTML(){
   const yo = eqYo(), n = eqAMisNumeros(), pend = EQ.sol.filter(x=>x.estado === 'pendiente' && x.miembro_id === EQ.rol.miembro_id).length;
-  return `<section class="eqah">
-    <div class="eqah-t"><small>${eqSaludo()}</small><b>${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</b>
-      <span>${pend ? `Tienes ${pend} solicitud${pend === 1 ? '' : 'es'} esperando al jefe` : n.ventas ? `Vas muy bien este mes` : 'Hoy es un buen día para vender'}</span></div>
-    <div class="eqah-n">
-      <button onclick="eqTab('ventas')"><b>${n.ventas}</b><small>venta${n.ventas === 1 ? '' : 's'} en ${eqMesCorto()}</small></button>
-      <button onclick="eqTab('ventas')"><b>${eqPlata(n.total)}</b><small>ganado</small></button>
-      <button onclick="eqTab('equipo')"><b>${n.puesto ? n.puesto + '°' : '—'}</b><small>${n.puesto ? 'en el ranking' : 'ranking'}</small></button>
+  const mes = MESES[Number(eqMesActual().slice(5, 7)) - 1].toLowerCase();
+  return `<section class="eqah eqw">
+    <div class="eqw-top"><small>Ganado en ${mes}</small><span class="eqw-saludo">${eqSaludo()}, ${ccEsc((yo.nombre || '').split(' ')[0] || 'bienvenido')}</span></div>
+    <button class="eqw-v" onclick="eqTab('ventas')">${fmt(n.total)}</button>
+    <div class="eqw-msg">${pend ? `Tienes ${pend} solicitud${pend === 1 ? '' : 'es'} esperando al jefe` : n.ventas ? 'Vas muy bien este mes' : 'Hoy es un buen día para vender'}</div>
+    <div class="eqah-n eqw-n">
+      <button onclick="eqTab('ventas')"><b>${n.ventas}</b><small>venta${n.ventas === 1 ? '' : 's'}</small></button>
+      <button onclick="eqTab('equipo')"><b>${n.puesto ? n.puesto + '°' : '—'}</b><small>ranking</small></button>
+      <button onclick="eqTab('ventas')"><b>${pend}</b><small>esperando</small></button>
+    </div>
+    <div class="eqw-acc">
+      <button onclick="eqAIrInventario()">${mcIco('billete', 17)}<span>Pedir venta</span></button>
+      <button onclick="eqAFormCompra()">${mcIco('mas', 17)}<span>Proponer compra</span></button>
+      <button onclick="eqTab('ventas')">${mcIco('objetivo', 17)}<span>Mis metas</span></button>
     </div>
   </section>`;
+}
+function eqAIrInventario(){
+  mcToque();
+  const l = document.querySelector('.eqa-barra'); if(l) l.scrollIntoView({behavior:'smooth', block:'start'});
+  mcNotificar({tipo:'info', titulo:'Elige el vehículo', texto:'Toca el que te pidió tu cliente y luego "pedir aprobación"', sonido:false, ms:3200});
 }
 
 // ══ ASISTENTE: lo más importante ahora, calculado con tus propios datos ════
@@ -17717,7 +17987,7 @@ function eqSolicitudesHTML0(){
         <div><small>Placa</small><b>${ccEsc(d.placa || '—')}</b></div>
       </div>`;
     }
-    return `<div class="eq-sol" id="eq-sol-${s.id}">
+    return `<div class="eq-sol ${s.tipo === 'venta' ? 't-venta' : 't-compra'}" id="eq-sol-${s.id}" data-sol="${s.id}">
       <div class="eq-sol-cab">${eqAvatar(m, 40)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${s.tipo === 'venta' ? 'Quiere vender' : 'Propone comprar'} · ${eqHace(s.creado)}</span></div><span class="eq-tag ${s.tipo === 'venta' ? 'ok' : 'priv'}">${s.tipo === 'venta' ? 'Venta' : 'Compra'}</span></div>
       <div class="eq-sol-veh">${ccEsc(eqSolVeh(s))}${d.placa && s.tipo === 'venta' ? ` <small>${ccEsc(d.placa)}</small>` : ''}${d.formaPago ? ` <small>· ${d.formaPago === 'financiado' ? 'financiado' : 'de contado'}</small>` : ''}</div>
       ${info}
@@ -17730,9 +18000,31 @@ function eqSolicitudesHTML0(){
     const pendienteIngreso = s.estado === 'aprobada' && !venta && !eqCompraIngresada(s.id);
     return `<div class="eq-hist">${eqAvatar(m, 30)}<div class="eq-id"><b>${ccEsc(eqSolVeh(s))}</b><span>${ccEsc(m.nombre.split(' ')[0])} · ${venta ? 'venta' : 'compra'} · ${eqHace(s.respondido || s.creado)}</span></div>
       ${pendienteRegistro ? `<button class="btn btn-ghost btn-sm" onclick="eqIrRegistrarVenta('${s.id}')">Registrar venta</button>` : pendienteIngreso ? `<button class="btn btn-ghost btn-sm" onclick="eqIrIngresarCompra('${s.id}')">Ingresar vehículo</button>` : ''}${eqEstadoChip(s)}</div>`; };
-  return `${pend.length ? `<div class="eq-sols">${pend.map(tarjeta).join('')}</div>` : `<div class="eq-vacio" style="padding:26px 18px">${mcIco('check', 30)}<h3>Todo al día</h3><p>Cuando alguien de tu equipo pida aprobar una venta o una compra, te aparece aquí y te llega el aviso al instante.</p></div>`}
+  const tactil = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  return `${pend.length ? `<div class="eq-bandeja-cab"><b>${pend.length} por responder</b><span>${tactil ? 'Desliza a la derecha para aprobar o a la izquierda para no aprobar' : 'La más antigua primero'}</span></div><div class="eq-sols">${pend.slice().sort((a, b)=>String(a.creado).localeCompare(String(b.creado))).map(tarjeta).join('')}</div>` : `<div class="eq-vacio" style="padding:26px 18px">${mcIco('check', 30)}<h3>Todo al día</h3><p>Cuando alguien de tu equipo pida aprobar una venta o una compra, te aparece aquí y te llega el aviso al instante.</p></div>`}
     ${hechas.length ? `<div class="eqa-sec"><h3>Últimas respuestas</h3><div class="eq-hists">${hechas.map(fila).join('')}</div></div>` : ''}`;
 }
+(function eqDeslizarSolicitudes(){
+  let el = null, x0 = 0, y0 = 0, dx = 0, lado = false;
+  document.addEventListener('touchstart', e=>{
+    const c = e.target.closest && e.target.closest('.eq-sol[data-sol]'); if(!c || e.target.closest('button,a,input')) { el = null; return; }
+    el = c; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; lado = false;
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!el) return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if(!lado){ if(Math.abs(mx) < 10) return; if(Math.abs(my) > Math.abs(mx)){ el = null; return; } lado = true; el.classList.add('arrastra'); }
+    dx = Math.max(-140, Math.min(140, mx));
+    el.style.transform = `translateX(${dx}px)`;
+    el.classList.toggle('va-si', dx > 60); el.classList.toggle('va-no', dx < -60);
+  }, {passive:true});
+  document.addEventListener('touchend', ()=>{
+    if(!el) return; const c = el, id = c.dataset.sol, d = dx; el = null;
+    c.classList.remove('arrastra', 'va-si', 'va-no'); c.style.transform = '';
+    if(!lado) return;
+    if(d > 90){ mcVibrar && mcVibrar(12); eqAprobar(id); }
+    else if(d < -90){ mcVibrar && mcVibrar(12); eqRechazar(id); }
+  }, {passive:true});
+})();
 function eqSolBuscar(id){ return EQ.sol.find(x=>x.id === id); }
 function eqAprobar(id){
   const s = eqSolBuscar(id); if(!s || s.estado !== 'pendiente') return;
@@ -17946,9 +18238,16 @@ function eqNominaHTML(){
       <div><small>Paga tu socio</small><b>${fmt(socio)}</b><span>${socio ? 'Solo sueldos' : 'Nada este mes'}</span></div>
       <div class="${pagado >= tu && tu ? 'ok' : ''}"><small>Ya pagaste</small><b>${fmt(pagado)}</b><span>${tu - pagado > 0 ? 'Te falta ' + fmt(tu - pagado) : tu ? 'Todo pagado' : '—'}</span></div>
     </div>
-    <p class="form-hint" style="margin:-4px 0 14px">${mcIco('candado', 12)} Solo tú ves esta nómina. Marca cada cosa cuando la pagues: el sueldo, cada comisión y cada bono por separado. Si pagas una comisión antes que el sueldo, márcala sola y queda registrada; así nunca se paga dos veces. Solo lo pagado se descuenta de tu utilidad real.</p>
+    <p class="eq-nm-nota">${mcIco('candado', 12)} Solo tú ves esta nómina <button type="button" class="mc-i" data-tip="Marca cada cosa cuando la pagues: el sueldo, cada comisión y cada bono por separado. Si pagas una comisión antes que el sueldo, márcala sola y queda registrada; así nunca se paga dos veces. Solo lo pagado se descuenta de tu utilidad real." aria-label="Cómo funciona" onclick="mcTipTocar(this)">i</button></p>
+    ${N.length ? `<div class="eq-nm-tabla" role="table" aria-label="Nómina por persona">
+      <div class="eq-nm-tr th" role="row"><span>Persona</span><span>Sueldo</span><span>Comisiones</span><span>Bonos</span><span>Te toca</span><span>Pagado</span><span>Estado</span></div>
+      ${N.map(r=>`<button type="button" class="eq-nm-tr" role="row" onclick="eqNmIr('${r.id}')"><span class="eq-nm-tp">${eqAvatar(r.m, 26)}<b>${ccEsc(r.m.nombre)}</b></span>
+        <span>${r.sueldo ? fmt(r.sueldo) + (r.paga === 'socio' ? '<small>socio</small>' : '') : '—'}</span><span>${fmt(r.comision)}</span><span>${r.bono ? fmt(r.bono) : '—'}</span>
+        <span><b>${fmt(r.tuyo)}</b></span><span>${fmt(r.pagado)}</span>
+        <span>${!r.tuyo ? '<em class="eq-nm-est">Nada</em>' : r.pendiente ? `<em class="eq-nm-est falta">Falta ${fmt(r.pendiente)}</em>` : '<em class="eq-nm-est ok">Pagado</em>'}</span></button>`).join('')}
+    </div>` : ''}
     ${N.length ? `<div class="eq-nm-lista">${N.map(r=>{ const coms = r.items.filter(x=>x.tipo === 'com'), comPend = coms.filter(x=>!x.pago);
-      return `<div class="eq-nm${r.tuyo && !r.pendiente ? ' pagado' : ''}">
+      return `<div class="eq-nm${r.tuyo && !r.pendiente ? ' pagado' : ''}" id="eq-nm-${r.id}">
       <div class="eq-nm-cab">${eqAvatar(r.m, 42)}<div class="eq-id"><b>${ccEsc(r.m.nombre)}</b><span>${r.paga === 'socio' ? 'Sueldo: tu socio · comisiones: tú' : 'Le pagas todo tú'}${r.m.activo === false ? ' · sin acceso' : ''}</span></div>
         <div class="eq-nm-tot"><b>${fmt(r.tuyo)}</b><small class="eq-nm-tuyo">${r.pendiente ? 'te falta ' + fmt(r.pendiente) : r.tuyo ? 'todo pagado' : 'nada este mes'}</small>
           ${r.pendiente && r.items.filter(x=>!x.pago).length > 1 ? `<button class="btn btn-ghost btn-sm" onclick="eqPagarTodo('${r.id}','${mes}')">Pagar todo lo pendiente</button>` : ''}</div></div>
@@ -17964,6 +18263,7 @@ function eqNominaHTML(){
       ${compras.length ? `<div class="eq-hists">${compras.map(c=>`<div class="eq-hist">${eqAvatar(c.quien, 30)}<div class="eq-id"><b>${ccEsc(c.vehiculo || 'Vehículo')}${c.placa ? ' · ' + ccEsc(c.placa) : ''}</b><span>${ccEsc(c.quien.nombre)} · ${mcFechaCorta(String(c.fecha).slice(0, 10))}</span></div><b class="eq-hist-v">${fmt(c.comision)}</b></div>`).join('')}</div>`
         : '<p class="form-hint">Ninguna este mes.</p>'}</div>`;
 }
+function eqNmIr(id){ const c = document.getElementById('eq-nm-' + id); if(!c) return; mcToque(); c.scrollIntoView({behavior:'smooth', block:'start'}); c.classList.remove('foco'); void c.offsetWidth; c.classList.add('foco'); }
 // Los "Marcar pagado" de antes (persona + mes) se pasan a pagos uno por uno antes de cambiar algo
 function eqNomExpandir(mes, miembroId){
   const V = eqNomPagos(), viejo = (V[mes] || {})[miembroId]; if(!viejo) return;
@@ -18981,6 +19281,51 @@ function eqAVentas(){
       : `<div class="eq-vacio">${mcIco('billete', 30)}<h3>Aún no has pedido nada</h3><p>Cuando tengas un cliente, abre el vehículo en el inventario y toca "pedir aprobación".</p></div>`}
     ${eqAMisComisiones()}`;
 }
+
+// ── Una sola vez: si tocan "Guardar" dos o tres veces seguidas, solo cuenta la primera ──
+// Mientras la acción está en curso (o durante medio segundo), los toques repetidos con lo
+// mismo se ignoran. Así no se crean motos, pagos o solicitudes duplicadas.
+(function mcUnaVezInstalar(){
+  const enCurso = new Set();
+  const envolver = nombre=>{
+    const fn = window[nombre]; if(typeof fn !== 'function' || fn._unaVez) return;
+    const w = function(...args){
+      let k; try { k = nombre + '|' + JSON.stringify(args); } catch(e){ k = nombre; }
+      if(enCurso.has(k)) return;
+      enCurso.add(k);
+      const soltar = ()=>setTimeout(()=>enCurso.delete(k), 450);
+      let r; try { r = fn.apply(this, args); } catch(e){ soltar(); throw e; }
+      if(r && typeof r.then === 'function') r.then(soltar, soltar); else soltar();
+      return r;
+    };
+    w._unaVez = true; window[nombre] = w;
+  };
+  ['guardarMoto','guardarCarro','guardarVenta','guardarEditVenta','devolverAlInventario','ccGuardarPago','ccGuardarAjuste','ccCrearAprobacion','ccEnviarCobrada',
+   'eqGuardarPersona','eqEliminar','eqRestaurar','eqGuardarTramos','eqAGuardarPerfil','eqAprobarConfirmar','eqRechazarConfirmar','eqPagarItem','eqPagarTodo',
+   'eqComManualGuardar','eqMetaGuardar','eqMetaTerminar','eqAEnviar','eqACancelar','eqComBorrar','eqFotoResponder','eqComisionDesdeGasto','mcEnviarATraspasosNube'].forEach(envolver);
+})();
+
+// ── Esc cierra la ventana que esté encima (Mac) ──
+document.addEventListener('keydown', e=>{
+  if(e.key !== 'Escape' || e.defaultPrevented) return;
+  const vis = id=>{ const el = document.getElementById(id); return el && !el.classList.contains('modal-hidden') && getComputedStyle(el).display !== 'none'; };
+  if(vis('mc-pregunta')){ const no = document.getElementById('mc-pregunta-no'); if(no && no.style.display !== 'none') no.click(); return; }
+  if(vis('modal-overlay')){ closeModal(); return; }
+  if(vis('modal-cc')){ ccCerrarModal(); return; }
+  if(vis('modal-edit-venta')){ cerrarModalEditVenta(); return; }
+  if(vis('modal-contacto')){ cerrarModalContacto(); return; }
+});
+// ── Registro de errores: si algo falla queda anotado en este dispositivo para revisarlo ──
+(function mcRegistroErrores(){
+  const anotar = (msg, donde)=>{ try {
+    const L = JSON.parse(localStorage.getItem('mc_errores') || '[]');
+    const pag = (document.querySelector('.page.active') || {}).id || '';
+    L.unshift({t: new Date().toISOString(), m: String(msg).slice(0, 300), d: String(donde || '').slice(0, 120), p: pag, v: typeof MC_VERSION !== 'undefined' ? MC_VERSION : ''});
+    localStorage.setItem('mc_errores', JSON.stringify(L.slice(0, 30)));
+  } catch(e){} };
+  window.addEventListener('error', e=>{ if(e && e.message) anotar(e.message, (e.filename || '').split('/').pop() + ':' + e.lineno); });
+  window.addEventListener('unhandledrejection', e=>{ const r = e && e.reason; anotar(r && r.message || r, 'promesa'); });
+})();
 </script>
 
 </body>
