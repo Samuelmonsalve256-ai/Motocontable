@@ -3549,6 +3549,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
     <div class="logo-name" id="logo-name-el" onclick="editLogoName()" title="Clic para editar nombre" style="cursor:pointer;user-select:none">MotoContable</div>
     <div class="logo-sub">Compraventa SID</div>
   </div>
+  <button type="button" class="bq-abrir" onclick="bqAbrir()" aria-label="Buscar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><span>Buscar</span><kbd>⌘K</kbd></button>
   <nav class="nav">
     <div class="nav-label">Panel</div>
     <div class="nav-item active" onclick="go('resumen')"><span class="nav-ico"></span>Resumen general<div class="nav-dot" style="margin-left:auto"></div></div>
@@ -4302,6 +4303,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <!-- ── INTERFAZ DEL IPHONE (solo se ve en pantallas pequeñas) ── -->
 <header id="mc-top">
   <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo"><img src="img/mc-app-180.png?v=14" alt="" class="mc-logo-img"></span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
+  <button class="mt-btn mt-buscar" onclick="bqAbrir()" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></button>
   <button class="mt-btn mt-sync" id="mc-top-sync" onclick="sincronizarAhora()" aria-label="Estado de la nube"><i></i><span id="mc-top-sync-txt">Nube</span></button>
   <button class="mt-btn" onclick="mcMostrarAviso()" aria-label="Ver aviso del día"></button>
 </header>
@@ -7120,7 +7122,7 @@ function mcIco(nombre, tam){
   return `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MC_ICONOS[nombre] || ''}</svg>`;
 }
 const MC_ICONO_DE_PAGINA = {resumen:'tablero', motos:'moto', carros:'carro', ventas:'llave', cobros:'recibo', inventario:'caja', analisis:'telemetria', equipo:'personas',
-  'nueva-moto':'moto', 'nuevo-carro':'carro', 'nueva-venta':'billete', metas:'bandera', contactos:'personas', ajustes:'ajustes', papelera:'papelera'};
+  'nueva-moto':'moto', 'nuevo-carro':'carro', 'nueva-venta':'billete', metas:'bandera', contactos:'telefono', ajustes:'ajustes', papelera:'papelera', interesados:'embudo', papeles:'documento'};
 function mcAplicarIconos(){
   document.querySelectorAll('.sidebar .nav-item').forEach((n, i)=>{ const ic = n.querySelector('.nav-ico'), pg = NAV_PAGES[i]; if(ic && MC_ICONO_DE_PAGINA[pg]) ic.innerHTML = mcIco(MC_ICONO_DE_PAGINA[pg]); });
   const deTab = {resumen:'tablero', motos:'moto', ventas:'llave', mas:'menu'};
@@ -8860,6 +8862,128 @@ function mcTipTocar(el){ if(_mcTipDe === el) mcTipOcultar(); else mcTipMostrar(e
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cejas); else cejas();
 })();
+// ══ IDENTIDAD DE CADA SECCIÓN: un color y un ícono para reconocerla de un vistazo ══
+const MC_SECCION = {
+  resumen:{c:'var(--accent)', i:'tablero', n:'Resumen general'}, motos:{c:'#60a5fa', i:'moto', n:'Mis motos'}, carros:{c:'#38bdf8', i:'carro', n:'Mis carros'},
+  ventas:{c:'#34d399', i:'llave', n:'Ventas'}, cobros:{c:'#fbbf24', i:'recibo', n:'Por cobrar'}, interesados:{c:'#f472b6', i:'embudo', n:'Interesados'},
+  inventario:{c:'#a78bfa', i:'caja', n:'Inventario'}, papeles:{c:'#2dd4bf', i:'documento', n:'Papeles'}, analisis:{c:'#818cf8', i:'telemetria', n:'Análisis'},
+  equipo:{c:'#fb923c', i:'personas', n:'Mi equipo'}, 'nueva-moto':{c:'#60a5fa', i:'moto', n:'Nueva moto'}, 'nuevo-carro':{c:'#38bdf8', i:'carro', n:'Nuevo carro'},
+  'nueva-venta':{c:'#34d399', i:'billete', n:'Registrar venta'}, metas:{c:'#facc15', i:'bandera', n:'Mis metas'}, contactos:{c:'#22d3ee', i:'telefono', n:'Contactos'},
+  ajustes:{c:'#a1a1aa', i:'ajustes', n:'Ajustes'}, papelera:{c:'#a1a1aa', i:'papelera', n:'Papelera'}
+};
+function mcSecIco(pg, tam){ const S = MC_SECCION[pg] || MC_SECCION.resumen; return `<span class="sec-ico" style="--sec:${S.c}">${mcIco(S.i, tam || 16)}</span>`; }
+(function mcIdentidad(){
+  const aplicar = ()=>{
+    document.querySelectorAll('.page').forEach(pg=>{ const id = pg.id.replace(/^page-/, ''), S = MC_SECCION[id]; if(!S) return; pg.style.setProperty('--sec', S.c);
+      const t = pg.querySelector('.page-title'); if(t && !t.querySelector('.pg-ico') && id !== 'equipo'){ const i = document.createElement('span'); i.className = 'pg-ico'; i.setAttribute('aria-hidden','true'); i.innerHTML = mcIco(S.i, 18); t.prepend(i); } });
+    document.querySelectorAll('.sidebar .nav-item').forEach(n=>{ const pg = ((n.getAttribute('onclick') || '').match(/go\('([^']+)'\)/) || [])[1]; if(pg && MC_SECCION[pg]) n.style.setProperty('--sec', MC_SECCION[pg].c); });
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicar); else aplicar();
+})();
+
+// ══ BÚSQUEDA RÁPIDA (⌘K en el Mac · lupa en el celular) ══
+const mcNorm = t=>String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+let _bq = {sel: 0, items: []};
+function bqAcciones(){
+  return [
+    {g:'Acciones', sec:'nueva-moto', t:'Nueva moto', s:'Registrar una moto que compraste', k:'agregar crear comprar', run:()=>go('nueva-moto')},
+    {g:'Acciones', sec:'nuevo-carro', t:'Nuevo carro', s:'Registrar un carro que compraste', k:'agregar crear comprar', run:()=>go('nuevo-carro')},
+    {g:'Acciones', sec:'nueva-venta', t:'Registrar venta', s:'Vender un vehículo del inventario', k:'vender nueva venta', run:()=>go('nueva-venta')},
+    {g:'Acciones', sec:'interesados', t:'Nuevo interesado', s:'Anotar un cliente que pregunta por un vehículo', k:'cliente agregar', run:()=>{ go('interesados'); setTimeout(()=>intAbrir(), 60); }},
+    {g:'Acciones', sec:'contactos', t:'Nuevo contacto', s:'Guardar un comprador o vendedor', k:'cliente agregar telefono', run:()=>{ go('contactos'); setTimeout(()=>abrirModalContacto(), 60); }},
+    {g:'Acciones', sec:'metas', t:'Nueva meta', s:'Ponerte un objetivo de ventas o ganancia', k:'objetivo crear', run:()=>{ go('metas'); setTimeout(()=>abrirModalMeta(), 60); }},
+    {g:'Acciones', sec:'resumen', t:'Sincronizar ahora', s:'Subir y traer los últimos cambios de la nube', k:'nube subir actualizar', run:()=>sincronizarAhora()},
+    ...Object.entries(MC_SECCION).filter(([k])=>!/^nuev|papelera/.test(k)).map(([k, S])=>({g:'Ir a', sec:k, t:S.n, s:'Abrir la sección', k:'ir abrir ' + k, run:()=>go(k)}))
+  ];
+}
+function bqFuentes(){
+  const out = [], hoy = hoyLocal();
+  const veh = (L, tipo)=>L.forEach(v=>{ const d = diasEnInventario(v.fechaCompra);
+    out.push({g: tipo === 'moto' ? 'Motos' : 'Carros', sec: tipo === 'moto' ? 'motos' : 'carros', t: v.nombre || 'Vehículo', s: [v.modelo, v.color, v.placa ? String(v.placa).toUpperCase() : '', d != null ? d + ' días' : '', v.separacion ? 'separada' : ''].filter(Boolean).join(' · '),
+      k: [v.placa, v.modelo, v.color, v.vendedorNombre, v.vendedorCel].join(' '), run:()=>bqIrA(tipo === 'moto' ? 'motos' : 'carros', `veh-${tipo}-${v.id}`)}); });
+  veh(motos, 'moto'); veh(carros, 'carro');
+  ventas.slice().sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha))).forEach(v=>out.push({g:'Ventas', sec:'ventas', t: v.motoNombre || 'Venta', s: [v.comprador, mcFechaCorta(String(v.fecha).slice(0, 10)), fmt(Number(v.precioVenta) || 0)].filter(Boolean).join(' · '),
+    k: [v.motoPlaca, v.motoModelo, v.comprador, v.compradorCel, v.compradorCC].join(' '), run:()=>bqIrA('ventas', 'vta-' + v.id)}));
+  (cfgData.interesados || []).forEach(x=>out.push({g:'Interesados', sec:'interesados', t: x.nombre || 'Cliente', s: [x.vehTexto || x.vehNombre, x.estado === 'perdido' ? 'perdido' : x.estado === 'vendido' ? 'vendido' : x.temp].filter(Boolean).join(' · '),
+    k: [x.tel, x.vehTexto, x.nota].join(' '), run:()=>{ go('interesados'); setTimeout(()=>intAbrir(x.id), 60); }}));
+  contactos.forEach(c=>out.push({g:'Contactos', sec:'contactos', t: c.nombre || 'Contacto', s: [c.tel, c.tipo].filter(Boolean).join(' · '), k: [c.tel, c.cc, c.nota].join(' '), run:()=>{ go('contactos'); setTimeout(()=>editarContacto(c.id), 60); }}));
+  return out;
+}
+function bqIrA(pg, id){
+  go(pg);
+  setTimeout(()=>{
+    let el = document.getElementById(id); if(!el) return;
+    if(!el.offsetParent){ const g = el.closest('.mes-grupo'), c = g && g.querySelector('.vm-cab'); if(c) c.click(); }
+    setTimeout(()=>{ el = document.getElementById(id); if(!el) return; el.scrollIntoView({behavior:'smooth', block:'center'}); document.querySelectorAll('.mc-foco').forEach(x=>x.classList.remove('mc-foco')); void el.offsetWidth; el.classList.add('mc-foco'); setTimeout(()=>el.classList.remove('mc-foco'), 2000); }, 80);
+  }, 80);
+}
+function bqAbrir(){
+  if(typeof EQ !== 'undefined' && EQ && EQ.modo === 'ayudante') return;
+  let ov = document.getElementById('bq');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'bq'; ov.className = 'bq';
+    ov.innerHTML = `<div class="bq-caja" role="dialog" aria-label="Buscar">
+      <div class="bq-in">${mcIco('buscar', 18)}<input id="bq-q" type="text" autocomplete="off" spellcheck="false" placeholder="Busca una moto, placa, cliente, venta o acción…" aria-label="Buscar"><kbd class="bq-esc" onclick="bqCerrar()">esc</kbd></div>
+      <div class="bq-lista" id="bq-lista" role="listbox"></div>
+      <div class="bq-pie"><span><kbd>↑</kbd><kbd>↓</kbd> moverte</span><span><kbd>↵</kbd> abrir</span><span><kbd>esc</kbd> cerrar</span></div></div>`;
+    ov.addEventListener('mousedown', e=>{ if(e.target === ov) bqCerrar(); });
+    document.body.appendChild(ov);
+    const q = ov.querySelector('#bq-q');
+    q.addEventListener('input', ()=>{ _bq.sel = 0; bqPintar(); });
+    q.addEventListener('keydown', e=>{
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const n = _bq.items.length; if(!n) return; _bq.sel = (_bq.sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; bqMarcar(); }
+      else if(e.key === 'Enter'){ e.preventDefault(); bqElegir(_bq.sel); }
+      else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); bqCerrar(); }
+    });
+  }
+  _bq.fuentes = null; _bq.sel = 0;
+  ov.classList.add('on'); document.documentElement.classList.add('bq-abierta');
+  const q = document.getElementById('bq-q'); q.value = ''; bqPintar();
+  setTimeout(()=>q.focus(), 20);
+}
+function bqCerrar(){ const ov = document.getElementById('bq'); if(ov) ov.classList.remove('on'); document.documentElement.classList.remove('bq-abierta'); }
+function bqResaltar(t, toks){ let h = ccEsc(t); toks.forEach(k=>{ if(k.length < 2) return; const n = mcNorm(t), i = n.indexOf(k); if(i < 0) return; const o = ccEsc(t.slice(0, i)).length; const L = ccEsc(t.slice(i, i + k.length)).length; h = h.slice(0, o) + '<mark>' + h.slice(o, o + L) + '</mark>' + h.slice(o + L); }); return h; }
+function bqPintar(){
+  const raw = document.getElementById('bq-q').value.trim(), toks = mcNorm(raw).split(/\s+/).filter(Boolean);
+  let items;
+  if(!toks.length){ items = bqAcciones().filter(a=>a.g === 'Acciones').slice(0, 6).concat(bqAcciones().filter(a=>a.g === 'Ir a').slice(0, 6)); }
+  else {
+    if(!_bq.fuentes) _bq.fuentes = bqFuentes();
+    const todo = bqAcciones().concat(_bq.fuentes), grupos = {};
+    todo.forEach(it=>{
+      // Las acciones se buscan por su nombre; los datos, por todo lo que tienen
+      const accion = it.g === 'Acciones' || it.g === 'Ir a';
+      const hay = mcNorm(accion ? it.t + ' ' + (it.k || '') : it.t + ' ' + it.s + ' ' + (it.k || '')); if(!toks.every(k=>hay.includes(k))) return;
+      const nt = mcNorm(it.t), pal = nt.split(/\s+/);
+      it._p = (nt.startsWith(toks[0]) ? 0 : pal.some(w=>w.startsWith(toks[0])) ? 0.5 : nt.includes(toks[0]) ? 1 : 2) + (accion ? 2.5 : 0);
+      (grupos[it.g] = grupos[it.g] || []).push(it); });
+    const orden = ['Motos','Carros','Ventas','Interesados','Contactos','Acciones','Ir a'];
+    Object.values(grupos).forEach(L=>L.sort((a, b)=>a._p - b._p));
+    items = orden.filter(g=>grupos[g]).sort((a, b)=>grupos[a][0]._p - grupos[b][0]._p || orden.indexOf(a) - orden.indexOf(b))
+      .flatMap(g=>grupos[g].slice(0, g === 'Ventas' ? 6 : 5));
+  }
+  _bq.items = items; _bq.toks = toks;
+  const L = document.getElementById('bq-lista'); let g0 = null;
+  L.innerHTML = items.length ? items.map((it, i)=>{ const cab = it.g !== g0 ? `<div class="bq-g">${it.g}</div>` : ''; g0 = it.g;
+    return `${cab}<button type="button" class="bq-it${i === _bq.sel ? ' sel' : ''}" role="option" data-i="${i}" onmousemove="if(_bq.sel!==${i}){_bq.sel=${i};bqMarcar()}" onclick="bqElegir(${i})">${mcSecIco(it.sec, 15)}<span class="bq-tx"><b>${bqResaltar(it.t, toks)}</b>${it.s ? `<small>${bqResaltar(it.s, toks)}</small>` : ''}</span><i class="bq-ir">${mcIco('flecha', 14)}</i></button>`; }).join('')
+    : `<div class="bq-nada">${mcIco('buscar', 22)}<b>Nada con "${ccEsc(raw)}"</b><span>Prueba con la placa, el nombre del cliente o el modelo</span></div>`;
+}
+function bqMarcar(){ document.querySelectorAll('#bq-lista .bq-it').forEach(b=>b.classList.toggle('sel', +b.dataset.i === _bq.sel)); const s = document.querySelector('#bq-lista .bq-it.sel'); if(s) s.scrollIntoView({block:'nearest'}); }
+function bqElegir(i){ const it = _bq.items[i]; if(!it) return; bqCerrar(); try { mcToque(); } catch(e){} it.run(); }
+document.addEventListener('keydown', e=>{
+  if((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K')){ e.preventDefault(); const ov = document.getElementById('bq'); if(ov && ov.classList.contains('on')) bqCerrar(); else bqAbrir(); }
+});
+// Mini gráfica de tendencia (6 puntos); el último punto es el mes actual
+function mcSpark(vals){
+  const v = (vals || []).map(x=>Number(x) || 0); if(v.length < 2 || !v.some(x=>x)) return '<div class="spark vacio"></div>';
+  const W = 120, H = 30, min = Math.min(0, ...v), max = Math.max(...v), r = max - min || 1;
+  const pts = v.map((x, i)=>[i * W / (v.length - 1), H - 3 - (x - min) / r * (H - 6)]);
+  const d = pts.map((p, i)=>(i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const u = pts[pts.length - 1], sube = v[v.length - 1] >= v[v.length - 2];
+  const id = 'sp' + Math.random().toString(36).slice(2, 7);
+  return `<svg class="spark ${sube ? 'sube' : 'baja'}" viewBox="-2 0 ${W + 4} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${W} ${H} L0 ${H} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${u[0]}" cy="${u[1]}" r="2.6" fill="currentColor"/></svg>`;
+}
 let _intPlanMas = false, _intParec = false;
 function intPlanHtml(items, max){
   const hechos = intHechos(), tope = max || INT_MAX_DIA, hoyItems = items.slice(0, INT_MAX_DIA), resto = items.length - hoyItems.length;
@@ -10124,19 +10248,28 @@ function renderResumen(){
   const _gArr = gxSuma(_gTodos.filter(x=>x.cat === 'arreglos')), _gTram = gxSuma(_gTodos.filter(x=>x.cat === 'tramites'));
   const _enInvDias = [...motos, ...carros].map(v=>diasEnInventario(v.fechaCompra)).filter(d=>d != null);
   const _promDias = _enInvDias.length ? Math.round(_enInvDias.reduce((a,b)=>a+b,0) / _enInvDias.length) : null;
-  const _tarj = ({cls, label, valor, vcls, linea, expl, delta, accion, tit}) => `
+  // Tendencia de los últimos 6 meses para las tarjetas del mes
+  const _m6 = Array.from({length: 6}, (_, i)=>gxMesMas(gxMesKey(ahora), i - 5));
+  const _vDe = m=>ventas.filter(v=>String(v.fecha||'').slice(0,7) === m);
+  const _serie = {
+    ventas: _m6.map(m=>_vDe(m).reduce((a,v)=>a + (Number(v.precioVenta)||0), 0)),
+    gan: _m6.map(m=>_vDe(m).reduce((a,v)=>a + (Number(v.precioVenta)||0) - (Number(v.inversionCompra)||0) - (Number(v.gastos)||0) - (v.gastosList||[]).reduce((b,g)=>b + ccNum(g.monto), 0), 0)),
+    compras: _m6.map(m=>mcComprasDe(m).reduce((a,x)=>a + x.compra, 0))
+  };
+  const _tarj = ({cls, label, valor, vcls, linea, expl, delta, accion, tit, spark}) => `
     <div class="metric-card ${cls}${accion ? ' rs-toca' : ''}"${accion ? ` onclick="${accion}" role="button" tabindex="0" title="${tit || ''}"` : ''}>
       <div class="metric-label">${label}${expl ? `<button type="button" class="mc-i" data-tip="${String(expl).replace(/"/g,'&quot;')}" aria-label="Qué significa" onclick="event.stopPropagation();mcTipTocar(this)">i</button>` : ''}</div>
       <div class="metric-value ${vcls || cls}">${valor}</div>
+      ${spark ? mcSpark(spark) : ''}
       ${linea ? `<div class="rs-linea">${linea}</div>` : ''}
       ${delta || ''}
       ${accion ? `<div class="rs-ver">${tit || 'Ver detalle'}${mcIco('flecha',12)}</div>` : ''}
     </div>`;
   document.getElementById('metrics-general').innerHTML = `
     <div class="mc-sec">${mcIco('calendario',16)}${mesNombre} ${anioAct} · mes actual</div>
-    ${_tarj({cls:'green', label:'Ventas del mes', valor: fmt(vtaMesIng), linea: vtaMesSubtexto, delta: gxDelta(vtaMesIng, _ingAnt, _nomAnt, true), expl:'Lo que te pagaron por los vehículos que vendiste este mes.', accion:"go('ventas')", tit:'Ver ventas'})}
-    ${_tarj({cls: vtaMesGan >= 0 ? 'green' : 'red', label:'Ganancia neta del mes', valor: fmt(vtaMesGan), linea: vtaMesCant ? 'en ' + vtaMesCant + ' venta' + (vtaMesCant !== 1 ? 's' : '') + (vtaMesCant ? ' · ' + fmt(Math.round(vtaMesGan / vtaMesCant)) + ' por venta' : '') : 'sin ventas todavía', delta: gxDelta(vtaMesGan, _ganAnt, _nomAnt, true), expl:'Ventas del mes menos lo que costó cada vehículo vendido: compra, arreglos y trámites.'})}
-    ${_tarj({cls:'blue', label:'Compras del mes', valor: fmt(comprasMes), linea: comprasMesSubtexto, delta: gxDelta(comprasMes, _compAnt, _nomAnt, null), expl:'Lo que pagaste por los vehículos que compraste este mes.', accion:'mcComprasMes(gxMesKey(new Date()))', tit:'Ver cuáles compraste'})}
+    ${_tarj({cls:'green', label:'Ventas del mes', valor: fmt(vtaMesIng), linea: vtaMesSubtexto, spark:_serie.ventas, delta: gxDelta(vtaMesIng, _ingAnt, _nomAnt, true), expl:'Lo que te pagaron por los vehículos que vendiste este mes.', accion:"go('ventas')", tit:'Ver ventas'})}
+    ${_tarj({cls: vtaMesGan >= 0 ? 'green' : 'red', label:'Ganancia neta del mes', valor: fmt(vtaMesGan), linea: vtaMesCant ? 'en ' + vtaMesCant + ' venta' + (vtaMesCant !== 1 ? 's' : '') + (vtaMesCant ? ' · ' + fmt(Math.round(vtaMesGan / vtaMesCant)) + ' por venta' : '') : 'sin ventas todavía', spark:_serie.gan, delta: gxDelta(vtaMesGan, _ganAnt, _nomAnt, true), expl:'Ventas del mes menos lo que costó cada vehículo vendido: compra, arreglos y trámites.'})}
+    ${_tarj({cls:'blue', label:'Compras del mes', valor: fmt(comprasMes), linea: comprasMesSubtexto, spark:_serie.compras, delta: gxDelta(comprasMes, _compAnt, _nomAnt, null), expl:'Lo que pagaste por los vehículos que compraste este mes.', accion:'mcComprasMes(gxMesKey(new Date()))', tit:'Ver cuáles compraste'})}
     ${_tarj({cls:'accent', label:'Vehículos en inventario', valor: motos.length + carros.length, linea: `${motos.length} moto${motos.length!==1?'s':''} · ${carros.length} carro${carros.length!==1?'s':''}`, expl: _promDias != null ? `Sin vender todavía. En promedio llevan ${_promDias} día${_promDias !== 1 ? 's' : ''} contigo.` : 'Vehículos que tienes sin vender.', accion:"go('inventario')", tit:'Ver inventario'})}
 
     <div class="mc-sec" style="margin-top:14px">${mcIco('historia',16)}Totales históricos · todos los tiempos</div>
@@ -16408,6 +16541,73 @@ body{font-variant-numeric:tabular-nums}
 .vta-item,.ct-card,.in-card{contain-intrinsic-size:auto 260px}
 .inv-ficha,.eqa-veh{contain-intrinsic-size:auto 170px}
 
+/* ════════════════════════════════════════════════════════════════════════
+   ETAPA B · Identidad por sección, búsqueda rápida y tendencias
+   Cada sección tiene su color, pero solo en detalles pequeños: el ícono,
+   la línea del menú y el punto de la ceja. El resto sigue sobrio.
+   ════════════════════════════════════════════════════════════════════════ */
+.sec-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:9px;color:var(--sec);
+  background:color-mix(in srgb,var(--sec) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec) 24%,transparent)}
+/* Título de cada página con su ícono */
+.page-title{display:flex;align-items:center;gap:14px}
+.pg-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:12px;color:var(--sec,var(--accent));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--sec,var(--accent)) 22%,transparent),color-mix(in srgb,var(--sec,var(--accent)) 6%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec,var(--accent)) 30%,transparent),0 8px 22px -12px var(--sec,var(--accent))}
+.pg-ico svg{width:20px;height:20px}
+.pg-ceja i{background:var(--sec,var(--accent))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--sec,var(--accent)) 20%,transparent)!important}
+.page.active .pg-ico{animation:mcIcoEntra .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes mcIcoEntra{from{transform:scale(.7) rotate(-8deg);opacity:0}}
+/* Menú: el ícono y la línea toman el color de su sección */
+.nav-item:hover .nav-ico{color:color-mix(in srgb,var(--sec,var(--accent)) 70%,var(--text2))!important}
+.nav-item.active .nav-ico{color:var(--sec,var(--accent))!important}
+.nav-item.active::before{background:var(--sec,var(--accent))!important;box-shadow:0 0 12px var(--sec,var(--accent))!important}
+.nav-item.active{background:linear-gradient(90deg,color-mix(in srgb,var(--sec,var(--accent)) 9%,transparent),rgba(255,255,255,.035) 70%)!important}
+/* Botón Buscar del menú */
+.bq-abrir{display:flex;align-items:center;gap:9px;width:calc(100% - 1.5rem);margin:12px .75rem 2px;padding:8px 10px;border-radius:9px;border:1px solid var(--border2);background:rgba(255,255,255,.025);color:var(--text3);font:500 13px var(--f-sans);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.bq-abrir:hover{border-color:var(--border3);color:var(--text2);background:rgba(255,255,255,.045)}
+.bq-abrir span{flex:1;text-align:left}
+.bq-abrir kbd,.bq kbd{font:500 10.5px var(--f-mono);padding:2px 6px;border-radius:5px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--text2)}
+.mt-buscar{display:flex;align-items:center;justify-content:center}
+/* Ventana de búsqueda */
+.bq{position:fixed;inset:0;z-index:9500;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(4,4,6,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bq.on{display:flex;animation:bqFondo .15s ease}
+@keyframes bqFondo{from{opacity:0}}
+.bq-caja{width:100%;max-width:640px;max-height:min(560px,76vh);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(20,20,24,.96);border:1px solid var(--border3);
+  box-shadow:0 40px 90px -20px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);animation:bqEntra .2s cubic-bezier(.2,.9,.3,1)}
+@keyframes bqEntra{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+.bq-in{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);color:var(--text3)}
+.bq-in input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;outline:none;padding:0!important;color:var(--text);font:400 16px var(--f-sans)!important;letter-spacing:-.01em}
+.bq-esc{cursor:pointer}
+.bq-lista{flex:1;overflow:auto;padding:6px;overscroll-behavior:contain}
+.bq-g{padding:10px 10px 4px;font:500 10px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.bq-it{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:10px;cursor:pointer}
+.bq-it.sel{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--border)}
+.bq-tx{flex:1;min-width:0}
+.bq-tx b{display:block;font-size:14px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq-tx small{display:block;margin-top:1px;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq mark{background:none;color:var(--text);box-shadow:inset 0 -2px 0 rgba(var(--accent-rgb),.7)}
+.bq-tx small mark{color:var(--text2)}
+.bq-ir{color:var(--text3);opacity:0;transition:opacity .1s;font-style:normal}
+.bq-it.sel .bq-ir{opacity:1}
+.bq-nada{display:flex;flex-direction:column;align-items:center;gap:6px;padding:38px 16px;text-align:center;color:var(--text3)}
+.bq-nada b{color:var(--text);font-weight:550}.bq-nada span{font-size:12.5px}
+.bq-pie{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3)}
+.bq-pie span{display:inline-flex;align-items:center;gap:4px}
+@media (max-width:760px){
+  .bq{padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;align-items:stretch}
+  .bq-caja{max-height:none;height:100%;max-width:none;border-radius:18px}
+  .bq-pie{display:none}
+  .bq-it{padding:11px 10px}
+}
+html.bq-abierta{overflow:hidden}
+#bq #bq-q,#bq #bq-q:focus{border:0!important;box-shadow:none!important;background:none!important;outline:none!important;padding:0!important;height:auto!important}
+/* Resaltar lo que abriste desde la búsqueda */
+.mc-foco{animation:mcFocoVeh 1.8s ease}
+@keyframes mcFocoVeh{0%,45%{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.8),0 0 40px -6px rgba(var(--accent-rgb),.6)}}
+/* Tendencia en las tarjetas del Resumen */
+.spark{display:block;width:100%;height:30px;margin:10px 0 2px;color:var(--sec,var(--accent));overflow:visible}
+.spark.vacio{height:30px;margin:10px 0 2px;border-bottom:1px dashed var(--border2)}
+
 /* ── Celular ── */
 @media (max-width:760px){
   #mc-tabs{background:rgba(10,10,12,.82)!important;backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--border)!important}
@@ -17278,8 +17478,13 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.14';
+const MC_VERSION = '2026.12.15';
 const MC_NOVEDADES = [
+  {v:'2026.12.15', fecha:'2026-12-15', importante:true, titulo:'Búsqueda rápida y cada sección con su identidad', items:[
+    {para:'dueno', ico:'buscar', t:'Busca lo que sea', d:'En el Mac presiona ⌘K; en el celular toca la lupa de arriba. Escribe una placa, un cliente, un modelo o una acción como "registrar venta" y te lleva directo.'},
+    {para:'dueno', ico:'barras', t:'Tendencia en el Resumen', d:'Las tarjetas de ventas, ganancia y compras del mes muestran una mini gráfica de los últimos 6 meses.', ir:'resumen'},
+    {para:'todos', ico:'ajustes', t:'Cada sección con su color', d:'Motos, ventas, cobros, papeles y las demás tienen su ícono y su color propio, solo en los detalles, para reconocerlas de un vistazo.'}
+  ]},
   {v:'2026.12.14', fecha:'2026-12-14', importante:true, titulo:'Mi equipo como centro de control', items:[
     {para:'dueno', ico:'personas', t:'Ficha de cada persona', d:'En el Mac, la lista de tu equipo queda a la izquierda y al tocar a alguien ves todo lo suyo a la derecha: números del mes, nómina, comisiones, metas y lo que tiene pendiente. Con las flechas ↑ ↓ pasas de una persona a otra.', ir:'personas'},
     {para:'dueno', ico:'campana', t:'Solicitudes como bandeja', d:'La más antigua primero. En el celular desliza a la derecha para aprobar o a la izquierda para no aprobar.'},
@@ -17367,6 +17572,7 @@ function nvIr(d){
     return;
   }
   if(d === 'ajustes'){ go('ajustes'); setTimeout(()=>{ try { ajIr('aj-avisos'); } catch(e){} }, 200); return; }
+  if(d !== 'personas' && d !== 'topes' && typeof MC_SECCION !== 'undefined' && MC_SECCION[d]){ go(d); return; }
   EQ.tab = d === 'topes' ? 'comisiones' : 'personas'; EQ.tabElegida = true; go('equipo'); eqRenderDueno(true);
 }
 // El dueño, la primera vez que abre una versión importante, avisa al celular de su equipo
@@ -19309,6 +19515,7 @@ function eqAVentas(){
 document.addEventListener('keydown', e=>{
   if(e.key !== 'Escape' || e.defaultPrevented) return;
   const vis = id=>{ const el = document.getElementById(id); return el && !el.classList.contains('modal-hidden') && getComputedStyle(el).display !== 'none'; };
+  { const b = document.getElementById('bq'); if(b && b.classList.contains('on')){ bqCerrar(); return; } }
   if(vis('mc-pregunta')){ const no = document.getElementById('mc-pregunta-no'); if(no && no.style.display !== 'none') no.click(); return; }
   if(vis('modal-overlay')){ closeModal(); return; }
   if(vis('modal-cc')){ ccCerrarModal(); return; }
