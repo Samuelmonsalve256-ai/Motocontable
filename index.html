@@ -17185,7 +17185,7 @@ function mcVistaDatos(id){
   const miembros = EQ.miembros.filter(m=>m.activo && !m.eliminado || m.id === id).map(m=>m.id === id ? {...m, activo: true}
     : {id:m.id, user_id:m.user_id, nombre:m.nombre, cargo:m.cargo, color:m.color, foto:m.foto, activo:m.activo, unido_en:m.unido_en, visto_en:m.visto_en});
   const c = EQ.cfg || {};
-  const datos = {empresa: (_mcSesion && _mcSesion.user.id) || 'vista', yo: {...yo, email: yo.email || ''}, inv, miembros,
+  const datos = {empresa: (_mcSesion && _mcSesion.user.id) || 'vista', yo: {...yo, email: yo.email || ''}, inv, miembros, sqlClientes: !!EQ.sqlClientes,
     cfg: {empresa: c.empresa || (MC_EMPRESA && MC_EMPRESA.nombre) || '', dueno: c.dueno || '', tramos_venta: c.tramos_venta || [], tramos_compra: c.tramos_compra || [], metas: c.metas || [], aviso: c.aviso || null},
     clientes: (EQ.clientes || []).filter(x=>x.miembro_id === id),
     ocupados: Object.values((EQ.clientes || []).filter(x=>x.estado === 'activo').reduce((a, x)=>{ const k = x.coleccion + ':' + x.vehiculo_id + ':' + x.miembro_id; (a[k] = a[k] || {coleccion: x.coleccion, vehiculo_id: x.vehiculo_id, miembro_id: x.miembro_id, clientes: 0}).clientes++; return a; }, {})),
@@ -17206,8 +17206,9 @@ function mcVistaArrancar(){
   ['eqAEnviar','eqAEnviarVenta','eqAEnviarCompra','eqACancelar','eqAGuardarPerfil','eqAFoto','eqAUsarIniciales','eqACancelarFoto','eqCerrarSesion','avActivar','eqAClienteGuardar','eqAClienteEstado','eqAClienteQuitar'].forEach(n=>{ if(typeof window[n] === 'function') window[n] = aviso; });
   localStorage.setItem(EQ_CACHE_KEY, JSON.stringify({empresa: D.empresa, inv: D.inv, miembros: D.miembros, cfg: D.cfg, sol: D.sol, com: D.com, clientes: D.clientes, ocupados: D.ocupados}));
   try { if(window.parent._mcFotoLocal) Object.assign(_mcFotoLocal, window.parent._mcFotoLocal); } catch(e){}
+  EQ.sqlClientes = !!D.sqlClientes;
   eqIniciarAyudante({rol:'ayudante', empresa_id: D.empresa, miembro_id: D.yo.id, nombre: D.yo.nombre});
-  EQ._firma = 'vista';
+  EQ.sqlClientes = !!D.sqlClientes; EQ._firma = 'vista';
   eqPintarAyudante();
 }
 // Ventana del dueño: el celular de la persona con su app adentro
