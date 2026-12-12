@@ -10455,7 +10455,7 @@ function vcFicha(tipo, v){
         <div class="vc-det">${detalle || 'Sin modelo'}</div>
         <div class="vc-chips">
           ${v.placa ? `<span class="cc-placa">${ccEsc(String(v.placa).toUpperCase())}</span>` : '<span class="vc-chip">Sin placa</span>'}
-          ${v.separacion ? '<span class="vc-chip sep">Separada</span>' : ''}${v.retoma ? '<span class="vc-chip ret">Retoma</span>' : ''}${typeof intChipVeh === 'function' ? intChipVeh(p, v.id) : ''}
+          ${v.separacion ? '<span class="vc-chip sep">Separada</span>' : ''}${v.retoma ? '<span class="vc-chip ret">Retoma</span>' : ''}${typeof intChipVeh === 'function' ? intChipVeh(p, v.id) : ''}${typeof eqChipAtiende === 'function' ? eqChipAtiende(p === 'carro' ? 'carros' : 'motos', v.id) : ''}
         </div>
       </div>
       <div class="vc-dias" title="${dias == null ? 'Sin fecha de compra' : dias + ' días en inventario'}"><b>${dias == null ? '—' : dias}</b><span>${dias === 1 ? 'día' : 'días'}</span></div>
@@ -12408,7 +12408,7 @@ async function fvPintar(cv, v, tipo, o, sigue){
 
   // Foto principal, completa
   fvFoto(c, imgs[0], M, y, W - 2 * M, hFoto, 24);
-  if(!imgs[0]){ c.fillStyle = '#4a4a60'; c.font = `600 24px ${IN}`; c.textAlign = 'center'; c.fillText('Agrega fotos del vehículo', W / 2, y + hFoto / 2); c.textAlign = 'left'; }
+  if(!imgs[0]){ c.fillStyle = '#4a4a60'; c.font = `600 24px ${IN}`; c.textAlign = 'center'; c.fillText(o.vacioTxt || 'Agrega fotos del vehículo', W / 2, y + hFoto / 2); c.textAlign = 'left'; }
   else R.rects.push({x: M, y, w: W - 2 * M, h: hFoto, i: 0});
   c.save(); fvRedondo(c, M, y, W - 2 * M, hFoto, 24); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; c.stroke(); c.restore();
   y += hFoto + 14;
@@ -16670,6 +16670,87 @@ html.bq-abierta{overflow:hidden}
 html.mc-vista .eqa-top::after{content:'Vista previa';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:2px 9px;border-radius:999px;font:600 9.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--accent);z-index:5}
 html.mc-vista .eqa-top{position:relative}
 
+/* Respuestas rápidas */
+.eq-rapidas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.eq-rapidas button{padding:5px 11px;border-radius:999px;border:1px solid var(--border2);background:rgba(255,255,255,.03);color:var(--text2);font:500 12px var(--f-sans);cursor:pointer;transition:all .12s}
+.eq-rapidas button:hover{color:var(--text);border-color:var(--border3)}
+.eq-rapidas button.sel{color:#fff;border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.14)}
+/* Perfil del mes en la ficha */
+.eqf-tend{position:relative;display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.eqf-tend>div{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid var(--border);min-width:0}
+.eqf-tend small{display:block;font:500 10px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.eqf-tend b{display:block;margin-top:6px;font:600 20px var(--f-sans);letter-spacing:-.03em;white-space:nowrap}
+.eqf-tend span{display:block;font-size:11.5px;color:var(--text3);margin-top:2px}
+.eqf-tend-cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.eqf-tend-cab small{flex-basis:100%}.eqf-tend-cab b{margin-top:2px}
+.eqf-tend .spark{color:var(--sec,var(--accent));height:34px;margin:8px 0 4px}
+.eqf-tend-m{display:flex;justify-content:space-between;font:500 9.5px var(--f-mono);color:var(--text3)}.eqf-tend-m i{font-style:normal}
+@media (max-width:1300px){ .eqf-tend{grid-template-columns:1fr 1fr}.eqf-tend-g{grid-column:1/-1} }
+
+/* ════════════════════════════════════════════════════════════════════════
+   Equipo: mensaje, clientes, ficha para el cliente y medallas
+   ════════════════════════════════════════════════════════════════════════ */
+.eqmsg{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--border);box-shadow:inset 2px 0 0 var(--accent);color:var(--text);text-align:left;font:inherit}
+.eqmsg.vacio{cursor:pointer;border-style:dashed;box-shadow:none;color:var(--text2)}.eqmsg.vacio:hover{border-color:var(--border3);color:var(--text)}
+.eqmsg-ico{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--accent);background:rgba(var(--accent-rgb),.13);font-style:normal}
+.eqmsg-t{flex:1;min-width:0}.eqmsg-t small{display:block;font-size:11.5px;color:var(--text3)}.eqmsg-t b{display:block;font-size:13.5px;font-weight:550}
+.eqmsg-t p{margin:2px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.eqmsg-acc{display:flex;gap:6px;flex-wrap:wrap}
+.eq-msg-pie{display:flex;justify-content:flex-end;font:500 11px var(--f-mono);color:var(--text3);margin-top:4px}
+.eqa-msg{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.04));border:1px solid rgba(var(--accent-rgb),.35);animation:mc3Entra .35s cubic-bezier(.2,.8,.2,1)}
+.eqa-msg-cab{display:flex;align-items:center;gap:10px}.eqa-msg-cab i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.2);color:#fff;font-style:normal}
+.eqa-msg-cab b{display:block;font-size:13.5px}.eqa-msg-cab small{display:block;font-size:11.5px;color:var(--text2)}
+.eqa-msg p{margin:10px 0 12px;font-size:15px;line-height:1.5;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.eqa-msg.mini{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:12px;color:var(--text2);font:400 12.5px var(--f-sans);text-align:left;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid var(--border);animation:none}
+.eqa-msg.mini span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqa-msg.mini b{color:var(--text);font-weight:550}.eqa-msg.mini svg{flex:none;color:var(--accent)}
+/* Quién ofrece cada vehículo */
+.vc-chip.at::before{background:#fb923c!important;content:''!important;display:inline-block!important;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.vc-chip.at.doble{box-shadow:inset 0 0 0 1px rgba(251,146,60,.55)}
+.eqf-sec h4 em{font-style:normal;margin-left:auto;font-size:10px;color:var(--green);letter-spacing:.06em}
+.eqf-cli,.eqf-med{margin-top:12px}
+.eqf-wa{display:inline-flex;align-items:center;gap:5px;flex:none;font-size:12px;color:var(--text2);text-decoration:none;padding:3px 8px;border-radius:7px;border:1px solid var(--border2)}.eqf-wa svg{color:#4ade80}
+.eqa-chip-cli{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500;color:var(--text2);background:rgba(251,146,60,.1);box-shadow:inset 0 0 0 1px rgba(251,146,60,.3)}
+.eqa-chip-cli.mio{color:#fff;background:rgba(var(--accent-rgb),.16);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.4)}
+.eqa-ficha-btn{width:100%;justify-content:center;margin-top:10px}
+.eqa-cli{margin-top:16px;padding:14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--border)}
+.eqa-cli-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}.eqa-cli-cab b{display:flex;align-items:center;gap:7px;font-size:14px}.eqa-cli-cab b svg{color:var(--accent)}
+.eqa-cli-otro{display:flex;gap:8px;margin-top:10px;padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.45;color:var(--text2);background:rgba(251,146,60,.08);box-shadow:inset 2px 0 0 #fb923c}.eqa-cli-otro svg{flex:none;margin-top:2px;color:#fb923c}.eqa-cli-otro b{color:var(--text)}
+.eqa-cli-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--border);margin-top:10px}
+.eqa-cli-t{flex:1 1 150px;min-width:0}.eqa-cli-t b{display:block;font-size:14px}.eqa-cli-t small{display:block;font-size:12px;color:var(--text3);margin-top:1px;overflow-wrap:anywhere}
+.eqa-cli-acc{display:flex;align-items:center;gap:6px}
+.eqa-cli-acc button,.eqa-cli-wa{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--border2);background:rgba(255,255,255,.03);color:var(--text);font:500 12px var(--f-sans);cursor:pointer;text-decoration:none}
+.eqa-cli-wa{color:#4ade80;padding:0 9px}.eqa-cli-acc button.x{padding:0 8px;color:var(--text3)}
+.eqa-cli-vacio{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--text3)}
+.eqa-miscli{margin:0 0 16px;padding:14px;border-radius:16px;background:var(--bg2);border:1px solid var(--border)}
+.eqa-miscli-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}.eqa-miscli-cab b{font-size:15px}.eqa-miscli-cab span{font-size:12px;color:var(--text3)}
+.eqa-miscli-f{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:11px;width:100%;padding:10px 2px;border-top:1px solid var(--border);cursor:pointer;color:var(--text3)}
+.eqa-miscli-f i{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font:600 12px var(--f-sans);font-style:normal;color:var(--text);background:rgba(255,255,255,.06)}
+.eqa-miscli-f span{flex:1;min-width:0}.eqa-miscli-f b{display:block;font-size:14px;color:var(--text);font-weight:550}.eqa-miscli-f small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Ficha para el cliente */
+.eqa-fv{position:relative;margin:4px 0 12px;border-radius:14px;overflow:hidden;border:1px solid var(--border2);background:#0d0d10}
+.eqa-fv canvas{display:block;width:100%;height:auto}
+.eqa-fv-carga{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text2);background:rgba(8,8,10,.6)}
+.eqa-fv-carga[hidden]{display:none}
+.eqa-fv-op{display:flex;flex-direction:column;gap:8px}
+.eqa-fv-op label{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text)}.eqa-fv-op input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+/* Medallas */
+.eq-med{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:50%;color:var(--m);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--m) 34%,transparent),color-mix(in srgb,var(--m) 10%,transparent));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--m) 60%,transparent),0 6px 16px -8px var(--m)}
+.eq-med.no{color:var(--text3);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--border2)}
+.eq-med-fila{display:flex;flex-wrap:wrap;gap:6px}
+.eq-med-c{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+.eq-med-c .eq-med{width:24px;height:24px}
+.eqa-logros{margin:0 0 16px;padding:14px;border-radius:16px;background:var(--bg2);border:1px solid var(--border)}
+.eqa-logros-cab b{display:block;font-size:15px}.eqa-logros-cab span{display:block;font-size:12px;color:var(--text3);margin-top:1px}
+.eqa-logros-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:12px}
+.eqa-logro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:12px 6px 10px;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
+.eqa-logro.ok{background:linear-gradient(180deg,color-mix(in srgb,var(--m) 10%,transparent),transparent);border-color:color-mix(in srgb,var(--m) 35%,transparent)}
+.eqa-logro .eq-med{width:40px;height:40px}
+.eqa-logro b{font-size:12px;line-height:1.25}.eqa-logro small{font-size:10.5px;color:var(--text3);line-height:1.3}
+.eqa-logro:not(.ok) b{color:var(--text2)}
+.eqa-logro-p{display:block;width:80%;height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.eqa-logro-p u{display:block;height:100%;background:var(--m)}
+.eqa-logros-eq{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.eqa-logros-eq div{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid var(--border);font-size:12.5px}
+.eqa-logros-eq div.yo{border-color:rgba(var(--accent-rgb),.5)}.eqa-logros-eq b{font-weight:600}.eqa-logros-eq svg{color:#f5c451}
+
 /* ── Celular ── */
 @media (max-width:760px){
   #mc-tabs{background:rgba(10,10,12,.82)!important;backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--border)!important}
@@ -16968,12 +17049,14 @@ async function eqDuenoCargar(){
   const uid = _mcSesion.user.id;
   try {
     const desde = (new Date().getFullYear() - 1) + '-01-01';
-    const [mi, cf, so, co, ie] = await Promise.all([
+    const [mi, cf, so, co, ie, cl] = await Promise.all([
       _supa.from('mc_equipo').select('*').eq('empresa_id', uid).order('creado'),
       _supa.from('mc_config_equipo').select('*').eq('empresa_id', uid).maybeSingle(),
       _supa.from('mc_solicitudes').select('*').eq('empresa_id', uid).order('creado', {ascending:false}).limit(150),
       _supa.from('mc_comisiones').select('*').eq('empresa_id', uid).gte('fecha', desde),
-      _supa.from('mc_inventario_equipo').select('coleccion,id').eq('empresa_id', uid)]);
+      _supa.from('mc_inventario_equipo').select('coleccion,id').eq('empresa_id', uid),
+      eqSeguro(()=>_supa.from('mc_clientes_equipo').select('*').eq('empresa_id', uid).order('actualizado', {ascending:false}).limit(500))]);
+    EQ.sqlClientes = !cl.error; if(!cl.error) EQ.clientes = cl.data || [];
     if(!ie.error) EQ.invEquipo = (ie.data || []).map(x=>x.coleccion + ':' + x.id);
     if(mi.error){ if(eqErrorSinSQL(mi.error)) EQ.sql = false; else throw mi.error; }
     else {
@@ -16982,6 +17065,7 @@ async function eqDuenoCargar(){
       else { const t = await _supa.from('mc_equipo').select('eliminado').limit(1); EQ.sqlPerfiles = !t.error; }
       eqAvisarFotos();
       EQ.sol = so.error ? EQ.sol : (so.data || []); EQ.com = co.error ? EQ.com : (co.data || []);
+      EQ.sqlAviso = cf.data ? 'aviso' in cf.data : EQ.sqlClientes;
       if(cf.data) EQ.sqlMetas = 'metas' in cf.data;
       else { const t = await _supa.from('mc_config_equipo').select('metas').limit(1); EQ.sqlMetas = !t.error; }
       if(co.data && co.data.length) EQ.sqlValor = 'valor' in co.data[0];
@@ -16995,7 +17079,7 @@ async function eqDuenoCargar(){
   eqContador();
   if(EQ.sql && EQ.miembros.length) eqConectarVivo(uid, ['mc_equipo', 'mc_solicitudes', 'mc_comisiones', 'mc_inventario_equipo']);
   // Solo se redibuja si algo cambió y no estás escribiendo
-  const firma = JSON.stringify([EQ.sql, EQ.error, EQ.miembros, EQ.cfg, EQ.sol, EQ.com, EQ.invEquipo, (eqVerif() || {}).pend > 0]);
+  const firma = JSON.stringify([EQ.sql, EQ.error, EQ.miembros, EQ.cfg, EQ.sol, EQ.com, EQ.invEquipo, EQ.clientes, (eqVerif() || {}).pend > 0]);
   const cambio = firma !== EQ._firmaD; EQ._firmaD = firma;
   const pg = document.getElementById('page-equipo'), act = document.activeElement;
   const escribiendo = act && /INPUT|TEXTAREA|SELECT/.test(act.tagName) && (pg && pg.contains(act) || act.closest('#modal-cc'));
@@ -17102,7 +17186,9 @@ function mcVistaDatos(id){
     : {id:m.id, user_id:m.user_id, nombre:m.nombre, cargo:m.cargo, color:m.color, foto:m.foto, activo:m.activo, unido_en:m.unido_en, visto_en:m.visto_en});
   const c = EQ.cfg || {};
   const datos = {empresa: (_mcSesion && _mcSesion.user.id) || 'vista', yo: {...yo, email: yo.email || ''}, inv, miembros,
-    cfg: {empresa: c.empresa || (MC_EMPRESA && MC_EMPRESA.nombre) || '', dueno: c.dueno || '', tramos_venta: c.tramos_venta || [], tramos_compra: c.tramos_compra || [], metas: c.metas || []},
+    cfg: {empresa: c.empresa || (MC_EMPRESA && MC_EMPRESA.nombre) || '', dueno: c.dueno || '', tramos_venta: c.tramos_venta || [], tramos_compra: c.tramos_compra || [], metas: c.metas || [], aviso: c.aviso || null},
+    clientes: (EQ.clientes || []).filter(x=>x.miembro_id === id),
+    ocupados: Object.values((EQ.clientes || []).filter(x=>x.estado === 'activo').reduce((a, x)=>{ const k = x.coleccion + ':' + x.vehiculo_id + ':' + x.miembro_id; (a[k] = a[k] || {coleccion: x.coleccion, vehiculo_id: x.vehiculo_id, miembro_id: x.miembro_id, clientes: 0}).clientes++; return a; }, {})),
     sol: (EQ.sol || []).filter(x=>x.miembro_id === id),
     com: (EQ.com || []).filter(x=>String(x.fecha) >= desde).map(x=>x.miembro_id === id ? {...x} : {...x, valor: null})};
   return JSON.parse(JSON.stringify(datos));
@@ -17117,8 +17203,8 @@ function mcVistaArrancar(){
   const nada = ()=>{}, aviso = ()=>{ try { mcNotificar({tipo:'info', titulo:'Es una vista previa', texto:'Aquí puedes mirar y tocar todo, pero nada se envía ni se guarda.', sonido:false, ms:3200}); } catch(e){} };
   ['eqConectarVivo','eqVisto','eqRetrack','avAvisarEntrada','avIrDestino','avPintarResumen','mcSincronizar','mcGuardarAhora','sincronizarAhora'].forEach(n=>{ if(typeof window[n] === 'function') window[n] = nada; });
   window.eqCargarAyudante = async ()=>{ eqPintarAyudante(true); };
-  ['eqAEnviar','eqAEnviarVenta','eqAEnviarCompra','eqACancelar','eqAGuardarPerfil','eqAFoto','eqAUsarIniciales','eqACancelarFoto','eqCerrarSesion','avActivar'].forEach(n=>{ if(typeof window[n] === 'function') window[n] = aviso; });
-  localStorage.setItem(EQ_CACHE_KEY, JSON.stringify({empresa: D.empresa, inv: D.inv, miembros: D.miembros, cfg: D.cfg, sol: D.sol, com: D.com}));
+  ['eqAEnviar','eqAEnviarVenta','eqAEnviarCompra','eqACancelar','eqAGuardarPerfil','eqAFoto','eqAUsarIniciales','eqACancelarFoto','eqCerrarSesion','avActivar','eqAClienteGuardar','eqAClienteEstado','eqAClienteQuitar'].forEach(n=>{ if(typeof window[n] === 'function') window[n] = aviso; });
+  localStorage.setItem(EQ_CACHE_KEY, JSON.stringify({empresa: D.empresa, inv: D.inv, miembros: D.miembros, cfg: D.cfg, sol: D.sol, com: D.com, clientes: D.clientes, ocupados: D.ocupados}));
   try { if(window.parent._mcFotoLocal) Object.assign(_mcFotoLocal, window.parent._mcFotoLocal); } catch(e){}
   eqIniciarAyudante({rol:'ayudante', empresa_id: D.empresa, miembro_id: D.yo.id, nombre: D.yo.nombre});
   EQ._firma = 'vista';
@@ -17144,6 +17230,275 @@ function eqVistaEscala(){ const e = document.querySelector('.vp-escena'), c = do
   const k = Math.min(1, (e.clientHeight - 16) / 860, (e.clientWidth - 16) / 410); c.style.transform = window.innerWidth <= 760 ? '' : `scale(${k.toFixed(3)})`; }
 window.addEventListener('resize', ()=>{ if(document.querySelector('.vp.on')) eqVistaEscala(); }, {passive:true});
 function eqVistaCerrar(){ const ov = document.getElementById('vp'); if(!ov) return; ov.classList.remove('on'); ov.innerHTML = ''; document.documentElement.classList.remove('bq-abierta'); }
+// Consulta que nunca rompe a las demás: si falla (p. ej. falta un archivo SQL) devuelve {error}
+function eqSeguro(fn){ try { return Promise.resolve(fn()).then(r=>r || {error:{message:'vacío'}}, e=>({error:e || {message:'error'}})); } catch(e){ return Promise.resolve({error:e}); } }
+// ══ MENSAJE AL EQUIPO ══════════════════════════════════════════════════════
+// Lo escribe el dueño; a cada persona le llega al celular y le queda fijo arriba en su app.
+function eqMsgBarraHTML(){
+  if(EQ.modo !== 'dueno') return '';
+  const av = EQ.cfg && EQ.cfg.aviso;
+  if(av && av.texto) return `<div class="eqmsg"><i class="eqmsg-ico">${mcIco('chat', 16)}</i>
+    <div class="eqmsg-t"><small>Mensaje fijo para tu equipo · ${av.fecha ? eqHace(av.fecha) : ''}</small><p>${ccEsc(av.texto)}</p></div>
+    <div class="eqmsg-acc"><button class="btn btn-ghost btn-sm" onclick="eqMsgEditar()">Cambiar</button><button class="btn btn-ghost btn-sm" onclick="eqMsgQuitar()">Quitar</button></div></div>`;
+  return `<button type="button" class="eqmsg vacio" onclick="eqMsgEditar()"><i class="eqmsg-ico">${mcIco('chat', 16)}</i><div class="eqmsg-t"><b>Escribir un mensaje a todo el equipo</b><small>Les llega al celular y queda fijo arriba en su app hasta que lo quites</small></div>${mcIco('flecha', 15)}</button>`;
+}
+const EQ_MSG_PLANTILLAS = ['Llegó un vehículo nuevo: ', 'Reunión mañana a las 8 am', 'Hoy cerramos temprano', 'Esta semana hay bono doble por venta', 'Revisen los papeles antes de ofrecer'];
+function eqMsgEditar(){
+  if(EQ.sqlAviso === false){ eqFalta17(); return; }
+  const av = EQ.cfg && EQ.cfg.aviso;
+  ccAbrirModal('Mensaje para tu equipo', `
+    <p style="color:#a1a1aa;font-size:13.5px;line-height:1.6;margin:0 0 12px">Lo ven todas las personas activas de tu equipo, arriba en su app. Si escribes uno nuevo, reemplaza al anterior.</p>
+    <div class="form-group"><textarea id="eq-msg-t" rows="3" maxlength="160" placeholder="Ej: Llegó la NMAX gris, ofrézcanla hoy" oninput="document.getElementById('eq-msg-n').textContent=this.value.length+'/160'">${ccEsc(av && av.texto || '')}</textarea>
+      <div class="eq-msg-pie"><span id="eq-msg-n">${(av && av.texto || '').length}/160</span></div>
+      <div class="eq-rapidas">${EQ_MSG_PLANTILLAS.map(t=>`<button type="button" onclick="const i=document.getElementById('eq-msg-t');i.value=this.textContent;i.focus();i.dispatchEvent(new Event('input'))">${ccEsc(t)}</button>`).join('')}</div></div>
+    <label class="in-chk" style="margin-top:12px"><input type="checkbox" id="eq-msg-push" checked> Avisarles también al celular</label>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-primary" id="eq-msg-btn" onclick="eqMsgPublicar()">${mcIco('chat', 15)}Publicar mensaje</button></div>`);
+  setTimeout(()=>{ const t = document.getElementById('eq-msg-t'); if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 60);
+}
+function eqFalta17(){
+  ccAbrirModal('Falta un paso en Supabase', `<p style="color:#a1a1aa;font-size:13.5px;line-height:1.6;margin:0 0 14px">Para el mensaje al equipo y los clientes del equipo hay que ejecutar una vez el archivo nuevo. Solo agrega cosas: no borra nada.</p>
+    <div class="eq-pasos" style="margin:0 0 16px"><div><i>1</i><span>En Supabase abre <code>SQL Editor</code> y una pestaña nueva con <code>+</code>.</span></div>
+    <div><i>2</i><span>Pega todo el archivo <code>supabase/17_equipo_clientes.sql</code> y toca <code>Run</code>.</span></div>
+    <div><i>3</i><span>Vuelve aquí y toca Listo.</span></div></div>
+    <div class="eq-botones"><button class="btn btn-primary" onclick="ccCerrarModal();EQ.sqlAviso=null;eqDuenoCargar()">Listo</button></div>`);
+}
+async function eqMsgPublicar(){
+  const t = (document.getElementById('eq-msg-t').value || '').replace(/\s+/g, ' ').trim();
+  if(!t){ toast('Escribe el mensaje', 'err'); mcMarcarFalta('eq-msg-t'); return; }
+  const push = document.getElementById('eq-msg-push').checked, btn = document.getElementById('eq-msg-btn');
+  const aviso = {id: 'msg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), texto: t.slice(0, 160), fecha: new Date().toISOString(), de: (EQ.cfg && EQ.cfg.dueno) || ''};
+  btn.disabled = true;
+  const {error} = await _supa.from('mc_config_equipo').upsert({empresa_id: _mcSesion.user.id, aviso, actualizado: new Date().toISOString()});
+  btn.disabled = false;
+  if(error){ if(/aviso/.test(error.message || '')){ EQ.sqlAviso = false; eqFalta17(); } else toast('No se pudo publicar: ' + error.message, 'err'); return; }
+  EQ.cfg = {...(EQ.cfg || {}), aviso}; EQ.sqlAviso = true;
+  if(push) avAvisar({tipo: 'mensaje', id: aviso.id});
+  ccCerrarModal(); eqRenderDueno(true);
+  mcNotificar({tipo:'ok', titulo:'Mensaje publicado', texto: push ? 'Tu equipo lo ve en su app y le llega al celular' : 'Tu equipo lo ve arriba en su app', sonido:'enviar'});
+}
+async function eqMsgQuitar(){
+  if(!(await mcPreguntar({titulo:'¿Quitar el mensaje?', texto:'Tu equipo deja de verlo en su app.', si:'Quitar', no:'Cancelar'}))) return;
+  const {error} = await _supa.from('mc_config_equipo').upsert({empresa_id: _mcSesion.user.id, aviso: null, actualizado: new Date().toISOString()});
+  if(error){ toast('No se pudo quitar: ' + error.message, 'err'); return; }
+  EQ.cfg = {...(EQ.cfg || {}), aviso: null}; eqRenderDueno(true);
+  mcNotificar({tipo:'info', titulo:'Mensaje quitado', texto:'Ya no aparece en la app de tu equipo', sonido:'borrar'});
+}
+// Empleado: el mensaje fijo arriba
+function eqAMensajeHTML(){
+  const av = EQ.cfg && EQ.cfg.aviso; if(!av || !av.texto) return '';
+  let ok = null; try { ok = localStorage.getItem('mc_eq_msg_ok'); } catch(e){}
+  if(ok === av.id) return `<button type="button" class="eqa-msg mini" onclick="try{localStorage.removeItem('mc_eq_msg_ok')}catch(e){};eqPintarAyudante()">${mcIco('chat', 14)}<span><b>${ccEsc((EQ.cfg && EQ.cfg.dueno) || 'El jefe')}:</b> ${ccEsc(av.texto)}</span></button>`;
+  return `<div class="eqa-msg"><div class="eqa-msg-cab"><i>${mcIco('chat', 16)}</i><div><b>Mensaje de ${ccEsc((EQ.cfg && EQ.cfg.dueno) || 'tu jefe')}</b><small>${av.fecha ? eqHace(av.fecha) : ''}</small></div></div>
+    <p>${ccEsc(av.texto)}</p><button class="btn btn-ghost btn-sm" onclick="try{localStorage.setItem('mc_eq_msg_ok','${ccEsc(av.id)}')}catch(e){};mcToque();eqPintarAyudante()">Entendido</button></div>`;
+}
+function eqAAvisarMensaje(){
+  const av = EQ.cfg && EQ.cfg.aviso; if(!av || !av.id) return;
+  let antes = null; try { antes = localStorage.getItem('mc_eq_msg_avisado'); localStorage.setItem('mc_eq_msg_avisado', av.id); } catch(e){ return; }
+  if(antes === av.id) return;
+  mcNotificar({tipo:'info', titulo:'Mensaje de ' + ((EQ.cfg && EQ.cfg.dueno) || 'tu jefe'), texto: av.texto, ms: 7000, sonido:'toque'});
+}
+
+// ══ CLIENTES DEL EQUIPO ════════════════════════════════════════════════════
+function eqNomVeh(col, id){
+  if(EQ.modo === 'ayudante'){ const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); return x ? (x.data.nombre || 'Vehículo') + (x.data.modelo ? ' ' + x.data.modelo : '') : 'Vehículo vendido o retirado'; }
+  const v = (col === 'carros' ? carros : motos).find(o=>o.id === id); return v ? (v.nombre || 'Vehículo') + (v.modelo ? ' ' + v.modelo : '') : 'Vehículo vendido o retirado';
+}
+// Dueño: quién atiende un vehículo (se ve en su tarjeta)
+function eqChipAtiende(col, id){
+  if(typeof EQ === 'undefined' || EQ.modo !== 'dueno' || !EQ.clientes || !EQ.clientes.length) return '';
+  const q = {}; EQ.clientes.forEach(c=>{ if(c.estado === 'activo' && c.coleccion === col && c.vehiculo_id === id) q[c.miembro_id] = (q[c.miembro_id] || 0) + 1; });
+  const ids = Object.keys(q); if(!ids.length) return '';
+  const nom = ids.map(i=>((eqMiembro(i) || {}).nombre || 'Alguien').split(' ')[0]);
+  return `<span class="vc-chip at${ids.length > 1 ? ' doble' : ''}" title="${ids.length > 1 ? 'Varias personas la están ofreciendo' : 'Clientes que está atendiendo'}">${ccEsc(nom.join(' y '))} ${ids.length > 1 ? 'la ofrecen' : 'la ofrece'}</span>`;
+}
+function eqFichaClientesHTML(m){
+  if(!EQ.sqlClientes) return '';
+  const L = (EQ.clientes || []).filter(c=>c.miembro_id === m.id), act = L.filter(c=>c.estado === 'activo'), ven = L.filter(c=>c.estado === 'vendido').length;
+  return `<section class="eqf-sec eqf-cli"><h4>Clientes que atiende <i>${act.length}</i>${ven ? `<em>${ven} cerrado${ven === 1 ? '' : 's'}</em>` : ''}</h4>
+    ${act.length ? act.slice(0, 5).map(c=>`<div class="eqf-lin"><span>${ccEsc(c.cliente)}<small>${ccEsc(eqNomVeh(c.coleccion, c.vehiculo_id))} · ${eqHace(c.actualizado || c.creado)}${c.nota ? ' · ' + ccEsc(c.nota) : ''}</small></span>${c.telefono ? `<a class="eqf-wa" href="https://wa.me/57${String(c.telefono).replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '')}" target="_blank" rel="noopener">${mcIco('chat', 13)}${ccEsc(c.telefono)}</a>` : ''}</div>`).join('')
+      : '<p class="eqf-vacio">No tiene clientes anotados ahora.</p>'}</section>`;
+}
+// Empleado
+function eqAChipVeh(x){
+  if(!EQ.sqlClientes) return '';
+  const yo = EQ.rol.miembro_id;
+  const mios = (EQ.clientes || []).filter(c=>c.estado === 'activo' && c.coleccion === x.coleccion && c.vehiculo_id === x.id && c.miembro_id === yo).length;
+  const otros = (EQ.ocupados || []).filter(o=>o.coleccion === x.coleccion && o.vehiculo_id === x.id && o.miembro_id !== yo);
+  if(mios) return `<span class="eqa-chip-cli mio">${mcIco('usuario', 11)}${mios} cliente${mios === 1 ? '' : 's'} tuyo${mios === 1 ? '' : 's'}</span>`;
+  if(otros.length) return `<span class="eqa-chip-cli">${ccEsc(otros.map(o=>((EQ.miembros.find(m=>m.id === o.miembro_id) || {}).nombre || 'Alguien').split(' ')[0]).join(' y '))} la ofrece</span>`;
+  return '';
+}
+function eqAClientesVehHTML(x){
+  if(!EQ.sqlClientes) return '';
+  const yo = EQ.rol.miembro_id;
+  const mios = (EQ.clientes || []).filter(c=>c.coleccion === x.coleccion && c.vehiculo_id === x.id && c.miembro_id === yo && c.estado === 'activo');
+  const otros = (EQ.ocupados || []).filter(o=>o.coleccion === x.coleccion && o.vehiculo_id === x.id && o.miembro_id !== yo);
+  const nomO = otros.map(o=>((EQ.miembros.find(m=>m.id === o.miembro_id) || {}).nombre || 'Alguien').split(' ')[0]);
+  const nO = otros.reduce((a, o)=>a + (Number(o.clientes) || 0), 0);
+  return `<div class="eqa-cli">
+    <div class="eqa-cli-cab"><b>${mcIco('usuario', 15)}Tus clientes para este vehículo</b><button class="btn btn-ghost btn-sm" onclick="eqAClienteForm('${x.coleccion}','${ccEsc(x.id)}')">${mcIco('mas', 13)}Anotar</button></div>
+    ${otros.length ? `<div class="eqa-cli-otro">${mcIco('info', 14)}<span><b>${ccEsc(nomO.join(' y '))}</b> ya ${otros.length > 1 ? 'están' : 'está'} atendiendo ${nO} cliente${nO === 1 ? '' : 's'} para este vehículo. Hablen para no ofrecérselo dos veces al mismo.</span></div>` : ''}
+    ${mios.length ? mios.map(c=>`<div class="eqa-cli-f"><div class="eqa-cli-t"><b>${ccEsc(c.cliente)}</b><small>${c.telefono ? ccEsc(c.telefono) + ' · ' : ''}${eqHace(c.actualizado || c.creado)}${c.nota ? ' · ' + ccEsc(c.nota) : ''}</small></div>
+        <div class="eqa-cli-acc">${c.telefono ? `<a class="eqa-cli-wa" href="https://wa.me/57${String(c.telefono).replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '')}" target="_blank" rel="noopener" aria-label="WhatsApp">${mcIco('chat', 15)}</a>` : ''}
+        <button onclick="eqAClienteEstado('${ccEsc(c.id)}','vendido')">Compró</button><button onclick="eqAClienteEstado('${ccEsc(c.id)}','perdido')">No compró</button><button class="x" onclick="eqAClienteQuitar('${ccEsc(c.id)}')" aria-label="Quitar">${mcIco('cerrar', 13)}</button></div></div>`).join('')
+      : `<p class="eqa-cli-vacio">Anota a quién se la estás ofreciendo: así el jefe sabe quién mueve qué y nadie le ofrece la misma moto dos veces al mismo cliente.</p>`}
+  </div>`;
+}
+function eqAClienteForm(col, id, cid){
+  const c = cid ? (EQ.clientes || []).find(x=>x.id === cid) : null;
+  eqAHoja(`<div class="eqa-h" style="font-size:20px">${c ? 'Editar cliente' : 'Anotar cliente'}</div><p class="eqa-sub">${ccEsc(eqNomVeh(col, id))}. Solo tú y el jefe ven sus datos.</p>
+    <div class="form-group"><label class="form-label">Nombre del cliente</label><input type="text" id="eqa-c-nom" maxlength="80" value="${ccEsc(c ? c.cliente : '')}" placeholder="Ej: Juan Pérez"></div>
+    <div class="form-group" style="margin-top:10px"><label class="form-label">Celular (opcional)</label><input type="tel" inputmode="tel" id="eqa-c-tel" maxlength="30" value="${ccEsc(c ? c.telefono : '')}" placeholder="Ej: 300 123 4567"></div>
+    <div class="form-group" style="margin-top:10px"><label class="form-label">Nota (opcional)</label><input type="text" id="eqa-c-nota" maxlength="300" value="${ccEsc(c ? c.nota : '')}" placeholder="Ej: viene el sábado, paga de contado"></div>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="eqVerVeh('${col}','${ccEsc(id)}')">Cancelar</button><button class="btn btn-primary" id="eqa-c-btn" onclick="eqAClienteGuardar('${col}','${ccEsc(id)}','${c ? ccEsc(c.id) : ''}')">${mcIco('check', 15)}Guardar</button></div>`);
+  setTimeout(()=>{ const i = document.getElementById('eqa-c-nom'); if(i) i.focus(); }, 80);
+}
+function eqACliId(){ return 'cli' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+async function eqAClienteRpc(c){
+  const {error} = await _supa.rpc('mc_cliente_guardar', {p_id: c.id, p_coleccion: c.coleccion, p_vehiculo_id: c.vehiculo_id, p_cliente: c.cliente, p_telefono: c.telefono || '', p_nota: c.nota || '', p_estado: c.estado || 'activo'});
+  if(error){ toast(/inventario/.test(error.message) ? 'Ese vehículo ya no está en el inventario' : /mc_cliente_guardar|function/.test(error.message) ? 'El jefe aún no activa esta función' : 'No se pudo guardar: ' + error.message, 'err'); return false; }
+  const L = EQ.clientes = EQ.clientes || [], i = L.findIndex(x=>x.id === c.id), fila = {...(i >= 0 ? L[i] : {creado: new Date().toISOString(), miembro_id: EQ.rol.miembro_id}), ...c, actualizado: new Date().toISOString()};
+  if(i >= 0) L[i] = fila; else L.unshift(fila);
+  EQ.ocupados = (EQ.ocupados || []).filter(o=>!(o.miembro_id === EQ.rol.miembro_id));
+  const q = {}; L.filter(x=>x.estado === 'activo' && x.miembro_id === EQ.rol.miembro_id).forEach(x=>{ const k = x.coleccion + ':' + x.vehiculo_id; (q[k] = q[k] || {coleccion: x.coleccion, vehiculo_id: x.vehiculo_id, miembro_id: EQ.rol.miembro_id, clientes: 0}).clientes++; });
+  EQ.ocupados.push(...Object.values(q));
+  return true;
+}
+async function eqAClienteGuardar(col, id, cid){
+  const nom = (document.getElementById('eqa-c-nom').value || '').trim(), tel = (document.getElementById('eqa-c-tel').value || '').replace(/[^0-9 +()-]/g, '').trim().slice(0, 30), nota = (document.getElementById('eqa-c-nota').value || '').trim().slice(0, 300);
+  if(!nom){ toast('Escribe el nombre del cliente', 'err'); mcMarcarFalta('eqa-c-nom'); return; }
+  const btn = document.getElementById('eqa-c-btn'); if(btn) btn.disabled = true;
+  const antes = cid ? (EQ.clientes || []).find(x=>x.id === cid) : null;
+  const ok = await eqAClienteRpc({id: cid || eqACliId(), coleccion: col, vehiculo_id: id, cliente: nom.slice(0, 80), telefono: tel, nota, estado: antes ? antes.estado : 'activo'});
+  if(btn) btn.disabled = false;
+  if(!ok) return;
+  mcNotificar({tipo:'guardar', titulo:'Cliente anotado', texto: nom + ' · ' + eqNomVeh(col, id), sonido:'guardar'});
+  eqVerVeh(col, id); eqPintarAyudante(true);
+}
+async function eqAClienteEstado(cid, estado){
+  const c = (EQ.clientes || []).find(x=>x.id === cid); if(!c) return;
+  if(!(await eqAClienteRpc({...c, estado}))) return;
+  mcNotificar(estado === 'vendido' ? {tipo:'confirmar', titulo:'¡Bien!', texto:'Si ya cerró, pide la aprobación de la venta para que quede tu comisión', sonido:'confirmar', ms:6000} : {tipo:'info', titulo:'Cliente cerrado', texto: c.cliente + ' no compró. Queda en tu historial.', sonido:false});
+  const h = EQ.hoja; if(h && h.tipo === 'ver') eqVerVeh(h.col, h.id); eqPintarAyudante(true);
+}
+async function eqAClienteQuitar(cid){
+  const c = (EQ.clientes || []).find(x=>x.id === cid); if(!c) return;
+  if(!(await mcPreguntar({titulo:'¿Quitar a ' + c.cliente + '?', texto:'Se borra de tu lista de clientes.', si:'Quitar', no:'Cancelar'}))) return;
+  const {error} = await _supa.from('mc_clientes_equipo').delete().eq('empresa_id', EQ.rol.empresa_id).eq('id', cid);
+  if(error){ toast('No se pudo quitar: ' + error.message, 'err'); return; }
+  EQ.clientes = (EQ.clientes || []).filter(x=>x.id !== cid);
+  const o = (EQ.ocupados || []).find(x=>x.miembro_id === EQ.rol.miembro_id && x.coleccion === c.coleccion && x.vehiculo_id === c.vehiculo_id && c.estado === 'activo');
+  if(o){ o.clientes--; if(o.clientes <= 0) EQ.ocupados = EQ.ocupados.filter(x=>x !== o); }
+  mcNotificar({tipo:'borrar', titulo:'Cliente quitado', texto: c.cliente, sonido:'borrar'});
+  const h = EQ.hoja; if(h && h.tipo === 'ver') eqVerVeh(h.col, h.id); eqPintarAyudante(true);
+}
+function eqAMisClientesHTML(){
+  if(!EQ.sqlClientes) return '';
+  const yo = EQ.rol.miembro_id, L = (EQ.clientes || []).filter(c=>c.miembro_id === yo), act = L.filter(c=>c.estado === 'activo');
+  const ven = L.filter(c=>c.estado === 'vendido').length, per = L.filter(c=>c.estado === 'perdido').length;
+  return `<div class="eqa-miscli"><div class="eqa-miscli-cab"><b>Mis clientes</b><span>${act.length} activo${act.length === 1 ? '' : 's'}${ven ? ` · ${ven} compró` : ''}${per ? ` · ${per} no compró` : ''}</span></div>
+    ${act.length ? act.slice(0, 8).map(c=>`<button class="eqa-miscli-f" onclick="eqVerVeh('${c.coleccion}','${ccEsc(c.vehiculo_id)}')"><i>${ccEsc(eqIniciales(c.cliente))}</i><span><b>${ccEsc(c.cliente)}</b><small>${ccEsc(eqNomVeh(c.coleccion, c.vehiculo_id))} · ${eqHace(c.actualizado || c.creado)}</small></span>${mcIco('flecha', 14)}</button>`).join('')
+      : '<p class="eqa-cli-vacio">Cuando le ofrezcas un vehículo a alguien, ábrelo en el inventario y toca "Anotar". Aquí ves a todos tus clientes.</p>'}</div>`;
+}
+
+// ══ FICHA PARA EL CLIENTE (desde el celular del equipo, sin precio) ═══════
+let _eqF = null;
+function eqAFicha(col, id){
+  const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  const yo = eqYo(), v = {...x.data};
+  _eqF = {col, id, v, tipo: col === 'carros' ? 'carro' : 'moto', fotos: eqFotos(v).slice(0, 5), tok: 0};
+  eqAHoja(`<div class="eqa-h" style="font-size:20px">Ficha para el cliente</div><p class="eqa-sub">Sin precio. Lleva tu número para que te escriban a ti.</p>
+    <div class="eqa-fv"><canvas id="eqa-fv-cv" width="1240" height="1754"></canvas><div class="eqa-fv-carga" id="eqa-fv-carga">Preparando la ficha…</div></div>
+    <div class="eqa-fv-op">
+      <label><input type="checkbox" id="eqa-fv-tras" checked onchange="eqAFichaPintar()"><span>Traspaso incluido</span></label>
+      <label><input type="checkbox" id="eqa-fv-ret" checked onchange="eqAFichaPintar()"><span>Recibimos vehículos en parte de pago</span></label>
+      <label><input type="checkbox" id="eqa-fv-fin" checked onchange="eqAFichaPintar()"><span>Financiación de una parte</span></label>
+      <label><input type="checkbox" id="eqa-fv-telon" ${yo.telefono ? 'checked' : ''} onchange="eqAFichaPintar()"><span>Mostrar mi celular</span></label>
+      <input type="tel" inputmode="tel" id="eqa-fv-tel" value="${ccEsc(yo.telefono || '')}" placeholder="Tu número de WhatsApp" oninput="clearTimeout(window._eqFT);window._eqFT=setTimeout(eqAFichaPintar,300)">
+    </div>
+    <div class="eq-botones" style="flex-direction:column;align-items:stretch">
+      <button class="btn btn-primary" onclick="eqAFichaCompartir()">${mcIco('chat', 16)}Enviar por WhatsApp</button>
+      <button class="btn btn-ghost" onclick="eqAFichaTexto()">Copiar texto para acompañar</button>
+      <button class="btn btn-ghost" onclick="eqVerVeh('${col}','${ccEsc(id)}')">Volver al vehículo</button></div>`);
+  eqAFichaPintar();
+}
+function eqAFichaOpc(){
+  const ck = i=>!!(document.getElementById(i) || {}).checked, auto = fvPapAuto(_eqF.v);
+  return {fotos: _eqF.fotos, vacioTxt: 'Pídenos fotos y video por WhatsApp', km: String(_eqF.v.km || ''), pap: 'fechas', soatTxt: auto.soat.txt, tecnoTxt: auto.tecno.txt, nota: '',
+    telOn: ck('eqa-fv-telon'), tel: ((document.getElementById('eqa-fv-tel') || {}).value || '').trim(), traspaso: ck('eqa-fv-tras'), retoma: ck('eqa-fv-ret'), financia: ck('eqa-fv-fin')};
+}
+async function eqAFichaPintar(){
+  if(!_eqF) return; const cv = document.getElementById('eqa-fv-cv'); if(!cv) return;
+  const tok = ++_eqF.tok;
+  try { await fvPintar(cv, _eqF.v, _eqF.tipo, eqAFichaOpc(), ()=>_eqF && tok === _eqF.tok && document.getElementById('eqa-fv-cv') === cv); } catch(e){}
+  const c = document.getElementById('eqa-fv-carga'); if(c && tok === _eqF.tok) c.hidden = true;
+}
+function eqAFichaNombre(){ return 'Ficha ' + String(_eqF.v.nombre || 'vehiculo').replace(/[^\wÁÉÍÓÚáéíóúÑñ .-]/g, '').trim() + '.jpg'; }
+async function eqAFichaCompartir(){
+  if(!_eqF) return; const cv = document.getElementById('eqa-fv-cv'); if(!cv) return;
+  await eqAFichaPintar();
+  const blob = await new Promise(r=>cv.toBlob(r, 'image/jpeg', .9)); if(!blob){ toast('No se pudo crear la imagen', 'err'); return; }
+  const file = new File([blob], eqAFichaNombre(), {type: 'image/jpeg'}), texto = fvTexto(_eqF.v, eqAFichaOpc(), _eqF.tipo);
+  try { if(navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file], text: texto}); mcNotificar({tipo:'enviar', titulo:'Ficha enviada', texto: _eqF.v.nombre || '', sonido:'enviar'}); return; } }
+  catch(e){ if(e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = eqAFichaNombre(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  mcNotificar({tipo:'guardar', titulo:'Ficha descargada', texto:'Adjúntala en el chat del cliente', sonido:'guardar'});
+}
+async function eqAFichaTexto(){
+  if(!_eqF) return; const t = fvTexto(_eqF.v, eqAFichaOpc(), _eqF.tipo);
+  try { await navigator.clipboard.writeText(t); mcNotificar({tipo:'ok', titulo:'Texto copiado', texto:'Pégalo junto a la ficha en WhatsApp', sonido:false}); }
+  catch(e){ toast('No se pudo copiar', 'err'); }
+}
+
+// ══ LOGROS DEL EQUIPO (medallas) ═══════════════════════════════════════════
+const EQ_TIER = {bronce:'#d6955b', plata:'#c3cad8', oro:'#f5c451', diamante:'#7dd3fc'};
+const EQ_LOGROS = [
+  {k:'v1', n:'Primera venta', d:'Vendiste tu primer vehículo', ico:'llave', t:'bronce', s:'v', meta:1},
+  {k:'v5', n:'5 ventas', d:'Ya vas en 5 vehículos vendidos', ico:'llave', t:'plata', s:'v', meta:5},
+  {k:'v10', n:'10 ventas', d:'Diez vehículos vendidos', ico:'trofeo', t:'oro', s:'v', meta:10},
+  {k:'v25', n:'25 ventas', d:'Un vendedor de verdad', ico:'trofeo', t:'diamante', s:'v', meta:25},
+  {k:'c1', n:'Primera compra', d:'Conseguiste un vehículo para el negocio', ico:'caja', t:'bronce', s:'c', meta:1},
+  {k:'c5', n:'5 compras', d:'Cinco vehículos conseguidos', ico:'caja', t:'plata', s:'c', meta:5},
+  {k:'r3', n:'Racha de 3 semanas', d:'Vendiste 3 semanas seguidas', ico:'fuego', t:'plata', s:'racha', meta:3},
+  {k:'r6', n:'Racha de 6 semanas', d:'Seis semanas seguidas vendiendo', ico:'fuego', t:'oro', s:'racha', meta:6},
+  {k:'doble', n:'Doblete', d:'Dos ventas el mismo día', ico:'rayo', t:'oro', s:'doble', meta:1},
+  {k:'mes', n:'Mejor del mes', d:'Terminaste un mes de primero en ventas', ico:'trofeo', t:'oro', s:'mes', meta:1}
+];
+function eqSemana(f){ const d = new Date(String(f).slice(0, 10) + 'T00:00:00'); if(isNaN(d)) return null; d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return hoyLocal(d); }
+function eqLogrosStats(id){
+  const L = (EQ.com || []).filter(c=>c.miembro_id === id), V = L.filter(c=>c.tipo === 'venta');
+  const sem = [...new Set(V.map(c=>eqSemana(c.fecha)).filter(Boolean))].sort();
+  let racha = 0, r = 0, prev = null;
+  sem.forEach(w=>{ if(prev){ const d = new Date(prev + 'T00:00:00'); d.setDate(d.getDate() + 7); r = hoyLocal(d) === w ? r + 1 : 1; } else r = 1; prev = w; racha = Math.max(racha, r); });
+  const porDia = {}; V.forEach(c=>{ const k = String(c.fecha).slice(0, 10); porDia[k] = (porDia[k] || 0) + 1; });
+  // Mejor del mes: meses ya cerrados en los que quedó de primero en ventas (empates cuentan para ambos)
+  const actual = eqMesActual(), meses = {}; (EQ.com || []).filter(c=>c.tipo === 'venta').forEach(c=>{ const m = String(c.fecha).slice(0, 7); if(m >= actual) return; (meses[m] = meses[m] || {})[c.miembro_id] = (meses[m][c.miembro_id] || 0) + 1; });
+  const mes = Object.values(meses).filter(q=>{ const mx = Math.max(...Object.values(q)); return mx > 0 && q[id] === mx; }).length;
+  return {v: V.length, c: L.filter(c=>c.tipo === 'compra').length, racha, doble: Object.values(porDia).some(n=>n >= 2) ? 1 : 0, mes};
+}
+function eqLogrosDe(id){ const st = eqLogrosStats(id); return EQ_LOGROS.map(l=>({...l, n0: Math.min(st[l.s], l.meta), ok: st[l.s] >= l.meta})); }
+function eqMedalla(l, tam){ return `<span class="eq-med${l.ok ? '' : ' no'}" style="--m:${EQ_TIER[l.t]}" title="${ccEsc(l.n + ' · ' + l.d)}">${mcIco(l.ico, tam || 16)}</span>`; }
+function eqLogrosFilaHTML(id){
+  const L = eqLogrosDe(id), ok = L.filter(l=>l.ok);
+  return `<section class="eqf-sec eqf-med"><h4>Medallas <i>${ok.length}/${L.length}</i></h4>${ok.length ? `<div class="eq-med-fila">${ok.map(l=>`<span class="eq-med-c">${eqMedalla(l, 14)}${ccEsc(l.n)}</span>`).join('')}</div>` : '<p class="eqf-vacio">Aún no gana medallas.</p>'}</section>`;
+}
+function eqALogrosHTML(){
+  const yo = EQ.rol.miembro_id, L = eqLogrosDe(yo), ok = L.filter(l=>l.ok).length;
+  const equipo = EQ.miembros.filter(m=>m.activo).map(m=>({m, n: eqLogrosDe(m.id).filter(l=>l.ok).length})).sort((a, b)=>b.n - a.n || a.m.nombre.localeCompare(b.m.nombre));
+  return `<div class="eqa-logros">
+    <div class="eqa-logros-cab"><div><b>Mis medallas</b><span>${ok} de ${L.length} · se ganan vendiendo y consiguiendo vehículos</span></div></div>
+    <div class="eqa-logros-grid">${L.map(l=>`<div class="eqa-logro${l.ok ? ' ok' : ''}" style="--m:${EQ_TIER[l.t]}">${eqMedalla(l, 20)}<b>${ccEsc(l.n)}</b><small>${l.ok ? ccEsc(l.d) : l.n0 + ' de ' + l.meta}</small>${l.ok ? '' : `<i class="eqa-logro-p"><u style="width:${Math.round(l.n0 / l.meta * 100)}%"></u></i>`}</div>`).join('')}</div>
+    ${equipo.length > 1 ? `<div class="eqa-logros-eq">${equipo.map(x=>`<div class="${x.m.id === yo ? 'yo' : ''}">${eqAvatar(x.m, 26)}<span>${ccEsc(x.m.nombre.split(' ')[0])}</span><b>${x.n}</b>${mcIco('trofeo', 13)}</div>`).join('')}</div>` : ''}
+  </div>`;
+}
+function eqRevisarLogros(){
+  if(EQ.modo !== 'ayudante' || !EQ.rol) return;
+  const ok = eqLogrosDe(EQ.rol.miembro_id).filter(l=>l.ok), k = 'mc_eq_logros_v1';
+  let antes = null; try { antes = JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(ok.map(l=>l.k))); } catch(e){ return; }
+  if(!Array.isArray(antes)) return;   // la primera vez no se celebra lo que ya tenía
+  const nuevas = ok.filter(l=>!antes.includes(l.k));
+  nuevas.slice(0, 2).forEach((l, i)=>setTimeout(()=>{ mcNotificar({tipo:'confirmar', titulo:'¡Nueva medalla! ' + l.n, texto: l.d, ms: 7000, acciones:[{label:'Ver', fn:()=>eqTab('equipo')}]}); try { mcSonidoLogro && mcSonidoLogro(1); } catch(e){} }, 900 + i * 1600));
+}
 function eqVigentes(){ return EQ.miembros.filter(m=>!m.eliminado); }
 function eqFotosPend(){ return eqVigentes().filter(m=>m.foto_pendiente); }
 function eqFaltaSQL15(){
@@ -17213,6 +17568,24 @@ function eqPerElegir(id){
   const f = document.getElementById('eq-ficha'), m = EQ.miembros.find(x=>x.id === id);
   if(f && m){ f.innerHTML = eqFichaHTML(m); f.classList.remove('entra'); void f.offsetWidth; f.classList.add('entra'); eqHidratarFotos && eqHidratarFotos(); }
 }
+// Cómo le va a la persona: comisiones de 6 meses, cuántas solicitudes se aprueban y en cuántos días vende
+function eqFichaTendencia(m){
+  const mes = eqMesActual(), meses = Array.from({length: 6}, (_, i)=>eqMesMas(mes, i - 5));
+  const serie = meses.map(k=>eqSuma(EQ.com.filter(c=>c.miembro_id === m.id && String(c.fecha).slice(0, 7) === k)));
+  const nVen = meses.map(k=>EQ.com.filter(c=>c.miembro_id === m.id && c.tipo === 'venta' && String(c.fecha).slice(0, 7) === k).length);
+  const resp = EQ.sol.filter(x=>x.miembro_id === m.id && (x.estado === 'aprobada' || x.estado === 'rechazada'));
+  const apr = resp.filter(x=>x.estado === 'aprobada').length, tasa = resp.length ? Math.round(apr / resp.length * 100) : null;
+  const dias = ventas.filter(v=>v.vendedorEquipo && v.vendedorEquipo.miembroId === m.id).map(v=>lgDias(v.fechaCompra, v.fecha)).filter(d=>d != null && d >= 0);
+  const prom = dias.length ? Math.round(dias.reduce((a, b)=>a + b, 0) / dias.length) : null;
+  const tot6 = serie.reduce((a, b)=>a + b, 0), v6 = nVen.reduce((a, b)=>a + b, 0);
+  const etq = meses.map(k=>MESES[Number(k.slice(5, 7)) - 1].slice(0, 3));
+  return `<div class="eqf-tend">
+    <div class="eqf-tend-g"><div class="eqf-tend-cab"><small>Comisiones · 6 meses</small><b>${fmt(tot6)}</b><span>${v6} venta${v6 === 1 ? '' : 's'}</span></div>
+      ${mcSpark(serie)}<div class="eqf-tend-m">${etq.map(x=>`<i>${x}</i>`).join('')}</div></div>
+    <div class="eqf-tend-k"><small>Le apruebas</small><b>${tasa == null ? '—' : tasa + '%'}</b><span>${resp.length ? `${apr} de ${resp.length} solicitudes` : 'aún sin respuestas'}</span></div>
+    <div class="eqf-tend-k"><small>Vende en</small><b>${prom == null ? '—' : prom + ' días'}</b><span>${dias.length ? `promedio de ${dias.length} venta${dias.length === 1 ? '' : 's'}` : 'sin ventas registradas'}</span></div>
+  </div>`;
+}
 // Ficha de una persona: todo lo suyo en un solo lugar
 function eqFichaHTML(m){
   const p = (cfgData.equipoPriv || {})[m.id] || {}, mes = eqMesActual(), nm = eqMesDe(m.id), bloq = prBloqueado();
@@ -17239,6 +17612,7 @@ function eqFichaHTML(m){
       <div><small>Comisión ${eqMesCorto()}</small><b>${fmt(nm.t)}</b></div>
       <div><small>${mcIco('candado', 11)} Sueldo</small><b>${bloq ? '••••••' : Number(p.sueldo) > 0 ? fmt(p.sueldo) : '—'}</b></div>
     </div>
+    ${eqFichaTendencia(m)}
     <div class="eqf-grid">
       <section class="eqf-sec"><h4>Por responder <i>${pend.length}</i></h4>
         ${pend.length ? pend.slice(0, 3).map(s=>`<div class="eqf-lin"><span>${ccEsc(eqSolVeh(s))}<small>${s.tipo === 'venta' ? 'Venta' : 'Compra'} · ${eqHace(s.creado)}</small></span><b>${fmt(eqSolPrecio(s))}</b></div>`).join('') + `<button class="eqf-mas" onclick="${ir('solicitudes')}">Ir a solicitudes ${mcIco('flecha', 12)}</button>` : '<p class="eqf-vacio">Nada pendiente.</p>'}</section>
@@ -17251,6 +17625,8 @@ function eqFichaHTML(m){
       <section class="eqf-sec"><h4>Metas de ${eqMesCorto()}</h4>
         ${metas.length ? metas.slice(0, 3).map(x=>{ const a = eqMetaAvance(x, mes, m.id); return `<div class="eqf-meta"><div class="eqf-lin"><span>${ccEsc(x.nombre || 'Meta')}</span><b>${a.pct}%</b></div><div class="eq-nm-prog"><i style="width:${a.pct}%"></i></div></div>`; }).join('') + `<button class="eqf-mas" onclick="${ir('metas')}">Ver metas ${mcIco('flecha', 12)}</button>` : '<p class="eqf-vacio">No participa en metas este mes.</p>'}</section>
     </div>
+    ${eqFichaClientesHTML(m)}
+    ${eqLogrosFilaHTML(m.id)}
     <div class="eqf-pie"><span>${ccEsc(m.email || '')}</span>${m.telefono ? `<span>${ccEsc(m.telefono)}</span>` : ''}<span>En el equipo desde ${m.creado ? mcFechaCorta(String(m.creado).slice(0, 10)) : '—'}</span></div>
   </div>`;
 }
@@ -17601,8 +17977,16 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.16';
+const MC_VERSION = '2026.12.17';
 const MC_NOVEDADES = [
+  {v:'2026.12.17', fecha:'2026-12-17', importante:true, titulo:'Tu equipo vende mejor', items:[
+    {para:'equipo', ico:'documento', t:'Manda la ficha al cliente', d:'Abre un vehículo del inventario y toca "Mandar ficha al cliente": sale con fotos, papeles y tu número, sin precio, lista para WhatsApp.', ir:'inventario'},
+    {para:'equipo', ico:'usuario', t:'Anota a tus clientes', d:'En cada vehículo anota a quién se lo estás ofreciendo. Si un compañero ya lo está ofreciendo, te avisa para que no se pisen.', ir:'inventario'},
+    {para:'equipo', ico:'trofeo', t:'Medallas', d:'Primera venta, rachas de semanas vendiendo, doblete y mejor del mes. Míralas en la pestaña Equipo.', ir:'equipo'},
+    {para:'dueno', ico:'chat', t:'Mensaje a todo el equipo', d:'En Mi equipo escribe un mensaje: les llega al celular y queda fijo arriba en su app hasta que lo quites.', ir:'personas'},
+    {para:'dueno', ico:'barras', t:'Cómo le va a cada persona', d:'En la ficha de cada uno: sus comisiones de 6 meses, cuántas solicitudes le apruebas, en cuántos días vende, sus clientes y sus medallas.', ir:'personas'},
+    {para:'dueno', ico:'check', t:'Respuestas en un toque', d:'Al aprobar o no aprobar, toca una respuesta lista como "Muy barato" o "Llámame primero".'}
+  ]},
   {v:'2026.12.16', fecha:'2026-12-16', importante:false, titulo:'Ganancias en verde y vista de tu equipo', items:[
     {para:'dueno', ico:'telefono', t:'Mira lo que ve tu equipo', d:'En Mi equipo toca "Ver como lo ven": se abre el celular de esa persona con su app, con tus datos de ahora. Puedes tocar todo; nada se envía ni se guarda.', ir:'personas'},
     {para:'dueno', ico:'billete', t:'La ganancia en verde', d:'Al registrar una venta, en el Resumen y en Análisis la ganancia se ve en verde (y en rojo si hay pérdida).'}
@@ -17799,7 +18183,7 @@ function eqHeroHTML(){
       <button class="eqh-kpi" onclick="${ir('ranking')}"><small>${mcIco('billete', 13)}Comisiones de ${eqMesCorto()}</small><b>${fmt(tot)}</b><span>${nV} venta${nV === 1 ? '' : 's'} · ${nC} compra${nC === 1 ? '' : 's'}</span></button>
       <button class="eqh-kpi" onclick="${ir('nomina')}"><small>${mcIco('candado', 13)}Te falta pagar</small><b>${prBloqueado() ? '••••••' : fmt(falta)}</b><span>${prBloqueado() ? 'protegido con Face ID' : tuyo ? `de ${fmt(tuyo)} este mes` : 'nada este mes'}</span></button>
       <button class="eqh-kpi" onclick="${ir('ranking')}"><small>${mcIco('trofeo', 13)}Va adelante</small><b>${lider ? ccEsc(lider.m.nombre.split(' ')[0]) : '—'}</b><span>${lider ? `${lider.ventas} venta${lider.ventas === 1 ? '' : 's'} · ${fmt(lider.total)}` : 'aún nadie este mes'}</span></button>
-    </div>` : ''}
+    </div>${eqMsgBarraHTML()}` : ''}
   </section>`;
 }
 // Números del mes de cada persona (para su tarjeta)
@@ -17935,7 +18319,7 @@ function eqIniciarAyudante(r){
     return;
   }
   const c = eqLeerJSON(EQ_CACHE_KEY);
-  if(c && c.empresa === r.empresa_id){ EQ.inv = c.inv || []; EQ.miembros = c.miembros || []; EQ.cfg = c.cfg || null; EQ.sol = c.sol || []; EQ.com = c.com || []; }
+  if(c && c.empresa === r.empresa_id){ EQ.inv = c.inv || []; EQ.miembros = c.miembros || []; EQ.cfg = c.cfg || null; EQ.sol = c.sol || []; EQ.com = c.com || []; EQ.clientes = c.clientes || []; EQ.ocupados = c.ocupados || []; }
   eqPintarAyudante();
   eqCargarAyudante();
   eqConectarVivo(r.empresa_id, ['mc_equipo', 'mc_config_equipo', 'mc_inventario_equipo', 'mc_solicitudes', 'mc_comisiones']);
@@ -17958,26 +18342,32 @@ async function eqCargarAyudante(){
     try {
       const E = EQ.rol.empresa_id;
       const desde = (new Date().getFullYear() - 1) + '-01-01';
-      const [inv, mi, cf, so, co] = await eqConTiempo(Promise.all([
+      const [inv, mi, cf, so, co, cl, oc] = await eqConTiempo(Promise.all([
         _supa.from('mc_inventario_equipo').select('coleccion,id,data,actualizado').eq('empresa_id', E),
         _supa.rpc('mc_equipo_companeros').then(r=>{ const ok = !r.error && Array.isArray(r.data); EQ.sqlPerfiles = ok; return !ok ? _supa.from('mc_equipo').select('id,user_id,nombre,cargo,telefono,color,foto,activo,unido_en,visto_en').eq('empresa_id', E).order('creado') : r; }),
-        _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra,metas').eq('empresa_id', E).maybeSingle()
+        _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra,metas,aviso').eq('empresa_id', E).maybeSingle()
+          .then(r=>r.error && /aviso/.test(r.error.message || '') ? _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra,metas').eq('empresa_id', E).maybeSingle() : r)
           .then(r=>r.error && /metas/.test(r.error.message || '') ? _supa.from('mc_config_equipo').select('empresa,dueno,tramos_venta,tramos_compra').eq('empresa_id', E).maybeSingle() : r),
         _supa.from('mc_solicitudes').select('*').eq('empresa_id', E).order('creado', {ascending:false}).limit(100),
-        eqAComisiones(E, desde)]), 15000);
+        eqAComisiones(E, desde),
+        eqSeguro(()=>_supa.from('mc_clientes_equipo').select('*').eq('empresa_id', E).order('actualizado', {ascending:false}).limit(300)),
+        eqSeguro(()=>_supa.rpc('mc_equipo_ocupados'))]), 15000);
       if(inv.error || mi.error) throw (inv.error || mi.error);
       const antes = new Set(EQ.inv.map(x=>x.coleccion + ':' + x.id)), habia = EQ._firma !== undefined;
       EQ.inv = inv.data || []; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null;
       if(!so.error) EQ.sol = so.data || []; if(!co.error) EQ.com = co.data || [];
-      const firma = JSON.stringify([EQ.inv, EQ.miembros, EQ.cfg, EQ.sol, EQ.com]);
+      EQ.sqlClientes = !(cl && cl.error); if(cl && !cl.error) EQ.clientes = cl.data || []; if(oc && !oc.error) EQ.ocupados = oc.data || [];
+      const firma = JSON.stringify([EQ.inv, EQ.miembros, EQ.cfg, EQ.sol, EQ.com, EQ.clientes, EQ.ocupados]);
       cambio = firma !== EQ._firma || !!EQ.error; EQ._firma = firma; EQ.error = null;
       if(habia){ const nuevos = EQ.inv.filter(x=>!antes.has(x.coleccion + ':' + x.id));
         if(nuevos.length) mcNotificar({tipo:'agregar', titulo: nuevos.length === 1 ? 'Llegó un vehículo nuevo' : `Llegaron ${nuevos.length} vehículos nuevos`, texto: nuevos.map(x=>x.data.nombre || 'Vehículo').slice(0, 3).join(', '), acciones:[{label:'Ver', fn:()=>eqVerVeh(nuevos[0].coleccion, nuevos[0].id)}], ms:8000}); }
       eqAvisarRespuestas();
       eqRevisarMetas();
+      eqAAvisarMensaje();
+      eqRevisarLogros();
       eqARevisarFoto();
       eqARevisarTramos();
-      eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg, sol: EQ.sol, com: EQ.com});
+      eqGuardarJSON(EQ_CACHE_KEY, {empresa: E, inv: EQ.inv, miembros: EQ.miembros, cfg: EQ.cfg, sol: EQ.sol, com: EQ.com, clientes: EQ.clientes || [], ocupados: EQ.ocupados || []});
       if(!EQ.miembros.some(m=>m.user_id === _mcSesion.user.id)){
         // Ya no está en el equipo (o le quitaron el acceso): se revisa de nuevo, sin recargar en bucle
         let n = 0; try { n = Number(sessionStorage.getItem('mc_eq_recarga') || 0); } catch(e){}
@@ -18071,11 +18461,11 @@ function eqAInventario(){
       <div class="eqa-foto">${fs.length ? `<img ${mcFotoAttr(fs[0])} alt="" loading="lazy">` : mcIco(x.coleccion === 'carros' ? 'carro' : 'moto', 46)}
         ${d.separada ? '<span class="eqa-badge sep">Separada</span>' : dias != null && dias <= 7 ? '<span class="eqa-badge nueva">Recién llegada</span>' : ''}
         ${fs.length > 1 ? `<span class="eqa-n">${fs.length} fotos</span>` : ''}</div>
-      <div class="eqa-info"><div><b>${ccEsc(d.nombre || 'Vehículo')}</b><br><small>${[d.modelo, d.color, d.placa].filter(Boolean).map(ccEsc).join(' · ')}</small></div>
+      <div class="eqa-info"><div><b>${ccEsc(d.nombre || 'Vehículo')}</b><br><small>${[d.modelo, d.color, d.placa].filter(Boolean).map(ccEsc).join(' · ')}</small>${eqAChipVeh(x)}</div>
         <div class="eqa-tags"><span class="eq-tag ${s.cls}">SOAT ${s.txt.toLowerCase()}</span><span class="eq-tag ${t.cls}">Tecno ${t.txt.toLowerCase()}</span></div></div></div>`;
   };
   const rg = eqARango('venta');
-  return `${eqAHeroHTML()}${iaHTML(iaAyudante(), {max: 3, vacio: false, titulo: 'Para ti hoy', sub: 'Lo que más te conviene atender', repintar: 'eqPintarAyudante()'})}<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
+  return `${eqAMensajeHTML()}${eqAHeroHTML()}${iaHTML(iaAyudante(), {max: 3, vacio: false, titulo: 'Para ti hoy', sub: 'Lo que más te conviene atender', repintar: 'eqPintarAyudante()'})}<div class="eqa-h">Inventario</div><p class="eqa-sub">${n.todos ? `${n.todos} vehículo${n.todos > 1 ? 's' : ''} disponible${n.todos > 1 ? 's' : ''} para vender. Se actualiza solo.` : ''}</p>
     ${rg ? `<button class="eqa-com-chip" onclick="nvIr('comisiones')">${mcIco('billete', 17)}<span>Por cada venta ganas <b>${rg}</b></span>${mcIco('flecha', 15)}</button>` : ''}
     <div class="eqa-barra"><div class="ct-seg">${[['todos', 'Todos'], ['motos', 'Motos'], ['carros', 'Carros']].filter(([k])=>k === 'todos' || n[k]).map(([k, t])=>`<button class="${EQ.filtro === k ? 'activo' : ''}" onclick="EQ.filtro='${k}';eqPintarAyudante()">${t} <i>${n[k]}</i></button>`).join('')}</div>
       <div class="ct-buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><input type="text" id="eqa-buscar" placeholder="Buscar por nombre, modelo o placa…" value="${ccEsc(EQ.q || '')}" oninput="EQ.q=this.value;eqPintarAyudante()"></div></div>
@@ -18083,7 +18473,10 @@ function eqAInventario(){
 }
 function eqVerVeh(col, id){
   const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
-  if(!document.getElementById('eqa-hoja')) mcToque();
+  // Si ya hay una hoja abierta se reemplaza (y se conserva dónde ibas si es el mismo vehículo)
+  const vieja = document.getElementById('eqa-hoja'), mismo = EQ.hoja && EQ.hoja.tipo === 'ver' && EQ.hoja.col === col && EQ.hoja.id === id;
+  const scr = vieja && mismo ? (vieja.querySelector('.eqa-hoja') || {}).scrollTop || 0 : 0;
+  if(vieja) vieja.remove(); else mcToque();
   EQ.hoja = {tipo:'ver', col, id};
   const d = x.data, fs = eqFotos(d), s = eqPapel(d, 'soat'), t = eqPapel(d, 'tecno');
   const dato = (k, v)=>v ? `<div><small>${k}</small><b>${ccEsc(v)}</b></div>` : '';
@@ -18098,8 +18491,11 @@ function eqVerVeh(col, id){
         <div><small>Tecnomecánica</small><b class="eq-tag ${t.cls}" style="margin-top:4px">${t.txt}</b>${d.tecnoTiene && d.tecno ? `<small style="margin-top:4px">${mcFechaCorta(d.tecno)}</small>` : ''}</div>
         <div><small>Impuesto</small><b class="eq-tag ${d.impuestoPago ? 'ok' : 'warn'}" style="margin-top:4px">${d.impuestoPago ? 'Al día' : 'Debe ' + ccEsc(d.impuesto || 'años anteriores')}</b></div></div>
       ${eqARango('venta') ? `<div class="eqa-com-veh">${mcIco('billete', 15)}<span>Si la vendes ganas <b>${eqARango('venta')}</b> según el precio. <a href="#" onclick="document.getElementById('eqa-hoja').remove();nvIr('comisiones');return false" style="color:#7fe0bd">Ver topes</a></span></div>` : ''}
-      ${eqABotonVenta(x)}</div></div>`;
+      ${eqABotonVenta(x)}
+      <button class="btn btn-ghost eqa-ficha-btn" onclick="eqAFicha('${x.coleccion}','${ccEsc(x.id)}')">${mcIco('documento', 16)}Mandar ficha al cliente (sin precio)</button>
+      ${eqAClientesVehHTML(x)}</div></div>`;
   document.body.appendChild(f);
+  if(scr){ const h = f.querySelector('.eqa-hoja'); if(h) h.scrollTop = scr; }
 }
 
 // Si el jefe cambia o retira el vehículo que el ayudante tiene abierto, la ficha se actualiza sola
@@ -18121,6 +18517,7 @@ function eqAEquipo(){
   const activos = EQ.miembros.filter(m=>m.activo).sort((a, b)=>(eqEnLinea(b) - eqEnLinea(a)) || a.nombre.localeCompare(b.nombre));
   return `<div class="eqa-h">Equipo</div><p class="eqa-sub">Quién va adelante, tus compañeros y cómo se pagan las comisiones.</p>
     ${eqVivoHTML()}
+    ${eqALogrosHTML()}
     ${eqRankingHTML('eqPintarAyudante()')}
     ${eqMetasVisibles(eqMesActual()).length ? `<div class="eq-mts" style="margin-bottom:16px">${eqMetasTablero()}</div>` : ''}
     <div class="eq-grid">${activos.map(m=>`<div class="eq-card${eqEnLinea(m) ? ' en-linea' : ''}" style="cursor:default" data-eq-uid="${m.user_id || ''}">
@@ -18359,6 +18756,20 @@ function eqSolicitudesHTML0(){
     else if(d < -90){ mcVibrar && mcVibrar(12); eqRechazar(id); }
   }, {passive:true});
 })();
+// Respuestas en un toque: llenan el mensaje y se pueden editar antes de enviar
+const EQ_RAPIDAS_SI = ['Dale, cierra hoy', 'Cobra el traspaso aparte', 'Pide la separación primero', 'Tráelo para firmar'];
+const EQ_RAPIDAS_SI_COMPRA = ['Dale, tráela para revisarla', 'Que traiga los papeles', 'Mándame fotos antes'];
+const EQ_RAPIDAS_NO = ['Muy barato', 'Ya está separada', 'Llámame primero', 'Espera a que llegue el papel', 'Ofrécele otra'];
+const EQ_RAPIDAS_NO_COMPRA = ['Muy cara', 'No me interesa ese modelo', 'Papeles con problemas', 'Llámame primero'];
+function eqChipsRapidos(inputId, L){
+  return `<div class="eq-rapidas">${L.map(t=>`<button type="button" onclick="eqRapida('${inputId}', this)">${ccEsc(t)}</button>`).join('')}</div>`;
+}
+function eqRapida(inputId, b){
+  const i = document.getElementById(inputId); if(!i) return;
+  const t = b.textContent, actual = i.value.trim();
+  i.value = !actual ? t : actual.includes(t) ? actual : (actual + '. ' + t).slice(0, 200);
+  b.classList.add('sel'); try { mcToque(); } catch(e){} i.focus();
+}
 function eqSolBuscar(id){ return EQ.sol.find(x=>x.id === id); }
 function eqAprobar(id){
   const s = eqSolBuscar(id); if(!s || s.estado !== 'pendiente') return;
@@ -18368,7 +18779,8 @@ function eqAprobar(id){
     <div class="form-group"><label class="form-label">Comisión para ${ccEsc(m.nombre.split(' ')[0])}</label>
       <input type="number" id="eq-ap-com" min="0" step="10000" value="${sug != null ? sug : ''}" placeholder="Escribe la comisión">
       <div class="form-hint">${sug != null ? 'Calculada con tus topes. Puedes cambiarla solo para esta vez.' : 'Este precio no tiene comisión definida en tus topes: escríbela (puede ser 0).'}</div></div>
-    <div class="form-group" style="margin-top:12px"><label class="form-label">Mensaje para ${ccEsc(m.nombre.split(' ')[0])} (opcional)</label><input type="text" id="eq-ap-nota" maxlength="200" placeholder="Ej: dale, cierra hoy"></div>
+    <div class="form-group" style="margin-top:12px"><label class="form-label">Mensaje para ${ccEsc(m.nombre.split(' ')[0])} (opcional)</label><input type="text" id="eq-ap-nota" maxlength="200" placeholder="Ej: dale, cierra hoy">
+      ${eqChipsRapidos('eq-ap-nota', s.tipo === 'venta' ? EQ_RAPIDAS_SI : EQ_RAPIDAS_SI_COMPRA)}</div>
     <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-primary" id="eq-ap-btn" onclick="eqAprobarConfirmar('${s.id}')">${mcIco('check', 15)}Aprobar</button></div>`);
 }
 async function eqAprobarConfirmar(id){
@@ -18397,7 +18809,8 @@ function eqRechazar(id){
   const s = eqSolBuscar(id); if(!s || s.estado !== 'pendiente') return;
   ccAbrirModal('No aprobar', `
     <p style="color:#b5b5cc;font-size:13.5px;line-height:1.6;margin:0 0 14px">${ccEsc(eqSolVeh(s))} por ${fmt(eqSolPrecio(s))}</p>
-    <div class="form-group"><label class="form-label">¿Por qué? (lo verá ${ccEsc(eqMiembro(s.miembro_id).nombre.split(' ')[0])})</label><input type="text" id="eq-re-mot" maxlength="200" placeholder="Ej: muy barato, mínimo 9.500.000"></div>
+    <div class="form-group"><label class="form-label">¿Por qué? (lo verá ${ccEsc(eqMiembro(s.miembro_id).nombre.split(' ')[0])})</label><input type="text" id="eq-re-mot" maxlength="200" placeholder="Ej: muy barato, mínimo 9.500.000">
+      ${eqChipsRapidos('eq-re-mot', s.tipo === 'venta' ? EQ_RAPIDAS_NO : EQ_RAPIDAS_NO_COMPRA)}</div>
     <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-danger" id="eq-re-btn" onclick="eqRechazarConfirmar('${s.id}')">No aprobar</button></div>`);
 }
 async function eqRechazarConfirmar(id){
@@ -19253,7 +19666,7 @@ function eqDestinoVinculo(v){
 // supabase/functions/mc-push). En iPhone funcionan con la app agregada a la
 // pantalla de inicio (iOS 16.4 o más nuevo); en Android, en Chrome o Samsung.
 const AV_FN = 'mc-push', AV_PREFS_KEY = 'mc_avisos_prefs_v1', FID_KEY = 'mc_faceid_v1';
-const AV_PREFS_INI = {solicitudes: true, entradas: true, respuestas: true, novedades: true};
+const AV_PREFS_INI = {solicitudes: true, entradas: true, respuestas: true, novedades: true, mensajes: true};
 function avSoportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function avEsIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function avInstalada(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
@@ -19391,7 +19804,7 @@ function avIrDestino(url){
   const m = String(url || location.hash || '').match(/ir=([a-z]+)/); if(!m) return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   const d = m[1];
-  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(d === 'misventas') eqTab('ventas'); else if(d === 'novedades') nvMostrar([MC_NOVEDADES[0]]); else if(d === 'comisiones') nvIr('comisiones'); return; }
+  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(d === 'misventas') eqTab('ventas'); else if(d === 'mensaje'){ eqTab('inventario'); window.scrollTo(0, 0); } else if(d === 'novedades') nvMostrar([MC_NOVEDADES[0]]); else if(d === 'comisiones') nvIr('comisiones'); return; }
   if(d === 'solicitudes' || d === 'equipo'){ EQ.tab = d === 'solicitudes' ? 'solicitudes' : 'personas'; EQ.tabElegida = true; go('equipo'); if(typeof eqDuenoCargar === 'function') eqDuenoCargar(); }
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.tipo === 'abrir') setTimeout(()=>avIrDestino(e.data.url), 300); });
@@ -19483,7 +19896,7 @@ async function avAbrir(){
       ${e.estado === 'activo' ? `<button class="btn btn-ghost btn-sm" onclick="avDesactivar().then(()=>avAbrir())">Apagar</button>` : e.estado === 'no' ? '' : `<button class="btn btn-primary btn-sm" onclick="avActivar()">Activar avisos</button>`}</div>
     <p class="form-hint" style="margin:8px 0 14px">Te llegan como cualquier app, aunque MotoContable esté cerrada. Se activa en cada celular por separado.</p>
     <div style="display:grid;gap:8px">
-      ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
+      ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('mensajes', 'Mensajes del jefe', 'Cuando escribe algo para todo el equipo') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
     </div>
     ${dueno ? `<div class="eq-sep" style="margin-top:18px">${mcIco('candado', 12)} Seguridad para aprobar</div>
       <label class="eq-interruptor" style="margin-top:10px"><span>Pedir Face ID o huella para aprobar<small>${fidSoportado() ? 'En este dispositivo. Si alguien toma tu celular desbloqueado, no puede aprobar.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${fid && fid.aprobar !== false ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="this.checked ? fidAprobarOn().then(ok=>{ if(!ok) this.checked=false; }) : fidDesactivar()"></label>
@@ -19603,6 +20016,7 @@ function eqAVentas(){
   const nomMes = MESES[Number(mes.slice(5, 7)) - 1];
   return `<div class="eqa-h">Mis ventas</div><p class="eqa-sub">Lo que has pedido aprobar y lo que llevas ganado en comisiones.</p>
     <div class="eqa-ganado"><small>Comisiones de ${nomMes.toLowerCase()}</small><b>${fmt(tot)}</b><span>${nV} venta${nV === 1 ? '' : 's'} y ${nC} compra${nC === 1 ? '' : 's'} con comisión este mes</span></div>
+    ${eqAMisClientesHTML()}
     ${eqAComCard()}
     ${eqAMisMetas()}
     <div class="eqa-acc2"><button class="btn btn-primary" onclick="eqTab('inventario')">${mcIco('billete', 15)}Pedir una venta</button><button class="btn btn-ghost" onclick="eqAFormCompra()">${mcIco('mas', 15)}Proponer una compra</button></div>
@@ -19636,7 +20050,8 @@ function eqAVentas(){
   };
   ['guardarMoto','guardarCarro','guardarVenta','guardarEditVenta','devolverAlInventario','ccGuardarPago','ccGuardarAjuste','ccCrearAprobacion','ccEnviarCobrada',
    'eqGuardarPersona','eqEliminar','eqRestaurar','eqGuardarTramos','eqAGuardarPerfil','eqAprobarConfirmar','eqRechazarConfirmar','eqPagarItem','eqPagarTodo',
-   'eqComManualGuardar','eqMetaGuardar','eqMetaTerminar','eqAEnviar','eqACancelar','eqComBorrar','eqFotoResponder','eqComisionDesdeGasto','mcEnviarATraspasosNube'].forEach(envolver);
+   'eqComManualGuardar','eqMetaGuardar','eqMetaTerminar','eqAEnviar','eqACancelar','eqComBorrar','eqFotoResponder','eqComisionDesdeGasto','mcEnviarATraspasosNube',
+   'eqMsgPublicar','eqMsgQuitar','eqAClienteGuardar','eqAClienteEstado','eqAClienteQuitar','eqAFichaCompartir'].forEach(envolver);
 })();
 
 // ── Esc cierra la ventana que esté encima (Mac) ──

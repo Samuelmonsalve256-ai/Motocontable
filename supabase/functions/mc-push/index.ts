@@ -9,6 +9,7 @@
 //   tipo "solicitud"  → (ayudante) avisa al dueño que pidió aprobar algo.
 //   tipo "respuesta"  → (dueño) avisa al ayudante que su solicitud fue respondida.
 //   tipo "novedad"    → (dueño) la app tiene algo nuevo: avisa una vez a su equipo.
+//   tipo "mensaje"    → (dueño) escribió un mensaje para su equipo: avisa una vez a cada persona.
 //
 // Seguridad: solo responde a usuarios con sesión iniciada; cada aviso se
 // comprueba contra la base de datos (quién es, de qué equipo, si la solicitud
@@ -157,6 +158,23 @@ Deno.serve(async (req) => {
       const texto = String(cuerpo.texto || "").replace(/\s+/g, " ").slice(0, 140) || "Ábrela para ver lo nuevo.";
       let n = 0;
       for (const p of gente ?? []) n += await enviar(admin, p.user_id, { titulo: "Hicimos una actualización", texto: texto + " · Mírala", url: "./#ir=novedades", tag: "novedad-" + version }, "novedades");
+      return responder({ enviados: n });
+    }
+
+    if (tipo === "mensaje") {
+      // (dueño) mensaje para todo el equipo. El texto se lee de la nube (no del pedido),
+      // así solo sale lo que el dueño de verdad guardó, y cada mensaje se avisa una sola vez.
+      const id = String(cuerpo.id || "").slice(0, 40);
+      if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return responder({ enviados: 0, motivo: "no válido" });
+      const { data: cfg } = await admin.from("mc_config_equipo").select("aviso,empresa").eq("empresa_id", user.id).maybeSingle();
+      const av = cfg && cfg.aviso;
+      if (!av || av.id !== id) return responder({ enviados: 0, motivo: "no existe" });
+      if (!(await unaVez(admin, "msg:" + user.id + ":" + id, null))) return responder({ enviados: 0, motivo: "ya avisado" });
+      const { data: gente } = await admin.from("mc_equipo").select("user_id").eq("empresa_id", user.id).eq("activo", true).is("eliminado", null).not("user_id", "is", null);
+      const texto = String(av.texto || "").replace(/\s+/g, " ").slice(0, 160);
+      const titulo = "Mensaje de " + (String(cfg.empresa || "").slice(0, 40) || "tu jefe");
+      let n = 0;
+      for (const p of gente ?? []) n += await enviar(admin, p.user_id, { titulo, texto, url: "./#ir=mensaje", tag: "mensaje-" + id }, "mensajes");
       return responder({ enviados: n });
     }
 

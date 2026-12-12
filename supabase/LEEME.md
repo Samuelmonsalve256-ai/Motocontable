@@ -541,3 +541,19 @@ Cierra dos cosas que tu equipo podía alcanzar sin verlas en pantalla: **las fot
 3. Debe salir una tabla con 3 filas: `mc_equipo_comisiones`, `mc_equipo_valor_mes`, `mc_mi_foto_quitar`.
 
 Opcional: vuelve a desplegar `mc-push` con el código nuevo para que, si un celular no recibe el aviso de prueba, la app diga el motivo exacto.
+
+## FASE 21: Mensaje al equipo y clientes del equipo (`17_equipo_clientes.sql`)
+
+Agrega el **mensaje fijo para tu equipo** y la lista de **clientes que atiende cada persona**. Cada quien ve solo sus clientes; tú ves los de todos; los compañeros solo saben que "Luis la está ofreciendo", nunca el nombre ni el teléfono del cliente de otro. No borra nada.
+
+1. **SQL Editor** → **+** → pega todo `supabase/17_equipo_clientes.sql` → **Run**.
+2. Debe salir una tabla con 3 filas: `aviso`, `mc_clientes_equipo`, `mc_cliente_guardar`.
+
+## FASE 22: Avisos de mensajes al celular (volver a desplegar `mc-push`)
+
+Para que el mensaje que escribes le llegue al celular a tu equipo, vuelve a desplegar la función con el código nuevo:
+
+1. Supabase → **Edge Functions** → `mc-push` → **Code**.
+2. Borra todo, pega el contenido de `supabase/functions/mc-push/index.ts` y toca **Deploy**.
+
+Sin este paso el mensaje igual aparece fijo en la app de tu equipo; solo no les suena en el celular.
