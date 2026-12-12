@@ -587,3 +587,38 @@ Sin este paso todo funciona con la clave de 6 números; solo Face ID / huella no
 - Un pago confirmado o anulado queda **sellado en la base de datos**: ni la app ni nadie lo puede cambiar o borrar.
 - Todo (clave creada, clave nueva permitida, enlace cambiado, pagos) queda en una **actividad** que ven los dos.
 - Si se pierde el celular o se comparte el enlace: **Pagos en efectivo → Acceso → Cambiar enlace** (el anterior deja de funcionar).
+
+---
+
+## FASE 24: Notificaciones de los pagos en efectivo (`19_avisos_secretaria.sql` + volver a desplegar `tv-secretaria`)
+
+Las notificaciones llegan **por el sistema de Traspasos, aparte de MotoContable** (con su propio ícono):
+- **A ella:** cuando le registras un pago (“💵 Pago por confirmar: $380.000 · KTR45F”), cuando tocas **Recordarle** y un recordatorio diario a las **6:00 p. m.** si tiene pagos de más de un día sin confirmar. Al tocarla, se abre su página justo en ese pago.
+- **A ti:** cuando ella confirma (“✅ Laura confirmó $380.000 · Recibo N.º 0004”), cuando dice que **no lo recibió**, cuando **olvidó su clave** y si un pago lleva **2 días** sin confirmar. Al tocarla, se abre Traspasos en **Pagos en efectivo**.
+- La notificación solo muestra valor y placa: confirmar sigue pidiendo su clave o Face ID / huella. Si ella no tiene activadas las notificaciones, la app te ofrece WhatsApp como siempre.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/19_avisos_secretaria.sql` → **Run**.
+2. Debe salir una tabla con 4 filas (`tv_dueno_push`, `tv_push_config`, `tv_push_log`, `tv_tram_push`), todas `true`, y una línea **“Recordatorio diario activo (6:00 p. m.)”**.
+3. Si en cambio dice **“falta activar pg_cron”**: Supabase → **Database** → **Extensions** → busca y activa **pg_cron** y **pg_net** → vuelve a ejecutar el mismo archivo. (Sin esto todo funciona, menos el recordatorio de las 6:00 p. m.)
+4. Se puede ejecutar más de una vez sin problema.
+
+### Paso 2: actualizar la función `tv-secretaria`
+1. Supabase → **Edge Functions** → **tv-secretaria** → **Code**.
+2. Borra todo, pega **todo** el nuevo `supabase/functions/tv-secretaria/index.ts` → **Deploy**.
+3. Deja activada **Verify JWT**. No hay que poner llaves: la primera vez crea sola sus llaves de notificaciones.
+
+### Paso 3: activarlas en tu celular (Traspasos)
+- **iPhone:** abre Traspasos en Safari → **Compartir** → **Agregar a inicio**. Abre Traspasos **desde ese ícono**, inicia sesión → **Pagos en efectivo** → **Activar notificaciones** → **Permitir**.
+- **Android / computador:** Traspasos → **Pagos en efectivo** → **Activar notificaciones** → **Permitir**.
+- Te llega una de prueba. En **Acceso de …** ves “Tus notificaciones: Activas en este dispositivo” y el botón **Probar mis notificaciones**.
+
+### Paso 4: que ella las active en su celular
+- Ella abre su enlace → **Activar notificaciones** → **Permitir** (le llega una de prueba).
+- En **iPhone** primero: **Compartir** → **Agregar a inicio**, y abrir **“Mis pagos”** desde ese ícono (la página se lo explica).
+- En tu **Acceso de …** ves “Notificaciones de Laura: Activas en 1 dispositivo”. Desde ese momento, en cada pago pendiente aparece el botón **Recordarle** (se puede usar cada 30 minutos).
+
+### Cómo queda protegido
+- Solo la función `tv-secretaria` (con la llave de servicio) puede leer los celulares registrados y enviar notificaciones; la app no puede.
+- Solo tú (con tu sesión) puedes avisarle o recordarle tus propios pagos; ella solo puede avisarte de sus propias respuestas, y cada aviso se envía una sola vez.
+- Si cambias el enlace de ella, su celular anterior deja de recibir notificaciones.

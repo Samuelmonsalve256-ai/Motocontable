@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f3f5fb">
+<link rel="manifest" href="traspasos.webmanifest">
+<link rel="apple-touch-icon" href="img/tv-app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Traspasos">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -4933,6 +4937,7 @@ async function tvPagosCargar(){
     const [t, p] = await Promise.all([tvRpc('tv_tram_lista'), tvRpc('tv_pagos_lista')]);
     tvPagosAvisarCambios(p || []);
     _tvTrams = t || []; _tvPagos = p || []; _tvPagosEstado = 'ok';
+    if(_tvAvisosEstado === 'activo' && !_tvAvisosGuardado) tvAvisosRevisar();
   } catch(e){
     if(tvPagosSinInstalar(e)) _tvPagosEstado = 'sin-instalar';
     else if(_tvPagosEstado !== 'ok') _tvPagosEstado = 'error';
@@ -5042,6 +5047,7 @@ function renderPagos(){
     <button class="btn btn-wa" onclick="tvAccesoWhatsApp('${t.id}')">${ico('chat', 15)}Enviarle su enlace</button>
     <button class="btn" onclick="tvPagosCargar()">${ico('repetir', 15)}Actualizar</button>
   </div>`;
+  h += tvAvisosAvisoHTML();
   // Avisos importantes
   if(t.recuperacion_pedida_en) h += `<div class="alert-pending" style="justify-content:space-between;flex-wrap:wrap">${ico('alerta', 15)}<span style="flex:1;min-width:200px">${escHTML(nombre)} olvidó su clave y pidió crear una nueva (${tvPagoFecha(t.recuperacion_pedida_en)}).</span><button class="btn btn-sm btn-primary" onclick="tvAccesoPermitirClave('${t.id}')">Permitir clave nueva</button></div>`;
   else if(t.bloqueo && t.bloqueo.error === 'bloqueo_total') h += `<div class="alert-pending">${ico('alerta', 15)}La clave de ${escHTML(nombre)} se bloqueó por muchos intentos fallidos. Si fue ella, permítele crear una nueva en “Acceso de ${escHTML(nombre)}”.</div>`;
@@ -5094,6 +5100,7 @@ function tvPagoCardHTML(p){
     ${p.respuesta_nota ? `<div class="reason-box">${ico('alerta', 14)}<span>${nombre}: “${escHTML(p.respuesta_nota)}”</span></div>` : ''}
     ${p.anulado_motivo ? `<div class="reason-box">${ico('deshacer', 14)}<span>Motivo: ${escHTML(p.anulado_motivo)}</span></div>` : ''}
     ${p.estado === 'pendiente' || p.estado === 'no_recibido' ? `<div class="rc-actions">
+      ${p.estado === 'pendiente' && (tvTram(p.tramitador_id) || {}).avisos ? `<button class="btn btn-sm btn-primary" onclick="tvPagoRecordarAviso('${p.id}')">${ico('campana', 14)}Recordarle</button>` : ''}
       ${p.estado === 'pendiente' ? `<button class="btn btn-sm btn-wa" onclick="tvPagoRecordar('${p.id}')">${ico('chat', 14)}Recordarle por WhatsApp</button>` : ''}
       <button class="btn btn-sm btn-danger" onclick="tvPagoAnular('${p.id}')">${ico('deshacer', 14)}Anular</button>
     </div>` : ''}
@@ -5111,10 +5118,14 @@ function tvAccesoHTML(t){
     ${fila('Estado', t.activo ? 'Activo' : '<span style="color:var(--danger)">Desactivado</span>')}
     ${fila('Clave personal', clave)}
     ${fila('Face ID / huella', t.llaves ? plural(t.llaves, 'dispositivo', 'dispositivos') : 'No activado')}
+    ${fila('Notificaciones de ' + nombre, t.avisos ? 'Activas en ' + plural(t.avisos, 'dispositivo', 'dispositivos') : 'No activadas (solo WhatsApp)')}
+    ${fila('Tus notificaciones', {activo:'Activas en este dispositivo', bloqueado:'Bloqueadas en este dispositivo', ios:'Agrega Traspasos a tu inicio', no:'Este navegador no las permite'}[_tvAvisosEstado] || 'No activadas')}
+    ${fila('Recordatorio diario', '6:00 p. m., si hay pagos sin confirmar')}
     ${fila('Celular', t.telefono ? escHTML(t.telefono) : 'Sin celular')}
     ${fila('Cédula', 'Termina en ' + escHTML(t.cedula_fin || '—'))}
     ${fila('Última vez que entró', t.ultimo_acceso ? tvPagoFecha(t.ultimo_acceso) : 'Todavía no ha entrado')}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      ${_tvAvisosEstado === 'activo' ? `<button class="btn btn-sm" onclick="tvAvisosProbar()">${ico('campana', 14)}Probar mis notificaciones</button>` : _tvAvisosEstado === 'inactivo' ? `<button class="btn btn-sm" onclick="tvAvisosActivar()">${ico('campana', 14)}Activar mis notificaciones</button>` : ''}
       <button class="btn btn-sm" onclick="tvAccesoCopiar('${t.id}')">${ico('documento', 14)}Copiar enlace</button>
       <button class="btn btn-sm" onclick="tvAccesoAbrir('${t.id}')">${ico('editar', 14)}Editar</button>
       ${t.tiene_clave || t.bloqueo.error ? `<button class="btn btn-sm" onclick="tvAccesoPermitirClave('${t.id}')">${ico('repetir', 14)}Permitir clave nueva</button>` : ''}
@@ -5188,8 +5199,14 @@ async function tvPagoGuardar(forzar){
   sonido('guardar');
   _tvTramSel = para;
   await tvPagosCargar();
-  const t = tvTram(para);
-  const avisar = await tvPreguntar({titulo:'✓ Pago registrado', texto:`${fmtPrice(monto)} quedó esperando que ${t.nombre.split(' ')[0]} confirme que lo recibió.\n\n¿Le avisas por WhatsApp para que lo confirme?`, si:'Avisarle por WhatsApp', no:'Ahora no'});
+  const t = tvTram(para), n1 = t.nombre.split(' ')[0];
+  const pagoId = res.id || res.pago_id || ((_tvPagos.find(x => x.tramitador_id === para && x.estado === 'pendiente' && Number(x.monto) === monto) || {}).id);
+  const env = pagoId ? await tvFuncion({accion:'avisar_pago', pago:pagoId}) : null;
+  const llego = env && env.ok && env.enviados > 0;
+  const avisar = await tvPreguntar({titulo:'✓ Pago registrado', texto: llego
+      ? `${fmtPrice(monto)} quedó esperando que ${n1} confirme que lo recibió.\n\n🔔 Ya le llegó una notificación a su celular.`
+      : `${fmtPrice(monto)} quedó esperando que ${n1} confirme que lo recibió.\n\n${n1} no tiene activadas las notificaciones. ¿Le avisas por WhatsApp para que lo confirme?`,
+    si: llego ? 'Avisarle también por WhatsApp' : 'Avisarle por WhatsApp', no: llego ? 'Listo' : 'Ahora no'});
   if(avisar) tvPagoAvisar(t, monto, r ? normPlaca(r.placa) : '', tipo);
 }
 function tvPagoAvisar(t, monto, placa, tipo){
@@ -5203,6 +5220,100 @@ function tvPagoRecordar(id){
   const p = _tvPagos.find(x => x.id === id), t = p && tvTram(p.tramitador_id);
   if(t) tvPagoAvisar(t, p.monto, p.placa, p.tipo);
 }
+// ── Notificaciones de Traspasos (aparte de MotoContable) ───────────────────
+// Estados: 'cargando' · 'activo' · 'inactivo' · 'bloqueado' · 'ios' (falta agregar a inicio) · 'no'
+var _tvAvisosEstado = 'cargando', _tvAvisosReg = null, _tvAvisosGuardado = false;
+async function tvFuncion(cuerpo){
+  if(!_supa) return null;
+  try {
+    const {data, error} = await _supa.functions.invoke('tv-secretaria', {body:cuerpo});
+    if(error){ try { return await error.context.json(); } catch(x){ return {ok:false, error:'servidor'}; } }
+    return data;
+  } catch(e){ return {ok:false, error:'red'}; }
+}
+async function tvPagoRecordarAviso(id){
+  const p = _tvPagos.find(x => x.id === id), t = p && tvTram(p.tramitador_id);
+  if(!p || !t) return;
+  const n = t.nombre.split(' ')[0];
+  const r = await tvFuncion({accion:'avisar_pago', pago:id, recordatorio:true});
+  if(r && r.ok && r.enviados > 0){ sonido('guardar'); toast(`🔔 Recordatorio enviado a ${n}`); return; }
+  if(r && r.error === 'espera'){ toast(`Ya le recordaste hace poco. Puedes volver a hacerlo en 30 minutos.`); return; }
+  if(r && r.ok){
+    if(await tvPreguntar({titulo:'No le llegó la notificación', texto:`${n} no tiene activadas las notificaciones en su celular.\n\n¿Le recuerdas por WhatsApp?`, si:'Recordarle por WhatsApp', no:'Ahora no'})) tvPagoRecordar(id);
+    return;
+  }
+  toast('No se pudo enviar el recordatorio. Revisa tu conexión.');
+}
+function tvAvisosAvisoHTML(){
+  let oculto = 0; try { oculto = +localStorage.getItem('tv-avisos-no') || 0; } catch(e){}
+  if(oculto > Date.now()) return '';
+  if(_tvAvisosEstado === 'inactivo') return `<div class="alert-pending" style="justify-content:space-between;flex-wrap:wrap">${ico('campana', 15)}<span style="flex:1;min-width:200px">Activa las notificaciones para saber al instante cuando tu secretaria confirme un pago (aparte de MotoContable).</span><button class="btn btn-sm btn-primary" onclick="tvAvisosActivar()">Activar notificaciones</button><button class="btn btn-sm btn-ghost" onclick="tvAvisosOcultar()">Ahora no</button></div>`;
+  if(_tvAvisosEstado === 'ios') return `<div class="alert-pending" style="justify-content:space-between;flex-wrap:wrap">${ico('campana', 15)}<span style="flex:1;min-width:200px">Para recibir notificaciones en tu iPhone: toca <b>Compartir</b> → <b>Agregar a inicio</b>, abre Traspasos desde ese ícono y actívalas aquí.</span><button class="btn btn-sm btn-ghost" onclick="tvAvisosOcultar()">Ahora no</button></div>`;
+  return '';
+}
+function tvAvisosOcultar(){ try { localStorage.setItem('tv-avisos-no', String(Date.now() + 7 * 864e5)); } catch(e){} renderPagos(); }
+async function tvAvisosRegistro(){
+  const reg = await navigator.serviceWorker.register('tv-avisos-sw.js', {scope:'./traspasos.html'});
+  const w = reg.installing || reg.waiting;
+  if(w && !reg.active) await new Promise(ok => { w.addEventListener('statechange', () => { if(w.state === 'activated') ok(); }); setTimeout(ok, 6000); });
+  return reg;
+}
+function tvAvisosDispositivo(){
+  const ua = navigator.userAgent;
+  return /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Celular Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Computador Windows' : 'Este dispositivo';
+}
+async function tvAvisosGuardar(sub){
+  const j = sub.toJSON();
+  const r = await tvRpc('tv_pago_push_guardar', {p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_dispositivo:tvAvisosDispositivo()});
+  if(!r || !r.ok) throw new Error('guardar');
+  _tvAvisosGuardado = true;
+}
+async function tvAvisosRevisar(){
+  const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const enInicio = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if(!ok) _tvAvisosEstado = /iPhone|iPad|iPod/.test(navigator.userAgent) && !enInicio ? 'ios' : 'no';
+  else {
+    try {
+      _tvAvisosReg = _tvAvisosReg || await tvAvisosRegistro();
+      const sub = await _tvAvisosReg.pushManager.getSubscription();
+      if(sub && Notification.permission === 'granted'){
+        _tvAvisosEstado = 'activo';
+        if(_tvSesion && !_tvAvisosGuardado) tvAvisosGuardar(sub).catch(() => {});
+      } else _tvAvisosEstado = Notification.permission === 'denied' ? 'bloqueado' : 'inactivo';
+    } catch(e){ _tvAvisosEstado = 'no'; }
+  }
+  if(document.getElementById('panel-pagos') && document.getElementById('panel-pagos').classList.contains('active')) renderPagos();
+}
+async function tvAvisosActivar(){
+  if(!_tvSesion){ toast('Primero inicia sesión'); return; }
+  try {
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted'){
+      _tvAvisosEstado = perm === 'denied' ? 'bloqueado' : 'inactivo'; renderPagos();
+      toast(perm === 'denied' ? 'Las bloqueaste. Puedes activarlas en los ajustes del navegador.' : 'No se activaron');
+      return;
+    }
+    _tvAvisosReg = _tvAvisosReg || await tvAvisosRegistro();
+    const k = await tvFuncion({accion:'push_clave'});
+    if(!k || !k.ok || !k.clave) throw new Error('clave');
+    let sub = await _tvAvisosReg.pushManager.getSubscription();
+    if(!sub){
+      const b = k.clave.replace(/-/g, '+').replace(/_/g, '/'), raw = atob(b + '==='.slice((b.length + 3) % 4));
+      sub = await _tvAvisosReg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:Uint8Array.from(raw, c => c.charCodeAt(0))});
+    }
+    await tvAvisosGuardar(sub);
+    _tvAvisosEstado = 'activo'; renderPagos();
+    toast('🔔 ¡Listo! Te llegará una notificación de prueba');
+    tvFuncion({accion:'dueno_prueba'});
+  } catch(e){ toast('No se pudieron activar las notificaciones. Revisa que la función tv-secretaria esté actualizada (LEEME → FASE 24).'); }
+}
+async function tvAvisosProbar(){
+  const r = await tvFuncion({accion:'dueno_prueba'});
+  toast(r && r.ok && r.enviados ? '🔔 Enviada. Debe llegarte en unos segundos' : r && r.ok ? 'Espera un minuto para probar otra vez' : 'No se pudo enviar. Revisa tu conexión');
+}
+function tvIrAPagos(){ showPanel('pagos', document.getElementById('nav-pagos')); }
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.tipo === 'abrir'){ tvIrAPagos(); tvPagosCargar(); } });
+
 var _tvAnularId = null;
 function tvPagoAnular(id){
   const p = _tvPagos.find(x => x.id === id);
@@ -5302,6 +5413,12 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 setInterval(() => { if(document.visibilityState === 'visible' && _tvSesion && _tvPagosEstado === 'ok') tvPagosCargar(); }, 45000);
 
 tvIniciar();
+tvAvisosRevisar();
+// Al tocar una notificación de Traspasos se abre directo en "Pagos en efectivo"
+if(/(^|[#&])ir=pagos/.test(location.hash)){
+  tvIrAPagos();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+}
 </script>
 </body>
 </html>

@@ -8,6 +8,16 @@
 //   accion "confirmar_opciones"  → pide un reto atado a UN pago y UNA decisión.
 //   accion "confirmar_verificar" → comprueba la firma del celular y sella el pago.
 //
+// Notificaciones (FASE 24), todas por el sistema de Traspasos:
+//   accion "push_clave"          → llave pública para activar notificaciones.
+//   accion "push_prueba"         → (ella) notificación de prueba.
+//   accion "dueno_prueba"        → (tú, con tu sesión) notificación de prueba.
+//   accion "avisar_pago"         → (tú) le avisa a ella que hay un pago por confirmar
+//                                  o se lo recuerda (máximo cada 30 minutos).
+//   accion "avisar_respuesta"    → (ella) te avisa que confirmó o que no lo recibió.
+//   accion "avisar_recuperacion" → (ella) te avisa que olvidó su clave.
+//   accion "diario"              → recordatorio de las 6:00 p. m. (lo llama pg_cron).
+//
 // Seguridad:
 //   • La llave privada nunca sale del celular; el celular solo firma si Face ID
 //     o la huella son correctos (se exige "verificación de usuario").
@@ -16,10 +26,11 @@
 //   • Se comprueba el sitio (origen y rpId), la firma y el contador del celular.
 //   • Solo esta función (con la llave de servicio) puede sellar un pago con
 //     Face ID / huella; la app no puede hacerlo por su cuenta.
-// Instalación: supabase/LEEME.md → FASE 23.
+// Instalación: supabase/LEEME.md → FASE 23 y FASE 24.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import webpush from "npm:web-push@3.6.7";
 
 const URL_SB = Deno.env.get("SUPABASE_URL") ?? "";
 const LLAVE_SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -166,6 +177,78 @@ function rpIdDe(req: Request): string | null {
   return ORIGENES.includes(o) ? new URL(o).hostname : null;
 }
 
+// ── Notificaciones ───────────────────────────────────────────────────────────
+type Sub = { endpoint: string; p256dh: string; auth: string };
+type Aviso = { titulo: string; texto: string; url: string; tag: string };
+// deno-lint-ignore no-explicit-any
+type Rpc = (fn: string, args: Record<string, unknown>) => Promise<any>;
+
+function pesos(n: unknown): string {
+  return "$" + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+function plural(n: number, uno: string, varios: string): string {
+  return n === 1 ? uno : varios;
+}
+
+let vapidListo = "";
+async function prepararVapid(rpc: Rpc): Promise<string> {
+  if (vapidListo) return vapidListo;
+  let k = await rpc("tv_srv_vapid", {});
+  if (!k?.publica || !k?.privada) {
+    const n = webpush.generateVAPIDKeys();
+    await rpc("tv_srv_vapid_guardar", { p_publica: n.publicKey, p_privada: n.privateKey });
+    k = await rpc("tv_srv_vapid", {});
+  }
+  webpush.setVapidDetails("mailto:avisos@motocontable.app", k.publica, k.privada);
+  vapidListo = k.publica;
+  return vapidListo;
+}
+
+// Envía a varios celulares; borra los que ya no aceptan avisos. Devuelve cuántos llegaron.
+async function enviar(rpc: Rpc, subs: Sub[], aviso: Aviso): Promise<number> {
+  if (!subs?.length) return 0;
+  await prepararVapid(rpc);
+  let ok = 0;
+  await Promise.all(subs.map(async (s) => {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+        JSON.stringify(aviso), { TTL: 12 * 3600, urgency: "high" });
+      ok++;
+    } catch (e) {
+      const cod = (e as { statusCode?: number }).statusCode;
+      if (cod === 404 || cod === 410) await rpc("tv_srv_sub_borrar", { p_endpoint: s.endpoint });
+      else console.error("tv-secretaria push:", cod ?? (e instanceof Error ? e.message : e));
+    }
+  }));
+  return ok;
+}
+
+// A ti: ella respondió un pago (una sola vez por pago y respuesta)
+async function avisarRespuesta(rpc: Rpc, tramId: string, pagoId: string): Promise<number> {
+  const p = await rpc("tv_srv_pago", { p_pago: pagoId });
+  if (!p || p.tramitador_id !== tramId) return 0;
+  if (p.estado !== "confirmado" && p.estado !== "no_recibido") return 0;
+  if (!p.respondido_en || Date.now() - new Date(p.respondido_en).getTime() > 15 * 60000) return 0;
+  const subs = await rpc("tv_srv_subs_dueno", { p_user: p.user_id });
+  if (!subs?.length) return 0;
+  if (!(await rpc("tv_srv_una_vez", { p_clave: "tva-" + p.id + "-" + p.estado, p_minutos: null }))) return 0;
+  const nombre = p.nombre || "Tu secretaria";
+  const placa = p.placa ? p.placa : (p.concepto || "Pago");
+  const aviso: Aviso = p.estado === "confirmado"
+    ? {
+      titulo: "✅ " + nombre + " confirmó " + pesos(p.monto),
+      texto: placa + (p.recibo ? " · Recibo N.º " + String(p.recibo).padStart(4, "0") : "") +
+        (p.metodo === "biometria" ? " · con Face ID / huella" : " · con su clave"),
+      url: "traspasos.html#ir=pagos", tag: "tv-resp-" + p.id,
+    }
+    : {
+      titulo: "⚠️ " + nombre + " dice que NO recibió " + pesos(p.monto),
+      texto: placa + (p.respuesta_nota ? " · “" + String(p.respuesta_nota).slice(0, 80) + "”" : "") + " · Toca para revisar",
+      url: "traspasos.html#ir=pagos", tag: "tv-resp-" + p.id,
+    };
+  return await enviar(rpc, subs, aviso);
+}
+
 // ── Servidor ─────────────────────────────────────────────────────────────────
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -175,7 +258,8 @@ Deno.serve(async (req) => {
   let b: any;
   try { b = await req.json(); } catch { return responder({ ok: false, error: "datos" }, 400); }
   const token = typeof b?.token === "string" ? b.token.slice(0, 100) : "";
-  if (token.length < 32) return responder({ ok: false, error: "inactivo" });
+  const sinToken = ["push_clave", "dueno_prueba", "avisar_pago", "diario"];
+  if (!sinToken.includes(b?.accion) && token.length < 32) return responder({ ok: false, error: "inactivo" });
   const admin = createClient(URL_SB, LLAVE_SERVICIO, { auth: { persistSession: false, autoRefreshToken: false } });
   const rpc = async (fn: string, args: Record<string, unknown>) => {
     const { data, error } = await admin.rpc(fn, args);
@@ -183,8 +267,114 @@ Deno.serve(async (req) => {
     return data;
   };
 
+  // Tu sesión (para las acciones del dueño)
+  const usuario = async (): Promise<string | null> => {
+    const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!jwt) return null;
+    const { data, error } = await admin.auth.getUser(jwt);
+    return error || !data?.user ? null : data.user.id;
+  };
+
   try {
     switch (b.accion) {
+      case "push_clave":
+        return responder({ ok: true, clave: await prepararVapid(rpc) });
+
+      case "push_prueba": {
+        const t = await rpc("tv_srv_tram", { p_token: token });
+        if (!t) return responder({ ok: false, error: "inactivo" });
+        if (!(await rpc("tv_srv_una_vez", { p_clave: "tvp-" + t.id, p_minutos: 1 }))) return responder({ ok: true, enviados: 0 });
+        const n = await enviar(rpc, await rpc("tv_srv_subs_tram", { p_tram: t.id }), {
+          titulo: "🔔 Notificaciones activadas",
+          texto: "Aquí te avisaremos cuando " + (t.dueno || "te") + (t.dueno ? " te" : "") + " entregue un pago para confirmar.",
+          url: "secretaria.html#t=" + t.token, tag: "tv-prueba",
+        });
+        return responder({ ok: true, enviados: n });
+      }
+
+      case "dueno_prueba": {
+        const u = await usuario();
+        if (!u) return responder({ ok: false, error: "sesion" }, 401);
+        if (!(await rpc("tv_srv_una_vez", { p_clave: "tvpd-" + u, p_minutos: 1 }))) return responder({ ok: true, enviados: 0 });
+        const n = await enviar(rpc, await rpc("tv_srv_subs_dueno", { p_user: u }), {
+          titulo: "🔔 Notificaciones de Traspasos activadas",
+          texto: "Aquí te avisaremos cuando tu secretaria confirme un pago.",
+          url: "traspasos.html#ir=pagos", tag: "tv-prueba",
+        });
+        return responder({ ok: true, enviados: n });
+      }
+
+      case "avisar_pago": {
+        const u = await usuario();
+        if (!u) return responder({ ok: false, error: "sesion" }, 401);
+        const p = await rpc("tv_srv_pago", { p_pago: String(b.pago ?? "") });
+        if (!p || p.user_id !== u) return responder({ ok: false, error: "pago" });
+        if (p.estado !== "pendiente" || !p.activo) return responder({ ok: false, error: "estado" });
+        const subs = await rpc("tv_srv_subs_tram", { p_tram: p.tramitador_id });
+        if (!subs?.length) return responder({ ok: true, enviados: 0, sin_celular: true });
+        const rec = b.recordatorio === true;
+        const libre = await rpc("tv_srv_una_vez", { p_clave: (rec ? "tvr-" : "tvn-") + p.id, p_minutos: rec ? 30 : null });
+        if (!libre) return responder({ ok: false, error: "espera" });
+        const que = p.tipo === "devolucion" ? "Devolución" : "Pago";
+        const n = await enviar(rpc, subs, {
+          titulo: (rec ? "⏰ Recordatorio: confirma " : "💵 " + que + " por confirmar: ") + pesos(p.monto),
+          texto: [p.concepto || "Traspaso", p.placa].filter(Boolean).join(" · ") +
+            (p.dueno ? " · De " + p.dueno : "") + " · Toca para confirmar",
+          url: "secretaria.html#t=" + p.token + "&p=" + p.id, tag: "tv-pago-" + p.id,
+        });
+        return responder({ ok: true, enviados: n, sin_celular: n === 0 });
+      }
+
+      case "avisar_respuesta": {
+        const t = await rpc("tv_srv_tram", { p_token: token });
+        if (!t) return responder({ ok: false, error: "inactivo" });
+        const n = await avisarRespuesta(rpc, t.id, String(b.pago ?? ""));
+        return responder({ ok: true, enviados: n });
+      }
+
+      case "avisar_recuperacion": {
+        const t = await rpc("tv_srv_tram", { p_token: token });
+        if (!t) return responder({ ok: false, error: "inactivo" });
+        if (!t.recuperacion_pedida_en || Date.now() - new Date(t.recuperacion_pedida_en).getTime() > 30 * 60000) {
+          return responder({ ok: true, enviados: 0 });
+        }
+        const subs = await rpc("tv_srv_subs_dueno", { p_user: t.user_id });
+        if (!subs?.length || !(await rpc("tv_srv_una_vez", { p_clave: "tvk-" + t.id, p_minutos: 720 }))) {
+          return responder({ ok: true, enviados: 0 });
+        }
+        const n = await enviar(rpc, subs, {
+          titulo: "🔑 " + (t.nombre || "Tu secretaria") + " olvidó su clave",
+          texto: "Entra a Traspasos → Pagos para permitirle crear una nueva.",
+          url: "traspasos.html#ir=pagos", tag: "tv-clave-" + t.id,
+        });
+        return responder({ ok: true, enviados: n });
+      }
+
+      case "diario": {
+        const d = await rpc("tv_srv_diario", { p_secreto: String(b.secreto ?? "") });
+        if (!d?.ok) return responder({ ok: false, error: "secreto" }, 403);
+        let a = 0, b2 = 0;
+        for (const e of d.ellas ?? []) {
+          if (!(await rpc("tv_srv_una_vez", { p_clave: "tvd-" + e.id + "-" + d.hoy, p_minutos: null }))) continue;
+          const n = Number(e.n);
+          a += await enviar(rpc, await rpc("tv_srv_subs_tram", { p_tram: e.id }), {
+            titulo: "⏰ Tienes " + n + " " + plural(n, "pago", "pagos") + " por confirmar",
+            texto: "Total " + pesos(e.total) + (e.dueno ? " · De " + e.dueno : "") + " · Toca para revisar",
+            url: "secretaria.html#t=" + e.token, tag: "tv-diario",
+          });
+        }
+        for (const e of d.duenos ?? []) {
+          if (!(await rpc("tv_srv_una_vez", { p_clave: "tvdd-" + e.user_id + "-" + d.hoy, p_minutos: null }))) continue;
+          const n = Number(e.n);
+          b2 += await enviar(rpc, await rpc("tv_srv_subs_dueno", { p_user: e.user_id }), {
+            titulo: "⏳ " + (e.nombre || "Tu secretaria") + " tiene " + n + " " + plural(n, "pago", "pagos") + " sin confirmar",
+            texto: plural(n, "Lleva", "Llevan") + " más de 2 días · Total " + pesos(e.total) + " · Toca para recordarle",
+            url: "traspasos.html#ir=pagos", tag: "tv-diario",
+          });
+        }
+        return responder({ ok: true, a_ellas: a, a_ti: b2 });
+      }
+
       case "registro_opciones": {
         const rpId = rpIdDe(req);
         if (!rpId) return responder({ ok: false, error: "origen" });
@@ -267,6 +457,9 @@ Deno.serve(async (req) => {
           p_nota: String(b.nota ?? "").slice(0, 500), p_credencial: idCred, p_contador: ad.contador,
           p_navegador: String(b.navegador ?? "").slice(0, 300),
         });
+        if (r?.ok) {
+          try { await avisarRespuesta(rpc, reto.tramitador_id, reto.pago_id); } catch (e) { console.error("tv-secretaria aviso:", e); }
+        }
         return responder(r);
       }
 
