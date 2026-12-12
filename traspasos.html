@@ -1631,6 +1631,11 @@ function tvAplicarColor(id){
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         Todos los trámites
       </button>
+      <button class="nav-btn" onclick="showPanel('pagos', this)" id="nav-pagos">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+        Pagos en efectivo
+        <span class="nav-badge" id="badge-pagos" style="display:none">0</span>
+      </button>
       <div class="nav-label">Reportes</div>
       <button class="nav-btn" onclick="showPanel('historial', this)">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -1805,6 +1810,15 @@ function tvAplicarColor(id){
       </div>
       <div id="mc-alert"></div>
       <div id="mc-list"></div>
+    </div>
+
+    <!-- ── PAGOS EN EFECTIVO (confirmados por la secretaria) ── -->
+    <div id="panel-pagos" class="panel">
+      <div class="page-title">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+        Pagos en efectivo
+      </div>
+      <div id="pagos-contenido"></div>
     </div>
 
     <!-- ── RESPALDO Y NUBE ── -->
@@ -2237,6 +2251,78 @@ function tvAplicarColor(id){
   </div>
 </div>
 
+<!-- REGISTRAR UN PAGO EN EFECTIVO -->
+<div class="modal-overlay" id="tv-pago-modal" style="display:none;z-index:2040" onclick="if(event.target.id==='tv-pago-modal') tvPagoCerrar()">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-title">
+      <span id="tv-pago-titulo">Registrar pago en efectivo</span>
+      <button class="modal-close" onclick="tvPagoCerrar()" aria-label="Cerrar"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-grid">
+      <div class="form-field"><label for="tvp-para">Le pagas a</label><select id="tvp-para"></select></div>
+      <div class="form-field"><label for="tvp-tipo">Tipo</label>
+        <select id="tvp-tipo" onchange="tvPagoTipo()"><option value="pago">Le entrego dinero</option><option value="devolucion">Ella me devuelve dinero</option></select></div>
+    </div>
+    <div class="form-grid full" style="margin-top:12px">
+      <div class="form-field"><label for="tvp-tramite">Trámite</label><select id="tvp-tramite" onchange="tvPagoTramite()"></select></div>
+    </div>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="form-field"><label for="tvp-concepto">Concepto</label>
+        <input id="tvp-concepto" type="text" list="tvp-conceptos" maxlength="120" placeholder="Ej: Traspaso">
+        <datalist id="tvp-conceptos"><option>Traspaso</option><option>Traspaso + impuestos</option><option>Impuestos</option><option>Multas</option><option>Paz y salvo</option><option>Levantamiento de prenda</option><option>Matrícula</option><option>Otro gasto</option></datalist></div>
+      <div class="form-field"><label for="tvp-monto">Valor en efectivo</label>
+        <input id="tvp-monto" type="text" inputmode="numeric" placeholder="$0" oninput="this.value = this.value.replace(/\D/g,'') ? '$' + Number(this.value.replace(/\D/g,'')).toLocaleString('es-CO') : ''"></div>
+    </div>
+    <div class="form-grid full" style="margin-top:12px">
+      <div class="form-field"><label for="tvp-nota">Nota para ella <span style="font-weight:500;color:var(--text3)">· opcional</span></label>
+        <textarea id="tvp-nota" rows="2" maxlength="500" placeholder="Ej: te lo dejé en el sobre de la oficina"></textarea></div>
+    </div>
+    <p id="tvp-ayuda" style="font-size:12px;color:var(--text3);line-height:1.6;margin-top:10px"></p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+      <button class="btn" onclick="tvPagoCerrar()">Cancelar</button>
+      <button class="btn btn-primary" id="tvp-guardar" onclick="tvPagoGuardar()">Registrar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAR ACCESO A LA SECRETARIA -->
+<div class="modal-overlay" id="tv-acceso-modal" style="display:none;z-index:2040" onclick="if(event.target.id==='tv-acceso-modal') tvAccesoCerrar()">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-title">
+      <span id="tv-acceso-titulo">Dar acceso para confirmar pagos</span>
+      <button class="modal-close" onclick="tvAccesoCerrar()" aria-label="Cerrar"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-grid full">
+      <div class="form-field"><label for="tva-nombre">Nombre de ella</label><input id="tva-nombre" type="text" maxlength="80" placeholder="Ej: Laura Gómez"></div>
+    </div>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="form-field" id="tva-cedula-campo"><label for="tva-cedula">Su cédula</label><input id="tva-cedula" type="text" inputmode="numeric" autocomplete="off" placeholder="Solo números"></div>
+      <div class="form-field"><label for="tva-telefono">Su celular (WhatsApp)</label><input id="tva-telefono" type="tel" inputmode="tel" placeholder="Ej: 3001234567"></div>
+    </div>
+    <p id="tva-ayuda" style="font-size:12px;color:var(--text3);line-height:1.6;margin-top:10px">La cédula solo se usa para que ella compruebe que es ella al crear su clave. Se guarda cifrada: ni tú ni nadie puede leerla después.</p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+      <button class="btn" onclick="tvAccesoCerrar()">Cancelar</button>
+      <button class="btn btn-primary" id="tva-guardar" onclick="tvAccesoGuardar()">Crear acceso</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANULAR UN PAGO -->
+<div class="modal-overlay" id="tv-anular-modal" style="display:none;z-index:2045" onclick="if(event.target.id==='tv-anular-modal') tvPagoAnularCerrar()">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-title">
+      Anular pago
+      <button class="modal-close" onclick="tvPagoAnularCerrar()" aria-label="Cerrar"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <p id="tvn-texto" style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px"></p>
+    <div class="form-field"><label for="tvn-motivo">Motivo <span style="font-weight:500;color:var(--text3)">· ella lo verá</span></label><textarea id="tvn-motivo" rows="2" maxlength="200"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+      <button class="btn" onclick="tvPagoAnularCerrar()">Cancelar</button>
+      <button class="btn btn-danger" id="tvn-ok" onclick="tvPagoAnularConfirmar()">Anular pago</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -2263,6 +2349,7 @@ function showPanel(name, btn) {
   if(name === 'historial-anual') renderHistoryAnual();
   if(name === 'analisis') renderAnalisis();
   if(name === 'motocontable') renderMC();
+  if(name === 'pagos') renderPagos();
 }
 
 function toast(msg) {
@@ -2564,6 +2651,7 @@ function cardHTML(r) {
     </div>
     ${rutaHTML(r)}
     <div class="rc-fechas">${fechas}</div>
+    ${tvPagoLineaHTML(r)}
     ${r.motivo ? `<div class="reason-box"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>${escHTML(r.motivo)}</span></div>` : ''}
     ${r.nota ? `<div class="nota-box"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>${escHTML(r.nota)}</span></div>` : ''}
     <div class="rc-actions">
@@ -2572,6 +2660,7 @@ function cardHTML(r) {
         ? `<button class="btn btn-sm btn-success" onclick="marcarCompletadoHoy(${r.id})">${ico('listo', 14)}Completado hoy</button>`
         : `<button class="btn btn-sm btn-reabrir" onclick="toggleStatus(${r.id})"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.57"/></svg> Marcar pendiente</button>`}
       ${tieneTel ? `<button class="btn btn-sm btn-wa" onclick="tvAbrirWhatsApp(${r.id})">${ico('chat', 14)}WhatsApp</button>` : ''}
+      ${tvPagoBotonHTML(r)}
       <button class="btn btn-sm" onclick="openEdit(${r.id})">${icoEditar} Editar</button>
       <button class="btn btn-sm btn-danger" onclick="deleteRecord(${r.id})">${icoBorrar} Eliminar</button>
     </div>
@@ -4480,7 +4569,7 @@ function tvRefrescarUI(){
   if(tvEditando()){ _tvRefrescar = true; return; }
   _tvRefrescar = false;
   const render = {hoy:renderHoy, buscar:renderBusqueda, pendientes:renderPending, completados:renderDone, todos:renderTodos, historial:renderHistory,
-                  'historial-anual':renderHistoryAnual, analisis:renderAnalisis, motocontable:renderMC}[panel];
+                  'historial-anual':renderHistoryAnual, analisis:renderAnalisis, motocontable:renderMC, pagos:renderPagos}[panel];
   if(render) render();
 }
 document.addEventListener('focusout', ()=>{
@@ -4690,6 +4779,7 @@ async function tvConSesion(session){
   tvActualizarIndicador();
   tvSuscribirTiempoReal(uid);
   tvRegistrarEventos();
+  tvPagosCargar();
   if(_tvRecuperacion) tvMostrarLogin('nueva');
   await tvSincronizar('inicio', {reconciliar:true});
 }
@@ -4725,7 +4815,7 @@ async function tvIniciar(){
     if(evento==='PASSWORD_RECOVERY'){ _tvRecuperacion = true; setTimeout(()=>{ if(!_tvMigrando) tvMostrarLogin('nueva'); }, 0); }
     if(evento==='SIGNED_OUT' && _tvSesion){
       _tvSesion = null; _tvEstadoListo = false;
-      setTimeout(()=>{ tvActualizarIndicador(); tvMostrarLogin('login'); }, 0);
+      setTimeout(()=>{ tvActualizarIndicador(); tvMostrarLogin('login'); tvPagosCargar(); }, 0);
     }
   });
   let session = null;
@@ -4809,6 +4899,407 @@ function tvImportarRespaldo(input){
   };
   reader.readAsText(file);
 }
+
+// ── Pagos en efectivo confirmados por la secretaria (supabase/18_pagos_secretaria.sql) ──
+// Tú registras el pago aquí; ella lo confirma en secretaria.html con SU clave o Face ID / huella.
+// Un pago confirmado queda sellado en la nube: nadie lo puede cambiar ni borrar.
+const TV_DUENO = 'Samuel';
+var _tvTrams = [], _tvPagos = [], _tvPagosEstado = 'sin-cargar', _tvPagosCargando = false;
+var _tvPagosFirma = '', _tvTramSel = null, _tvPagosVer = {confirmados:false, anulados:false}, _tvPagoTramite = null, _tvAccesoEditar = null;
+
+const tvPagoRecibo = n => 'N.º ' + String(n || 0).padStart(4, '0');
+function tvPagoFecha(f){
+  if(!f) return '';
+  const d = new Date(f);
+  return d.toLocaleDateString('es-CO', {day:'numeric', month:'short'}) + ', ' + d.toLocaleTimeString('es-CO', {hour:'numeric', minute:'2-digit'});
+}
+function tvTram(id){ return _tvTrams.find(t => t.id === id); }
+function tvTramNombre(id){ const t = tvTram(id); return t ? t.nombre.split(' ')[0] : 'ella'; }
+function tvEnlaceSecretaria(t){ return location.origin + location.pathname.replace(/[^/]*$/, '') + 'secretaria.html#t=' + encodeURIComponent(t.token); }
+
+async function tvRpc(fn, args){
+  const {data, error} = await _supa.rpc(fn, args || {});
+  if(error) throw error;
+  return data;
+}
+function tvPagosSinInstalar(e){ return !!e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|does not exist/i.test(e.message || '')); }
+
+async function tvPagosCargar(){
+  if(!_supa || !_tvSesion){ _tvPagosEstado = 'sin-sesion'; _tvTrams = []; _tvPagos = []; tvPagosPintar(); return; }
+  if(_tvPagosCargando) return;
+  _tvPagosCargando = true;
+  if(_tvPagosEstado === 'sin-cargar' || _tvPagosEstado === 'sin-sesion') _tvPagosEstado = 'cargando';
+  try {
+    const [t, p] = await Promise.all([tvRpc('tv_tram_lista'), tvRpc('tv_pagos_lista')]);
+    tvPagosAvisarCambios(p || []);
+    _tvTrams = t || []; _tvPagos = p || []; _tvPagosEstado = 'ok';
+  } catch(e){
+    if(tvPagosSinInstalar(e)) _tvPagosEstado = 'sin-instalar';
+    else if(_tvPagosEstado !== 'ok') _tvPagosEstado = 'error';
+  } finally { _tvPagosCargando = false; }
+  tvPagosPintar();
+}
+
+// Avisa cuando ella responde un pago (mientras tienes la app abierta)
+function tvPagosAvisarCambios(nuevos){
+  if(_tvPagosEstado !== 'ok') return;
+  const antes = new Map(_tvPagos.map(p => [p.id, p.estado]));
+  nuevos.forEach(p => {
+    if(antes.get(p.id) === p.estado || !antes.has(p.id)) return;
+    const quien = tvTramNombre(p.tramitador_id), placa = p.placa ? ' · ' + p.placa : '';
+    if(p.estado === 'confirmado'){ toast(`✓ ${quien} confirmó ${fmtPrice(p.monto)}${placa} · Recibo ${tvPagoRecibo(p.recibo)}`); sonido('confirmar'); }
+    else if(p.estado === 'no_recibido'){ toast(`⚠ ${quien} dice que NO recibió ${fmtPrice(p.monto)}${placa}`); sonido('borrar'); }
+  });
+}
+
+function tvPagosPintar(){
+  const firma = _tvPagosEstado + '|' + JSON.stringify(_tvTrams) + JSON.stringify(_tvPagos);
+  const cambio = firma !== _tvPagosFirma;
+  _tvPagosFirma = firma;
+  updateBadgePagos();
+  if(!cambio) return;
+  const panel = ((document.querySelector('.panel.active') || {}).id || '').replace('panel-', '');
+  if(panel === 'pagos') renderPagos();
+  else if(['pendientes', 'completados', 'todos', 'buscar'].includes(panel)) tvRefrescarUI();
+}
+
+function updateBadgePagos(){
+  const b = document.getElementById('badge-pagos');
+  if(!b) return;
+  const n = _tvPagos.filter(p => p.estado === 'pendiente' || p.estado === 'no_recibido').length
+          + _tvTrams.filter(t => t.recuperacion_pedida_en).length;
+  b.textContent = n;
+  b.style.display = n ? '' : 'none';
+}
+
+// ── En la tarjeta de cada trámite ───────────────────────────────────────────
+function tvPagosDeTramite(id){ return _tvPagos.filter(p => p.tramite_id === String(id) && p.estado !== 'anulado' && p.tipo === 'pago'); }
+function tvPagoLineaHTML(r){
+  const ps = tvPagosDeTramite(r.id);
+  if(!ps.length) return '';
+  return `<div class="rc-fechas">${ps.map(p => {
+    const quien = escHTML(tvTramNombre(p.tramitador_id));
+    if(p.estado === 'confirmado') return `<span class="f-ok">${ico('dinero', 13)}${fmtPrice(p.monto)} recibido por ${quien} · Recibo ${tvPagoRecibo(p.recibo)}</span>`;
+    if(p.estado === 'no_recibido') return `<span class="f-pend" style="color:var(--danger)">${ico('alerta', 13)}${quien} dice que NO recibió ${fmtPrice(p.monto)}</span>`;
+    return `<span class="f-pend">${ico('reloj', 13)}${fmtPrice(p.monto)} en efectivo · esperando que ${quien} confirme</span>`;
+  }).join('')}</div>`;
+}
+function tvPagoBotonHTML(r){
+  if(_tvPagosEstado !== 'ok' || !_tvTrams.some(t => t.activo)) return '';
+  return `<button class="btn btn-sm" onclick="tvPagoNuevo(${r.id})">${ico('dinero', 14)}Pagar en efectivo</button>`;
+}
+
+// ── Panel "Pagos en efectivo" ───────────────────────────────────────────────
+function renderPagos(){
+  const c = document.getElementById('pagos-contenido');
+  if(!c) return;
+  if(_tvPagosEstado === 'sin-cargar' && _tvSesion) tvPagosCargar();
+  const caja = (titulo, texto, boton) => `<div class="form-card"><div class="form-section-title">${titulo}</div>
+    <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:${boton ? '14px' : '0'}">${texto}</p>${boton || ''}</div>`;
+  if(!_supa || _tvPagosEstado === 'sin-sesion' || !_tvSesion){
+    c.innerHTML = caja('Inicia sesión', 'Los pagos confirmados se guardan en la nube para que tu secretaria pueda confirmarlos desde su celular. Inicia sesión con tu cuenta para usarlos.',
+      `<button class="btn btn-primary" onclick="tvMostrarLogin('login')">Iniciar sesión</button>`);
+    return;
+  }
+  if(_tvPagosEstado === 'cargando' || _tvPagosEstado === 'sin-cargar'){ c.innerHTML = `<div class="empty-state"><p>Cargando pagos…</p></div>`; return; }
+  if(_tvPagosEstado === 'sin-instalar'){
+    c.innerHTML = caja('Falta activar esta función', 'Para usar los pagos confirmados hay que instalar una sola vez la parte de la nube: en Supabase ejecuta el archivo <b>supabase/18_pagos_secretaria.sql</b> e instala la función <b>tv-secretaria</b>. Los pasos están en <b>supabase/LEEME.md → FASE 23</b>.',
+      `<button class="btn" onclick="tvPagosCargar()">Ya lo instalé, revisar otra vez</button>`);
+    return;
+  }
+  if(_tvPagosEstado === 'error'){
+    c.innerHTML = caja('No se pudieron cargar los pagos', 'Revisa tu conexión a internet e inténtalo otra vez.', `<button class="btn btn-primary" onclick="tvPagosCargar()">Reintentar</button>`);
+    return;
+  }
+  if(!_tvTrams.length){
+    c.innerHTML = `<div class="form-card">
+      <div class="form-section-title">Confirma cada pago en efectivo con tu secretaria</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px">Se acabaron las dudas de “¿te pagué ese trámite?”. Así funciona:</p>
+      <div style="display:grid;gap:10px;font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px">
+        <div>${ico('dinero', 15)} <b>1.</b> Cuando le entregas dinero, lo registras aquí (desde el trámite o desde este panel).</div>
+        <div>${ico('check', 15)} <b>2.</b> Ella lo confirma desde su celular con <b>su propia clave</b> o con <b>Face ID / huella</b>. Tú nunca conoces su clave.</div>
+        <div>${ico('documento', 15)} <b>3.</b> Queda un recibo con número, fecha y hora que <b>nadie puede cambiar ni borrar</b>. Si ella no lo recibió, también lo verás.</div>
+        <div>${ico('alerta', 15)} <b>4.</b> Si vas a pagar dos veces el mismo trámite, la app te avisa.</div>
+      </div>
+      <button class="btn btn-primary" onclick="tvAccesoAbrir()">Dar acceso a mi secretaria</button>
+    </div>`;
+    return;
+  }
+  if(!_tvTramSel || !tvTram(_tvTramSel)) _tvTramSel = (_tvTrams.find(t => t.activo) || _tvTrams[0]).id;
+  const t = tvTram(_tvTramSel), nombre = t.nombre.split(' ')[0];
+  const mios = _tvPagos.filter(p => p.tramitador_id === t.id);
+  const esperando = mios.filter(p => p.estado === 'pendiente'), noRec = mios.filter(p => p.estado === 'no_recibido');
+  const confirmados = mios.filter(p => p.estado === 'confirmado'), anulados = mios.filter(p => p.estado === 'anulado');
+  const signo = p => p.tipo === 'devolucion' ? -Number(p.monto) : Number(p.monto);
+  const hoy = new Date();
+  const delMes = confirmados.filter(p => { const d = new Date(p.respondido_en); return d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear(); });
+  let h = '';
+  if(_tvTrams.length > 1){
+    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem">${_tvTrams.map(x => `<button class="btn btn-sm${x.id === t.id ? ' btn-primary' : ''}" onclick="_tvTramSel='${x.id}';renderPagos()">${escHTML(x.nombre)}${x.activo ? '' : ' (desactivado)'}</button>`).join('')}</div>`;
+  }
+  h += `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem">
+    <button class="btn btn-primary" onclick="tvPagoNuevo(null)" ${t.activo ? '' : 'disabled'}>${ico('dinero', 15)}Registrar pago</button>
+    <button class="btn btn-wa" onclick="tvAccesoWhatsApp('${t.id}')">${ico('chat', 15)}Enviarle su enlace</button>
+    <button class="btn" onclick="tvPagosCargar()">${ico('repetir', 15)}Actualizar</button>
+  </div>`;
+  // Avisos importantes
+  if(t.recuperacion_pedida_en) h += `<div class="alert-pending" style="justify-content:space-between;flex-wrap:wrap">${ico('alerta', 15)}<span style="flex:1;min-width:200px">${escHTML(nombre)} olvidó su clave y pidió crear una nueva (${tvPagoFecha(t.recuperacion_pedida_en)}).</span><button class="btn btn-sm btn-primary" onclick="tvAccesoPermitirClave('${t.id}')">Permitir clave nueva</button></div>`;
+  else if(t.bloqueo && t.bloqueo.error === 'bloqueo_total') h += `<div class="alert-pending">${ico('alerta', 15)}La clave de ${escHTML(nombre)} se bloqueó por muchos intentos fallidos. Si fue ella, permítele crear una nueva en “Acceso de ${escHTML(nombre)}”.</div>`;
+  else if(!t.tiene_clave) h += `<div class="alert-pending">${ico('reloj', 15)}${escHTML(nombre)} todavía no ha creado su clave. Envíale su enlace por WhatsApp para que empiece.</div>`;
+  if(noRec.length) h += `<div class="alert-pending" style="color:var(--danger);border-color:var(--danger);background:transparent">${ico('alerta', 15)}${escHTML(nombre)} dice que no recibió ${plural(noRec.length, 'pago', 'pagos')} por ${fmtPrice(noRec.reduce((s, p) => s + Number(p.monto), 0))}. Revísalo con ella.</div>`;
+  h += `<div class="stats-grid">
+    <div class="stat-card"><div class="sc-label">Esperando a ${escHTML(nombre)}</div><div class="sc-value orange">${fmtPrice(esperando.reduce((s, p) => s + Number(p.monto), 0))}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${plural(esperando.length, 'pago', 'pagos')}</div></div>
+    <div class="stat-card"><div class="sc-label">Confirmado este mes</div><div class="sc-value green">${fmtPrice(delMes.reduce((s, p) => s + signo(p), 0))}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${plural(delMes.length, 'recibo', 'recibos')}</div></div>
+    <div class="stat-card"><div class="sc-label">Total confirmado</div><div class="sc-value blue">${fmtPrice(confirmados.reduce((s, p) => s + signo(p), 0))}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">desde el inicio</div></div>
+    <div class="stat-card"><div class="sc-label">No recibidos</div><div class="sc-value" ${noRec.length ? 'style="color:var(--danger)"' : ''}>${noRec.length}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${noRec.length ? 'por revisar' : 'todo en orden'}</div></div>
+  </div>`;
+  const seccion = (titulo, lista) => lista.length ? `<div class="form-section-title" style="margin:1.25rem 0 .75rem">${titulo} (${lista.length})</div>${lista.map(tvPagoCardHTML).join('')}` : '';
+  if(!mios.length) h += `<div class="empty-state">${ico('dinero', 40)}<p>Aún no has registrado pagos para ${escHTML(nombre)}.<br>Usa “Registrar pago” o el botón “Pagar en efectivo” de cada trámite.</p></div>`;
+  h += seccion('No recibidos', noRec);
+  h += seccion('Esperando confirmación', esperando);
+  if(confirmados.length){
+    const ver = _tvPagosVer.confirmados ? confirmados : confirmados.slice(0, 10);
+    h += seccion('Confirmados', ver);
+    if(confirmados.length > 10 && !_tvPagosVer.confirmados) h += `<button class="btn btn-sm" style="margin-bottom:1rem" onclick="_tvPagosVer.confirmados=true;renderPagos()">Ver los ${confirmados.length} confirmados</button>`;
+  }
+  if(anulados.length) h += _tvPagosVer.anulados ? seccion('Anulados', anulados) : `<button class="btn btn-sm btn-ghost" style="margin-bottom:1rem" onclick="_tvPagosVer.anulados=true;renderPagos()">Ver ${plural(anulados.length, 'pago anulado', 'pagos anulados')}</button>`;
+  h += tvAccesoHTML(t);
+  c.innerHTML = h;
+}
+
+function tvPagoCardHTML(p){
+  const nombre = escHTML(tvTramNombre(p.tramitador_id)), dev = p.tipo === 'devolucion';
+  const estado = {pendiente:['badge-pending', 'Esperando confirmación', 'is-pending'], confirmado:['badge-done', 'Confirmado', 'is-done'],
+                  no_recibido:['badge-age-urgent', 'No recibido', 'is-pending is-urgent'], anulado:['badge-age-ok', 'Anulado', '']}[p.estado];
+  const metodo = p.metodo === 'biometria' ? 'Face ID / huella' : 'su clave';
+  const fechas = [
+    `<span>${ico('calendario', 13)}Registrado ${tvPagoFecha(p.creado_en)}</span>`,
+    p.estado === 'confirmado' ? `<span class="f-ok">${ico('listo', 13)}${nombre} confirmó ${tvPagoFecha(p.respondido_en)} con ${metodo}</span>` : '',
+    p.estado === 'pendiente' ? `<span class="f-pend">${ico('reloj', 13)}Esperando que ${nombre} confirme</span>` : '',
+    p.estado === 'no_recibido' ? `<span class="f-pend" style="color:var(--danger)">${ico('alerta', 13)}${nombre} respondió ${tvPagoFecha(p.respondido_en)}</span>` : '',
+    p.estado === 'anulado' ? `<span>${ico('deshacer', 13)}Anulado ${tvPagoFecha(p.anulado_en)}</span>` : '',
+  ].join('');
+  const veh = [p.vehiculo, p.comprador ? 'Comprador: ' + p.comprador : ''].filter(Boolean).join(' · ');
+  return `<div class="record-card ${estado[2]}">
+    <div class="rc-top">
+      <div style="flex:1;min-width:0">
+        <div class="rc-badges"><span class="badge ${estado[0]}">${estado[1]}</span>${p.recibo ? `<span class="badge badge-age-ok">Recibo ${tvPagoRecibo(p.recibo)}</span>` : ''}${dev ? '<span class="badge badge-carro">Devolución</span>' : ''}</div>
+        <div class="rc-title">${escHTML(dev ? nombre + ' te devolvió' : p.concepto || 'Pago en efectivo')} ${p.placa ? placaChip(p.placa) : ''}</div>
+        ${veh ? `<div style="font-size:12.5px;color:var(--text2);margin-top:2px">${escHTML(veh)}</div>` : ''}
+      </div>
+      <div class="rc-price" ${p.estado === 'anulado' ? 'style="text-decoration:line-through;opacity:.6"' : ''}>${fmtPrice(p.monto)}</div>
+    </div>
+    <div class="rc-fechas">${fechas}</div>
+    ${p.nota ? `<div class="nota-box">${ico('documento', 14)}<span>Tu nota: ${escHTML(p.nota)}</span></div>` : ''}
+    ${p.respuesta_nota ? `<div class="reason-box">${ico('alerta', 14)}<span>${nombre}: “${escHTML(p.respuesta_nota)}”</span></div>` : ''}
+    ${p.anulado_motivo ? `<div class="reason-box">${ico('deshacer', 14)}<span>Motivo: ${escHTML(p.anulado_motivo)}</span></div>` : ''}
+    ${p.estado === 'pendiente' || p.estado === 'no_recibido' ? `<div class="rc-actions">
+      ${p.estado === 'pendiente' ? `<button class="btn btn-sm btn-wa" onclick="tvPagoRecordar('${p.id}')">${ico('chat', 14)}Recordarle por WhatsApp</button>` : ''}
+      <button class="btn btn-sm btn-danger" onclick="tvPagoAnular('${p.id}')">${ico('deshacer', 14)}Anular</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function tvAccesoHTML(t){
+  const nombre = escHTML(t.nombre.split(' ')[0]);
+  const clave = t.bloqueo && t.bloqueo.error === 'bloqueo_total' ? '<span style="color:var(--danger)">Bloqueada por intentos fallidos</span>'
+              : t.bloqueo && t.bloqueo.error === 'bloqueada' ? 'Bloqueada unos minutos por intentos fallidos'
+              : t.tiene_clave ? 'Creada ✓ (solo ella la conoce)' : t.puede_crear_clave ? 'Todavía no la crea' : '—';
+  const fila = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--border);font-size:13px"><span style="color:var(--text2)">${k}</span><b style="text-align:right;font-weight:600">${v}</b></div>`;
+  return `<div class="form-card" style="margin-top:1.25rem">
+    <div class="form-section-title">Acceso de ${nombre}</div>
+    ${fila('Estado', t.activo ? 'Activo' : '<span style="color:var(--danger)">Desactivado</span>')}
+    ${fila('Clave personal', clave)}
+    ${fila('Face ID / huella', t.llaves ? plural(t.llaves, 'dispositivo', 'dispositivos') : 'No activado')}
+    ${fila('Celular', t.telefono ? escHTML(t.telefono) : 'Sin celular')}
+    ${fila('Cédula', 'Termina en ' + escHTML(t.cedula_fin || '—'))}
+    ${fila('Última vez que entró', t.ultimo_acceso ? tvPagoFecha(t.ultimo_acceso) : 'Todavía no ha entrado')}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn btn-sm" onclick="tvAccesoCopiar('${t.id}')">${ico('documento', 14)}Copiar enlace</button>
+      <button class="btn btn-sm" onclick="tvAccesoAbrir('${t.id}')">${ico('editar', 14)}Editar</button>
+      ${t.tiene_clave || t.bloqueo.error ? `<button class="btn btn-sm" onclick="tvAccesoPermitirClave('${t.id}')">${ico('repetir', 14)}Permitir clave nueva</button>` : ''}
+      <button class="btn btn-sm" onclick="tvAccesoNuevoEnlace('${t.id}')">${ico('repetir', 14)}Cambiar enlace</button>
+      <button class="btn btn-sm ${t.activo ? 'btn-danger' : 'btn-success'}" onclick="tvAccesoActivo('${t.id}', ${!t.activo})">${t.activo ? 'Desactivar' : 'Activar'}</button>
+      <button class="btn btn-sm btn-ghost" onclick="tvAccesoAbrir()">+ Otra persona</button>
+    </div>
+    <div class="form-section-title" style="margin-top:1.25rem">Actividad (la ven los dos)</div>
+    ${(t.eventos || []).slice(0, 12).map(e => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px"><span>${escHTML(e.detalle)}</span><span style="color:var(--text3);white-space:nowrap">${tvPagoFecha(e.creado_en)}</span></div>`).join('') || '<p style="font-size:12.5px;color:var(--text3)">Sin actividad todavía.</p>'}
+  </div>`;
+}
+
+// ── Registrar un pago ───────────────────────────────────────────────────────
+function tvPagoNuevo(id){
+  if(_tvPagosEstado !== 'ok'){ showPanel('pagos', document.getElementById('nav-pagos')); return; }
+  const activos = _tvTrams.filter(t => t.activo);
+  if(!activos.length){ showPanel('pagos', document.getElementById('nav-pagos')); toast('Primero dale acceso a tu secretaria'); return; }
+  const r = id != null ? records.find(x => x.id === id) : null;
+  _tvPagoTramite = r ? r.id : null;
+  document.getElementById('tvp-para').innerHTML = activos.map(t => `<option value="${t.id}" ${t.id === _tvTramSel ? 'selected' : ''}>${escHTML(t.nombre)}</option>`).join('');
+  const lista = records.slice().sort((a, b) => (a.estado === 'Pendiente' ? 0 : 1) - (b.estado === 'Pendiente' ? 0 : 1) || String(b.fecha || '').localeCompare(String(a.fecha || ''))).slice(0, 300);
+  document.getElementById('tvp-tramite').innerHTML = '<option value="">Sin trámite (otro gasto)</option>' +
+    lista.map(x => `<option value="${x.id}" ${r && x.id === r.id ? 'selected' : ''}>${escHTML(normPlaca(x.placa) || 'SIN PLACA')} · ${escHTML(vehiculoLabel(x) || x.tipo)}${x.estado === 'Completado' ? ' (completado)' : ''}</option>`).join('');
+  document.getElementById('tvp-tipo').value = 'pago';
+  document.getElementById('tvp-concepto').value = r ? 'Traspaso' : '';
+  document.getElementById('tvp-monto').value = r && Number(r.costo) ? fmtPrice(r.costo) : '';
+  document.getElementById('tvp-nota').value = '';
+  document.getElementById('tv-pago-titulo').textContent = 'Registrar pago en efectivo';
+  tvPagoTipo();
+  document.getElementById('tv-pago-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById(r ? 'tvp-monto' : 'tvp-tramite').focus(), 50);
+}
+function tvPagoTramite(){
+  const r = records.find(x => String(x.id) === document.getElementById('tvp-tramite').value);
+  const c = document.getElementById('tvp-concepto'), m = document.getElementById('tvp-monto');
+  if(r && !c.value) c.value = 'Traspaso';
+  if(r && !m.value && Number(r.costo)) m.value = fmtPrice(r.costo);
+}
+function tvPagoTipo(){
+  const dev = document.getElementById('tvp-tipo').value === 'devolucion';
+  const sel = document.getElementById('tvp-para'), t = tvTram(sel.value), n = t ? t.nombre.split(' ')[0] : 'ella';
+  document.getElementById('tvp-guardar').textContent = dev ? 'Registrar devolución' : 'Registrar pago';
+  document.getElementById('tvp-ayuda').textContent = dev
+    ? `Úsalo cuando ${n} te devuelva dinero (por ejemplo, si sobró). Ella también lo confirma con su clave o Face ID.`
+    : `Quedará “Esperando confirmación” hasta que ${n} confirme desde su celular que lo recibió. Después no se puede cambiar.`;
+}
+function tvPagoCerrar(){ document.getElementById('tv-pago-modal').style.display = 'none'; }
+async function tvPagoGuardar(forzar){
+  const para = document.getElementById('tvp-para').value, tipo = document.getElementById('tvp-tipo').value;
+  const monto = Number(document.getElementById('tvp-monto').value.replace(/\D/g, ''));
+  const r = records.find(x => String(x.id) === document.getElementById('tvp-tramite').value);
+  const concepto = document.getElementById('tvp-concepto').value.trim() || (tipo === 'devolucion' ? 'Devolución' : 'Pago en efectivo');
+  const nota = document.getElementById('tvp-nota').value.trim();
+  if(!monto){ toast('Escribe el valor que le entregaste'); document.getElementById('tvp-monto').focus(); return; }
+  const b = document.getElementById('tvp-guardar'); b.disabled = true;
+  let res;
+  try {
+    res = await tvRpc('tv_pago_registrar', {p_tram:para, p_tipo:tipo, p_tramite_id:r ? String(r.id) : null, p_placa:r ? r.placa || '' : '',
+      p_vehiculo:r ? vehiculoLabel(r) || r.tipo || '' : '', p_comprador:r ? r.compradorNombre || '' : '',
+      p_concepto:concepto, p_monto:monto, p_nota:nota, p_forzar:!!forzar});
+  } catch(e){ b.disabled = false; toast(e && e.message ? e.message : 'No se pudo registrar. Revisa tu conexión.'); return; }
+  b.disabled = false;
+  if(res && res.error === 'duplicado'){
+    const lineas = (res.pagos || []).map(x => `• ${fmtPrice(x.monto)} a ${x.nombre} el ${tvPagoFecha(x.creado_en)} — ${x.estado === 'confirmado' ? 'CONFIRMADO, recibo ' + tvPagoRecibo(x.recibo) : x.estado === 'no_recibido' ? 'ella dice que NO lo recibió' : 'esperando confirmación'}${x.concepto ? ' (' + x.concepto + ')' : ''}`).join('\n');
+    const ok = await tvPreguntar({titulo:'⚠ Este trámite ya tiene un pago', texto:`Ya registraste un pago para este vehículo:\n${lineas}\n\n¿Seguro que es un pago diferente (por ejemplo, otro concepto)?`, si:'Sí, es otro pago', no:'No, cancelar', peligro:true});
+    if(ok) return tvPagoGuardar(true);
+    return;
+  }
+  if(!res || !res.ok){ toast('No se pudo registrar el pago'); return; }
+  tvPagoCerrar();
+  sonido('guardar');
+  _tvTramSel = para;
+  await tvPagosCargar();
+  const t = tvTram(para);
+  const avisar = await tvPreguntar({titulo:'✓ Pago registrado', texto:`${fmtPrice(monto)} quedó esperando que ${t.nombre.split(' ')[0]} confirme que lo recibió.\n\n¿Le avisas por WhatsApp para que lo confirme?`, si:'Avisarle por WhatsApp', no:'Ahora no'});
+  if(avisar) tvPagoAvisar(t, monto, r ? normPlaca(r.placa) : '', tipo);
+}
+function tvPagoAvisar(t, monto, placa, tipo){
+  const n = t.nombre.split(' ')[0];
+  const texto = tipo === 'devolucion'
+    ? `Hola ${n}, registré que me devolviste ${fmtPrice(monto)} en efectivo. Confírmalo aquí, por favor: ${tvEnlaceSecretaria(t)}`
+    : `Hola ${n}, te entregué ${fmtPrice(monto)} en efectivo${placa ? ' para el trámite de la placa ' + placa : ''}. Confírmame que lo recibiste aquí, por favor: ${tvEnlaceSecretaria(t)}`;
+  window.open(`https://wa.me/${t.telefono ? waNumero(t.telefono) : ''}?text=${encodeURIComponent(texto)}`, '_blank');
+}
+function tvPagoRecordar(id){
+  const p = _tvPagos.find(x => x.id === id), t = p && tvTram(p.tramitador_id);
+  if(t) tvPagoAvisar(t, p.monto, p.placa, p.tipo);
+}
+var _tvAnularId = null;
+function tvPagoAnular(id){
+  const p = _tvPagos.find(x => x.id === id);
+  if(!p) return;
+  _tvAnularId = id;
+  document.getElementById('tvn-texto').textContent = `Vas a anular el pago de ${fmtPrice(p.monto)}${p.placa ? ' (' + p.placa + ')' : ''}. Quedará en el historial como anulado y ${tvTramNombre(p.tramitador_id)} ya no podrá confirmarlo.`;
+  document.getElementById('tvn-motivo').value = p.estado === 'no_recibido' ? 'Lo revisamos y no se entregó' : 'Lo registré por error';
+  document.getElementById('tv-anular-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('tvn-motivo').select(), 50);
+}
+function tvPagoAnularCerrar(){ document.getElementById('tv-anular-modal').style.display = 'none'; _tvAnularId = null; }
+async function tvPagoAnularConfirmar(){
+  const id = _tvAnularId, motivo = document.getElementById('tvn-motivo').value.trim();
+  if(!id) return;
+  const b = document.getElementById('tvn-ok'); b.disabled = true;
+  try {
+    const r = await tvRpc('tv_pago_anular', {p_id:id, p_motivo:motivo});
+    if(r && r.error === 'confirmado') toast('Ese pago ya fue confirmado: no se puede anular');
+    else { toast('Pago anulado'); sonido('borrar'); }
+    tvPagoAnularCerrar();
+  } catch(e){ toast('No se pudo anular. Revisa tu conexión.'); }
+  b.disabled = false;
+  tvPagosCargar();
+}
+
+// ── Acceso de la secretaria ─────────────────────────────────────────────────
+function tvAccesoAbrir(id){
+  const t = id ? tvTram(id) : null;
+  _tvAccesoEditar = t ? t.id : null;
+  document.getElementById('tv-acceso-titulo').textContent = t ? 'Editar acceso' : 'Dar acceso para confirmar pagos';
+  document.getElementById('tva-nombre').value = t ? t.nombre : '';
+  document.getElementById('tva-telefono').value = t ? t.telefono : '';
+  document.getElementById('tva-cedula').value = '';
+  document.getElementById('tva-cedula-campo').style.display = t ? 'none' : '';
+  document.getElementById('tva-ayuda').style.display = t ? 'none' : '';
+  document.getElementById('tva-guardar').textContent = t ? 'Guardar' : 'Crear acceso';
+  document.getElementById('tv-acceso-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('tva-nombre').focus(), 50);
+}
+function tvAccesoCerrar(){ document.getElementById('tv-acceso-modal').style.display = 'none'; }
+async function tvAccesoGuardar(){
+  const nombre = document.getElementById('tva-nombre').value.trim(), tel = document.getElementById('tva-telefono').value.replace(/\D/g, '');
+  const cc = document.getElementById('tva-cedula').value.replace(/\D/g, '');
+  if(!nombre){ toast('Escribe el nombre'); return; }
+  if(!_tvAccesoEditar && cc.length < 5){ toast('Escribe la cédula completa'); return; }
+  const b = document.getElementById('tva-guardar'); b.disabled = true;
+  try {
+    if(_tvAccesoEditar){
+      await tvRpc('tv_tram_editar', {p_id:_tvAccesoEditar, p_nombre:nombre, p_telefono:tel, p_dueno_nombre:TV_DUENO});
+      tvAccesoCerrar(); toast('✓ Cambios guardados'); await tvPagosCargar();
+    } else {
+      const r = await tvRpc('tv_tram_crear', {p_nombre:nombre, p_cedula:cc, p_dueno_nombre:TV_DUENO, p_telefono:tel});
+      tvAccesoCerrar(); sonido('agregar'); _tvTramSel = r.id;
+      await tvPagosCargar();
+      const enviar = await tvPreguntar({titulo:'✓ Acceso creado', texto:`Ahora envíale a ${nombre.split(' ')[0]} su enlace personal. La primera vez ella crea su clave de 6 números (tú no la vas a conocer) y puede activar Face ID o huella.`, si:'Enviar por WhatsApp', no:'Después'});
+      if(enviar) tvAccesoWhatsApp(r.id);
+    }
+  } catch(e){ toast(e && e.message ? e.message : 'No se pudo guardar'); }
+  b.disabled = false;
+}
+function tvAccesoWhatsApp(id){
+  const t = tvTram(id); if(!t) return;
+  const n = t.nombre.split(' ')[0];
+  const texto = `Hola ${n} 👋 Este es tu enlace personal para confirmar el dinero en efectivo que te entrego para los trámites: ${tvEnlaceSecretaria(t)}\n\nLa primera vez creas tu clave de 6 números (solo tú la conoces) y puedes activar Face ID o huella. Guárdalo y no lo compartas con nadie.`;
+  window.open(`https://wa.me/${t.telefono ? waNumero(t.telefono) : ''}?text=${encodeURIComponent(texto)}`, '_blank');
+}
+async function tvAccesoCopiar(id){
+  const t = tvTram(id); if(!t) return;
+  try { await navigator.clipboard.writeText(tvEnlaceSecretaria(t)); toast('✓ Enlace copiado. Envíaselo solo a ella'); }
+  catch(e){ prompt('Copia este enlace y envíaselo solo a ella:', tvEnlaceSecretaria(t)); }
+}
+async function tvAccesoPermitirClave(id){
+  const t = tvTram(id); if(!t) return;
+  const n = t.nombre.split(' ')[0];
+  const ok = await tvPreguntar({titulo:`¿Permitir que ${n} cree una clave nueva?`, texto:`Su clave actual dejará de servir y, al abrir su enlace, ${n} creará una nueva (le pedirá su cédula).\n\nHazlo solo si ella te lo pidió. Quedará en el historial que ella ve.`, si:'Sí, permitir', no:'Cancelar'});
+  if(!ok) return;
+  const quitar = t.llaves ? await tvPreguntar({titulo:'¿Quitar también Face ID / huella?', texto:`Si ${n} perdió o cambió de celular, quita Face ID / huella de sus dispositivos. Si solo olvidó la clave, puedes dejarlo.`, si:'Sí, quitarlo', no:'Dejarlo'}) : false;
+  try { await tvRpc('tv_tram_permitir_clave', {p_id:id, p_quitar_llaves:quitar}); toast(`✓ ${n} ya puede crear su clave nueva`); }
+  catch(e){ toast('No se pudo. Revisa tu conexión.'); }
+  tvPagosCargar();
+}
+async function tvAccesoNuevoEnlace(id){
+  const t = tvTram(id); if(!t) return;
+  const ok = await tvPreguntar({titulo:'¿Cambiar el enlace?', texto:`El enlace actual de ${t.nombre.split(' ')[0]} dejará de funcionar. Úsalo si se compartió por error o ella perdió el celular. Luego envíale el nuevo.`, si:'Cambiar enlace', no:'Cancelar', peligro:true});
+  if(!ok) return;
+  try { await tvRpc('tv_tram_nuevo_enlace', {p_id:id}); await tvPagosCargar(); toast('✓ Enlace cambiado'); tvAccesoWhatsApp(id); }
+  catch(e){ toast('No se pudo. Revisa tu conexión.'); }
+}
+async function tvAccesoActivo(id, activo){
+  const t = tvTram(id); if(!t) return;
+  if(!activo && !await tvPreguntar({titulo:`¿Desactivar el acceso de ${t.nombre.split(' ')[0]}?`, texto:'No podrá ver ni confirmar pagos hasta que lo vuelvas a activar. Los recibos ya confirmados se conservan.', si:'Desactivar', no:'Cancelar', peligro:true})) return;
+  try { await tvRpc('tv_tram_activo', {p_id:id, p_activo:activo}); toast(activo ? '✓ Acceso activado' : 'Acceso desactivado'); }
+  catch(e){ toast('No se pudo. Revisa tu conexión.'); }
+  tvPagosCargar();
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && _tvSesion && _tvPagosEstado === 'ok') tvPagosCargar(); });
+setInterval(() => { if(document.visibilityState === 'visible' && _tvSesion && _tvPagosEstado === 'ok') tvPagosCargar(); }, 45000);
 
 tvIniciar();
 </script>

@@ -557,3 +557,33 @@ Para que el mensaje que escribes le llegue al celular a tu equipo, vuelve a desp
 2. Borra todo, pega el contenido de `supabase/functions/mc-push/index.ts` y toca **Deploy**.
 
 Sin este paso el mensaje igual aparece fijo en la app de tu equipo; solo no les suena en el celular.
+
+## FASE 23: Pagos en efectivo confirmados por tu secretaria (`18_pagos_secretaria.sql` + función `tv-secretaria`)
+
+En **Traspasos → Pagos en efectivo** registras el dinero que le entregas a tu secretaria (o a quien te hace los trámites). Ella lo confirma desde su celular, en su propio enlace (`secretaria.html`), con **su clave de 6 números** (la crea ella; tú nunca la ves) o con **Face ID / huella**. Cada pago confirmado queda con **número de recibo, fecha, hora y cómo lo confirmó**, y nadie lo puede cambiar ni borrar. Si ella no lo recibió, lo marca y tú lo ves. La app te avisa si vas a pagar dos veces el mismo trámite. Ella **no** entra a MotoContable ni a Traspasos: solo ve sus pagos. Solo agrega tablas nuevas; no toca tus datos.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/18_pagos_secretaria.sql` → **Run**.
+2. Debe salir una tabla con 5 filas (`tv_pagos`, `tv_tram_eventos`, `tv_tram_llaves`, `tv_tram_retos`, `tv_tramitadores`), todas `true`, y la lista de funciones.
+3. Se puede ejecutar más de una vez sin problema.
+
+### Paso 2: la función que verifica Face ID / huella (igual que `mc-push`)
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: **`tv-secretaria`** (exactamente así).
+3. Borra el código de ejemplo, pega **todo** `supabase/functions/tv-secretaria/index.ts` y pulsa **Deploy**.
+4. Deja activada **Verify JWT**. No hay que poner llaves ni secretos.
+
+Sin este paso todo funciona con la clave de 6 números; solo Face ID / huella no se puede activar.
+
+### Paso 3: darle acceso a ella
+1. Abre **Traspasos** (con tu sesión iniciada) → **Pagos en efectivo** → **Dar acceso a mi secretaria**.
+2. Escribe su nombre, su cédula y su celular → **Crear acceso** → **Enviar por WhatsApp**.
+3. Ella abre el enlace, escribe su cédula, crea su clave y (si quiere) activa Face ID / huella.
+
+### Cómo queda protegido
+- La clave y la cédula se guardan **cifradas** (bcrypt): nadie puede leerlas, ni siquiera tú.
+- 5 claves equivocadas → bloqueo de 15 minutos; 10 seguidas → bloqueo hasta que tú le permitas crear una clave nueva.
+- Face ID / huella se comprueba **en el servidor** con el estándar de las llaves de acceso (WebAuthn): cada firma sirve una sola vez, para ese pago y desde tu página.
+- Un pago confirmado o anulado queda **sellado en la base de datos**: ni la app ni nadie lo puede cambiar o borrar.
+- Todo (clave creada, clave nueva permitida, enlace cambiado, pagos) queda en una **actividad** que ven los dos.
+- Si se pierde el celular o se comparte el enlace: **Pagos en efectivo → Acceso → Cambiar enlace** (el anterior deja de funcionar).
