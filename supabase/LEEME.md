@@ -432,3 +432,128 @@ El SIMIT bloquea las consultas que no vienen de un navegador, por eso se consult
 **Privacidad:** el historial de revisiones queda solo en ese dispositivo. La función no guarda nada. Consulta datos de personas solo con su autorización (Ley 1581 de 2012, habeas data).
 
 **Si algo deja de funcionar:** el RUNT y el SIMIT pueden cambiar sus páginas sin avisar. Si una sección sale como "no se pudo consultar", o el lector no encuentra resultados, revisa directamente en la página oficial y avisa para ajustar el sistema.
+
+---
+
+## FASE 14: Tu equipo de trabajo (`11_equipo.sql`)
+
+Le da a cada persona de tu equipo su propia cuenta. Ven el inventario con fotos y papeles, **sin precios, gastos, ganancias ni sueldos**. Solo agrega tablas nuevas: no cambia ni borra nada de lo que ya tienes, y se puede ejecutar más de una vez.
+
+### Paso 1: activar (una sola vez)
+1. En Supabase abre **SQL Editor → New query**.
+2. Pega todo el archivo `supabase/11_equipo.sql` y pulsa **Run**.
+3. Al final debe salir una tabla con 5 filas (`mc_comisiones`, `mc_config_equipo`, `mc_equipo`, `mc_inventario_equipo`, `mc_solicitudes`), todas con `rowsecurity = true`.
+
+### Paso 2: agregar a cada persona
+1. En la app, abre **Mi equipo → + Agregar persona**. Escribe su nombre y su correo. El sueldo y quién lo paga son opcionales y **solo los ves tú**.
+2. En Supabase abre **Authentication → Users → Add user → Create new user**. Pon el **mismo correo**, una contraseña, y deja marcado **Auto Confirm User**.
+3. Pásale el link de la app, su correo y su contraseña. Al entrar, la app la reconoce sola como parte de tu equipo y le abre su propia vista.
+
+### Cómo queda protegido
+- Tus datos (`mc_registros`) siguen siendo solo tuyos: ninguna regla deja que alguien del equipo los lea.
+- La base de datos arma sola el "inventario del equipo" copiando solo estos datos: nombre, modelo, color, placa, kilometraje, cilindraje, fotos, papeles (SOAT, tecno, impuesto) y si está separada.
+- Los sueldos viven en tus datos privados, nunca en las tablas del equipo.
+- Solo tú puedes aprobar las solicitudes de venta y de compra.
+- Si quitas el acceso a alguien (Mi equipo → editar → "Tiene acceso a la app"), deja de ver todo al instante y su historial se conserva.
+
+### Comprobación rápida
+```sql
+select nombre, email, activo, user_id is not null as ya_entro from public.mc_equipo;
+select count(*) from public.mc_inventario_equipo;  -- debe ser igual a tus motos + carros en inventario
+```
+
+---
+
+## FASE 15: Metas del equipo con premios (`12_metas.sql`)
+
+Agrega un solo campo (`metas`) a la configuración del equipo, para que tu equipo vea las metas y su avance en vivo. No cambia ni borra nada y se puede ejecutar más de una vez. Requiere haber ejecutado antes `11_equipo.sql`.
+
+1. En Supabase abre **SQL Editor → New query**.
+2. Pega todo el archivo `supabase/12_metas.sql` y pulsa **Run**.
+3. Debe salir una fila: `metas | jsonb`.
+
+Luego, en la app: **Mi equipo → Metas → Nueva meta**. Cada meta rige desde el mes en que la creas y se repite cada mes hasta que la termines; si la cambias, los meses anteriores quedan como estaban. Los bonos en dinero se suman solos a la nómina del mes en que se cumplen.
+
+---
+
+## FASE 16: Metas por dinero vendido (`13_metas_valor.sql`)
+
+Agrega el campo `valor` (precio de la venta o compra) a las comisiones del equipo, para metas como "el primero que venda $100 millones gana un bono". Llena el valor de las comisiones que ya existen con el precio de su solicitud aprobada. No borra nada y se puede ejecutar más de una vez. Requiere `11_equipo.sql`.
+
+1. En Supabase abre **SQL Editor**, borra lo que haya (Cmd + A, Borrar) y pega todo el archivo `supabase/13_metas_valor.sql`.
+2. Pulsa **Run**. Debe salir una fila: `valor | numeric`.
+
+Tipos de meta en la app (Mi equipo → Metas): **cada uno que llegue**, **solo el primero que llegue** (carrera: gana quien llegue antes según la fecha y hora en que se aprobó su venta) o **todo el equipo junto**; y cuenta **ventas**, **compras**, **ventas y compras** o **dinero vendido**.
+
+---
+
+## FASE 17: Avisos al celular con la app cerrada (`14_avisos.sql` + función `mc-push`)
+
+Te llega una notificación como cualquier app cuando: alguien de tu equipo **entra a la app**, alguien te **pide aprobar** una venta o compra; y a tu equipo, cuando les **respondes**. Solo agrega tablas nuevas; no toca tus datos.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → borra lo que haya (Cmd + A, Borrar) → pega todo `supabase/14_avisos.sql` → **Run**.
+2. Debe salir una tabla con 3 filas (`mc_push_config`, `mc_push_log`, `mc_push_suscripciones`), todas `true`.
+
+### Paso 2: la función que envía los avisos (igual que hiciste con PlacaLimpia)
+1. En Supabase abre **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: **`mc-push`** (exactamente así).
+3. Borra el código de ejemplo, pega **todo** `supabase/functions/mc-push/index.ts` y pulsa **Deploy**.
+4. Deja activada **Verify JWT**. No hay que poner llaves ni secretos: la función crea sola sus llaves la primera vez.
+
+### Paso 3: activarlos en cada celular
+- **iPhone (iOS 16.4 o más nuevo):** la app tiene que estar instalada en la pantalla de inicio (Safari → Compartir → Agregar a inicio) y abierta desde ese ícono.
+- **Android:** en Chrome o Samsung Internet (mejor también agregada a la pantalla de inicio).
+- Dueño: **Mi equipo → Personas → Avisos al celular → Activar avisos**. Llega un aviso de prueba.
+- Equipo: **Perfil → Avisos al celular → Activar avisos**.
+
+En esa misma pantalla el dueño puede activar **Face ID o huella para aprobar** (en cada dispositivo).
+
+---
+
+## FASE 18: Perfiles del equipo más seguros (`15_perfiles_equipo.sql`)
+
+Activa: **eliminar** a alguien del equipo (pierde el acceso al instante, su historial se conserva y se puede restaurar), **aprobar las fotos** que tu equipo quiera cambiar, y que cada persona vea de sus compañeros solo nombre, cargo y foto (ya no sus correos ni celulares). Solo agrega columnas y reglas; no borra nada.
+
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/15_perfiles_equipo.sql` → **Run**.
+2. Debe salir una tabla con 3 filas: `eliminado`, `foto_pedida`, `foto_pendiente`.
+3. Se puede ejecutar más de una vez sin problema.
+
+---
+
+## FASE 19: Aviso "Hicimos una actualización" al celular del equipo (opcional)
+
+Cuando la app tiene algo nuevo o importante, cada persona ve al abrirla la ventana **"Hicimos una actualización"** (eso ya funciona sin hacer nada). Para que además a tu equipo le llegue la **notificación al celular**, aunque tenga la app cerrada, vuelve a instalar la función `mc-push` con el código nuevo:
+
+1. Supabase → **Edge Functions** → abre **`mc-push`** → pestaña **Code**.
+2. Borra todo (Cmd + A, Borrar), pega **todo** `supabase/functions/mc-push/index.ts` y pulsa **Deploy**.
+
+El aviso se envía una sola vez por actualización, la primera vez que tú abres la app nueva. Los cambios pequeños no envían nada.
+
+---
+
+## FASE 20: Privacidad del equipo (`16_privacidad_equipo.sql`)
+
+Cierra dos cosas que tu equipo podía alcanzar sin verlas en pantalla: **las fotos que no son de vehículos** (comprobantes de pago de cuentas cobradas, fotos de metas) y **el precio de venta de cada comisión de los demás**. También deja que cada persona vuelva a sus **iniciales** sin pedirte permiso. No borra nada.
+
+1. Si no has corrido `15_perfiles_equipo.sql`, córrelo primero (SQL Editor → **+** → pegar → **Run**).
+2. **SQL Editor** → **+** → pega todo `supabase/16_privacidad_equipo.sql` → **Run**.
+3. Debe salir una tabla con 3 filas: `mc_equipo_comisiones`, `mc_equipo_valor_mes`, `mc_mi_foto_quitar`.
+
+Opcional: vuelve a desplegar `mc-push` con el código nuevo para que, si un celular no recibe el aviso de prueba, la app diga el motivo exacto.
+
+## FASE 21: Mensaje al equipo y clientes del equipo (`17_equipo_clientes.sql`)
+
+Agrega el **mensaje fijo para tu equipo** y la lista de **clientes que atiende cada persona**. Cada quien ve solo sus clientes; tú ves los de todos; los compañeros solo saben que "Luis la está ofreciendo", nunca el nombre ni el teléfono del cliente de otro. No borra nada.
+
+1. **SQL Editor** → **+** → pega todo `supabase/17_equipo_clientes.sql` → **Run**.
+2. Debe salir una tabla con 3 filas: `aviso`, `mc_clientes_equipo`, `mc_cliente_guardar`.
+
+## FASE 22: Avisos de mensajes al celular (volver a desplegar `mc-push`)
+
+Para que el mensaje que escribes le llegue al celular a tu equipo, vuelve a desplegar la función con el código nuevo:
+
+1. Supabase → **Edge Functions** → `mc-push` → **Code**.
+2. Borra todo, pega el contenido de `supabase/functions/mc-push/index.ts` y toca **Deploy**.
+
+Sin este paso el mensaje igual aparece fijo en la app de tu equipo; solo no les suena en el celular.
