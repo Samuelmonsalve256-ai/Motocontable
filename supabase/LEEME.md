@@ -622,3 +622,28 @@ Las notificaciones llegan **por el sistema de Traspasos, aparte de MotoContable*
 - Solo la función `tv-secretaria` (con la llave de servicio) puede leer los celulares registrados y enviar notificaciones; la app no puede.
 - Solo tú (con tu sesión) puedes avisarle o recordarle tus propios pagos; ella solo puede avisarte de sus propias respuestas, y cada aviso se envía una sola vez.
 - Si cambias el enlace de ella, su celular anterior deja de recibir notificaciones.
+
+## FASE 25: Resumen de la mañana, aviso de vehículos que llegan y “Recordarme después” (`20_avisos_traspasos.sql` + volver a desplegar `tv-secretaria`)
+
+Todo llega **por el sistema de Traspasos, aparte de MotoContable**, a los celulares donde activaste las notificaciones (FASE 24).
+- **☀️ Resumen de la mañana** (por defecto a las **7:00 a. m.**, hora de Colombia): cuántos trámites tienes pendientes, cuáles tienen 30 días o más, cuáles vuelven hoy de “en espera”, los vehículos recibidos de MotoContable y los pagos por confirmar. Al tocarlo se abre Traspasos en **Hoy**. Si no tienes nada pendiente, no llega.
+- **📥 Llegó un vehículo para traspaso:** apenas MotoContable te envía un vehículo. Al tocarla se abre **Recibidos de MotoContable**.
+- **Recordarme después:** en cada trámite pendiente (y en el aviso al entrar) puedes ponerlo **en espera** con un motivo (“Falta la firma del vendedor”…) y una fecha. Mientras tanto no sale en los avisos de atrasados; ese día vuelve a aparecer en **Hoy → Vuelven hoy** y en el resumen de la mañana.
+- El **aviso grande al entrar** a la app quedó renovado: resumen del día con los números, la lista de lo que hay que atender primero y lo que vuelve hoy.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/20_avisos_traspasos.sql` → **Run**.
+2. Debe salir **“Resumen de la mañana activo”**. Si dice **“falta activar pg_cron”**: **Database** → **Extensions** → activa **pg_cron** y **pg_net** → vuelve a ejecutar el archivo.
+3. Se puede ejecutar más de una vez sin problema.
+
+### Paso 2: actualizar la función `tv-secretaria`
+1. Supabase → **Edge Functions** → **tv-secretaria** → **Code**.
+2. Borra todo, pega **todo** el nuevo `supabase/functions/tv-secretaria/index.ts` → **Deploy** (deja activada **Verify JWT**).
+
+### Paso 3: elegir la hora
+- Traspasos → **Ajustes** → **Notificaciones en el celular**: prende o apaga el resumen, elige la hora y si quieres el aviso de vehículos que llegan.
+- Toca **Enviarme el resumen ahora** para ver cómo te llega.
+
+### Cómo queda protegido
+- La base de datos solo le dice a la función cuál registro llegó; la función vuelve a leer el vehículo con su llave de servicio y comprueba la clave secreta del cron. Nadie de afuera puede mandarte notificaciones falsas.
+- Si la notificación de llegada falla por cualquier motivo, **nunca** bloquea que MotoContable te envíe el vehículo.

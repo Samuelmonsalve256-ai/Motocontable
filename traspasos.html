@@ -1446,73 +1446,111 @@ function tvAplicarColor(id){
       0 1px 2px rgba(15,23,42,.04);
   }
 
-  /* ── Aviso grande ── */
+  /* ── Aviso al entrar: resumen del día ── */
   #tv-aviso {
     position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; padding: 18px;
-    background: rgba(15,23,42,.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: rgba(15,23,42,.46); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
     opacity: 0; transition: opacity .25s ease;
   }
   #tv-aviso.show { opacity: 1; }
   .av-card {
-    position: relative; width: 100%; max-width: 470px; max-height: calc(100vh - 36px); overflow: auto;
-    background: var(--surface); border-radius: 28px; box-shadow: 0 40px 90px -24px rgba(15,23,42,.6);
-    transform: translateY(18px) scale(.94); transition: transform .45s cubic-bezier(.2,1.3,.4,1);
+    position: relative; width: 100%; max-width: 500px; max-height: calc(100vh - 36px); overflow: auto; overscroll-behavior: contain;
+    background: var(--surface); border-radius: 28px; padding: 22px 22px 20px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 40px 90px -28px rgba(15,23,42,.55), 0 0 0 1px rgba(15,23,42,.06);
+    transform: translateY(16px) scale(.96); transition: transform .45s cubic-bezier(.2,1.2,.4,1);
     --av1: #e11d48; --av2: #f97316; --avsoft: #fff1f2; --avtxt: #be123c;
   }
   .av-card.av-naranja { --av1: #ea580c; --av2: #f59e0b; --avsoft: #fff7ed; --avtxt: #c2410c; }
+  .av-card.av-azul { --av1: var(--accent); --av2: var(--accent-2); --avsoft: var(--accent-light); --avtxt: var(--accent); }
+  .av-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--av1), var(--av2)); }
   #tv-aviso.show .av-card { transform: none; }
-  .av-hero {
-    position: relative; overflow: hidden; text-align: center; color: #fff; padding: 30px 24px 26px;
-    background:
-      radial-gradient(260px 160px at 85% -10%, rgba(255,255,255,.28), transparent 70%),
-      radial-gradient(220px 160px at 0% 110%, rgba(0,0,0,.16), transparent 70%),
-      linear-gradient(135deg, var(--av1), var(--av2));
-  }
-  .av-campana {
-    position: relative; width: 66px; height: 66px; margin: 6px auto 18px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,.2); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35);
-  }
-  .av-campana svg { animation: avTimbre 1.4s ease-in-out infinite; transform-origin: 50% 10%; }
-  .av-onda { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); animation: avOnda 2s ease-out infinite; }
-  .av-onda.o2 { animation-delay: 1s; }
-  @keyframes avOnda { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
-  @keyframes avTimbre { 0%, 55%, 100% { transform: rotate(0); } 10% { transform: rotate(14deg); } 20% { transform: rotate(-12deg); } 30% { transform: rotate(9deg); } 40% { transform: rotate(-6deg); } }
-  .av-kicker { font-size: 12.5px; font-weight: 700; opacity: .92; letter-spacing: .01em; }
-  .av-num { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -.05em; margin-top: 6px; font-variant-numeric: tabular-nums; text-shadow: 0 8px 24px rgba(0,0,0,.18); }
-  .av-titulo { font-size: 18px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
+  .av-cab { display: flex; align-items: center; gap: 11px; margin-bottom: 18px; }
+  .av-logo { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; box-shadow: 0 6px 14px -6px rgba(15,23,42,.4); }
+  .av-app { flex: 1; min-width: 0; line-height: 1.25; }
+  .av-app b { display: block; font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .av-app span { font-size: 12px; color: var(--text3); font-weight: 600; }
   .av-x {
-    position: absolute; top: 14px; right: 14px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
-    background: rgba(255,255,255,.2); color: #fff; display: flex; align-items: center; justify-content: center; transition: background .15s;
+    width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer; flex-shrink: 0;
+    background: var(--surface2); color: var(--text2); display: flex; align-items: center; justify-content: center; transition: background .15s, transform .15s;
   }
-  .av-x:hover { background: rgba(255,255,255,.32); }
-  .av-cuerpo { padding: 20px 22px 22px; }
-  .av-texto { font-size: 14px; line-height: 1.55; color: var(--text2); text-align: center; margin: 0 0 16px; }
-  .av-texto strong { color: var(--avtxt); font-weight: 700; }
-  .av-lista { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .av-x:hover { background: #e7ebf3; transform: rotate(90deg); }
+  .av-saludo { font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--text); line-height: 1.15; }
+  .av-sub { font-size: 14px; color: var(--text2); margin: 6px 0 18px; line-height: 1.5; }
+  .av-sub strong { color: var(--avtxt); }
+  .av-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .av-stat {
+    text-align: left; border: 1px solid transparent; border-radius: 16px; padding: 11px 12px 10px; cursor: pointer; font: inherit;
+    background: var(--surface2); color: var(--text2); transition: transform .15s, box-shadow .15s;
+  }
+  .av-stat:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -14px rgba(15,23,42,.5); }
+  .av-stat .n { display: flex; align-items: center; gap: 6px; font-size: 26px; font-weight: 800; letter-spacing: -.04em; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .av-stat .n svg { opacity: .9; }
+  .av-stat .l { font-size: 11.5px; font-weight: 700; margin-top: 3px; display: block; }
+  .av-stat.rojo { background: #fff1f2; border-color: #ffe0e5; } .av-stat.rojo .n, .av-stat.rojo .l { color: #be123c; }
+  .av-stat.ambar { background: #fff7ed; border-color: #ffe5c7; } .av-stat.ambar .n, .av-stat.ambar .l { color: #c2410c; }
+  .av-stat.gris .n { color: #475569; }
+  .av-stat.cero { opacity: .55; }
+  .av-sec { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin: 4px 2px 8px; }
+  .av-lista { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
   .av-item {
-    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px;
-    border: 1px solid rgba(225,29,72, calc(.12 + .35 * var(--calor, 0)));
-    background: linear-gradient(135deg, rgba(255,228,232, calc(.3 + .7 * var(--calor, 0))), #fff 70%);
+    position: relative; display: flex; align-items: center; gap: 11px; padding: 11px 12px 13px; border-radius: 16px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); opacity: 0; transform: translateY(6px);
+    animation: avEntra .4s ease forwards; animation-delay: calc(var(--i, 0) * 60ms + 120ms);
   }
-  .av-naranja .av-item { border-color: #fed7aa; background: linear-gradient(135deg, #fff7ed, #fff 70%); }
-  .av-veh { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .av-veh small { display: block; font-size: 11.5px; font-weight: 500; color: var(--text3); }
-  .av-dias { font-size: 12px; font-weight: 800; color: var(--avtxt); background: var(--avsoft); padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
-  .av-mas { font-size: 12.5px; color: var(--text3); text-align: center; font-weight: 600; }
+  .av-item .medidor { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--m, 0%); background: linear-gradient(90deg, #f59e0b, #e11d48); border-radius: 0 3px 3px 0; }
+  .av-veh { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .av-veh small { display: block; font-size: 12px; font-weight: 500; color: var(--text3); overflow: hidden; text-overflow: ellipsis; }
+  .av-dias { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .av-dias.rojo { color: #be123c; background: #fff1f2; } .av-dias.ambar { color: #c2410c; background: #fff7ed; } .av-dias.azul { color: var(--accent); background: var(--accent-light); }
+  .av-espera {
+    width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text2);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background .15s, color .15s;
+  }
+  .av-espera:hover { background: var(--accent-light); color: var(--accent); border-color: transparent; }
+  .av-mas { font-size: 12.5px; color: var(--text3); text-align: center; font-weight: 600; padding: 2px 0; }
+  .av-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .av-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; font: inherit; font-size: 12.5px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--surface2); color: var(--text2); cursor: pointer;
+  }
+  .av-pill:hover { border-color: var(--accent); color: var(--accent); }
   .av-botones { display: flex; gap: 10px; }
   .av-botones .btn { flex: 1; padding: 13px 16px; border-radius: 14px; font-size: 14px; }
   .btn.av-ir {
-    flex: 1.6; color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--av1), var(--av2));
-    box-shadow: 0 12px 24px -10px var(--av1);
+    flex: 1.7; color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--av1), var(--av2));
+    box-shadow: 0 12px 24px -12px var(--av1);
   }
   .btn.av-ir:hover { filter: brightness(1.06); background: linear-gradient(135deg, var(--av1), var(--av2)); }
+  .btn.av-ir:focus { outline: none; box-shadow: 0 0 0 4px var(--avsoft), 0 12px 24px -12px var(--av1); }
   .btn.av-cerrar { background: var(--surface2); border-color: transparent; color: var(--text2); box-shadow: none; }
   .btn.av-cerrar:hover { background: #e9edf4; }
+  .av-pie { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; font-size: 12px; color: var(--text3); font-weight: 600; text-align: center; }
+  .av-pie button { border: none; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; padding: 0; }
+  @keyframes avEntra { to { opacity: 1; transform: none; } }
+  @media (max-width: 560px) {
+    #tv-aviso { align-items: flex-end; padding: 0; }
+    .av-card { max-width: none; border-radius: 26px 26px 0 0; max-height: 92vh; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(40px); }
+    .av-saludo { font-size: 22px; }
+    .av-stat .n { font-size: 23px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .av-card, #tv-aviso { transition: none; }
-    .av-campana svg, .av-onda { animation: none; }
+    .av-item { animation: none; opacity: 1; transform: none; }
   }
+
+  /* ── Trámites en espera ── */
+  .espera-box { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45;
+    background: var(--surface2); color: var(--text2); border: 1px dashed var(--border); }
+  .espera-box.hoy { background: var(--accent-light); color: var(--accent); border-style: solid; border-color: transparent; }
+  .espera-box b { font-weight: 800; }
+  .espera-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .hoy-sub.hoy-espera { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: var(--accent); font-weight: 600; }
+  .hoy-sub.hoy-espera b { font-weight: 800; }
+  .tv-avisos-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text); }
+  .tv-avisos-fila small { display: block; font-size: 12px; color: var(--text3); margin-top: 2px; line-height: 1.45; }
+  .tv-avisos-fila input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
+  .tv-avisos-fila select { width: auto; min-width: 120px; }
+  .espera-chips .btn.activo { background: var(--accent); border-color: var(--accent); color: #fff; }
 
   /* ── Gráficas de Análisis ── */
   .graf-card { padding: 1.3rem 1.4rem 1rem; }
@@ -1844,6 +1882,11 @@ function tvAplicarColor(id){
           <button class="btn btn-primary" onclick="tvSincronizarAhora()">Sincronizar ahora</button>
           <button class="btn" id="tv-btn-sesion" onclick="tvBotonSesion()">Iniciar sesión</button>
         </div>
+      </div>
+      <div class="form-card" style="margin-top:1rem" id="tv-ajustes-avisos">
+        <div class="form-section-title">Notificaciones en el celular</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:6px">Te llegan aparte de MotoContable, con el ícono de Traspasos.</p>
+        <div id="tv-avisos-config"></div>
       </div>
       <div class="form-card" style="margin-top:1rem">
         <div class="form-section-title">Sonidos</div>
@@ -2232,26 +2275,50 @@ function tvAplicarColor(id){
 
 <div id="tv-deshacer"><span id="tv-deshacer-msg"></span><button onclick="tvDeshacer()">Deshacer</button></div>
 
-<!-- AVISO DE TRÁMITES ATRASADOS (sale solo al entrar y 6 horas después) -->
-<div id="tv-aviso" style="display:none" role="alertdialog" aria-modal="true" aria-labelledby="tv-aviso-titulo">
+<!-- AVISO AL ENTRAR: RESUMEN DEL DÍA (sale solo al entrar y 6 horas después) -->
+<div id="tv-aviso" style="display:none" role="alertdialog" aria-modal="true" aria-labelledby="tv-aviso-titulo" onclick="if(event.target.id==='tv-aviso') tvCerrarAviso()">
   <div class="av-card" id="tv-aviso-card">
-    <button class="av-x" onclick="tvCerrarAviso()" aria-label="Cerrar"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    <div class="av-hero">
-      <div class="av-campana" aria-hidden="true">
-        <span class="av-onda"></span><span class="av-onda o2"></span>
-        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
-      </div>
-      <div class="av-kicker" id="tv-aviso-kicker">Samuel, atención</div>
-      <div class="av-num" id="tv-aviso-num">0</div>
-      <div class="av-titulo" id="tv-aviso-titulo"></div>
+    <div class="av-cab">
+      <img class="av-logo" src="img/tv-app-192.png?v=2" alt="">
+      <div class="av-app"><b>Resumen del día</b><span id="tv-aviso-fecha"></span></div>
+      <button class="av-x" onclick="tvCerrarAviso()" aria-label="Cerrar"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="av-cuerpo">
-      <p class="av-texto" id="tv-aviso-texto"></p>
-      <div class="av-lista" id="tv-aviso-lista"></div>
-      <div class="av-botones">
-        <button class="btn av-cerrar" onclick="tvCerrarAviso()">Cerrar</button>
-        <button class="btn av-ir" id="tv-aviso-ir" onclick="tvIrAlAviso()">Ir a revisarlos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      </div>
+    <div class="av-saludo" id="tv-aviso-titulo"></div>
+    <p class="av-sub" id="tv-aviso-texto"></p>
+    <div class="av-stats" id="tv-aviso-stats"></div>
+    <div id="tv-aviso-lista"></div>
+    <div class="av-extra" id="tv-aviso-extra"></div>
+    <div class="av-botones">
+      <button class="btn av-cerrar" onclick="tvCerrarAviso()">Cerrar</button>
+      <button class="btn av-ir" id="tv-aviso-ir" onclick="tvIrAlAviso()">Ir a revisarlos <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="av-pie" id="tv-aviso-pie"></div>
+  </div>
+</div>
+
+<!-- RECORDARME DESPUÉS (trámite en espera) -->
+<div class="modal-overlay" id="tv-espera-modal" style="display:none;z-index:3100" onclick="if(event.target.id==='tv-espera-modal') tvEsperaCerrar()">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-title">
+      Recordarme después
+      <button class="modal-close" onclick="tvEsperaCerrar()" aria-label="Cerrar"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <p id="tve-texto" style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px"></p>
+    <div class="form-field">
+      <label for="tve-motivo">¿Qué está esperando?</label>
+      <input id="tve-motivo" maxlength="80" placeholder="Ej: falta la firma del vendedor">
+      <div class="espera-chips" id="tve-motivos"></div>
+    </div>
+    <div class="form-field" style="margin-top:12px">
+      <label>¿Cuándo te lo recuerdo?</label>
+      <div class="espera-chips" id="tve-plazos"></div>
+      <input type="date" id="tve-fecha" style="margin-top:8px">
+    </div>
+    <p style="font-size:12px;color:var(--text3);line-height:1.5;margin-top:10px">Mientras tanto no saldrá en los avisos de atrasados. Ese día vuelve a aparecer y te llega en el resumen de la mañana.</p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="tve-quitar" onclick="tvEsperaQuitar()" style="margin-right:auto">Quitar espera</button>
+      <button class="btn" onclick="tvEsperaCerrar()">Cancelar</button>
+      <button class="btn btn-primary" onclick="tvEsperaGuardar()">Guardar</button>
     </div>
   </div>
 </div>
@@ -2355,6 +2422,7 @@ function showPanel(name, btn) {
   if(name === 'analisis') renderAnalisis();
   if(name === 'motocontable') renderMC();
   if(name === 'pagos') renderPagos();
+  if(name === 'nube' && typeof tvAvisosConfigPintar === 'function') tvAvisosConfigPintar();
 }
 
 function toast(msg) {
@@ -2380,7 +2448,7 @@ function monthLabel(k) {
 function updateBadge() {
   const n = records.filter(r => r.estado === 'Pendiente').length;
   const d = records.filter(r => r.estado === 'Completado').length;
-  const urgentes = records.filter(r => r.estado === 'Pendiente' && daysPending(r.fecha) >= 30).length;
+  const urgentes = records.filter(r => r.estado === 'Pendiente' && !tvEnEspera(r) && daysPending(r.fecha) >= 30).length;
   const badge = document.getElementById('badge-pending');
   badge.textContent = n;
   badge.style.display = n > 0 ? 'inline-block' : 'none';
@@ -2659,6 +2727,7 @@ function cardHTML(r) {
     ${tvPagoLineaHTML(r)}
     ${r.motivo ? `<div class="reason-box"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>${escHTML(r.motivo)}</span></div>` : ''}
     ${r.nota ? `<div class="nota-box"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>${escHTML(r.nota)}</span></div>` : ''}
+    ${pend && tvEsperaTexto(r) ? `<div class="espera-box${tvVuelveHoy(r) ? ' hoy' : ''}">${ico('pausa', 14)}<span>${tvEsperaTexto(r)}</span></div>` : ''}
     <div class="rc-actions">
       ${pend && !r.fechaEnvio ? `<button class="btn btn-sm btn-envio" onclick="marcarEnviadoHoy(${r.id})">${ico('enviar', 14)}Enviado hoy</button>` : ''}
       ${pend
@@ -2666,6 +2735,7 @@ function cardHTML(r) {
         : `<button class="btn btn-sm btn-reabrir" onclick="toggleStatus(${r.id})"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.57"/></svg> Marcar pendiente</button>`}
       ${tieneTel ? `<button class="btn btn-sm btn-wa" onclick="tvAbrirWhatsApp(${r.id})">${ico('chat', 14)}WhatsApp</button>` : ''}
       ${tvPagoBotonHTML(r)}
+      ${pend ? `<button class="btn btn-sm" onclick="tvEsperaAbrir(${r.id})">${ico('pausa', 14)}${tvEnEspera(r) ? 'En espera' : 'Recordarme después'}</button>` : ''}
       <button class="btn btn-sm" onclick="openEdit(${r.id})">${icoEditar} Editar</button>
       <button class="btn btn-sm btn-danger" onclick="deleteRecord(${r.id})">${icoBorrar} Eliminar</button>
     </div>
@@ -2805,8 +2875,8 @@ function renderPending() {
 
   const allPending = records.filter(r => r.estado === 'Pendiente');
   const totalPending = allPending.length;
-  const urgentes = allPending.filter(r => daysPending(r.fecha) >= 30).length;
-  const enAlerta = allPending.filter(r => daysPending(r.fecha) >= 15 && daysPending(r.fecha) < 30).length;
+  const urgentes = allPending.filter(r => !tvEnEspera(r) && daysPending(r.fecha) >= 30).length;
+  const enAlerta = allPending.filter(r => !tvEnEspera(r) && daysPending(r.fecha) >= 15 && daysPending(r.fecha) < 30).length;
 
   const alertEl = document.getElementById('pending-alert');
   let alerts = '';
@@ -3510,6 +3580,7 @@ const TV_ICO = {
   repetir:  '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
   lapiz:    '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
   check:    '<path d="M20 6 9 17l-5-5"/>',
+  pausa:    '<circle cx="12" cy="12" r="10"/><path d="M10 9v6M14 9v6"/>',
   deshacer: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
 };
 function ico(nombre, tam){
@@ -3539,6 +3610,15 @@ function primerNombre(n){
   return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : '';
 }
 // Fecha de MotoContable (AAAA-MM-DD) en formato DD/MM/AAAA
+// Trámites en espera ("Recordarme después"): no cuentan como atrasados hasta su fecha
+function tvEnEspera(r){ return !!r && r.estado === 'Pendiente' && /^\d{4}-\d{2}-\d{2}$/.test(txt(r.esperaHasta)) && r.esperaHasta > today(); }
+function tvVuelveHoy(r){ return !!r && r.estado === 'Pendiente' && txt(r.esperaHasta) === today(); }
+function tvFechaCorta(f){ try { return new Date(f + 'T12:00:00').toLocaleDateString('es-CO', {weekday:'short', day:'numeric', month:'short'}).replace(/\./g, ''); } catch(e){ return fmtDate(f); } }
+function tvEsperaTexto(r){
+  if(tvEnEspera(r)) return `En espera hasta el <b>${escHTML(tvFechaCorta(r.esperaHasta))}</b>${r.esperaMotivo ? ' · ' + escHTML(r.esperaMotivo) : ''}`;
+  if(tvVuelveHoy(r)) return `<b>Vuelve hoy</b>${r.esperaMotivo ? ' · ' + escHTML(r.esperaMotivo) : ''}`;
+  return '';
+}
 function fechaLegible(f){ return /^\d{4}-\d{2}-\d{2}$/.test(txt(f)) ? fmtDate(f) : txt(f); }
 function placaChip(p){ return `<span class="placa-chip">${escHTML(normPlaca(p) || txt(p) || 'SIN PLACA')}</span>`; }
 function telLink(tel){
@@ -3795,7 +3875,7 @@ let _hoyFiltro = null;
 function actualizarBadgeHoy(){
   const b = document.getElementById('badge-hoy');
   if(!b) return;
-  const n = records.filter(r => r.estado === 'Pendiente' && daysPending(r.fecha) >= 30).length;
+  const n = records.filter(r => r.estado === 'Pendiente' && !tvEnEspera(r) && daysPending(r.fecha) >= 30).length;
   b.textContent = n;
   b.style.display = n > 0 ? 'inline-block' : 'none';
 }
@@ -3806,8 +3886,10 @@ function hoyListas(){
   const mes = today().slice(0, 7);
   return {
     pend,
-    urgentes:  pend.filter(r => dias(r) >= 30).sort(porDias),
-    alerta:    pend.filter(r => dias(r) >= 15 && dias(r) < 30).sort(porDias),
+    urgentes:  pend.filter(r => !tvEnEspera(r) && dias(r) >= 30).sort(porDias),
+    alerta:    pend.filter(r => !tvEnEspera(r) && dias(r) >= 15 && dias(r) < 30).sort(porDias),
+    vuelven:   pend.filter(tvVuelveHoy).sort(porDias),
+    espera:    pend.filter(tvEnEspera).sort((a, b) => (a.esperaHasta > b.esperaHasta ? 1 : -1)),
     porEnviar: pend.filter(r => !r.fechaEnvio).sort(porDias),
     sinCosto:  pend.filter(r => !(Number(r.costo) > 0)).sort(porDias),
     recibidos: getBorradores(),
@@ -3825,6 +3907,7 @@ function hoyFilaHTML(r){
     <div class="hoy-info">
       <div class="hoy-veh">${escHTML(vehiculoLabel(r) || r.tipo)}</div>
       <div class="hoy-sub"><span class="dot de"></span>${escHTML(r.vendedor || '—')}<span class="flechita">${ico('flecha', 11)}</span><span class="dot para"></span>${r.compradorNombre ? escHTML(r.compradorNombre) : '<em>sin comprador</em>'}${Number(r.costo) > 0 ? ' · ' + fmtPrice(r.costo) : ' · <em>sin costo</em>'}</div>
+      ${tvEsperaTexto(r) ? `<div class="hoy-sub hoy-espera">${ico('pausa', 12)}<span>${tvEsperaTexto(r)}</span></div>` : ''}
     </div>
     <span class="badge ${badge}">${d} día${d === 1 ? '' : 's'}</span>
     <div class="hoy-acciones">
@@ -3833,6 +3916,7 @@ function hoyFilaHTML(r){
         : `<button class="btn btn-sm btn-envio" onclick="marcarEnviadoHoy(${r.id})">${ico('enviar', 14)}Enviado hoy</button>`}
       <button class="btn btn-sm btn-success" onclick="marcarCompletadoHoy(${r.id})">${ico('listo', 14)}Completado</button>
       ${tieneTel ? `<button class="btn btn-sm btn-wa btn-ico" onclick="tvAbrirWhatsApp(${r.id})" title="Enviar WhatsApp" aria-label="Enviar WhatsApp">${ico('chat', 15)}</button>` : ''}
+      <button class="btn btn-sm btn-ico" onclick="tvEsperaAbrir(${r.id})" title="Recordarme después" aria-label="Recordarme después">${ico('pausa', 15)}</button>
       <button class="btn btn-sm btn-ico" onclick="openEdit(${r.id})" title="Editar" aria-label="Editar">${ico('editar', 15)}</button>
     </div>
   </div>`;
@@ -3878,7 +3962,7 @@ function renderHoy(){
   let html = `
     <div class="hoy-top">
       <div class="hoy-saludo">${saludo}, <strong>Samuel</strong> · ${fechaLarga}</div>
-      ${L.urgentes.length || L.alerta.length ? `<button class="btn btn-sm btn-ghost" onclick="tvMostrarAviso()">${ico('campana', 14)}Ver aviso</button>` : ''}
+      ${L.urgentes.length || L.alerta.length || L.vuelven.length ? `<button class="btn btn-sm btn-ghost" onclick="tvMostrarAviso()">${ico('campana', 14)}Ver aviso</button>` : ''}
     </div>`;
   if(L.urgentes.length || L.alerta.length){
     const partes = [];
@@ -3891,7 +3975,7 @@ function renderHoy(){
 
   if(_hoyFiltro){
     // Vista filtrada: la lista completa del indicador elegido
-    const titulos = {urgentes:tituloSeccion('fuego', 'rojo', '30 días o más'), alerta:tituloSeccion('reloj', 'naranja', '15 a 29 días'), porEnviar:tituloSeccion('enviar', 'azul', 'Por enviar'), sinCosto:tituloSeccion('dinero', 'morado', 'Sin costo registrado'), completadosMes:tituloSeccion('listo', 'verde', 'Completados este mes')};
+    const titulos = {vuelven:tituloSeccion('pausa', 'azul', 'Vuelven hoy'), espera:tituloSeccion('pausa', 'azul', 'En espera'), urgentes:tituloSeccion('fuego', 'rojo', '30 días o más'), alerta:tituloSeccion('reloj', 'naranja', '15 a 29 días'), porEnviar:tituloSeccion('enviar', 'azul', 'Por enviar'), sinCosto:tituloSeccion('dinero', 'morado', 'Sin costo registrado'), completadosMes:tituloSeccion('listo', 'verde', 'Completados este mes')};
     const lista = L[_hoyFiltro] || [];
     html += `<div class="hoy-seccion"><h3>${titulos[_hoyFiltro]} <span class="cuenta">${lista.length}</span>
       <button class="hoy-mas" onclick="hoyFiltrar(null)" style="margin-left:auto">← Volver al resumen</button></h3>
@@ -3901,8 +3985,10 @@ function renderHoy(){
     const usados = new Set();
     const tomar = lista => lista.filter(r => !usados.has(r.id) && usados.add(r.id));
     const secciones = [
+      ['vuelven',   tituloSeccion('pausa', 'azul', 'Vuelven hoy · los dejaste en espera'), tomar(L.vuelven)],
       ['urgentes',  tituloSeccion('fuego', 'rojo', 'Urgentes · 30 días o más'), tomar(L.urgentes)],
       ['alerta',    tituloSeccion('reloj', 'naranja', 'En alerta · 15 a 29 días'), tomar(L.alerta)],
+      ['espera',    tituloSeccion('pausa', 'azul', 'En espera · te los recuerdo después'), tomar(L.espera)],
       ['porEnviar', tituloSeccion('enviar', 'azul', 'Por enviar'),                 tomar(L.porEnviar)],
       ['sinCosto',  tituloSeccion('dinero', 'morado', 'Falta registrar el costo'), tomar(L.sinCosto)],
     ];
@@ -4022,15 +4108,29 @@ function renderBusqueda(){
 }
 
 // ── Recordatorios ────────────────────────────────────────────────────────────
-function tvResumenPendientes(){
+function tvAvisoDatos(){
   const pend = records.filter(r => r.estado === 'Pendiente');
-  const urg = pend.filter(r => daysPending(r.fecha) >= 30).length;
-  const al  = pend.filter(r => { const d = daysPending(r.fecha); return d >= 15 && d < 30; }).length;
-  return {urg, al, texto: [urg ? `${urg} con 30 días o más` : '', al ? `${al} entre 15 y 29 días` : ''].filter(Boolean).join(' y ')};
+  const dias = r => daysPending(r.fecha);
+  const porDias = (a, b) => dias(b) - dias(a);
+  const activos = pend.filter(r => !tvEnEspera(r));
+  return {
+    pend,
+    urg:     activos.filter(r => dias(r) >= 30).sort(porDias),
+    al:      activos.filter(r => dias(r) >= 15 && dias(r) < 30).sort(porDias),
+    espera:  pend.filter(tvEnEspera),
+    vuelven: pend.filter(tvVuelveHoy).sort(porDias),
+    recibidos: getBorradores().length,
+    pagos: (typeof _tvPagos !== 'undefined' ? _tvPagos : []).filter(p => p.estado === 'pendiente' || p.estado === 'no_recibido').length,
+  };
 }
-// ── Aviso grande de trámites atrasados ────────────────────────────────────────
-// Sale solo, sin botones que activar: al entrar a la app y otra vez 6 horas
-// después (máximo 2 veces al día). Se queda en pantalla hasta que lo cierres.
+function tvResumenPendientes(){
+  const {urg, al, vuelven} = tvAvisoDatos();
+  return {urg: urg.length, al: al.length, vuelven: vuelven.length,
+          texto: [urg.length ? `${urg.length} con 30 días o más` : '', al.length ? `${al.length} entre 15 y 29 días` : ''].filter(Boolean).join(' y ')};
+}
+// ── Aviso al entrar: resumen del día ─────────────────────────────────────────
+// Sale solo al entrar a la app y otra vez 6 horas después (máximo 2 veces al
+// día). Muestra lo atrasado, lo que vuelve hoy de "en espera" y lo recibido.
 const TV_AVISO_KEY = 'tv_avisos', TV_AVISO_HORAS = 6, TV_AVISO_MAX = 2;
 let _tvAvisoTipo = null;
 function tvAvisoEstado(){
@@ -4051,59 +4151,151 @@ function tvHayVentanaAbierta(){
 }
 function tvRevisarAviso(){
   if(document.visibilityState === 'hidden' || tvAvisoAbierto() || tvHayVentanaAbierta()) return;
-  const {urg, al} = tvResumenPendientes();
-  if(!urg && !al) return;
+  const {urg, al, vuelven} = tvResumenPendientes();
+  if(!urg && !al && !vuelven) return;
   if(!tvAvisoToca()) return;
   const e = tvAvisoEstado();
   e.veces++; e.ultimo = Date.now();
   try { localStorage.setItem(TV_AVISO_KEY, JSON.stringify(e)); } catch(x){}
   tvMostrarAviso();
 }
+function tvAvisoItemHTML(r, i, vuelve){
+  const d = daysPending(r.fecha);
+  const cls = vuelve ? 'azul' : d >= 30 ? 'rojo' : 'ambar';
+  const sub = vuelve ? (r.esperaMotivo ? 'Esperabas: ' + r.esperaMotivo : 'Lo dejaste en espera') : (r.vendedor || '—');
+  return `<div class="av-item" style="--i:${i}">
+    ${placaChip(r.placa)}
+    <span class="av-veh">${escHTML(vehiculoLabel(r) || r.tipo)}<small>${escHTML(sub)}</small></span>
+    <span class="av-dias ${cls}">${d} día${d === 1 ? '' : 's'}</span>
+    <button class="av-espera" onclick="tvEsperaAbrir(${r.id})" title="Recordarme después" aria-label="Recordarme después de ${escHTML(normPlaca(r.placa) || 'este trámite')}">${ico('pausa', 16)}</button>
+    ${vuelve ? '' : `<span class="medidor" style="--m:${Math.round(Math.min(d / 60, 1) * 100)}%"></span>`}
+  </div>`;
+}
 function tvMostrarAviso(){
-  const pend = records.filter(r => r.estado === 'Pendiente');
-  const dias = r => daysPending(r.fecha);
-  const urg = pend.filter(r => dias(r) >= 30).sort((a, b) => dias(b) - dias(a));
-  const al  = pend.filter(r => dias(r) >= 15 && dias(r) < 30).sort((a, b) => dias(b) - dias(a));
-  if(!urg.length && !al.length) return;
-  const lista = urg.length ? urg : al;
-  const n = lista.length;
-  _tvAvisoTipo = urg.length ? 'urgentes' : 'alerta';
-  const h = new Date().getHours();
-  document.getElementById('tv-aviso-card').className = 'av-card ' + (urg.length ? 'av-rojo' : 'av-naranja');
-  document.getElementById('tv-aviso-kicker').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', Samuel';
-  document.getElementById('tv-aviso-num').textContent = n;
-  document.getElementById('tv-aviso-titulo').textContent = urg.length
-    ? (n === 1 ? 'trámite con 30 días o más' : 'trámites con 30 días o más')
-    : (n === 1 ? 'trámite lleva entre 15 y 29 días' : 'trámites llevan entre 15 y 29 días');
-  document.getElementById('tv-aviso-texto').innerHTML = urg.length
-    ? `Revísa${n === 1 ? 'lo' : 'los'} por favor y ponte al día con esto. Entre más tiempo pasa, más difícil es cerrarlos.${al.length ? ` <strong>Además, ${plural(al.length, 'trámite lleva', 'trámites llevan')} entre 15 y 29 días.</strong>` : ''}`
-    : `Todavía estás a tiempo: adelánta${n === 1 ? 'lo' : 'los'} antes de que lleguen a 30 días.`;
+  const D = tvAvisoDatos();
+  const {urg, al, vuelven} = D;
+  if(!urg.length && !al.length && !vuelven.length){ if(tvAvisoAbierto()) tvCerrarAviso(); return; }
+  _tvAvisoTipo = urg.length ? 'urgentes' : al.length ? 'alerta' : 'vuelven';
+  const ahora = new Date(), h = ahora.getHours();
+  document.getElementById('tv-aviso-card').className = 'av-card' + (urg.length ? '' : al.length ? ' av-naranja' : ' av-azul');
+  const fl = ahora.toLocaleDateString('es-CO', {weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('tv-aviso-fecha').textContent = fl.charAt(0).toUpperCase() + fl.slice(1);
+  document.getElementById('tv-aviso-titulo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', ' + TV_DUENO;
+  const nU = urg.length, nA = al.length, nV = vuelven.length;
+  let sub;
+  if(nU) sub = `Tienes <strong>${plural(nU, 'trámite con 30 días o más', 'trámites con 30 días o más')}</strong>. Atiénde${nU === 1 ? 'lo' : 'los'} primero: entre más tiempo pasa, más difícil es cerrar${nU === 1 ? 'lo' : 'los'}.`;
+  else if(nA) sub = `Vas a tiempo, pero <strong>${plural(nA, 'trámite ya pasa', 'trámites ya pasan')} de 15 días</strong>. Adelánta${nA === 1 ? 'lo' : 'los'} antes de que llegue${nA === 1 ? '' : 'n'} a 30.`;
+  else sub = `Nada atrasado. Hoy <strong>${nV === 1 ? 'vuelve 1 trámite' : `vuelven ${nV} trámites`}</strong> que dejaste en espera.`;
+  document.getElementById('tv-aviso-texto').innerHTML = sub;
+  const stat = (clave, cls, n, icono, lbl) =>
+    `<button class="av-stat ${cls}${n ? '' : ' cero'}" onclick="tvIrAlAviso('${clave}')"><span class="n">${ico(icono, 18)}${n}</span><span class="l">${lbl}</span></button>`;
+  document.getElementById('tv-aviso-stats').innerHTML =
+    stat('urgentes', 'rojo', nU, 'fuego', '30 días o más') +
+    stat('alerta', 'ambar', nA, 'reloj', '15 a 29 días') +
+    stat('espera', 'gris', D.espera.length, 'pausa', 'En espera');
   const MAX = 4;
-  document.getElementById('tv-aviso-lista').innerHTML = lista.slice(0, MAX).map(r => {
-    const c = calorDias(r);
-    return `<div class="av-item" style="--calor:${c}">${placaChip(r.placa)}<span class="av-veh">${escHTML(vehiculoLabel(r) || r.tipo)}<small>${escHTML(r.vendedor || '—')}</small></span><span class="av-dias">${dias(r)} días</span></div>`;
-  }).join('') + (n > MAX ? `<div class="av-mas">y ${plural(n - MAX, 'trámite más', 'trámites más')}…</div>` : '');
+  const lista = urg.concat(al).filter(r => !tvVuelveHoy(r));
+  let html = '';
+  if(nV) html += `<div class="av-sec"><span>Vuelven hoy</span><span>${nV}</span></div>
+    <div class="av-lista">${vuelven.slice(0, 3).map((r, i) => tvAvisoItemHTML(r, i, true)).join('')}${nV > 3 ? `<div class="av-mas">y ${plural(nV - 3, 'más', 'más')}…</div>` : ''}</div>`;
+  if(lista.length) html += `<div class="av-sec"><span>Atiende primero</span><span>${lista.length}</span></div>
+    <div class="av-lista">${lista.slice(0, MAX).map((r, i) => tvAvisoItemHTML(r, i + (nV ? Math.min(nV, 3) : 0), false)).join('')}${lista.length > MAX ? `<div class="av-mas">y ${plural(lista.length - MAX, 'trámite más', 'trámites más')}…</div>` : ''}</div>`;
+  document.getElementById('tv-aviso-lista').innerHTML = html;
+  const extra = [];
+  if(D.recibidos) extra.push(`<button class="av-pill" onclick="tvCerrarAviso(); irAPanel('motocontable')">${ico('bandeja', 15)}${plural(D.recibidos, 'vehículo recibido', 'vehículos recibidos')} de MotoContable</button>`);
+  if(D.pagos) extra.push(`<button class="av-pill" onclick="tvCerrarAviso(); tvIrAPagos()">${ico('dinero', 15)}${plural(D.pagos, 'pago por confirmar', 'pagos por confirmar')}</button>`);
+  const ex = document.getElementById('tv-aviso-extra');
+  ex.innerHTML = extra.join('');
+  ex.style.display = extra.length ? '' : 'none';
+  document.getElementById('tv-aviso-ir').firstChild.textContent = lista.length ? 'Ir a revisarlos ' : 'Ver los de hoy ';
+  const pie = document.getElementById('tv-aviso-pie');
+  if(_tvAvisosEstado === 'activo'){
+    const c = _tvAvisosCfg;
+    pie.innerHTML = c && c.resumen_activo === false ? '' : `${ico('campana', 13)}Este resumen te llega al celular cada mañana a las ${tvHoraTexto(c ? c.resumen_hora : 7)}`;
+  } else if(_tvSesion && (_tvAvisosEstado === 'inactivo' || _tvAvisosEstado === 'ios')){
+    pie.innerHTML = `${ico('campana', 13)}<button onclick="tvCerrarAviso(); tvIrAjustesAvisos()">Recíbelo cada mañana en tu celular →</button>`;
+  } else pie.innerHTML = '';
   const el = document.getElementById('tv-aviso');
+  const yaAbierto = tvAvisoAbierto();
   el.style.display = 'flex';
-  el.classList.remove('show');
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
-  setTimeout(() => { const b = document.getElementById('tv-aviso-ir'); if(b) b.focus({preventScroll: true}); }, 60);
-  sonido('aviso');
+  if(!yaAbierto){
+    el.classList.remove('show');
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+    setTimeout(() => { const b = document.getElementById('tv-aviso-ir'); if(b) b.focus({preventScroll: true}); }, 60);
+    sonido('aviso');
+  }
 }
 function tvCerrarAviso(){
   const el = document.getElementById('tv-aviso');
   el.classList.remove('show');
   el.style.display = 'none';
 }
-function tvIrAlAviso(){
-  const tipo = _tvAvisoTipo;
+function tvIrAlAviso(tipo){
+  tipo = tipo || _tvAvisoTipo;
   tvCerrarAviso();
   irAPanel('hoy');
   _hoyFiltro = tipo;
   renderHoy();
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && tvAvisoAbierto()) tvCerrarAviso(); });
+
+// ── Recordarme después: deja un trámite en espera hasta una fecha ───────────
+const TV_ESPERA_MOTIVOS = ['Falta la firma del vendedor', 'Falta el pago del comprador', 'Esperando documentos', 'En el tránsito', 'Esperando al comprador'];
+const TV_ESPERA_PLAZOS = [['Mañana', 1], ['En 3 días', 3], ['En 1 semana', 7], ['En 15 días', 15]];
+let _tvEsperaId = null;
+function tvSumarDias(n){ const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function tvEsperaPintarChips(){
+  const motivo = document.getElementById('tve-motivo').value.trim();
+  const fecha = document.getElementById('tve-fecha').value;
+  document.getElementById('tve-motivos').innerHTML = TV_ESPERA_MOTIVOS.map(m =>
+    `<button type="button" class="btn btn-sm${m === motivo ? ' activo' : ''}" onclick="tvEsperaMotivo(this)">${escHTML(m)}</button>`).join('');
+  document.getElementById('tve-plazos').innerHTML = TV_ESPERA_PLAZOS.map(([t, n]) =>
+    `<button type="button" class="btn btn-sm${tvSumarDias(n) === fecha ? ' activo' : ''}" onclick="tvEsperaPlazo(${n})">${t}</button>`).join('');
+}
+function tvEsperaMotivo(btn){ document.getElementById('tve-motivo').value = btn.textContent; tvEsperaPintarChips(); }
+function tvEsperaPlazo(n){ document.getElementById('tve-fecha').value = tvSumarDias(n); tvEsperaPintarChips(); }
+function tvEsperaAbrir(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  _tvEsperaId = id;
+  const enEspera = tvEnEspera(r) || tvVuelveHoy(r);
+  document.getElementById('tve-texto').innerHTML = `${placaChip(r.placa)} <strong>${escHTML(vehiculoLabel(r) || r.tipo)}</strong> · lleva ${daysPending(r.fecha)} días.<br>Ponlo en espera si estás esperando algo de otra persona.`;
+  document.getElementById('tve-motivo').value = enEspera ? txt(r.esperaMotivo) : '';
+  const f = document.getElementById('tve-fecha');
+  f.min = tvSumarDias(1);
+  f.value = tvEnEspera(r) ? r.esperaHasta : tvSumarDias(3);
+  document.getElementById('tve-quitar').style.display = enEspera ? '' : 'none';
+  tvEsperaPintarChips();
+  document.getElementById('tv-espera-modal').style.display = 'flex';
+}
+function tvEsperaCerrar(){ document.getElementById('tv-espera-modal').style.display = 'none'; _tvEsperaId = null; }
+function tvEsperaAplicar(cambio, mensaje){
+  const r = records.find(x => x.id === _tvEsperaId);
+  if(!r){ tvEsperaCerrar(); return; }
+  const antes = {esperaHasta: r.esperaHasta || '', esperaMotivo: r.esperaMotivo || ''};
+  const id = r.id;
+  Object.assign(r, cambio);
+  persist(); tvRefrescarPantalla(); sonido('guardar');
+  tvEsperaCerrar();
+  if(tvAvisoAbierto()) tvMostrarAviso();
+  tvToastDeshacer(mensaje, () => {
+    const x = records.find(y => y.id === id); if(!x) return;
+    Object.assign(x, antes); persist(); tvRefrescarPantalla();
+    if(tvAvisoAbierto()) tvMostrarAviso();
+  });
+}
+function tvEsperaGuardar(){
+  const fecha = document.getElementById('tve-fecha').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha <= today()){ toast('Elige una fecha desde mañana'); return; }
+  const r = records.find(x => x.id === _tvEsperaId);
+  tvEsperaAplicar({esperaHasta: fecha, esperaMotivo: document.getElementById('tve-motivo').value.trim().slice(0, 80)},
+    `${normPlaca(r && r.placa) || 'Trámite'} en espera hasta el ${tvFechaCorta(fecha)}`);
+}
+function tvEsperaQuitar(){
+  const r = records.find(x => x.id === _tvEsperaId);
+  tvEsperaAplicar({esperaHasta: '', esperaMotivo: ''}, `${normPlaca(r && r.placa) || 'Trámite'} ya no está en espera`);
+}
+document.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(document.getElementById('tv-espera-modal').style.display === 'flex') tvEsperaCerrar(); else if(tvAvisoAbierto()) tvCerrarAviso(); });
 setInterval(tvRevisarAviso, 60 * 1000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ setTimeout(tvRevisarAviso, 800); if(panelActivo() === 'hoy') renderHoy(); } });
 
@@ -5284,6 +5476,7 @@ async function tvAvisosRevisar(){
     } catch(e){ _tvAvisosEstado = 'no'; }
   }
   if(document.getElementById('panel-pagos') && document.getElementById('panel-pagos').classList.contains('active')) renderPagos();
+  if(panelActivo() === 'nube') tvAvisosConfigPintar();
 }
 async function tvAvisosActivar(){
   if(!_tvSesion){ toast('Primero inicia sesión'); return; }
@@ -5291,6 +5484,7 @@ async function tvAvisosActivar(){
     const perm = await Notification.requestPermission();
     if(perm !== 'granted'){
       _tvAvisosEstado = perm === 'denied' ? 'bloqueado' : 'inactivo'; renderPagos();
+      if(panelActivo() === 'nube') tvAvisosConfigPintar();
       toast(perm === 'denied' ? 'Las bloqueaste. Puedes activarlas en los ajustes del navegador.' : 'No se activaron');
       return;
     }
@@ -5304,6 +5498,7 @@ async function tvAvisosActivar(){
     }
     await tvAvisosGuardar(sub);
     _tvAvisosEstado = 'activo'; renderPagos();
+    if(panelActivo() === 'nube'){ _tvAvisosCfgEstado = 'sin-cargar'; tvAvisosConfigPintar(); }
     toast('🔔 ¡Listo! Te llegará una notificación de prueba');
     tvFuncion({accion:'dueno_prueba'});
   } catch(e){ toast('No se pudieron activar las notificaciones. Revisa que la función tv-secretaria esté actualizada (LEEME → FASE 24).'); }
@@ -5313,7 +5508,79 @@ async function tvAvisosProbar(){
   toast(r && r.ok && r.enviados ? '🔔 Enviada. Debe llegarte en unos segundos' : r && r.ok ? 'Espera un minuto para probar otra vez' : 'No se pudo enviar. Revisa tu conexión');
 }
 function tvIrAPagos(){ showPanel('pagos', document.getElementById('nav-pagos')); }
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.tipo === 'abrir'){ tvIrAPagos(); tvPagosCargar(); } });
+// ── Ajustes → Notificaciones en el celular (resumen de la mañana y llegadas) ──
+var _tvAvisosCfg = null, _tvAvisosCfgEstado = 'sin-cargar';
+function tvHoraTexto(h){ h = Number(h); const h12 = h % 12 || 12; return `${h12}:00 ${h < 12 ? 'a. m.' : 'p. m.'}`; }
+async function tvAvisosConfigCargar(){
+  if(!_supa || !_tvSesion){ _tvAvisosCfgEstado = 'sin-sesion'; tvAvisosConfigPintar(); return; }
+  try { _tvAvisosCfg = await tvRpc('tv_pago_avisos_ver'); _tvAvisosCfgEstado = 'ok'; }
+  catch(e){ _tvAvisosCfgEstado = tvPagosSinInstalar(e) ? 'sin-instalar' : 'error'; }
+  tvAvisosConfigPintar();
+}
+function tvAvisosConfigPintar(){
+  const cont = document.getElementById('tv-avisos-config');
+  if(!cont) return;
+  if(_tvAvisosCfgEstado === 'sin-cargar'){ _tvAvisosCfgEstado = 'cargando'; tvAvisosConfigCargar(); }
+  const estadoTxt = {activo:'Activas en este dispositivo', bloqueado:'Bloqueadas en este navegador. Actívalas en los ajustes del navegador.', ios:'En iPhone: toca Compartir → Agregar a inicio y abre Traspasos desde ese ícono.', no:'Este navegador no permite notificaciones', inactivo:'Todavía no están activadas en este dispositivo'}[_tvAvisosEstado] || 'Revisando…';
+  let html = `<div class="tv-avisos-fila"><div><b>Este dispositivo</b><small>${escHTML(estadoTxt)}</small></div>
+    ${_tvAvisosEstado === 'activo' ? `<button class="btn btn-sm" onclick="tvAvisosProbar()">${ico('campana', 14)}Probar</button>`
+      : _tvAvisosEstado === 'inactivo' ? `<button class="btn btn-sm btn-primary" onclick="tvAvisosActivar()">${ico('campana', 14)}Activar</button>` : ''}</div>`;
+  if(_tvAvisosCfgEstado === 'sin-sesion') html += `<p style="font-size:12.5px;color:var(--text3);padding-top:10px">Inicia sesión para configurar tus notificaciones.</p>`;
+  else if(_tvAvisosCfgEstado === 'sin-instalar') html += `<p style="font-size:12.5px;color:var(--text3);padding-top:10px">Falta actualizar la base de datos (LEEME → FASE 25).</p>`;
+  else if(_tvAvisosCfgEstado === 'error') html += `<p style="font-size:12.5px;color:var(--text3);padding-top:10px">No se pudo cargar. Revisa tu conexión. <button class="btn btn-sm btn-ghost" onclick="tvAvisosConfigCargar()">Reintentar</button></p>`;
+  else if(_tvAvisosCfg){
+    const c = _tvAvisosCfg;
+    const horas = Array.from({length: 24}, (_, h) => `<option value="${h}"${h === Number(c.resumen_hora) ? ' selected' : ''}>${tvHoraTexto(h)}</option>`).join('');
+    html += `
+    <label class="tv-avisos-fila"><div><b>Resumen de la mañana</b><small>Cuántos trámites tienes atrasados, cuáles atender primero y cuáles vuelven hoy.</small></div>
+      <input type="checkbox" id="tva-resumen" ${c.resumen_activo ? 'checked' : ''} onchange="tvAvisosConfigGuardar()"></label>
+    <div class="tv-avisos-fila" ${c.resumen_activo ? '' : 'style="opacity:.5"'}><div><b>Hora del resumen</b><small>Hora de Colombia.</small></div>
+      <select id="tva-hora" onchange="tvAvisosConfigGuardar()" ${c.resumen_activo ? '' : 'disabled'}>${horas}</select></div>
+    <label class="tv-avisos-fila"><div><b>Llegó un vehículo de MotoContable</b><small>Te aviso apenas MotoContable te envíe un vehículo para traspaso.</small></div>
+      <input type="checkbox" id="tva-llegadas" ${c.llegadas ? 'checked' : ''} onchange="tvAvisosConfigGuardar()"></label>
+    <div class="tv-avisos-fila"><div><b>Celulares con notificaciones</b><small>${c.celulares ? plural(Number(c.celulares), 'dispositivo activo', 'dispositivos activos') : 'Ninguno todavía'}</small></div>
+      ${c.celulares ? `<button class="btn btn-sm" onclick="tvAvisosResumenPrueba()">${ico('campana', 14)}Enviarme el resumen ahora</button>` : ''}</div>`;
+  } else html += `<p style="font-size:12.5px;color:var(--text3);padding-top:10px">Cargando…</p>`;
+  cont.innerHTML = html;
+}
+async function tvAvisosConfigGuardar(){
+  const res = document.getElementById('tva-resumen'), hora = document.getElementById('tva-hora'), lle = document.getElementById('tva-llegadas');
+  if(!res || !hora || !lle) return;
+  const nuevo = {resumen_activo: res.checked, resumen_hora: Number(hora.value), llegadas: lle.checked};
+  try {
+    await tvRpc('tv_pago_avisos_guardar', {p_resumen: nuevo.resumen_activo, p_hora: nuevo.resumen_hora, p_llegadas: nuevo.llegadas, p_nombre: TV_DUENO});
+    Object.assign(_tvAvisosCfg, nuevo);
+    toast(nuevo.resumen_activo ? `Listo. El resumen te llegará a las ${tvHoraTexto(nuevo.resumen_hora)}` : 'Listo. Guardado');
+  } catch(e){ toast('No se pudo guardar. Revisa tu conexión.'); }
+  tvAvisosConfigPintar();
+}
+async function tvAvisosResumenPrueba(){
+  const r = await tvFuncion({accion:'resumen_prueba'});
+  toast(r && r.ok && r.enviados ? '☀️ Enviado. Debe llegarte en unos segundos'
+    : r && r.error === 'espera' ? 'Espera un minuto para probar otra vez'
+    : r && r.ok ? 'No hay celulares con notificaciones activas'
+    : 'No se pudo enviar. Revisa que la función esté actualizada (LEEME → FASE 25)');
+}
+function tvIrAjustesAvisos(){
+  irAPanel('nube');
+  setTimeout(() => { const el = document.getElementById('tv-ajustes-avisos'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
+}
+// Abrir un panel desde una notificación: traspasos.html#ir=hoy | motocontable | pagos
+function tvIrDesdeEnlace(url){
+  const m = /(?:^|[#&])ir=([a-z-]+)/.exec(url || '');
+  if(!m) return false;
+  const destino = m[1];
+  if(destino === 'pagos'){ tvIrAPagos(); tvPagosCargar(); }
+  else if(destino === 'hoy'){ _hoyFiltro = null; irAPanel('hoy'); }
+  else if(document.getElementById('panel-' + destino)) irAPanel(destino);
+  else return false;
+  return true;
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  if(!e.data || e.data.tipo !== 'abrir') return;
+  tvCerrarAviso();
+  if(!tvIrDesdeEnlace(e.data.url)){ tvIrAPagos(); tvPagosCargar(); }
+});
 
 var _tvAnularId = null;
 function tvPagoAnular(id){
@@ -5415,9 +5682,10 @@ setInterval(() => { if(document.visibilityState === 'visible' && _tvSesion && _t
 
 tvIniciar();
 tvAvisosRevisar();
-// Al tocar una notificación de Traspasos se abre directo en "Pagos en efectivo"
-if(/(^|[#&])ir=pagos/.test(location.hash)){
-  tvIrAPagos();
+// Al tocar una notificación de Traspasos se abre directo en la pantalla que corresponde
+// (#ir=pagos, #ir=hoy o #ir=motocontable). Si vienes de una, no sale el aviso grande.
+if(tvIrDesdeEnlace(location.hash)){
+  try { const e = tvAvisoEstado(); e.veces = Math.max(e.veces, 1); e.ultimo = Date.now(); localStorage.setItem(TV_AVISO_KEY, JSON.stringify(e)); } catch(x){}
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
 }
 </script>

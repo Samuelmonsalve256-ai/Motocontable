@@ -17,6 +17,9 @@
 //   accion "avisar_respuesta"    → (ella) te avisa que confirmó o que no lo recibió.
 //   accion "avisar_recuperacion" → (ella) te avisa que olvidó su clave.
 //   accion "diario"              → recordatorio de las 6:00 p. m. (lo llama pg_cron).
+//   accion "resumen"             → resumen de la mañana de Traspasos (pg_cron, cada hora).
+//   accion "resumen_prueba"      → (tú) te envía tu resumen ahora mismo.
+//   accion "llegada"             → llegó un vehículo de MotoContable (lo llama la base de datos).
 //
 // Seguridad:
 //   • La llave privada nunca sale del celular; el celular solo firma si Face ID
@@ -26,7 +29,7 @@
 //   • Se comprueba el sitio (origen y rpId), la firma y el contador del celular.
 //   • Solo esta función (con la llave de servicio) puede sellar un pago con
 //     Face ID / huella; la app no puede hacerlo por su cuenta.
-// Instalación: supabase/LEEME.md → FASE 23 y FASE 24.
+// Instalación: supabase/LEEME.md → FASE 23, 24 y 25.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -249,6 +252,26 @@ async function avisarRespuesta(rpc: Rpc, tramId: string, pagoId: string): Promis
   return await enviar(rpc, subs, aviso);
 }
 
+// Resumen de la mañana (null si no hay nada que contar)
+// deno-lint-ignore no-explicit-any
+function avisoResumen(r: any, hora: number): Aviso | null {
+  const n = (x: unknown) => Number(x) || 0;
+  const lineas: string[] = [];
+  const top = (r.top ?? []).join(", ");
+  if (n(r.urgentes)) lineas.push("🔥 " + n(r.urgentes) + " con 30 días o más" + (top ? ": " + top + (n(r.urgentes) > 3 ? "…" : "") : ""));
+  if (n(r.alerta)) lineas.push("⏳ " + n(r.alerta) + " entre 15 y 29 días");
+  for (const v of (r.vuelven ?? []).slice(0, 2)) lineas.push("⏰ Hoy vuelve " + v.placa + (v.motivo ? " (" + v.motivo + ")" : ""));
+  if (n(r.borradores)) lineas.push("📥 " + n(r.borradores) + " " + plural(n(r.borradores), "vehículo", "vehículos") + " de MotoContable por confirmar");
+  if (n(r.pagos)) lineas.push("💵 " + n(r.pagos) + " " + plural(n(r.pagos), "pago", "pagos") + " en efectivo sin confirmar");
+  if (!lineas.length && !n(r.pendientes)) return null;
+  if (!lineas.length) lineas.push("✅ Ninguno atrasado. ¡Vas al día!");
+  const saludo = hora < 12 ? "☀️ Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
+  return {
+    titulo: saludo + (r.nombre ? ", " + r.nombre : "") + " · " + n(r.pendientes) + " " + plural(n(r.pendientes), "trámite pendiente", "trámites pendientes"),
+    texto: lineas.join("\n"), url: "traspasos.html#ir=hoy", tag: "tv-resumen",
+  };
+}
+
 // ── Servidor ─────────────────────────────────────────────────────────────────
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -258,7 +281,7 @@ Deno.serve(async (req) => {
   let b: any;
   try { b = await req.json(); } catch { return responder({ ok: false, error: "datos" }, 400); }
   const token = typeof b?.token === "string" ? b.token.slice(0, 100) : "";
-  const sinToken = ["push_clave", "dueno_prueba", "avisar_pago", "diario"];
+  const sinToken = ["push_clave", "dueno_prueba", "avisar_pago", "diario", "resumen", "resumen_prueba", "llegada"];
   if (!sinToken.includes(b?.accion) && token.length < 32) return responder({ ok: false, error: "inactivo" });
   const admin = createClient(URL_SB, LLAVE_SERVICIO, { auth: { persistSession: false, autoRefreshToken: false } });
   const rpc = async (fn: string, args: Record<string, unknown>) => {
@@ -346,6 +369,46 @@ Deno.serve(async (req) => {
           titulo: "🔑 " + (t.nombre || "Tu secretaria") + " olvidó su clave",
           texto: "Entra a Traspasos → Pagos para permitirle crear una nueva.",
           url: "traspasos.html#ir=pagos", tag: "tv-clave-" + t.id,
+        });
+        return responder({ ok: true, enviados: n });
+      }
+
+      case "resumen": {
+        const d = await rpc("tv_srv_resumenes", { p_secreto: String(b.secreto ?? "") });
+        if (!d?.ok) return responder({ ok: false, error: "secreto" }, 403);
+        let n = 0;
+        for (const r of d.lista ?? []) {
+          const aviso = avisoResumen(r, Number(d.hora));
+          if (!aviso) continue;
+          if (!(await rpc("tv_srv_una_vez", { p_clave: "tvm-" + r.user_id + "-" + d.hoy, p_minutos: null }))) continue;
+          n += await enviar(rpc, await rpc("tv_srv_subs_dueno", { p_user: r.user_id }), aviso);
+        }
+        return responder({ ok: true, enviados: n });
+      }
+
+      case "resumen_prueba": {
+        const u = await usuario();
+        if (!u) return responder({ ok: false, error: "sesion" }, 401);
+        if (!(await rpc("tv_srv_una_vez", { p_clave: "tvmp-" + u, p_minutos: 1 }))) return responder({ ok: true, enviados: 0, error: "espera" });
+        const r = await rpc("tv_srv_resumen_uno", { p_user: u });
+        const hora = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Bogota", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+        const aviso = avisoResumen(r, hora) ?? { titulo: "✅ Todo al día", texto: "No tienes trámites pendientes.", url: "traspasos.html#ir=hoy", tag: "tv-resumen" };
+        return responder({ ok: true, enviados: await enviar(rpc, await rpc("tv_srv_subs_dueno", { p_user: u }), aviso) });
+      }
+
+      case "llegada": {
+        const userId = String(b.user_id ?? ""), id = String(b.id ?? "").slice(0, 200);
+        const r = await rpc("tv_srv_llegada", { p_secreto: String(b.secreto ?? ""), p_user: userId, p_id: id });
+        if (!r?.ok) return responder({ ok: false, error: "secreto" }, 403);
+        if (!r.data || r.llegadas === false) return responder({ ok: true, enviados: 0 });
+        if (!(await rpc("tv_srv_una_vez", { p_clave: "tvb-" + userId + "-" + id, p_minutos: 720 }))) return responder({ ok: true, enviados: 0 });
+        const v = r.data;
+        const placa = String(v.placa ?? "").toUpperCase();
+        const veh = [v.nombre, v.modelo].filter(Boolean).join(" ");
+        const n = await enviar(rpc, await rpc("tv_srv_subs_dueno", { p_user: userId }), {
+          titulo: "📥 Llegó un vehículo para traspaso" + (placa ? ": " + placa : ""),
+          texto: [veh, v.vendedor ? "Vendedor: " + v.vendedor : ""].filter(Boolean).join(" · ") + (veh || v.vendedor ? " · " : "") + "Toca para crear el trámite",
+          url: "traspasos.html#ir=motocontable", tag: "tv-llegada-" + id,
         });
         return responder({ ok: true, enviados: n });
       }
