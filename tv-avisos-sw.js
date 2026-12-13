@@ -5,10 +5,10 @@
 //   • secretaria.html → los avisos de ella (pago nuevo por confirmar, recordatorios)
 // También guarda una copia de la página para que abra aunque falle el internet.
 // ════════════════════════════════════════════════════════════════════════════
-const VERSION = 'tv-avisos-v1';
+const VERSION = 'tv-avisos-v2';
 const ES_DUENO = /traspasos\.html$/.test(self.registration.scope);
 const PAGINA = ES_DUENO ? './traspasos.html' : './secretaria.html';
-const ICONO = ES_DUENO ? './img/tv-app-192.png' : './img/tv-sec-192.png';
+const ICONO = ES_DUENO ? './img/tv-app-192.png?v=2' : './img/tv-sec-192.png';
 const EXTERNOS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 self.addEventListener('install', () => self.skipWaiting());
