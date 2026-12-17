@@ -7874,7 +7874,7 @@ function renderContactos(){
   cont.innerHTML = lista.map(({c, a})=>{
     const h = mcTonoNombre(c.nombre), tel = String(c.tel||'').replace(/\D/g,'');
     const act = a.n ? `<b>${a.n}</b> ${c.tipo === 'comprador' ? 'compra' : 'vehículo'}${a.n !== 1 ? 's' : ''} · ${fmt(a.total)}${a.ultima ? ` · última ${mcFechaCorta(a.ultima)}` : ''}` : 'Sin operaciones registradas todavía';
-    return `<div class="ct-card">
+    return `<div class="ct-card" id="ct-${ccEsc(c.id)}">
       <div class="ct-top">
         <div class="ct-av" style="background:linear-gradient(135deg,hsl(${h},72%,58%),hsl(${(h+50)%360},70%,42%))">${ccEsc(mcIniciales(c.nombre))}</div>
         <div class="ct-id"><b>${ccEsc(c.nombre)}</b><span>${c.cc ? 'CC ' + ccEsc(c.cc) : 'Sin cédula'}${c.tel ? ' · ' + ccEsc(c.tel) : ''}</span>${mcNacMD(c.nac) ? `<span class="ct-cum">${mcIco('regalo',11)}Cumple el ${mcNacTxt(c.nac)}<button class="ct-carta" onclick="cumCartaContacto('${c.id}')">Crear carta</button></span>` : ''}</div>
@@ -8006,7 +8006,7 @@ function intFila(x){
   const t = x.temp || 'tibio', s = intSegTxt(x), q = intQuiere(x), tel = intTel(x), cerrado = !intActivo(x);
   const cuando = cerrado ? {cls: x.estado === 'vendido' ? 'vend' : 'perd', txt: (x.estado === 'vendido' ? 'Vendido' : 'Perdido') + (x.cerradoEl ? ' · ' + mcFechaCorta(x.cerradoEl) : '')} : {cls: s.cls, txt: s.corto};
   const tLab = x.estado === 'perdido' ? 'Negocio perdido' : x.estado === 'vendido' ? 'Vendido' : INT_TEMP[t];
-  return `<div class="in-row t-${t}${!cerrado && (s.cls === 'mal' || s.cls === 'hoy') ? ' urge' : ''}${cerrado ? ' cerrado ' + (x.estado === 'vendido' ? 'vendido' : 'perdido') : ''}" onclick="intDetalle('${x.id}')" role="button" tabindex="0">
+  return `<div id="in-${ccEsc(x.id)}" class="in-row t-${t}${!cerrado && (s.cls === 'mal' || s.cls === 'hoy') ? ' urge' : ''}${cerrado ? ' cerrado ' + (x.estado === 'vendido' ? 'vendido' : 'perdido') : ''}" onclick="intDetalle('${x.id}')" role="button" tabindex="0">
     <span class="in-tdot" aria-hidden="true"></span>
     <div class="in-rnom"><b>${ccEsc(x.nombre)}</b><small><span class="in-tlab">${tLab}</span>${x.tel ? ' · ' + ccEsc(x.tel) : ''}</small></div>
     <div class="in-rveh">${mcIco(x.vehTipo === 'carro' ? 'carro' : 'moto', 15)}<span><b>${ccEsc(q.txt)}</b>${q.sub ? `<small>${ccEsc(q.sub)}</small>` : ''}</span></div>
@@ -8902,50 +8902,183 @@ function mcSecIco(pg, tam){ const S = MC_SECCION[pg] || MC_SECCION.resumen; retu
 })();
 
 // ══ BÚSQUEDA RÁPIDA (⌘K en el Mac · lupa en el celular) ══
-const mcNorm = t=>String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-let _bq = {sel: 0, items: []};
+const mcNorm = t=>String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const bqCompacto = t=>mcNorm(t).replace(/[^a-z0-9]/g, '');
+const bqDigitos = t=>String(t || '').replace(/\D/g, '');
+let _bq = {sel: 0, items: [], filtro: 'todo'};
+const BQ_FILTROS = [['todo','Todo'],['vehiculos','Vehículos'],['ventas','Ventas'],['personas','Personas'],['acciones','Acciones']];
+const BQ_GRUPO_FILTRO = {Motos:'vehiculos', Carros:'vehiculos', Ventas:'ventas', 'Mi equipo':'personas', 'Clientes del equipo':'personas', Contactos:'personas', Interesados:'personas', Acciones:'acciones', 'Ir a':'acciones'};
+
+// ── Lo que se puede encontrar ──
 function bqAcciones(){
   return [
-    {g:'Acciones', sec:'nueva-moto', t:'Nueva moto', s:'Registrar una moto que compraste', k:'agregar crear comprar', run:()=>go('nueva-moto')},
-    {g:'Acciones', sec:'nuevo-carro', t:'Nuevo carro', s:'Registrar un carro que compraste', k:'agregar crear comprar', run:()=>go('nuevo-carro')},
-    {g:'Acciones', sec:'nueva-venta', t:'Registrar venta', s:'Vender un vehículo del inventario', k:'vender nueva venta', run:()=>go('nueva-venta')},
-    {g:'Acciones', sec:'interesados', t:'Nuevo interesado', s:'Anotar un cliente que pregunta por un vehículo', k:'cliente agregar', run:()=>{ go('interesados'); setTimeout(()=>intAbrir(), 60); }},
-    {g:'Acciones', sec:'contactos', t:'Nuevo contacto', s:'Guardar un comprador o vendedor', k:'cliente agregar telefono', run:()=>{ go('contactos'); setTimeout(()=>abrirModalContacto(), 60); }},
-    {g:'Acciones', sec:'metas', t:'Nueva meta', s:'Ponerte un objetivo de ventas o ganancia', k:'objetivo crear', run:()=>{ go('metas'); setTimeout(()=>abrirModalMeta(), 60); }},
-    {g:'Acciones', sec:'resumen', t:'Sincronizar ahora', s:'Subir y traer los últimos cambios de la nube', k:'nube subir actualizar', run:()=>sincronizarAhora()},
-    ...Object.entries(MC_SECCION).filter(([k])=>!/^nuev|papelera/.test(k)).map(([k, S])=>({g:'Ir a', sec:k, t:S.n, s:'Abrir la sección', k:'ir abrir ' + k, run:()=>go(k)}))
+    {g:'Acciones', sec:'nueva-moto', key:'a:nm', t:'Nueva moto', s:'Registrar una moto que compraste', k:'agregar crear comprar', run:()=>go('nueva-moto')},
+    {g:'Acciones', sec:'nuevo-carro', key:'a:nc', t:'Nuevo carro', s:'Registrar un carro que compraste', k:'agregar crear comprar', run:()=>go('nuevo-carro')},
+    {g:'Acciones', sec:'nueva-venta', key:'a:nv', t:'Registrar venta', s:'Vender un vehículo del inventario', k:'vender nueva venta', run:()=>go('nueva-venta')},
+    {g:'Acciones', sec:'interesados', key:'a:ni', t:'Nuevo interesado', s:'Anotar un cliente que pregunta por un vehículo', k:'cliente agregar', run:()=>{ go('interesados'); setTimeout(()=>intAbrir(), 60); }},
+    {g:'Acciones', sec:'contactos', key:'a:nk', t:'Nuevo contacto', s:'Guardar un comprador o vendedor', k:'cliente agregar telefono', run:()=>{ go('contactos'); setTimeout(()=>abrirModalContacto(), 60); }},
+    {g:'Acciones', sec:'metas', key:'a:nme', t:'Nueva meta', s:'Ponerte un objetivo de ventas o ganancia', k:'objetivo crear', run:()=>{ go('metas'); setTimeout(()=>abrirModalMeta(), 60); }},
+    {g:'Acciones', sec:'equipo', key:'a:np', t:'Agregar persona al equipo', s:'Un vendedor o ayudante nuevo', k:'empleado trabajador equipo', run:()=>{ go('equipo'); setTimeout(()=>eqEditar(), 120); }},
+    {g:'Acciones', sec:'resumen', key:'a:sy', t:'Sincronizar ahora', s:'Subir y traer los últimos cambios de la nube', k:'nube subir actualizar', run:()=>sincronizarAhora()},
+    ...Object.entries(MC_SECCION).filter(([k])=>!/^nuev|papelera/.test(k)).map(([k, S])=>({g:'Ir a', sec:k, key:'p:' + k, t:S.n, s:'Abrir la sección', k:'ir abrir ' + k, run:()=>go(k)}))
   ];
 }
 function bqFuentes(){
-  const out = [], hoy = hoyLocal();
-  const veh = (L, tipo)=>L.forEach(v=>{ const d = diasEnInventario(v.fechaCompra);
-    out.push({g: tipo === 'moto' ? 'Motos' : 'Carros', sec: tipo === 'moto' ? 'motos' : 'carros', t: v.nombre || 'Vehículo', s: [v.modelo, v.color, v.placa ? String(v.placa).toUpperCase() : '', d != null ? d + ' días' : '', v.separacion ? 'separada' : ''].filter(Boolean).join(' · '),
-      k: [v.placa, v.modelo, v.color, v.vendedorNombre, v.vendedorCel].join(' '), run:()=>bqIrA(tipo === 'moto' ? 'motos' : 'carros', `veh-${tipo}-${v.id}`)}); });
+  const out = [];
+  const veh = (L, tipo)=>L.forEach(v=>{
+    const d = diasEnInventario(v.fechaCompra), inv = (parseFloat(v.precioCompra) || 0) + (v.gastos || []).reduce((a, g)=>a + (Number(g.monto) || 0), 0);
+    out.push({g: tipo === 'moto' ? 'Motos' : 'Carros', sec: tipo === 'moto' ? 'motos' : 'carros', key: 'v:' + tipo + ':' + v.id, t: v.nombre || 'Vehículo',
+      s: [v.modelo, v.color, v.separacion ? 'separada' : ''].filter(Boolean).join(' · '), meta: d != null ? d + ' días' : '', placa: v.placa,
+      campos: [['placa', v.placa, 'placa'], ['modelo', v.modelo], ['color', v.color], ['vendedor', v.vendedorNombre], ['tel', v.vendedorCel, 'tel'], ['nota', v.nota]],
+      prev: ()=>bqPrevVeh(v, tipo, d, inv), run: ()=>bqIrEl(tipo === 'moto' ? 'motos' : 'carros', `veh-${tipo}-${v.id}`)});
+  });
   veh(motos, 'moto'); veh(carros, 'carro');
-  ventas.slice().sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha))).forEach(v=>out.push({g:'Ventas', sec:'ventas', t: v.motoNombre || 'Venta', s: [v.comprador, mcFechaCorta(String(v.fecha).slice(0, 10)), fmt(Number(v.precioVenta) || 0)].filter(Boolean).join(' · '),
-    k: [v.motoPlaca, v.motoModelo, v.comprador, v.compradorCel, v.compradorCC].join(' '), run:()=>bqIrA('ventas', 'vta-' + v.id)}));
-  (cfgData.interesados || []).forEach(x=>out.push({g:'Interesados', sec:'interesados', t: x.nombre || 'Cliente', s: [x.vehTexto || x.vehNombre, x.estado === 'perdido' ? 'perdido' : x.estado === 'vendido' ? 'vendido' : x.temp].filter(Boolean).join(' · '),
-    k: [x.tel, x.vehTexto, x.nota].join(' '), run:()=>{ go('interesados'); setTimeout(()=>intAbrir(x.id), 60); }}));
-  contactos.forEach(c=>out.push({g:'Contactos', sec:'contactos', t: c.nombre || 'Contacto', s: [c.tel, c.tipo].filter(Boolean).join(' · '), k: [c.tel, c.cc, c.nota].join(' '), run:()=>{ go('contactos'); setTimeout(()=>editarContacto(c.id), 60); }}));
+  ventas.slice().sort((a, b)=>String(b.fecha).localeCompare(String(a.fecha))).forEach(v=>{
+    const gan = (Number(v.precioVenta) || 0) - (Number(v.inversionCompra) || 0) - (Number(v.gastos) || 0) - (v.gastosList || []).reduce((a, g)=>a + ccNum(g.monto), 0);
+    out.push({g:'Ventas', sec:'ventas', key:'s:' + v.id, t: v.motoNombre || 'Venta', s: [v.comprador ? 'a ' + v.comprador : '', mcFechaCorta(String(v.fecha).slice(0, 10))].filter(Boolean).join(' · '), meta: fmt(Number(v.precioVenta) || 0), placa: v.motoPlaca,
+      campos: [['comprador', v.comprador], ['placa', v.motoPlaca, 'placa'], ['tel', v.compradorCel, 'tel'], ['cédula', v.compradorCC, 'tel'], ['modelo', v.motoModelo], ['vendedor', v.vendedorEquipo && v.vendedorEquipo.nombre]],
+      prev: ()=>bqPrevVenta(v, gan), run: ()=>{ go('ventas'); try { vmAbrirMesDeVenta(v); } catch(e){} bqEsperar('#vta-' + CSS.escape(v.id), bqFoco); }});
+  });
+  if(typeof EQ !== 'undefined' && EQ.modo === 'dueno' && Array.isArray(EQ.miembros)){
+    EQ.miembros.filter(m=>!m.eliminado).forEach(m=>{ const nm = eqMesDe(m.id);
+      out.push({g:'Mi equipo', sec:'equipo', key:'m:' + m.id, t: m.nombre, s: [m.cargo || 'Equipo', eqEstadoTxt(m)].join(' · '), meta: nm.v ? nm.v + ' venta' + (nm.v === 1 ? '' : 's') : '',
+        campos: [['correo', m.email], ['tel', m.telefono, 'tel'], ['cargo', m.cargo]], av: m, prev: ()=>bqPrevPersona(m, nm), run: ()=>bqIrPersona(m.id)}); });
+    (EQ.clientes || []).forEach(c=>{ const m = eqMiembro(c.miembro_id) || {};
+      out.push({g:'Clientes del equipo', sec:'equipo', key:'c:' + c.id, t: c.cliente, s: `Lo atiende ${(m.nombre || 'alguien').split(' ')[0]} · ${eqNomVeh(c.coleccion, c.vehiculo_id)}`, meta: c.estado === 'activo' ? '' : c.estado === 'vendido' ? 'compró' : 'no compró',
+        campos: [['tel', c.telefono, 'tel'], ['nota', c.nota], ['vendedor', m.nombre]], prev: ()=>bqPrevClienteEq(c, m), run: ()=>bqIrPersona(c.miembro_id)}); });
+  }
+  (cfgData.interesados || []).forEach(x=>{ const act = typeof intActivo === 'function' ? intActivo(x) : true;
+    out.push({g:'Interesados', sec:'interesados', key:'i:' + x.id, t: x.nombre || 'Cliente', s: [x.vehTexto || x.vehNombre || (x.busca && x.busca.ref) || '', act ? (INT_TEMP[x.temp] || '') : (INT_ESTADOS[x.estado] || 'cerrado')].filter(Boolean).join(' · '),
+      campos: [['tel', x.tel, 'tel'], ['busca', x.vehTexto || (x.busca && x.busca.ref)], ['nota', x.nota]], prev: ()=>bqPrevInteresado(x, act), run: ()=>bqIrInteresado(x, act)}); });
+  contactos.forEach(c=>out.push({g:'Contactos', sec:'contactos', key:'k:' + c.id, t: c.nombre || 'Contacto', s: [c.tipo, c.tel].filter(Boolean).join(' · '),
+    campos: [['tel', c.tel, 'tel'], ['cédula', c.cc, 'tel'], ['nota', c.nota]], prev: ()=>bqPrevContacto(c), run: ()=>bqIrContacto(c.id)}));
   return out;
 }
-function bqIrA(pg, id){
-  go(pg);
-  setTimeout(()=>{
-    let el = document.getElementById(id); if(!el) return;
-    if(!el.offsetParent){ const g = el.closest('.mes-grupo'), c = g && g.querySelector('.vm-cab'); if(c) c.click(); }
-    setTimeout(()=>{ el = document.getElementById(id); if(!el) return; el.scrollIntoView({behavior:'smooth', block:'center'}); document.querySelectorAll('.mc-foco').forEach(x=>x.classList.remove('mc-foco')); void el.offsetWidth; el.classList.add('mc-foco'); setTimeout(()=>el.classList.remove('mc-foco'), 2000); }, 80);
-  }, 80);
+
+// ── Qué tan bien coincide (lo más exacto primero) ──
+function bqPuntaje(it, toks, q){
+  const t = mcNorm(it.t), pal = t.split(/[^a-z0-9]+/).filter(Boolean), qc = bqCompacto(q), qd = bqDigitos(q);
+  let total = 0, por = null;
+  if(t === mcNorm(q).trim()) total += 2000;
+  else if(t.startsWith(mcNorm(q).trim())) total += 900;
+  // Placa, teléfono o cédula escritos con o sin espacios
+  for(const [lab, val, tipo] of (it.campos || [])){
+    if(!val) continue;
+    if(tipo === 'placa' && qc.length >= 3){ const p = bqCompacto(val); if(p === qc){ total += 1800; por = por || [lab, String(val).toUpperCase()]; } else if(p.startsWith(qc)){ total += 1200; por = por || [lab, String(val).toUpperCase()]; } }
+    if(tipo === 'tel' && qd.length >= 4 && qd.length === qc.length){ const d = bqDigitos(val); if(d.includes(qd)){ total += d === qd || d.endsWith(qd) ? 1500 : 1000; por = por || [lab, String(val)]; } }
+  }
+  for(const k of toks){
+    let mejor = 0, campo = null;
+    if(pal.some(w=>w === k)) mejor = 700; else if(pal.some(w=>w.startsWith(k))) mejor = 550; else if(t.includes(k)) mejor = 300;
+    if(it.k && mcNorm(it.k).split(/\s+/).some(w=>w.startsWith(k))) mejor = Math.max(mejor, 250);
+    for(const [lab, val] of (it.campos || [])){
+      if(!val) continue; const v = mcNorm(val), vc = bqCompacto(val);
+      const p = v.split(/[^a-z0-9]+/).some(w=>w.startsWith(k)) ? 240 : (v.includes(k) || (k.length >= 3 && vc.includes(bqCompacto(k)))) ? 140 : 0;
+      if(p > mejor){ mejor = p; campo = [lab, String(val)]; }
+    }
+    if(!mejor && it.s && mcNorm(it.s).includes(k)) mejor = 120;
+    if(!mejor && !(qc.length >= 3 && total >= 1000)) return 0;   // cada palabra tiene que aparecer en algún lado
+    total += mejor; if(campo && mejor < 300) por = por || campo;
+  }
+  if(it.g === 'Ir a' || it.g === 'Acciones') total -= 150;
+  it._por = total < 900 ? por : (por && /placa|tel|c[eé]dula/.test(por[0]) ? por : null);
+  // La etiqueta "placa: ABC12F" solo cuando lo buscado no se ve ya en el título ni en el subtítulo
+  if(it._por){ const visto = mcNorm(it.t + ' ' + (it.s || '') + ' ' + (it.meta || '')); if(toks.every(k=>visto.includes(k)) && !/placa|tel|c[eé]dula/.test(it._por[0])) it._por = null; }
+  return total;
 }
+
+// ── Llevarte exactamente a lo que buscaste ──
+function bqFoco(el){
+  if(!el) return;
+  document.querySelectorAll('.mc-foco').forEach(x=>x.classList.remove('mc-foco'));
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  void el.offsetWidth; el.classList.add('mc-foco'); setTimeout(()=>el.classList.remove('mc-foco'), 2400);
+}
+// Espera a que el elemento aparezca (algunas pantallas cargan de la nube) y lo resalta
+function bqEsperar(sel, alListo, ms){
+  const fin = Date.now() + (ms || 3000);
+  const tick = ()=>{ const el = typeof sel === 'function' ? sel() : document.querySelector(sel); if(el && el.getClientRects().length) return alListo(el); if(Date.now() < fin) setTimeout(tick, 90); };
+  setTimeout(tick, 60);
+}
+function bqIrEl(pg, id){
+  go(pg);
+  let abri = false;   // si está dentro de un mes cerrado, se abre ese mes (una sola vez)
+  bqEsperar(()=>{ const el = document.getElementById(id); if(el && !el.offsetParent && !abri){ const g = el.closest('.mes-grupo'), c = g && g.querySelector('.vm-cab'); if(c){ abri = true; c.click(); } } return document.getElementById(id); }, bqFoco);
+}
+function bqIrPersona(id){
+  EQ.tab = 'personas'; EQ.tabElegida = true; EQ.perSel = id;
+  go('equipo');
+  if(EQ.sql === true) eqRenderDueno(true);
+  bqEsperar(()=>{
+    if(eqAncho()){ const fila = document.querySelector(`.eq-fila[onclick*="'${id}'"]`); if(!fila) return null; if(!fila.classList.contains('sel')){ EQ.perSel = null; eqPerElegir(id); } return document.getElementById('eq-ficha'); }
+    return document.getElementById('eq-card-' + id);
+  }, el=>bqFoco(el.querySelector('.eqf') || el), 5000);
+}
+function bqIrContacto(id){
+  const c = contactos.find(x=>x.id === id);
+  go('contactos');
+  const b = document.getElementById('contacto-buscar'); if(b) b.value = '';
+  try { if(c && (c.tipo === 'vendedor' || c.tipo === 'comprador')) setTabContacto(c.tipo); else renderContactos(); } catch(e){}
+  bqEsperar('#ct-' + CSS.escape(id), bqFoco);
+}
+function bqIrInteresado(x, act){
+  _intVista = act ? 'activos' : 'cerrados';
+  const b = document.getElementById('in-buscar'); if(b) b.value = '';
+  go('interesados');
+  try { renderInteresados(); } catch(e){}
+  bqEsperar('#in-' + CSS.escape(x.id), el=>{ bqFoco(el); setTimeout(()=>{ try { intDetalle(x.id); } catch(e){} }, 650); });
+}
+
+// ── Vista previa (Mac): lo esencial de lo que tienes marcado ──
+const bqDato = (k, v, cls)=>v != null && v !== '' ? `<div class="bqp-d"><small>${k}</small><b class="${cls || ''}">${v}</b></div>` : '';
+function bqPrevVeh(v, tipo, d, inv){
+  const pap = (tiene, f)=>!tiene || !f ? '<em class="no">Sin registrar</em>' : f < hoyLocal() ? '<em class="mal">Vencido</em>' : '<em class="ok">Al día</em>';
+  return `<div class="bqp-foto">${v.foto ? `<img ${mcFotoAttr(v.foto)} alt="">` : mcIco(tipo, 40)}</div>
+    <div class="bqp-t"><b>${ccEsc(v.nombre || 'Vehículo')}</b>${v.placa ? `<span class="cc-placa">${ccEsc(String(v.placa).toUpperCase())}</span>` : ''}</div>
+    <div class="bqp-s">${ccEsc([v.modelo, v.color].filter(Boolean).join(' · '))}</div>
+    <div class="bqp-g">${bqDato('Invertido', fmt(inv))}${bqDato('En inventario', d != null ? d + ' días' : '—')}${bqDato('SOAT', pap(v.soatTiene, v.soat))}${bqDato('Tecno', pap(v.tecnoTiene, v.tecno))}</div>
+    ${v.separacion ? `<div class="bqp-nota">Separada por ${ccEsc(v.separacion.cliente || '')} · anticipo ${fmt(ccNum(v.separacion.valor))}</div>` : ''}`;
+}
+function bqPrevVenta(v, gan){
+  return `<div class="bqp-ico" style="--sec:#34d399">${mcIco('llave', 26)}</div>
+    <div class="bqp-t"><b>${ccEsc(v.motoNombre || 'Venta')}</b>${v.motoPlaca ? `<span class="cc-placa">${ccEsc(String(v.motoPlaca).toUpperCase())}</span>` : ''}</div>
+    <div class="bqp-s">Vendida el ${mcFechaCorta(String(v.fecha).slice(0, 10))}${v.comprador ? ' a ' + ccEsc(v.comprador) : ''}</div>
+    <div class="bqp-g">${bqDato('Precio de venta', fmt(Number(v.precioVenta) || 0))}${bqDato('Ganancia', fmt(gan), gan >= 0 ? 'verde' : 'rojo')}${bqDato('Forma de pago', v.formaPago === 'financiado' ? 'Financiado' : v.formaPago === 'contado' ? 'De contado' : '—')}${bqDato('Vendió', v.vendedorEquipo ? ccEsc(v.vendedorEquipo.nombre) : 'Tú')}</div>`;
+}
+function bqPrevPersona(m, nm){
+  return `<div class="bqp-av">${eqAvatar(m, 72)}</div><div class="bqp-t c"><b>${ccEsc(m.nombre)}</b></div><div class="bqp-s c">${ccEsc(m.cargo || 'Equipo')} · ${eqEstadoTxt(m)}</div>
+    <div class="bqp-g">${bqDato('Ventas del mes', nm.v)}${bqDato('Compras del mes', nm.c)}${bqDato('Comisión del mes', fmt(nm.t))}${bqDato('Celular', m.telefono ? ccEsc(m.telefono) : '—')}</div>`;
+}
+function bqPrevClienteEq(c, m){
+  return `<div class="bqp-ico" style="--sec:#fb923c">${mcIco('usuario', 26)}</div><div class="bqp-t"><b>${ccEsc(c.cliente)}</b></div><div class="bqp-s">Lo atiende ${ccEsc(m.nombre || '')}</div>
+    <div class="bqp-g">${bqDato('Vehículo', ccEsc(eqNomVeh(c.coleccion, c.vehiculo_id)))}${bqDato('Celular', c.telefono ? ccEsc(c.telefono) : '—')}${bqDato('Estado', c.estado === 'activo' ? 'Lo está atendiendo' : c.estado === 'vendido' ? 'Compró' : 'No compró')}${bqDato('Anotado', eqHace(c.creado || c.actualizado))}</div>
+    ${c.nota ? `<div class="bqp-nota">${ccEsc(c.nota)}</div>` : ''}`;
+}
+function bqPrevInteresado(x, act){
+  return `<div class="bqp-ico" style="--sec:#f472b6">${mcIco('embudo', 26)}</div><div class="bqp-t"><b>${ccEsc(x.nombre || 'Cliente')}</b></div><div class="bqp-s">${act ? 'Interesado ' + (INT_TEMP[x.temp] || '').toLowerCase() : INT_ESTADOS[x.estado] || 'Cerrado'}</div>
+    <div class="bqp-g">${bqDato('Busca', ccEsc(x.vehTexto || x.vehNombre || (x.busca && x.busca.ref) || '—'))}${bqDato('Celular', x.tel ? ccEsc(x.tel) : '—')}${bqDato('Estado', INT_ESTADOS[x.estado || 'nuevo'] || '—')}${bqDato('Volver a escribir', x.seguimiento ? mcFechaCorta(x.seguimiento) : '—')}</div>
+    ${x.nota ? `<div class="bqp-nota">${ccEsc(x.nota)}</div>` : ''}`;
+}
+function bqPrevContacto(c){
+  const n = ventas.filter(v=>mcNorm(v.comprador) && mcNorm(v.comprador) === mcNorm(c.nombre)).length;
+  return `<div class="bqp-ico" style="--sec:#22d3ee">${mcIco('telefono', 26)}</div><div class="bqp-t"><b>${ccEsc(c.nombre || 'Contacto')}</b></div><div class="bqp-s">${ccEsc(c.tipo || 'Contacto')}</div>
+    <div class="bqp-g">${bqDato('Celular', c.tel ? ccEsc(c.tel) : '—')}${bqDato('Cédula', c.cc ? ccEsc(c.cc) : '—')}${bqDato('Compras contigo', n)}${bqDato('Cumpleaños', typeof mcNacTxt === 'function' && c.nac ? mcNacTxt(c.nac) : '—')}</div>`;
+}
+function bqPrevGenerico(it){ return `<div class="bqp-ico" style="--sec:${(MC_SECCION[it.sec] || MC_SECCION.resumen).c}">${mcIco((MC_SECCION[it.sec] || MC_SECCION.resumen).i, 26)}</div><div class="bqp-t"><b>${ccEsc(it.t)}</b></div><div class="bqp-s">${ccEsc(it.s || '')}</div>`; }
+
+// ── La ventana ──
+function bqRecientes(){ try { return JSON.parse(localStorage.getItem('mc_bq_rec') || '[]'); } catch(e){ return []; } }
+function bqGuardarReciente(it){ if(!it.key || /^p:/.test(it.key)) return; try { localStorage.setItem('mc_bq_rec', JSON.stringify([it.key, ...bqRecientes().filter(k=>k !== it.key)].slice(0, 6))); } catch(e){} }
 function bqAbrir(){
   if(typeof EQ !== 'undefined' && EQ && EQ.modo === 'ayudante') return;
   let ov = document.getElementById('bq');
   if(!ov){
     ov = document.createElement('div'); ov.id = 'bq'; ov.className = 'bq';
     ov.innerHTML = `<div class="bq-caja" role="dialog" aria-label="Buscar">
-      <div class="bq-in">${mcIco('buscar', 18)}<input id="bq-q" type="text" autocomplete="off" spellcheck="false" placeholder="Busca una moto, placa, cliente, venta o acción…" aria-label="Buscar"><kbd class="bq-esc" onclick="bqCerrar()">esc</kbd></div>
-      <div class="bq-lista" id="bq-lista" role="listbox"></div>
-      <div class="bq-pie"><span><kbd>↑</kbd><kbd>↓</kbd> moverte</span><span><kbd>↵</kbd> abrir</span><span><kbd>esc</kbd> cerrar</span></div></div>`;
+      <div class="bq-in">${mcIco('buscar', 19)}<input id="bq-q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Placa, cliente, persona, moto o acción…" aria-label="Buscar"><button type="button" class="bq-limpiar" id="bq-limpiar" onclick="const q=document.getElementById('bq-q');q.value='';q.focus();_bq.sel=0;bqPintar()" aria-label="Borrar" hidden>${mcIco('cerrar', 14)}</button><kbd class="bq-esc" onclick="bqCerrar()">esc</kbd></div>
+      <div class="bq-filtros" id="bq-filtros"></div>
+      <div class="bq-cuerpo"><div class="bq-lista" id="bq-lista" role="listbox"></div><aside class="bq-prev" id="bq-prev" aria-live="polite"></aside></div>
+      <div class="bq-pie"><span><kbd>↑</kbd><kbd>↓</kbd> moverte</span><span><kbd>↵</kbd> abrir</span><span><kbd>tab</kbd> filtrar</span><span><kbd>esc</kbd> cerrar</span><em id="bq-cuenta"></em></div></div>`;
     ov.addEventListener('mousedown', e=>{ if(e.target === ov) bqCerrar(); });
     document.body.appendChild(ov);
     const q = ov.querySelector('#bq-q');
@@ -8953,43 +9086,66 @@ function bqAbrir(){
     q.addEventListener('keydown', e=>{
       if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const n = _bq.items.length; if(!n) return; _bq.sel = (_bq.sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; bqMarcar(); }
       else if(e.key === 'Enter'){ e.preventDefault(); bqElegir(_bq.sel); }
+      else if(e.key === 'Tab'){ e.preventDefault(); const i = BQ_FILTROS.findIndex(f=>f[0] === _bq.filtro); bqFiltro(BQ_FILTROS[(i + (e.shiftKey ? -1 : 1) + BQ_FILTROS.length) % BQ_FILTROS.length][0]); }
       else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); bqCerrar(); }
     });
   }
-  _bq.fuentes = null; _bq.sel = 0;
+  _bq.fuentes = null; _bq.sel = 0; _bq.filtro = 'todo';
   ov.classList.add('on'); document.documentElement.classList.add('bq-abierta');
   const q = document.getElementById('bq-q'); q.value = ''; bqPintar();
   setTimeout(()=>q.focus(), 20);
 }
 function bqCerrar(){ const ov = document.getElementById('bq'); if(ov) ov.classList.remove('on'); document.documentElement.classList.remove('bq-abierta'); }
-function bqResaltar(t, toks){ let h = ccEsc(t); toks.forEach(k=>{ if(k.length < 2) return; const n = mcNorm(t), i = n.indexOf(k); if(i < 0) return; const o = ccEsc(t.slice(0, i)).length; const L = ccEsc(t.slice(i, i + k.length)).length; h = h.slice(0, o) + '<mark>' + h.slice(o, o + L) + '</mark>' + h.slice(o + L); }); return h; }
+function bqFiltro(f){ _bq.filtro = f; _bq.sel = 0; bqPintar(); try { document.getElementById('bq-q').focus(); } catch(e){} }
+function bqResaltar(t, toks){
+  const n = mcNorm(t), marcas = new Array(t.length).fill(false);
+  toks.forEach(k=>{ if(k.length < 1) return; let i = n.indexOf(k); while(i >= 0){ const antes = i === 0 || /[^a-z0-9]/.test(n[i - 1]); if(antes || k.length >= 3){ for(let j = i; j < i + k.length; j++) marcas[j] = true; break; } i = n.indexOf(k, i + 1); } });
+  let h = '', abierto = false;
+  for(let i = 0; i < t.length; i++){ if(marcas[i] && !abierto){ h += '<mark>'; abierto = true; } if(!marcas[i] && abierto){ h += '</mark>'; abierto = false; } h += ccEsc(t[i]); }
+  return h + (abierto ? '</mark>' : '');
+}
 function bqPintar(){
-  const raw = document.getElementById('bq-q').value.trim(), toks = mcNorm(raw).split(/\s+/).filter(Boolean);
-  let items;
-  if(!toks.length){ items = bqAcciones().filter(a=>a.g === 'Acciones').slice(0, 6).concat(bqAcciones().filter(a=>a.g === 'Ir a').slice(0, 6)); }
-  else {
+  const raw = document.getElementById('bq-q').value.trim(), toks = mcNorm(raw).split(/[\s·,]+/).filter(Boolean);
+  const lim = document.getElementById('bq-limpiar'); if(lim) lim.hidden = !raw;
+  let items, cuenta = {};
+  if(!toks.length){
     if(!_bq.fuentes) _bq.fuentes = bqFuentes();
-    const todo = bqAcciones().concat(_bq.fuentes), grupos = {};
-    todo.forEach(it=>{
-      // Las acciones se buscan por su nombre; los datos, por todo lo que tienen
-      const accion = it.g === 'Acciones' || it.g === 'Ir a';
-      const hay = mcNorm(accion ? it.t + ' ' + (it.k || '') : it.t + ' ' + it.s + ' ' + (it.k || '')); if(!toks.every(k=>hay.includes(k))) return;
-      const nt = mcNorm(it.t), pal = nt.split(/\s+/);
-      it._p = (nt.startsWith(toks[0]) ? 0 : pal.some(w=>w.startsWith(toks[0])) ? 0.5 : nt.includes(toks[0]) ? 1 : 2) + (accion ? 2.5 : 0);
-      (grupos[it.g] = grupos[it.g] || []).push(it); });
-    const orden = ['Motos','Carros','Ventas','Interesados','Contactos','Acciones','Ir a'];
-    Object.values(grupos).forEach(L=>L.sort((a, b)=>a._p - b._p));
-    items = orden.filter(g=>grupos[g]).sort((a, b)=>grupos[a][0]._p - grupos[b][0]._p || orden.indexOf(a) - orden.indexOf(b))
-      .flatMap(g=>grupos[g].slice(0, g === 'Ventas' ? 6 : 5));
+    const todos = [..._bq.fuentes, ...bqAcciones()], rec = bqRecientes().map(k=>todos.find(x=>x.key === k)).filter(Boolean).map(x=>({...x, g:'Recientes'}));
+    items = [...rec, ...bqAcciones().filter(a=>a.g === 'Acciones').slice(0, 6), ...bqAcciones().filter(a=>a.g === 'Ir a')];
+    if(_bq.filtro !== 'todo') items = items.filter(x=>(BQ_GRUPO_FILTRO[x.g] || (x.g === 'Recientes' ? BQ_GRUPO_FILTRO[todos.find(y=>y.key === x.key) && todos.find(y=>y.key === x.key).g] : '')) === _bq.filtro);
+  } else {
+    if(!_bq.fuentes) _bq.fuentes = bqFuentes();
+    const res = [];
+    [...bqAcciones(), ..._bq.fuentes].forEach(it=>{ const p = bqPuntaje(it, toks, raw); if(p > 0){ it._p = p; res.push(it); } });
+    res.forEach(it=>{ const f = BQ_GRUPO_FILTRO[it.g]; cuenta[f] = (cuenta[f] || 0) + 1; cuenta.todo = (cuenta.todo || 0) + 1; });
+    const vis = _bq.filtro === 'todo' ? res : res.filter(it=>BQ_GRUPO_FILTRO[it.g] === _bq.filtro);
+    const grupos = {}; vis.forEach(it=>(grupos[it.g] = grupos[it.g] || []).push(it));
+    Object.values(grupos).forEach(L=>L.sort((a, b)=>b._p - a._p));
+    const tope = _bq.filtro === 'todo' ? 5 : 40;
+    // El grupo con la coincidencia más exacta va primero
+    items = Object.keys(grupos).sort((a, b)=>grupos[b][0]._p - grupos[a][0]._p).flatMap(g=>grupos[g].slice(0, g === 'Ventas' && _bq.filtro === 'todo' ? 6 : tope));
   }
   _bq.items = items; _bq.toks = toks;
+  document.getElementById('bq-filtros').innerHTML = BQ_FILTROS.map(([k, n])=>`<button type="button" class="${_bq.filtro === k ? 'on' : ''}" onmousedown="event.preventDefault()" onclick="bqFiltro('${k}')">${n}${toks.length && cuenta[k] ? `<i>${cuenta[k]}</i>` : ''}</button>`).join('');
   const L = document.getElementById('bq-lista'); let g0 = null;
   L.innerHTML = items.length ? items.map((it, i)=>{ const cab = it.g !== g0 ? `<div class="bq-g">${it.g}</div>` : ''; g0 = it.g;
-    return `${cab}<button type="button" class="bq-it${i === _bq.sel ? ' sel' : ''}" role="option" data-i="${i}" onmousemove="if(_bq.sel!==${i}){_bq.sel=${i};bqMarcar()}" onclick="bqElegir(${i})">${mcSecIco(it.sec, 15)}<span class="bq-tx"><b>${bqResaltar(it.t, toks)}</b>${it.s ? `<small>${bqResaltar(it.s, toks)}</small>` : ''}</span><i class="bq-ir">${mcIco('flecha', 14)}</i></button>`; }).join('')
-    : `<div class="bq-nada">${mcIco('buscar', 22)}<b>Nada con "${ccEsc(raw)}"</b><span>Prueba con la placa, el nombre del cliente o el modelo</span></div>`;
+    const ico = it.av ? `<span class="bq-av">${eqAvatar(it.av, 30)}</span>` : mcSecIco(it.sec, 15);
+    return `${cab}<button type="button" class="bq-it${i === _bq.sel ? ' sel' : ''}" role="option" data-i="${i}" onmousemove="if(_bq.sel!==${i}){_bq.sel=${i};bqMarcar()}" onclick="bqElegir(${i})">${ico}
+      <span class="bq-tx"><b>${bqResaltar(it.t, toks)}</b><small>${it._por && toks.length ? `<em class="bq-por">${ccEsc(it._por[0])}: ${bqResaltar(it._por[1], toks)}</em>` : ''}${it.s ? bqResaltar(it.s, toks) : ''}</small></span>
+      ${it.meta ? `<span class="bq-meta">${ccEsc(it.meta)}</span>` : ''}<i class="bq-ir">${mcIco('flecha', 14)}</i></button>`; }).join('')
+    : `<div class="bq-nada">${mcIco('buscar', 24)}<b>Nada con "${ccEsc(raw)}"${_bq.filtro !== 'todo' ? ' en ' + BQ_FILTROS.find(f=>f[0] === _bq.filtro)[1].toLowerCase() : ''}</b><span>${_bq.filtro !== 'todo' && cuenta.todo ? `Hay ${cuenta.todo} en <a href="#" onclick="bqFiltro('todo');return false">Todo</a>` : 'Prueba con la placa, el nombre del cliente, el celular o el modelo'}</span></div>`;
+  const c = document.getElementById('bq-cuenta'); if(c) c.textContent = toks.length ? `${cuenta.todo || 0} resultado${cuenta.todo === 1 ? '' : 's'}` : '';
+  bqPrevPintar();
 }
-function bqMarcar(){ document.querySelectorAll('#bq-lista .bq-it').forEach(b=>b.classList.toggle('sel', +b.dataset.i === _bq.sel)); const s = document.querySelector('#bq-lista .bq-it.sel'); if(s) s.scrollIntoView({block:'nearest'}); }
-function bqElegir(i){ const it = _bq.items[i]; if(!it) return; bqCerrar(); try { mcToque(); } catch(e){} it.run(); }
+function bqPrevPintar(){
+  const p = document.getElementById('bq-prev'); if(!p) return;
+  const it = _bq.items[_bq.sel];
+  if(!it){ p.innerHTML = ''; return; }
+  let h = ''; try { h = it.prev ? it.prev() : bqPrevGenerico(it); } catch(e){ h = bqPrevGenerico(it); }
+  p.innerHTML = `<div class="bqp" style="--sec:${(MC_SECCION[it.sec] || MC_SECCION.resumen).c}">${h}<button type="button" class="btn btn-primary bqp-ir" onclick="bqElegir(${_bq.sel})">Abrir ${mcIco('flecha', 14)}</button></div>`;
+}
+function bqMarcar(){ document.querySelectorAll('#bq-lista .bq-it').forEach(b=>b.classList.toggle('sel', +b.dataset.i === _bq.sel)); const s = document.querySelector('#bq-lista .bq-it.sel'); if(s) s.scrollIntoView({block:'nearest'}); bqPrevPintar(); }
+function bqElegir(i){ const it = _bq.items[i]; if(!it) return; bqGuardarReciente(it); bqCerrar(); try { mcToque(); } catch(e){} it.run(); }
 document.addEventListener('keydown', e=>{
   if((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K')){ e.preventDefault(); const ov = document.getElementById('bq'); if(ov && ov.classList.contains('on')) bqCerrar(); else bqAbrir(); }
 });
@@ -16751,6 +16907,57 @@ html.mc-vista .eqa-top{position:relative}
 .eqa-logros-eq div{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid var(--border);font-size:12.5px}
 .eqa-logros-eq div.yo{border-color:rgba(var(--accent-rgb),.5)}.eqa-logros-eq b{font-weight:600}.eqa-logros-eq svg{color:#f5c451}
 
+/* ── Buscador v2: filtros, coincidencia exacta y vista previa ── */
+.bq{padding-top:9vh}
+.bq-caja{max-width:880px!important;max-height:min(640px,82vh)!important;border-radius:18px!important;background:rgba(18,18,22,.97)!important}
+.bq-in{padding:16px 18px!important;gap:12px}
+.bq-in input{font-size:17px!important}
+.bq-limpiar{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:0;background:rgba(255,255,255,.07);color:var(--text2);cursor:pointer}
+.bq-limpiar[hidden]{display:none}
+.bq-filtros{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.bq-filtros::-webkit-scrollbar{display:none}
+.bq-filtros button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);font:500 12.5px var(--f-sans);cursor:pointer;transition:all .12s}
+.bq-filtros button:hover{color:var(--text);border-color:var(--border3)}
+.bq-filtros button.on{color:#fff;background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.55)}
+.bq-filtros i{font:600 10.5px var(--f-mono);font-style:normal;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--text)}
+.bq-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.bq-lista{padding:6px 6px 10px!important}
+.bq-g{padding:12px 10px 5px!important}
+.bq-it{gap:12px!important;padding:9px 10px!important;transition:background .08s}
+.bq-it .sec-ico{width:34px;height:34px;border-radius:10px}
+.bq-av{flex:none;display:flex}
+.bq-tx small{display:flex!important;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq-por{flex:none;font-style:normal;font:500 11px var(--f-mono);color:var(--text);padding:1px 6px;border-radius:5px;background:rgba(var(--accent-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.3)}
+.bq-por mark{box-shadow:none!important;color:#fff}
+.bq-meta{flex:none;font:500 12px var(--f-sans);color:var(--text3);white-space:nowrap}
+.bq-it.sel .bq-meta{color:var(--text2)}
+.bq mark{background:rgba(var(--accent-rgb),.22)!important;color:#fff!important;border-radius:3px;box-shadow:none!important;padding:0 1px}
+.bq-prev{border-left:1px solid var(--border);background:rgba(255,255,255,.015);overflow:auto;min-width:0}
+.bqp{display:flex;flex-direction:column;gap:10px;padding:18px;animation:bqPrev .16s ease}
+@keyframes bqPrev{from{opacity:0;transform:translateX(4px)}}
+.bqp-foto{height:150px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--text3);background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.bqp-foto img{width:100%;height:100%;object-fit:cover}
+.bqp-ico{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:var(--sec);background:color-mix(in srgb,var(--sec) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec) 28%,transparent)}
+.bqp-av{display:flex;justify-content:center;padding-top:4px}
+.bqp-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bqp-t.c{justify-content:center;text-align:center}
+.bqp-t b{font:650 18px/1.2 var(--f-sans);letter-spacing:-.025em}
+.bqp-s{font-size:12.5px;color:var(--text2);margin-top:-6px}.bqp-s.c{text-align:center}
+.bqp-g{display:grid;grid-template-columns:1fr 1fr;gap:1px;border-radius:12px;overflow:hidden;background:var(--border);border:1px solid var(--border)}
+.bqp-d{padding:9px 11px;background:#141418;min-width:0}
+.bqp-d small{display:block;font:500 9.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.bqp-d b{display:block;margin-top:3px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqp-d b.verde{color:var(--green)}.bqp-d b.rojo{color:var(--red)}
+.bqp-d em{font-style:normal;font-size:12.5px}.bqp-d em.ok{color:var(--green)}.bqp-d em.mal{color:var(--red)}.bqp-d em.no{color:var(--text3)}
+.bqp-nota{font-size:12.5px;line-height:1.45;color:var(--text2);padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+.bqp-ir{justify-content:center;margin-top:2px}
+.bq-pie em{margin-left:auto;font-style:normal;font:500 11px var(--f-mono);color:var(--text3)}
+.bq-nada a{color:var(--accent)}
+/* Resaltar lo que abriste: tarjetas de cualquier tipo */
+.mc-foco{position:relative;z-index:2;animation:mcFocoVeh 2.2s ease!important;border-radius:var(--rc)}
+@keyframes mcFocoVeh{0%,55%{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.85),0 0 46px -6px rgba(var(--accent-rgb),.65)}}
+@media (max-width:900px){ .bq-cuerpo{grid-template-columns:1fr} .bq-prev{display:none} }
+@media (max-width:760px){ .bq-filtros{padding:8px 10px} .bq-meta{display:none} .bq-in input{font-size:16px!important} }
+
 /* ── Celular ── */
 @media (max-width:760px){
   #mc-tabs{background:rgba(10,10,12,.82)!important;backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--border)!important}
@@ -17542,7 +17749,7 @@ function eqPersonasHTML(){
     <div class="eq-cab-lista"><span>${vig.length} ${vig.length === 1 ? 'persona' : 'personas'} · toca una para ver o editar su perfil</span></div>
     <div class="eq-grid">${orden.map(m=>{
     const p = priv[m.id] || {}, nm = eqMesDe(m.id);
-    return `<button type="button" class="eq-card${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqEditar('${m.id}')" style="--c:${ccEsc(m.color || EQ_COLORES[0])}">
+    return `<button type="button" id="eq-card-${m.id}" class="eq-card${m.activo ? '' : ' inactivo'}${eqEnLinea(m) ? ' en-linea' : ''}" data-eq-uid="${m.user_id || ''}" onclick="eqEditar('${m.id}')" style="--c:${ccEsc(m.color || EQ_COLORES[0])}">
       <div class="eq-top">${eqAvatar(m, 50)}<div class="eq-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}${m.telefono ? ' · ' + ccEsc(m.telefono) : ''}</span><div class="eq-estado">${eqEstadoTxt(m)}</div></div>
         <span class="eq-card-ir">${mcIco('lapiz', 15)}</span></div>
       <div class="eq-card-num"><div><b>${nm.v}</b><small>ventas</small></div><div><b>${nm.c}</b><small>compras</small></div><div><b>${fmt(nm.t)}</b><small>comisión ${eqMesCorto()}</small></div></div>
@@ -17978,8 +18185,12 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.17';
+const MC_VERSION = '2026.12.18';
 const MC_NOVEDADES = [
+  {v:'2026.12.18', fecha:'2026-12-18', importante:false, titulo:'Buscador más preciso', items:[
+    {para:'dueno', ico:'buscar', t:'Te lleva directo', d:'Busca una persona, un cliente, una placa o un celular y al tocarlo te lleva a su tarjeta exacta, resaltada. Las personas del equipo abren su ficha.'},
+    {para:'dueno', ico:'telemetria', t:'Vista previa y filtros', d:'En el Mac ves los datos clave antes de abrir. Filtra por vehículos, ventas o personas (tecla Tab) y vuelve rápido a lo último que abriste.'}
+  ]},
   {v:'2026.12.17', fecha:'2026-12-17', importante:true, titulo:'Tu equipo vende mejor', items:[
     {para:'equipo', ico:'documento', t:'Manda la ficha al cliente', d:'Abre un vehículo del inventario y toca "Mandar ficha al cliente": sale con fotos, papeles y tu número, sin precio, lista para WhatsApp.', ir:'inventario'},
     {para:'equipo', ico:'usuario', t:'Anota a tus clientes', d:'En cada vehículo anota a quién se lo estás ofreciendo. Si un compañero ya lo está ofreciendo, te avisa para que no se pisen.', ir:'inventario'},
