@@ -557,3 +557,93 @@ Para que el mensaje que escribes le llegue al celular a tu equipo, vuelve a desp
 2. Borra todo, pega el contenido de `supabase/functions/mc-push/index.ts` y toca **Deploy**.
 
 Sin este paso el mensaje igual aparece fijo en la app de tu equipo; solo no les suena en el celular.
+
+## FASE 23: Pagos en efectivo confirmados por tu secretaria (`18_pagos_secretaria.sql` + función `tv-secretaria`)
+
+En **Traspasos → Pagos en efectivo** registras el dinero que le entregas a tu secretaria (o a quien te hace los trámites). Ella lo confirma desde su celular, en su propio enlace (`secretaria.html`), con **su clave de 6 números** (la crea ella; tú nunca la ves) o con **Face ID / huella**. Cada pago confirmado queda con **número de recibo, fecha, hora y cómo lo confirmó**, y nadie lo puede cambiar ni borrar. Si ella no lo recibió, lo marca y tú lo ves. La app te avisa si vas a pagar dos veces el mismo trámite. Ella **no** entra a MotoContable ni a Traspasos: solo ve sus pagos. Solo agrega tablas nuevas; no toca tus datos.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/18_pagos_secretaria.sql` → **Run**.
+2. Debe salir una tabla con 5 filas (`tv_pagos`, `tv_tram_eventos`, `tv_tram_llaves`, `tv_tram_retos`, `tv_tramitadores`), todas `true`, y la lista de funciones.
+3. Se puede ejecutar más de una vez sin problema.
+
+### Paso 2: la función que verifica Face ID / huella (igual que `mc-push`)
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: **`tv-secretaria`** (exactamente así).
+3. Borra el código de ejemplo, pega **todo** `supabase/functions/tv-secretaria/index.ts` y pulsa **Deploy**.
+4. Deja activada **Verify JWT**. No hay que poner llaves ni secretos.
+
+Sin este paso todo funciona con la clave de 6 números; solo Face ID / huella no se puede activar.
+
+### Paso 3: darle acceso a ella
+1. Abre **Traspasos** (con tu sesión iniciada) → **Pagos en efectivo** → **Dar acceso a mi secretaria**.
+2. Escribe su nombre, su cédula y su celular → **Crear acceso** → **Enviar por WhatsApp**.
+3. Ella abre el enlace, escribe su cédula, crea su clave y (si quiere) activa Face ID / huella.
+
+### Cómo queda protegido
+- La clave y la cédula se guardan **cifradas** (bcrypt): nadie puede leerlas, ni siquiera tú.
+- 5 claves equivocadas → bloqueo de 15 minutos; 10 seguidas → bloqueo hasta que tú le permitas crear una clave nueva.
+- Face ID / huella se comprueba **en el servidor** con el estándar de las llaves de acceso (WebAuthn): cada firma sirve una sola vez, para ese pago y desde tu página.
+- Un pago confirmado o anulado queda **sellado en la base de datos**: ni la app ni nadie lo puede cambiar o borrar.
+- Todo (clave creada, clave nueva permitida, enlace cambiado, pagos) queda en una **actividad** que ven los dos.
+- Si se pierde el celular o se comparte el enlace: **Pagos en efectivo → Acceso → Cambiar enlace** (el anterior deja de funcionar).
+
+---
+
+## FASE 24: Notificaciones de los pagos en efectivo (`19_avisos_secretaria.sql` + volver a desplegar `tv-secretaria`)
+
+Las notificaciones llegan **por el sistema de Traspasos, aparte de MotoContable** (con su propio ícono):
+- **A ella:** cuando le registras un pago (“💵 Pago por confirmar: $380.000 · KTR45F”), cuando tocas **Recordarle** y un recordatorio diario a las **6:00 p. m.** si tiene pagos de más de un día sin confirmar. Al tocarla, se abre su página justo en ese pago.
+- **A ti:** cuando ella confirma (“✅ Laura confirmó $380.000 · Recibo N.º 0004”), cuando dice que **no lo recibió**, cuando **olvidó su clave** y si un pago lleva **2 días** sin confirmar. Al tocarla, se abre Traspasos en **Pagos en efectivo**.
+- La notificación solo muestra valor y placa: confirmar sigue pidiendo su clave o Face ID / huella. Si ella no tiene activadas las notificaciones, la app te ofrece WhatsApp como siempre.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/19_avisos_secretaria.sql` → **Run**.
+2. Debe salir una tabla con 4 filas (`tv_dueno_push`, `tv_push_config`, `tv_push_log`, `tv_tram_push`), todas `true`, y una línea **“Recordatorio diario activo (6:00 p. m.)”**.
+3. Si en cambio dice **“falta activar pg_cron”**: Supabase → **Database** → **Extensions** → busca y activa **pg_cron** y **pg_net** → vuelve a ejecutar el mismo archivo. (Sin esto todo funciona, menos el recordatorio de las 6:00 p. m.)
+4. Se puede ejecutar más de una vez sin problema.
+
+### Paso 2: actualizar la función `tv-secretaria`
+1. Supabase → **Edge Functions** → **tv-secretaria** → **Code**.
+2. Borra todo, pega **todo** el nuevo `supabase/functions/tv-secretaria/index.ts` → **Deploy**.
+3. Deja activada **Verify JWT**. No hay que poner llaves: la primera vez crea sola sus llaves de notificaciones.
+
+### Paso 3: activarlas en tu celular (Traspasos)
+- **iPhone:** abre Traspasos en Safari → **Compartir** → **Agregar a inicio**. Abre Traspasos **desde ese ícono**, inicia sesión → **Pagos en efectivo** → **Activar notificaciones** → **Permitir**.
+- **Android / computador:** Traspasos → **Pagos en efectivo** → **Activar notificaciones** → **Permitir**.
+- Te llega una de prueba. En **Acceso de …** ves “Tus notificaciones: Activas en este dispositivo” y el botón **Probar mis notificaciones**.
+
+### Paso 4: que ella las active en su celular
+- Ella abre su enlace → **Activar notificaciones** → **Permitir** (le llega una de prueba).
+- En **iPhone** primero: **Compartir** → **Agregar a inicio**, y abrir **“Mis pagos”** desde ese ícono (la página se lo explica).
+- En tu **Acceso de …** ves “Notificaciones de Laura: Activas en 1 dispositivo”. Desde ese momento, en cada pago pendiente aparece el botón **Recordarle** (se puede usar cada 30 minutos).
+
+### Cómo queda protegido
+- Solo la función `tv-secretaria` (con la llave de servicio) puede leer los celulares registrados y enviar notificaciones; la app no puede.
+- Solo tú (con tu sesión) puedes avisarle o recordarle tus propios pagos; ella solo puede avisarte de sus propias respuestas, y cada aviso se envía una sola vez.
+- Si cambias el enlace de ella, su celular anterior deja de recibir notificaciones.
+
+## FASE 25: Resumen de la mañana, aviso de vehículos que llegan y “Recordarme después” (`20_avisos_traspasos.sql` + volver a desplegar `tv-secretaria`)
+
+Todo llega **por el sistema de Traspasos, aparte de MotoContable**, a los celulares donde activaste las notificaciones (FASE 24).
+- **☀️ Resumen de la mañana** (por defecto a las **7:00 a. m.**, hora de Colombia): cuántos trámites tienes pendientes, cuáles tienen 30 días o más, cuáles vuelven hoy de “en espera”, los vehículos recibidos de MotoContable y los pagos por confirmar. Al tocarlo se abre Traspasos en **Hoy**. Si no tienes nada pendiente, no llega.
+- **📥 Llegó un vehículo para traspaso:** apenas MotoContable te envía un vehículo. Al tocarla se abre **Recibidos de MotoContable**.
+- **Recordarme después:** en cada trámite pendiente (y en el aviso al entrar) puedes ponerlo **en espera** con un motivo (“Falta la firma del vendedor”…) y una fecha. Mientras tanto no sale en los avisos de atrasados; ese día vuelve a aparecer en **Hoy → Vuelven hoy** y en el resumen de la mañana.
+- El **aviso grande al entrar** a la app quedó renovado: resumen del día con los números, la lista de lo que hay que atender primero y lo que vuelve hoy.
+
+### Paso 1: la base de datos
+1. **SQL Editor** → **+** (pestaña nueva y vacía) → pega todo `supabase/20_avisos_traspasos.sql` → **Run**.
+2. Debe salir **“Resumen de la mañana activo”**. Si dice **“falta activar pg_cron”**: **Database** → **Extensions** → activa **pg_cron** y **pg_net** → vuelve a ejecutar el archivo.
+3. Se puede ejecutar más de una vez sin problema.
+
+### Paso 2: actualizar la función `tv-secretaria`
+1. Supabase → **Edge Functions** → **tv-secretaria** → **Code**.
+2. Borra todo, pega **todo** el nuevo `supabase/functions/tv-secretaria/index.ts` → **Deploy** (deja activada **Verify JWT**).
+
+### Paso 3: elegir la hora
+- Traspasos → **Ajustes** → **Notificaciones en el celular**: prende o apaga el resumen, elige la hora y si quieres el aviso de vehículos que llegan.
+- Toca **Enviarme el resumen ahora** para ver cómo te llega.
+
+### Cómo queda protegido
+- La base de datos solo le dice a la función cuál registro llegó; la función vuelve a leer el vehículo con su llave de servicio y comprueba la clave secreta del cron. Nadie de afuera puede mandarte notificaciones falsas.
+- Si la notificación de llegada falla por cualquier motivo, **nunca** bloquea que MotoContable te envíe el vehículo.
