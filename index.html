@@ -18270,7 +18270,7 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.19';
+const MC_VERSION = '2026.12.20';
 const MC_NOVEDADES = [
   {v:'2026.12.19', fecha:'2026-12-19', importante:true, titulo:'Avisos al celular más seguros', items:[
     {para:'equipo', ico:'campana', t:'Activa los avisos', d:'Arriba en el inventario te sale una tarjeta para activarlos. En Android funciona mejor si instalas la app y la abres desde su ícono (no desde WhatsApp).', ir:'ajustes'},
@@ -20066,6 +20066,42 @@ function avAyudaAndroid(){
     <div><i>3</i><span>Revisa que <b>No molestar</b> y el <b>ahorro de energía</b> estén apagados.</span></div>
     <div><i>4</i><span>Abre la app <b>en Chrome</b>, no desde el link dentro de WhatsApp. Mejor aún: <b>instálala</b> y ábrela desde su ícono.</span></div></div></div>`;
 }
+// Pide el permiso sin quedarse trabado: algunos Samsung (sobre todo con la app instalada)
+// no muestran la pregunta y la respuesta nunca llega. A los 12 s se explica cómo darlo a mano.
+function avPedirPermiso(){
+  return new Promise(res=>{
+    let listo = false; const fin = v=>{ if(!listo){ listo = true; res(v); } };
+    try { const r = Notification.requestPermission(v=>fin(v)); if(r && r.then) r.then(fin, ()=>fin(Notification.permission)); }
+    catch(e){ fin(Notification.permission); }
+    const t0 = Date.now();
+    const tick = ()=>{ if(listo) return; const p = Notification.permission; if(p !== 'default') return fin(p); if(Date.now() - t0 > 12000) return fin('sinrespuesta'); setTimeout(tick, 400); };
+    setTimeout(tick, 400);
+  });
+}
+// El celular no mostró la pregunta: se explica cómo permitirlo y la app sigue sola apenas se permita
+let _avEspera = null;
+function avSinPregunta(){
+  const f = document.getElementById('av-final'); if(!f) return;
+  const inst = avInstalada();
+  f.innerHTML = `<div class="av-ayuda"><b>El celular no mostró la pregunta. Permítelo así (1 minuto):</b>
+    <div class="eq-pasos" style="margin:8px 0 0">${inst
+      ? `<div><i>1</i><span>Sal de la app y <b>mantén presionado su ícono</b> en la pantalla de inicio.</span></div>
+         <div><i>2</i><span>Toca <b>ⓘ Información de la aplicación</b> → <b>Notificaciones</b>.</span></div>
+         <div><i>3</i><span>Activa <b>Permitir notificaciones</b> y vuelve a la app.</span></div>`
+      : `<div><i>1</i><span>En Chrome toca <b>⋮ → Configuración → Configuración de sitios → Notificaciones</b>.</span></div>
+         <div><i>2</i><span>Activa las notificaciones y, si aparece <b>${ccEsc(location.host)}</b> en "Bloqueados", tócalo y elige <b>Permitir</b>.</span></div>
+         <div><i>3</i><span>Revisa también <b>Ajustes del celular → Aplicaciones → Chrome → Notificaciones</b>: deben estar permitidas.</span></div>`}
+    </div><p style="margin:10px 0 0">Cuando vuelvas, esto sigue solo.</p></div>
+    <div class="eq-botones"><button class="btn btn-ghost" onclick="avEsperaParar();ccCerrarModal()">Cerrar</button><button class="btn btn-primary" onclick="avEsperaParar();avActivar(true)">Ya lo permití, seguir</button></div>`;
+  avEsperaParar();
+  const t0 = Date.now();
+  _avEspera = setInterval(()=>{
+    if(!document.getElementById('av-final') || Date.now() - t0 > 5 * 60000){ avEsperaParar(); return; }
+    if(window.Notification && Notification.permission === 'granted'){ avEsperaParar(); avActivar(true); }
+  }, 1000);
+  setTimeout(()=>{ const x = document.getElementById('av-final'); if(x) x.scrollIntoView({block:'end', behavior:'smooth'}); }, 50);
+}
+function avEsperaParar(){ if(_avEspera){ clearInterval(_avEspera); _avEspera = null; } }
 function avEsAndroid(){ return /Android/i.test(navigator.userAgent); }
 // Abierta dentro de otra app (WhatsApp, Facebook, Instagram…): ahí los avisos no funcionan
 function avAbrirEnChrome(){
@@ -20091,7 +20127,8 @@ function avAyudaPermiso(perm){
 async function avActivar(desdeCero){
   // El permiso se pide en el mismo toque del botón: algunos Android (y Samsung Internet)
   // lo ignoran o lo bloquean solos si se pide después de esperar otras cosas.
-  const permP = window.Notification && Notification.permission === 'default' && !(avEsIOS() && !avInstalada()) && avSoportado() ? Notification.requestPermission() : null;
+  let permP = null;
+  try { if(window.Notification && Notification.permission === 'default' && !(avEsIOS() && !avInstalada()) && avSoportado()) permP = avPedirPermiso(); } catch(e){}
   const est = await avEstado();
   if(est.estado === 'instalar'){ avMostrarComoInstalar(); return false; }
   if(est.estado === 'no'){ if(avEsAndroid()) avAbrirEnChrome(); else toast('Este navegador no permite avisos. Usa Safari (iPhone) o Chrome / Samsung Internet (Android).', 'err'); return false; }
@@ -20102,7 +20139,8 @@ async function avActivar(desdeCero){
   const fallo = (k, txt, extra)=>{ avPaso(k, 'mal', txt); document.getElementById('av-final').innerHTML = `${extra || ''}<div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cerrar</button><button class="btn btn-primary" onclick="avActivar(true)">Intentar de nuevo</button></div>`; mcSonido('borrar'); setTimeout(()=>{ const f = document.getElementById('av-final'); if(f) f.scrollIntoView({block:'end', behavior:'smooth'}); }, 50); return false; };
   // 1. Permiso
   avPaso('permiso', 'va');
-  const perm = Notification.permission === 'granted' ? 'granted' : await (permP || Notification.requestPermission());
+  const perm = Notification.permission === 'granted' ? 'granted' : await (permP || avPedirPermiso());
+  if(perm === 'sinrespuesta'){ avPaso('permiso', 'mal', 'El celular no mostró la pregunta'); avSinPregunta(); return false; }
   if(perm !== 'granted') return fallo('permiso', perm === 'denied' ? 'El permiso quedó bloqueado. Hay que permitirlo en los ajustes del navegador.' : 'No se dio el permiso. Toca "Permitir" cuando el celular pregunte.', avAyudaPermiso(perm));
   avPaso('permiso', 'ok', 'Permitido');
   // 2. Servicio de la app (service worker)
