@@ -647,3 +647,12 @@ Todo llega **por el sistema de Traspasos, aparte de MotoContable**, a los celula
 ### Cómo queda protegido
 - La base de datos solo le dice a la función cuál registro llegó; la función vuelve a leer el vehículo con su llave de servicio y comprueba la clave secreta del cron. Nadie de afuera puede mandarte notificaciones falsas.
 - Si la notificación de llegada falla por cualquier motivo, **nunca** bloquea que MotoContable te envíe el vehículo.
+
+## FASE 26: Ver quién de tu equipo tiene los avisos activados (`21_avisos_equipo.sql`)
+
+Agrega una función de solo lectura para que en la ficha de cada persona veas si tiene los avisos al celular activados y en qué celular. No borra nada.
+
+1. **SQL Editor** → **+** → pega todo `supabase/21_avisos_equipo.sql` → **Run**.
+2. Debe salir una fila con `mc_equipo_avisos`.
+
+Sin este paso todo sigue funcionando; solo no verás el estado de los avisos de cada persona.

@@ -4,7 +4,7 @@
 // - Las librerías, letras e íconos se sirven de la copia guardada y se
 //   actualizan por detrás.
 // - Los datos (Supabase) nunca pasan por aquí: los maneja la app.
-const VERSION = 'mc-v11';
+const VERSION = 'mc-v12';
 const NUCLEO = [
   './',
   './index.html',
@@ -79,7 +79,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch(err){ d = {titulo: 'MotoContable', texto: e.data ? e.data.text() : ''}; }
   e.waitUntil(self.registration.showNotification(d.titulo || 'MotoContable', {
-    body: d.texto || '', icon: './img/mc-app-192.png?v=14', badge: './img/mc-app-192.png?v=14',
+    body: d.texto || '', icon: './img/mc-app-192.png?v=14', badge: './img/mc-badge-96.png',
     tag: d.tag || undefined, renotify: !!d.tag, data: {url: d.url || './'}
   }));
 });
