@@ -17885,6 +17885,7 @@ function eqFichaHTML(m){
       <div class="eqf-id"><b>${ccEsc(m.nombre)}</b><span>${ccEsc(m.cargo || 'Sin cargo')}</span>
         <em class="eqf-estado${eqEnLinea(m) ? ' on' : ''}"><i></i>${eqEstadoTxt(m)}</em>${eqAvisosChip(m)}</div>
       <div class="eqf-acc">${tel ? `<a class="btn btn-ghost btn-sm" href="https://wa.me/57${tel}" target="_blank" rel="noopener">${mcIco('chat', 14)}WhatsApp</a>` : ''}
+        ${m.email ? `<button class="btn btn-ghost btn-sm" onclick="eqCopiarAcceso('${ccEsc(m.email)}')" title="Link de la app, su usuario y cómo instalarla">${mcIco('documento', 14)}Copiar acceso</button>` : ''}
         ${m.activo ? `<button class="btn btn-ghost btn-sm" onclick="eqVistaAbrir('${m.id}')">${mcIco('telefono', 14)}Ver como la ve</button>` : ''}<button class="btn btn-primary btn-sm" onclick="eqEditar('${m.id}')">${mcIco('lapiz', 14)}Editar perfil</button></div>
     </div>
     ${aviso ? `<div class="eqf-aviso ${aviso[0]}"><b>${aviso[1]}</b><span>${aviso[2]}</span></div>` : ''}
@@ -17974,6 +17975,9 @@ function eqEditar(id){
         <div class="form-hint eq-full">Las comisiones se calculan aparte del sueldo, según los topes de la pestaña Topes.</div>
       </div></div>
 
+      ${m && m.email ? `<div class="eqe-sec"><h4>Acceso a la app</h4>
+        <p>${ccEsc(m.nombre.split(' ')[0])} entra con <b>${ccEsc(m.email)}</b> y la contraseña que le pusiste en Supabase.</p>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="eqCopiarAcceso('${ccEsc(m.email)}')">${mcIco('documento', 14)} Copiar mensaje de acceso</button></div>` : ''}
       ${m ? `<div class="eqe-sec eqe-peligro"><h4>Eliminar del equipo</h4>
         <p>${ccEsc(m.nombre.split(' ')[0])} deja de ver todo al instante y no puede volver a entrar. Sus ventas, comisiones y pagos se conservan.</p>
         <button type="button" class="btn btn-danger btn-sm" onclick="eqEliminar('${m.id}')">${mcIco('papelera', 14)} Eliminar a ${ccEsc(m.nombre.split(' ')[0])}</button></div>` : ''}
@@ -18048,8 +18052,15 @@ function eqMostrarPasos(f){
     <div class="eq-botones"><button class="btn btn-ghost" onclick="eqCopiarAcceso('${ccEsc(f.email)}')">Copiar mensaje para enviarle</button><button class="btn btn-primary" onclick="ccCerrarModal()">Listo</button></div>`);
 }
 function eqCopiarAcceso(email){
-  const txt = `Hola, ya tienes acceso a la app del negocio.\nEntra aquí: ${location.origin + location.pathname}\nUsuario: ${email}\nTe paso la contraseña por aparte.\nEn el iPhone: ábrela en Safari, toca Compartir y "Agregar a inicio" para tenerla como app.`;
-  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>toast('Mensaje copiado'), ()=>toast('No se pudo copiar', 'err'));
+  const txt = `Hola, ya tienes acceso a la app del negocio.\nEntra aquí: ${location.origin + location.pathname}\nUsuario: ${email}\nTe paso la contraseña por aparte.\n\nEn Android: ábrela en Chrome (no dentro de WhatsApp), toca ⋮ → "Instalar aplicación" y entra desde ese ícono.\nEn iPhone: ábrela en Safari, toca Compartir → "Agregar a inicio".\nDespués toca "Activar" en la tarjeta de avisos para enterarte de todo.`;
+  // En el celular se abre el menú para mandarlo directo por WhatsApp; en el Mac se copia
+  if(navigator.share && matchMedia('(pointer:coarse)').matches){ navigator.share({text: txt}).catch(e=>{ if(!e || e.name !== 'AbortError') eqCopiarTexto(txt); }); return; }
+  eqCopiarTexto(txt);
+}
+function eqCopiarTexto(txt){
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>mcNotificar({tipo:'ok', titulo:'Mensaje copiado', texto:'Pégalo en WhatsApp y mándale la contraseña por aparte', sonido:false}), ()=>{
+    ccAbrirModal('Copia este mensaje', `<textarea readonly rows="9" style="width:100%" onfocus="this.select()">${ccEsc(txt)}</textarea><div class="eq-botones"><button class="btn btn-primary" onclick="ccCerrarModal()">Listo</button></div>`);
+  });
 }
 // Eliminar: si nunca entró ni tiene historial, se borra; si no, pierde el acceso y se conserva su historial
 async function eqEliminar(id){
