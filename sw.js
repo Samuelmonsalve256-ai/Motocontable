@@ -4,7 +4,7 @@
 // - Las librerías, letras e íconos se sirven de la copia guardada y se
 //   actualizan por detrás.
 // - Los datos (Supabase) nunca pasan por aquí: los maneja la app.
-const VERSION = 'mc-v17';
+const VERSION = 'mc-v18';
 const NUCLEO = [
   './',
   './index.html',
@@ -78,10 +78,19 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch(err){ d = {titulo: 'MotoContable', texto: e.data ? e.data.text() : ''}; }
-  e.waitUntil(self.registration.showNotification(d.titulo || 'MotoContable', {
+  const mostrar = () => self.registration.showNotification(d.titulo || 'MotoContable', {
     body: d.texto || '', icon: './img/mc-app-192.png?v=14', badge: './img/mc-badge-96.png',
     tag: d.tag || undefined, renotify: !!d.tag, data: {url: d.url || './'}
-  }));
+  });
+  e.waitUntil((async () => {
+    // Si la app está abierta y a la vista, el aviso se muestra dentro de la app
+    const ventanas = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    const visibles = ventanas.filter(v => v.visibilityState === 'visible' && v.url.startsWith(self.registration.scope));
+    visibles.forEach(v => v.postMessage({tipo: 'aviso', d}));
+    // Safari (iPhone y Mac) exige mostrar siempre la notificación; Android y Chrome no, si la app está a la vista
+    const safari = /Safari/.test(self.navigator.userAgent) && !/Chrome|Chromium|Android|CriOS/.test(self.navigator.userAgent);
+    if(!visibles.length || safari) await mostrar();
+  })());
 });
 // Al tocar el aviso: abre la app (o la trae al frente) en la pantalla que corresponde
 self.addEventListener('notificationclick', e => {

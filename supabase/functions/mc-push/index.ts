@@ -10,6 +10,11 @@
 //   tipo "respuesta"  → (dueño) avisa al ayudante que su solicitud fue respondida.
 //   tipo "novedad"    → (dueño) la app tiene algo nuevo: avisa una vez a su equipo.
 //   tipo "mensaje"    → (dueño) escribió un mensaje para su equipo: avisa una vez a cada persona.
+//   tipo "inventario" → (dueño) entró o salió un vehículo del inventario: avisa a su equipo.
+//                        Se comprueba en la nube que el cambio es real y reciente (24 h),
+//                        y cada vehículo se avisa una sola vez por entrada y por salida.
+//
+// Los avisos esperan hasta 2 días: si el celular está apagado o sin señal, llegan al prenderlo.
 //
 // Seguridad: solo responde a usuarios con sesión iniciada; cada aviso se
 // comprueba contra la base de datos (quién es, de qué equipo, si la solicitud
@@ -74,7 +79,7 @@ async function enviar(admin: Cliente, userId: string, aviso: Aviso, pref: string
   for (const s of subs ?? []) {
     if (pref && s.prefs && s.prefs[pref] === false) continue;
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(aviso), { TTL: 6 * 3600, urgency: "high" });
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(aviso), { TTL: 2 * 24 * 3600, urgency: "high" });
       n++;
     } catch (e) {
       const cod = (e as { statusCode?: number }).statusCode;
@@ -176,6 +181,42 @@ Deno.serve(async (req) => {
       let n = 0;
       for (const p of gente ?? []) n += await enviar(admin, p.user_id, { titulo, texto, url: "./#ir=mensaje", tag: "mensaje-" + id }, "mensajes");
       return responder({ enviados: n });
+    }
+
+    if (tipo === "inventario") {
+      // (dueño) vehículos que entraron o salieron. Todo se verifica contra sus propios registros.
+      const lista = Array.isArray(cuerpo.cambios) ? cuerpo.cambios.slice(0, 15) : [];
+      const entran: string[] = [], salen: string[] = [], vendidos: string[] = [];
+      const limite = Date.now() - 24 * 3600 * 1000;
+      for (const c of lista) {
+        const col = String(c && c.coleccion || ""), id = String(c && c.id || "").slice(0, 200), ev = String(c && c.evento || "");
+        if (!["motos", "carros"].includes(col) || !id || !["entra", "sale"].includes(ev)) continue;
+        const { data: r } = await admin.from("mc_registros").select("data,deleted_at,created_at").eq("user_id", user.id).eq("coleccion", col).eq("id", id).maybeSingle();
+        if (!r) continue;
+        if (ev === "entra" && (r.deleted_at || new Date(r.created_at).getTime() < limite)) continue;
+        if (ev === "sale" && (!r.deleted_at || new Date(r.deleted_at).getTime() < limite)) continue;
+        if (!(await unaVez(admin, "inv:" + ev + ":" + user.id + ":" + col + ":" + id, null))) continue;
+        const d = r.data || {};
+        const nom = [d.nombre, d.modelo].filter(Boolean).join(" ").slice(0, 60) || (col === "carros" ? "Un carro" : "Una moto");
+        const nomPlaca = nom + (d.placa ? " · " + String(d.placa).toUpperCase().slice(0, 10) : "");
+        if (ev === "entra") entran.push(nomPlaca);
+        else {
+          // ¿Se vendió? (hay una venta de ese vehículo en las últimas 24 h)
+          const { data: v } = await admin.from("mc_registros").select("id").eq("user_id", user.id).eq("coleccion", "ventas").is("deleted_at", null).eq("data->>vehiculoId", id).gte("created_at", new Date(limite).toISOString()).limit(1);
+          if (v && v.length) vendidos.push(nomPlaca); else salen.push(nomPlaca);
+        }
+      }
+      const avisos: Aviso[] = [];
+      const lst = (L: string[]) => L.slice(0, 3).join(", ") + (L.length > 3 ? ` y ${L.length - 3} más` : "");
+      const marca = Date.now().toString(36);
+      if (entran.length) avisos.push({ titulo: entran.length === 1 ? "Llegó un vehículo nuevo" : `Llegaron ${entran.length} vehículos nuevos`, texto: lst(entran) + ". Ya está en el inventario: ofrécelo.", url: "./#ir=inventario", tag: "inv-entra-" + marca });
+      if (vendidos.length) avisos.push({ titulo: vendidos.length === 1 ? "Se vendió un vehículo" : `Se vendieron ${vendidos.length} vehículos`, texto: lst(vendidos) + ". Ya no está disponible.", url: "./#ir=inventario", tag: "inv-vend-" + marca });
+      if (salen.length) avisos.push({ titulo: salen.length === 1 ? "Salió un vehículo del inventario" : `Salieron ${salen.length} vehículos del inventario`, texto: lst(salen) + ". Ya no lo ofrezcas.", url: "./#ir=inventario", tag: "inv-sale-" + marca });
+      if (!avisos.length) return responder({ enviados: 0, motivo: "nada nuevo" });
+      const { data: gente } = await admin.from("mc_equipo").select("user_id").eq("empresa_id", user.id).eq("activo", true).is("eliminado", null).not("user_id", "is", null);
+      let n = 0;
+      for (const p of gente ?? []) for (const a of avisos) n += await enviar(admin, p.user_id, a, "inventario");
+      return responder({ enviados: n, entran: entran.length, vendidos: vendidos.length, salen: salen.length });
     }
 
     return responder({ error: "Tipo de aviso desconocido" }, 400);

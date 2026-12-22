@@ -656,3 +656,15 @@ Agrega una función de solo lectura para que en la ficha de cada persona veas si
 2. Debe salir una fila con `mc_equipo_avisos`.
 
 Sin este paso todo sigue funcionando; solo no verás el estado de los avisos de cada persona.
+
+## FASE 27: Avisos del inventario al equipo (volver a desplegar `mc-push`)
+
+Cuando agregas, vendes o retiras un vehículo, a tu equipo le llega un aviso al celular. Los avisos ahora esperan hasta 2 días: si el celular está apagado o sin señal, llegan al prenderlo. **No hay SQL nuevo.**
+
+1. Supabase → **Edge Functions** → **mc-push** → **Code**.
+2. Borra todo, pega **todo** el nuevo `supabase/functions/mc-push/index.ts` → **Deploy** (deja activada **Verify JWT**).
+
+### Cómo queda protegido
+- La app solo le dice a la función qué vehículo cambió; la función lo comprueba en tus propios registros (que sea tuyo, que de verdad entró o salió y que haya sido en las últimas 24 horas).
+- Cada vehículo se avisa una sola vez al entrar y una al salir, aunque lo detecten la Mac y el iPhone.
+- Cada persona puede apagar estos avisos en su app: **Avisos → Movimientos del inventario**.

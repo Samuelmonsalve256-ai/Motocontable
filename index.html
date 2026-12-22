@@ -4940,6 +4940,7 @@ function mcSincronizar(motivo, opciones){
       else await mcTraerCambios(_mcEstado.cursor || 0);
       await mcEnviarPendientes();
       _mcFallos = 0; _mcUltimoOk = new Date(); _mcUltimoError = null; ok = true;
+      try { if(typeof eqAvisarInventario === 'function') eqAvisarInventario(); } catch(e){}
       clearTimeout(_mcReintento); _mcReintento = null;
     } catch(e){
       console.log('Error de sincronización ('+motivo+'):', e);
@@ -18456,8 +18457,11 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.25';
+const MC_VERSION = '2026.12.26';
 const MC_NOVEDADES = [
+  {v:'2026.12.26', fecha:'2026-12-22', importante:true, titulo:'Avisos del inventario al celular', items:[
+    {para:'equipo', ico:'campana', t:'Te avisamos cuando llega o sale un vehículo', d:'Te llega al celular cuando entra un vehículo nuevo, cuando se vende o cuando sale del inventario, para que siempre ofrezcas lo que de verdad hay. Si tienes la app abierta, el aviso sale dentro de la app.', ir:'inventario'},
+    {para:'dueno', ico:'campana', t:'Tu equipo se entera solo', d:'Cuando agregas, vendes o retiras un vehículo, a tu equipo le llega un aviso al celular. También cada mensaje y cada actualización de la app. Si el celular está apagado, le llega al prenderlo (hasta 2 días).'}]},
   {v:'2026.12.23', fecha:'2026-12-22', importante:true, titulo:'Oculta tus ganancias y un buscador nuevo', items:[
     {para:'dueno', ico:'candado', t:'Ocultar ganancias', d:'Toca el ojo junto al buscador y la ganancia y la utilidad se tapan en toda la app. Ideal cuando alguien está mirando la pantalla. Se queda así hasta que la vuelvas a mostrar.'},
     {para:'dueno', ico:'buscar', t:'Buscador renovado', d:'Accesos rápidos, tus búsquedas recientes, ir a cualquier sección y la placa visible en cada resultado. Con un filtro y sin escribir ves la lista completa.'}]},
@@ -18582,9 +18586,27 @@ function nvIr(d){
   if(d !== 'personas' && d !== 'topes' && typeof MC_SECCION !== 'undefined' && MC_SECCION[d]){ go(d); return; }
   EQ.tab = d === 'topes' ? 'comisiones' : 'personas'; EQ.tabElegida = true; go('equipo'); eqRenderDueno(true);
 }
-// El dueño, la primera vez que abre una versión importante, avisa al celular de su equipo
+// El dueño: cuando entra o sale un vehículo del inventario (ya guardado en la nube), avisa al celular de su equipo.
+// Compara con la última foto del inventario de este dispositivo. La nube verifica que el cambio sea real y
+// reciente, y avisa una sola vez aunque lo detecten la Mac y el iPhone.
+function eqAvisarInventario(){
+  if(!_mcSesion || (typeof EQ !== 'undefined' && EQ.modo === 'ayudante')) return;
+  // Si hay cambios de motos o carros sin subir todavía, se espera a la próxima sincronización
+  try { if(mcCalcularPendientes().some(c=>c.coleccion === 'motos' || c.coleccion === 'carros')) return; } catch(e){ return; }
+  const k = 'mc_inv_snap_' + _mcSesion.user.id;
+  const ahora = [...motos.map(m=>'motos:' + m.id), ...carros.map(c=>'carros:' + c.id)];
+  let antes = null; try { antes = JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(ahora)); } catch(e){ return; }
+  if(!Array.isArray(antes)) return;
+  const A = new Set(antes), B = new Set(ahora);
+  const cambios = [...ahora.filter(x=>!A.has(x)).map(x=>[x, 'entra']), ...antes.filter(x=>!B.has(x)).map(x=>[x, 'sale'])]
+    .map(([x, evento])=>{ const i = x.indexOf(':'); return {coleccion: x.slice(0, i), id: x.slice(i + 1), evento}; });
+  if(!cambios.length) return;
+  if(typeof EQ !== 'undefined' && EQ.sql === true && !eqVigentes().some(m=>m.activo && m.user_id)) return;
+  for(let i = 0; i < cambios.length; i += 15) avAvisar({tipo: 'inventario', cambios: cambios.slice(i, i + 15)});
+}
+// El dueño, la primera vez que abre una versión nueva, avisa al celular de su equipo
 function nvAvisarEquipo(){
-  const n = MC_NOVEDADES.find(x=>x.v === MC_VERSION && x.importante); if(!n) return;
+  const n = MC_NOVEDADES.find(x=>x.v === MC_VERSION); if(!n) return;
   if(!n.items.some(i=>i.para === 'equipo' || i.para === 'todos')) return;
   const k = 'mc_nov_push_' + MC_VERSION;
   try { if(localStorage.getItem(k)) return; } catch(e){}
@@ -18874,14 +18896,18 @@ async function eqCargarAyudante(){
         eqSeguro(()=>_supa.from('mc_clientes_equipo').select('*').eq('empresa_id', E).order('actualizado', {ascending:false}).limit(300)),
         eqSeguro(()=>_supa.rpc('mc_equipo_ocupados'))]), 15000);
       if(inv.error || mi.error) throw (inv.error || mi.error);
-      const antes = new Set(EQ.inv.map(x=>x.coleccion + ':' + x.id)), habia = EQ._firma !== undefined;
+      const antes = new Set(EQ.inv.map(x=>x.coleccion + ':' + x.id)), invAntes = EQ.inv.slice(), habia = EQ._firma !== undefined;
       EQ.inv = inv.data || []; EQ.miembros = mi.data || []; EQ.cfg = cf.data || null;
       if(!so.error) EQ.sol = so.data || []; if(!co.error) EQ.com = co.data || [];
       EQ.sqlClientes = !(cl && cl.error); if(cl && !cl.error) EQ.clientes = cl.data || []; if(oc && !oc.error) EQ.ocupados = oc.data || [];
       const firma = JSON.stringify([EQ.inv, EQ.miembros, EQ.cfg, EQ.sol, EQ.com, EQ.clientes, EQ.ocupados]);
       cambio = firma !== EQ._firma || !!EQ.error; EQ._firma = firma; EQ.error = null;
       if(habia){ const nuevos = EQ.inv.filter(x=>!antes.has(x.coleccion + ':' + x.id));
-        if(nuevos.length) mcNotificar({tipo:'agregar', titulo: nuevos.length === 1 ? 'Llegó un vehículo nuevo' : `Llegaron ${nuevos.length} vehículos nuevos`, texto: nuevos.map(x=>x.data.nombre || 'Vehículo').slice(0, 3).join(', '), acciones:[{label:'Ver', fn:()=>eqVerVeh(nuevos[0].coleccion, nuevos[0].id)}], ms:8000}); }
+        const ahoraK = new Set(EQ.inv.map(x=>x.coleccion + ':' + x.id)), salieron = invAntes.filter(x=>!ahoraK.has(x.coleccion + ':' + x.id));
+        const H = window._avInvHasta = window._avInvHasta || {}, t0 = Date.now(), yaSale = t0 < (H.sale || 0), yaEntra = t0 < (H.entra || 0);
+        if(salieron.length) H.sale = t0 + 90000; if(nuevos.length) H.entra = t0 + 90000;
+        if(salieron.length && !yaSale) mcNotificar({tipo:'info', titulo: salieron.length === 1 ? 'Salió un vehículo del inventario' : `Salieron ${salieron.length} vehículos del inventario`, texto: salieron.map(x=>(x.data && x.data.nombre) || 'Vehículo').slice(0, 3).join(', ') + '. Ya no lo ofrezcas.', ms:8000, sonido:'toque'});
+        if(nuevos.length && !yaEntra) mcNotificar({tipo:'agregar', titulo: nuevos.length === 1 ? 'Llegó un vehículo nuevo' : `Llegaron ${nuevos.length} vehículos nuevos`, texto: nuevos.map(x=>x.data.nombre || 'Vehículo').slice(0, 3).join(', '), acciones:[{label:'Ver', fn:()=>eqVerVeh(nuevos[0].coleccion, nuevos[0].id)}], ms:8000}); }
       eqAvisarRespuestas();
       eqRevisarMetas();
       eqAAvisarMensaje();
@@ -20284,7 +20310,7 @@ function eqDestinoVinculo(v){
 // supabase/functions/mc-push). En iPhone funcionan con la app agregada a la
 // pantalla de inicio (iOS 16.4 o más nuevo); en Android, en Chrome o Samsung.
 const AV_FN = 'mc-push', AV_PREFS_KEY = 'mc_avisos_prefs_v1', FID_KEY = 'mc_faceid_v1';
-const AV_PREFS_INI = {solicitudes: true, entradas: true, respuestas: true, novedades: true, mensajes: true};
+const AV_PREFS_INI = {solicitudes: true, entradas: true, respuestas: true, novedades: true, mensajes: true, inventario: true};
 function avSoportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function avEsIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function avInstalada(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
@@ -20486,9 +20512,24 @@ function avIrDestino(url){
   const m = String(url || location.hash || '').match(/ir=([a-z]+)/); if(!m) return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   const d = m[1];
-  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(d === 'misventas') eqTab('ventas'); else if(d === 'mensaje'){ eqTab('inventario'); window.scrollTo(0, 0); } else if(d === 'novedades') nvMostrar([MC_NOVEDADES[0]]); else if(d === 'comisiones') nvIr('comisiones'); return; }
+  if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(d === 'misventas') eqTab('ventas'); else if(d === 'inventario'){ eqTab('inventario'); window.scrollTo(0, 0); } else if(d === 'mensaje'){ eqTab('inventario'); window.scrollTo(0, 0); } else if(d === 'novedades') nvMostrar([MC_NOVEDADES[0]]); else if(d === 'comisiones') nvIr('comisiones'); return; }
   if(d === 'solicitudes' || d === 'equipo'){ EQ.tab = d === 'solicitudes' ? 'solicitudes' : 'personas'; EQ.tabElegida = true; if(d === 'solicitudes'){ EQ.solVista = 'pend'; EQ.solVistaElegida = true; } go('equipo'); if(typeof eqDuenoCargar === 'function') eqDuenoCargar(); }
 }
+// Aviso que llega mientras la persona tiene la app abierta: se muestra dentro de la app (no como notificación del celular)
+function avEnApp(d){
+  d = d || {}; const tag = String(d.tag || ''), url = d.url || './';
+  if(tag.startsWith('mensaje-')){ const id = tag.slice(8); try { if(localStorage.getItem('mc_eq_msg_avisado') === id) return avRefrescar(); localStorage.setItem('mc_eq_msg_avisado', id); } catch(e){} }
+  if(tag.startsWith('inv-')){ const H = window._avInvHasta = window._avInvHasta || {}, cl = tag.startsWith('inv-entra') ? 'entra' : 'sale'; if(Date.now() < (H[cl] || 0)) return avRefrescar(); H[cl] = Date.now() + 90000; }
+  mcNotificar({tipo: tag.startsWith('inv-entra') ? 'agregar' : tag.startsWith('sol-') ? 'confirmar' : 'info', titulo: d.titulo || 'MotoContable', texto: d.texto || '', ms: 8000, sonido: 'toque',
+    acciones: [{label: 'Ver', fn: ()=>avIrDestino(url)}]});
+  avRefrescar();
+}
+// Trae lo nuevo enseguida (sin esperar)
+function avRefrescar(){
+  try { if(typeof EQ !== 'undefined' && EQ.modo === 'ayudante'){ if(typeof eqCargarAyudante === 'function') eqCargarAyudante(); }
+    else { if(typeof eqDuenoCargar === 'function' && EQ.modo === 'dueno') eqDuenoCargar().then(()=>{ try { if(document.getElementById('page-equipo').classList.contains('active')) eqRenderDueno(true); } catch(e){} }); } } catch(e){}
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.tipo === 'aviso') avEnApp(e.data.d); });
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.tipo === 'abrir') setTimeout(()=>avIrDestino(e.data.url), 300); });
 
 // ── Face ID / huella para aprobar (en este dispositivo) ──
@@ -20578,7 +20619,7 @@ async function avAbrir(){
       ${e.estado === 'activo' ? `<button class="btn btn-ghost btn-sm" onclick="avDesactivar().then(()=>avAbrir())">Apagar</button>` : e.estado === 'no' ? '' : `<button class="btn btn-primary btn-sm" onclick="avActivar()">Activar avisos</button>`}</div>
     <p class="form-hint" style="margin:8px 0 14px">Te llegan como cualquier app, aunque MotoContable esté cerrada. Se activa en cada celular por separado.</p>
     <div style="display:grid;gap:8px">
-      ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('mensajes', 'Mensajes del jefe', 'Cuando escribe algo para todo el equipo') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
+      ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('mensajes', 'Mensajes del jefe', 'Cuando escribe algo para todo el equipo') + tg('inventario', 'Movimientos del inventario', 'Cuando llega un vehículo nuevo, se vende o sale') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
     </div>
     ${dueno ? `<div class="eq-sep" style="margin-top:18px">${mcIco('candado', 12)} Seguridad para aprobar</div>
       <label class="eq-interruptor" style="margin-top:10px"><span>Pedir Face ID o huella para aprobar<small>${fidSoportado() ? 'En este dispositivo. Si alguien toma tu celular desbloqueado, no puede aprobar.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${fid && fid.aprobar !== false ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="this.checked ? fidAprobarOn().then(ok=>{ if(!ok) this.checked=false; }) : fidDesactivar()"></label>
