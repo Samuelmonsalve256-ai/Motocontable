@@ -3545,10 +3545,151 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
   html .cm-fila{flex-wrap:wrap}
   html .cm-num{flex-direction:row;gap:8px;align-items:baseline;width:100%;padding-left:64px;text-align:left}
 }
+
+/* ── Ocultar ganancias ── */
+.sb-herr{display:flex;gap:6px;align-items:stretch;margin:12px .75rem 2px}
+html .sb-herr .bq-abrir{flex:1;min-width:0;width:auto;margin:0}
+.sb-ojo{border-radius:9px!important;background:rgba(255,255,255,.025)}
+.mc-ojo{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);border-radius:10px;cursor:pointer;transition:color .15s,background .15s,border-color .15s}
+.sb-ojo{width:38px;flex:none}
+.mc-ojo:hover{color:var(--text);background:var(--bg4)}
+.mc-ojo.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,var(--bg3))}
+#mc-top .mc-ojo{border-radius:11px;border:1px solid var(--border2);background:var(--bg3);color:var(--text)}
+#mc-top .mc-ojo.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 14%,var(--bg3))}
+#mc-top .mc-ojo svg{width:18px;height:18px}
+.mc-g,.mc-hero-v,.rk-gan,.metric-value.green,#vp-ganancia,#ev-res-ganancia,.cel-gan,.ng-hero-izq b,.ng-fila em,.mc-g-txt{transition:filter .25s ease}
+html.mc-sin-gan :is(.mc-g,.mc-hero-v,.rk-gan,.metric-value.green,#vp-ganancia,#ev-res-ganancia,.cel-gan,.ng-hero-izq b,.ng-fila em,.mc-g-txt){filter:blur(.36em);-webkit-user-select:none;user-select:none}
+html.mc-sin-gan :is(#mc-hero-canvas,#an-mes-canvas,#chart-diario,.mc-g-graf){filter:blur(7px);pointer-events:none}
+html.mc-sin-gan #tooltip-diario{display:none!important}
+/* ── Buscador v3: ventana tipo paleta de comandos ── */
+html.bq-abierta{overflow:hidden}
+.bq{position:fixed;inset:0;z-index:9500;display:none;align-items:flex-start;justify-content:center;padding:8vh 20px 20px;background:radial-gradient(1100px 520px at 50% -8%,rgba(var(--accent-rgb),.12),transparent 62%),rgba(5,5,8,.64);backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%)}
+.bq.on{display:flex;animation:bqFondo .18s ease}
+@keyframes bqFondo{from{opacity:0}}
+.bq-caja{position:relative;width:100%;max-width:900px;height:min(620px,84vh);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(27,27,33,.97),rgba(17,17,21,.97));border:1px solid rgba(255,255,255,.09);box-shadow:0 50px 120px -30px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);animation:bqEntra .24s cubic-bezier(.2,.9,.3,1)}
+.bq-caja::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 5%,rgba(var(--accent-rgb),.75),transparent 95%);pointer-events:none}
+@keyframes bqEntra{from{opacity:0;transform:translateY(-10px) scale(.985)}}
+.bq-in{flex:none;display:flex;align-items:center;gap:12px;padding:16px 18px 14px}
+.bq-lupa{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--accent);background:rgba(var(--accent-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.28)}
+#bq #bq-q,#bq #bq-q:focus{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;outline:none!important;padding:0!important;height:auto!important;color:var(--text);font:450 19px/1.3 var(--f-sans)!important;letter-spacing:-.02em}
+#bq #bq-q::placeholder{color:var(--text3)}
+.bq-limpiar{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:0;background:rgba(255,255,255,.06);color:var(--text2);cursor:pointer}
+.bq-limpiar:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.bq-limpiar[hidden]{display:none}
+.bq-esc{cursor:pointer;flex:none}
+.bq-cancelar{display:none}
+.bq-filtros{flex:none;display:flex;gap:3px;margin:0 16px 12px;padding:4px;width:max-content;max-width:calc(100% - 32px);border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.bq-filtros::-webkit-scrollbar{display:none}
+.bq-filtros button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border:0;border-radius:9px;background:none;color:var(--text2);font:500 12.5px var(--f-sans);cursor:pointer;transition:background .12s,color .12s}
+.bq-filtros button:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.bq-filtros button.on{color:var(--text);background:var(--bg5);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 10px -3px rgba(0,0,0,.7)}
+.bq-filtros i{font:600 10.5px var(--f-mono);font-style:normal;color:var(--text3)}
+.bq-filtros button.on i{color:var(--accent)}
+.bq-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 310px;border-top:1px solid var(--border)}
+.bq-lista{overflow:auto;padding:4px 12px 16px;overscroll-behavior:contain;scrollbar-width:thin}
+.bq-g{display:flex;align-items:center;gap:8px;padding:14px 6px 8px;font:500 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.bq-g i{font-style:normal;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.05);color:var(--text2);letter-spacing:0}
+.bq-g button{margin-left:auto;border:0;background:none;padding:0;color:var(--text3);font:500 11.5px var(--f-sans);letter-spacing:0;text-transform:none;cursor:pointer}
+.bq-g button:hover{color:var(--text)}
+.bq-it{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:12px;cursor:pointer;transition:background .1s,border-color .1s}
+.bq-it .sec-ico{flex:none;width:36px;height:36px;border-radius:11px}
+.bq-av{flex:none;display:flex}
+.bq-it.sel{background:linear-gradient(90deg,rgba(var(--accent-rgb),.14),rgba(var(--accent-rgb),.04));box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.24)}
+.bq-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bq-tx b{display:flex;align-items:center;gap:8px;min-width:0;font:560 14.5px/1.25 var(--f-sans);color:var(--text);letter-spacing:-.01em}
+.bq-tit{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bq-placa{flex:none;font:600 10.5px/1 var(--f-mono);letter-spacing:.07em;padding:3px 6px;border-radius:5px;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--border2)}
+.bq-tx small{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;color:var(--text3);white-space:nowrap;overflow:hidden}
+.bq-tx small>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bq-por{flex:none;font:500 11px var(--f-mono);font-style:normal;color:var(--text);padding:1px 6px;border-radius:5px;background:rgba(var(--accent-rgb),.14)}
+.bq mark{background:none;color:var(--accent2);font-weight:650;padding:0;border-radius:0;box-shadow:none}
+.bq-meta{flex:none;font:500 12px var(--f-sans);color:var(--text2);white-space:nowrap;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.035);border:1px solid var(--border)}
+.bq-ir{flex:none;opacity:0;transition:opacity .1s}
+.bq-it.sel .bq-ir{opacity:1}
+.bq-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 0 4px}
+.bq-it.bq-tile{flex-direction:column;align-items:flex-start;gap:3px;padding:12px 12px 13px;min-height:100px;border:1px solid var(--border);background:rgba(255,255,255,.02)}
+.bq-tile .sec-ico{width:32px;height:32px;border-radius:10px;margin-bottom:7px}
+.bq-tile b{font:600 13.5px/1.25 var(--f-sans);color:var(--text);letter-spacing:-.01em}
+.bq-tile small{font-size:11.5px;line-height:1.35;color:var(--text3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bq-tile:hover{border-color:var(--border3)}
+.bq-it.bq-tile.sel{background:linear-gradient(160deg,color-mix(in srgb,var(--sec) 17%,transparent),rgba(255,255,255,.015) 70%);border-color:color-mix(in srgb,var(--sec) 50%,transparent);box-shadow:none}
+.bq-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0}
+.bq-it.bq-chip{width:auto;gap:7px;padding:7px 12px 7px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.02);font:500 12.5px var(--f-sans);color:var(--text2)}
+.bq-chip svg{color:var(--sec)}
+.bq-chip:hover{color:var(--text);border-color:var(--border3)}
+.bq-it.bq-chip.sel{color:var(--text);background:color-mix(in srgb,var(--sec) 14%,transparent);border-color:color-mix(in srgb,var(--sec) 48%,transparent);box-shadow:none}
+.bq-nada{display:flex;flex-direction:column;align-items:center;gap:8px;padding:64px 20px;text-align:center;color:var(--text3)}
+.bq-nada-ico{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text2)}
+.bq-nada b{color:var(--text);font-weight:600;font-size:15px}
+.bq-nada>span:last-child{font-size:13px;line-height:1.45;max-width:36ch}
+.bq-nada a{color:var(--accent)}
+.bq-prev{border-left:1px solid var(--border);background:rgba(0,0,0,.18);overflow:auto;min-width:0}
+.bqp{display:flex;flex-direction:column;gap:12px;padding:18px;animation:bqPrev .18s ease}
+@keyframes bqPrev{from{opacity:0;transform:translateY(4px)}}
+.bqp-foto{height:170px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--text3);background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid var(--border)}
+.bqp-foto img{width:100%;height:100%;object-fit:cover}
+.bqp-ico{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--sec);background:color-mix(in srgb,var(--sec) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec) 32%,transparent)}
+.bqp-av{display:flex;justify-content:center;padding-top:6px}
+.bqp-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bqp-t.c{justify-content:center;text-align:center}
+.bqp-t b{font:650 19px/1.2 var(--f-sans);letter-spacing:-.025em}
+.bqp-s{font-size:12.5px;color:var(--text2);margin-top:-6px}.bqp-s.c{text-align:center}
+.bqp-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bqp-d{padding:10px 11px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--border);min-width:0}
+.bqp-d small{display:block;font:500 9.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.bqp-d b{display:block;margin-top:4px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqp-d b.verde{color:var(--green)}.bqp-d b.rojo{color:var(--red)}
+.bqp-d em{font-style:normal;font-size:12.5px}.bqp-d em.ok{color:var(--green)}.bqp-d em.mal{color:var(--red)}.bqp-d em.no{color:var(--text3)}
+.bqp-nota{font-size:12.5px;line-height:1.45;color:var(--text2);padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+.bqp-ir{justify-content:center;gap:8px;margin-top:2px}
+.bq .bqp-ir kbd{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.28);color:#fff}
+.bqc-cab{display:flex;flex-direction:column;gap:6px}
+.bqc-ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;color:var(--accent);background:rgba(var(--accent-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.28)}
+.bqc-cab b{font:650 16px/1.25 var(--f-sans);letter-spacing:-.02em}
+.bqc-cab>span:last-child{font-size:12.5px;line-height:1.5;color:var(--text2)}
+.bqc-lista{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.bqc-ej{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px;padding:9px 11px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.025);cursor:pointer;transition:border-color .12s}
+.bqc-ej small{grid-column:1;font:500 9.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.bqc-ej span{grid-column:1;font-size:13px;font-weight:550;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bqc-ej svg{grid-column:2;grid-row:1/3;color:var(--text3)}
+.bqc-ej:hover{border-color:var(--border3)}.bqc-ej:hover svg{color:var(--accent)}
+.bqc-ej[disabled]{cursor:default}.bqc-ej[disabled] span{color:var(--text2);font-weight:500}
+.bqc-atajos{display:flex;flex-direction:column;gap:8px;margin-top:4px;padding-top:12px;border-top:1px dashed var(--border2);font-size:12px;color:var(--text3)}
+.bqc-atajos span{display:flex;align-items:center;gap:4px}
+.bq-pie{flex:none;display:flex;align-items:center;gap:16px;padding:10px 18px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3);background:rgba(0,0,0,.18)}
+.bq-pie span{display:inline-flex;align-items:center;gap:4px}
+.bq-pie em{margin-left:auto;font-style:normal;font:500 11px var(--f-mono);color:var(--text3)}
+@media (max-width:900px){ .bq-cuerpo{grid-template-columns:1fr} .bq-prev{display:none} }
+@media (max-width:760px){
+  .bq{padding:0;align-items:stretch;background:rgba(5,5,8,.72)}
+  .bq-caja{max-width:none;height:100%;border-radius:0;border:0;padding-top:env(safe-area-inset-top);animation:bqSube .26s cubic-bezier(.2,.9,.3,1)}
+  .bq-in{padding:12px 14px 10px;gap:10px}
+  .bq-lupa{width:32px;height:32px;border-radius:10px}
+  #bq #bq-q,#bq #bq-q:focus{font-size:17px!important}
+  .bq-esc{display:none}
+  .bq-cancelar{display:block;flex:none;border:0;background:none;padding:6px 2px;color:var(--accent);font:500 15px var(--f-sans);cursor:pointer}
+  .bq-filtros{margin:0 14px 10px;max-width:calc(100% - 28px)}
+  .bq-filtros button{padding:7px 12px}
+  .bq-pie{display:none}
+  .bq-lista{padding:2px 12px calc(24px + env(safe-area-inset-bottom))}
+  .bq-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bq-it.bq-tile{min-height:92px}
+  .bq-it{padding:11px 10px}
+  .bq-ir{display:none}
+  .bq-meta{font-size:11.5px;padding:2px 7px}
+}
+@keyframes bqSube{from{opacity:0;transform:translateY(22px)}}
+@media (hover:none){
+  .bq-it.sel{background:none;box-shadow:none}
+  .bq-it.bq-tile.sel,.bq-it.bq-chip.sel{background:rgba(255,255,255,.02);border-color:var(--border);color:var(--text2)}
+  .bq-it:active{background:rgba(255,255,255,.06)!important}
+}
 </style>
 </head>
 <body>
 <div id="mc-splash" aria-hidden="true"><img src="img/mc-app-180.png?v=14" alt=""><b>MotoContable</b><small>Compraventa SID</small><i></i></div>
+<script>
+try { if(localStorage.getItem('mc_ocultar_gan') === '1') document.documentElement.classList.add('mc-sin-gan'); } catch(e){}
+</script>
 <script>
 // Pantalla de carga: se ve al abrir y se va sola cuando la app está lista (máximo 4 s)
 (function(){
@@ -3568,7 +3709,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
     <div class="logo-name" id="logo-name-el" onclick="editLogoName()" title="Clic para editar nombre" style="cursor:pointer;user-select:none">MotoContable</div>
     <div class="logo-sub">Compraventa SID</div>
   </div>
-  <button type="button" class="bq-abrir" onclick="bqAbrir()" aria-label="Buscar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><span>Buscar</span><kbd>⌘K</kbd></button>
+  <div class="sb-herr"><button type="button" class="bq-abrir" onclick="bqAbrir()" aria-label="Buscar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><span>Buscar</span><kbd>⌘K</kbd></button><button type="button" class="mc-ojo sb-ojo" onclick="mcGanAlternar()" aria-label="Ocultar ganancias" aria-pressed="false"></button></div>
   <nav class="nav">
     <div class="nav-label">Panel</div>
     <div class="nav-item active" onclick="go('resumen')"><span class="nav-ico"></span>Resumen general<div class="nav-dot" style="margin-left:auto"></div></div>
@@ -4137,7 +4278,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
   <!-- AVISOS Y NOVEDADES -->
   <section class="aj-sec" id="aj-avisos">
     <div class="aj-sec-tit"><i data-ico="campana"></i><div><b>Avisos y novedades</b><span>Avisos al celular, Face ID para aprobar y lo nuevo de cada actualización.</span></div></div>
-    <div class="aj-card"><div id="aj-av-resumen"></div><div id="aj-proteger"></div><div id="aj-novedades"></div></div>
+    <div class="aj-card"><div id="aj-av-resumen"></div><div id="aj-gan"></div><div id="aj-proteger"></div><div id="aj-novedades"></div></div>
   </section>
 
   <!-- TUS DATOS -->
@@ -4323,6 +4464,7 @@ html.mc-bloqueo,html.mc-bloqueo body{overflow:hidden}
 <header id="mc-top">
   <div class="mt-marca" onclick="go('resumen')"><span class="mt-logo" id="mt-logo"><img src="img/mc-app-180.png?v=14" alt="" class="mc-logo-img"></span><span class="mt-nombre" id="mt-nombre">MotoContable</span></div>
   <button class="mt-btn mt-buscar" onclick="bqAbrir()" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></button>
+  <button type="button" class="mt-btn mc-ojo" onclick="mcGanAlternar()" aria-label="Ocultar ganancias" aria-pressed="false"></button>
   <button class="mt-btn mt-sync" id="mc-top-sync" onclick="sincronizarAhora()" aria-label="Estado de la nube"><i></i><span id="mc-top-sync-txt">Nube</span></button>
   <button class="mt-btn" onclick="mcMostrarAviso()" aria-label="Ver aviso del día"></button>
 </header>
@@ -5692,8 +5834,8 @@ function renderAnalisisVentas(){
       return `<div class="fp-card fp-card-${clave}">
         <div class="fp-card-top"><span class="fp-dot" style="background:${FP_COLOR[clave]}"></span>${titulo}${sub ? `<small>${sub}</small>` : ''}</div>
         <div class="fp-card-fila"><span>Vendiste</span><strong>${fmt(suma(arr, v=>Number(v.precioVenta)||0))}</strong></div>
-        <div class="fp-card-fila"><span>Ganaste</span><strong>${fmt(gan)}</strong></div>
-        <div class="fp-card-fila"><span>Ganancia por venta</span><strong>${n ? fmt(Math.round(gan/n)) : '—'}</strong></div>
+        <div class="fp-card-fila"><span>Ganaste</span><strong class="mc-g">${fmt(gan)}</strong></div>
+        <div class="fp-card-fila"><span>Ganancia por venta</span><strong class="mc-g">${n ? fmt(Math.round(gan/n)) : '—'}</strong></div>
       </div>`;
     };
     html += `<div class="fp-cards">${tarjeta('contado', 'De contado', '', '', g.contado)}${tarjeta('financiado', 'Financiado', '', FP_FINANCIERA, g.financiado)}</div>`;
@@ -5707,7 +5849,7 @@ function renderAnalisisVentas(){
     if(e.vista === 'mes'){
       html += `<details class="card fp-sec fp-lista-mes"><summary class="card-head"><span class="card-head-title">Ver las ${N} venta${N!==1?'s':''} de ${fpMesSolo(e.mes)}</span><span class="fp-sub fp-abrir">Mostrar</span></summary><div class="fp-det">` +
         lista.slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).map(v=>`<div class="fp-det-fila">
-          <div class="fp-nd-info"><strong>${escPap(v.motoNombre||'Venta')}</strong><span>${v.fecha ? new Date(v.fecha+'T00:00:00').toLocaleDateString('es-CO') : ''} · ${fmt(Number(v.precioVenta)||0)} · ganancia ${fmt(fpGanancia(v))}</span></div>
+          <div class="fp-nd-info"><strong>${escPap(v.motoNombre||'Venta')}</strong><span>${v.fecha ? new Date(v.fecha+'T00:00:00').toLocaleDateString('es-CO') : ''} · ${fmt(Number(v.precioVenta)||0)} · ganancia <span class="mc-g">${fmt(fpGanancia(v))}</span></span></div>
           ${mcEtiquetaFormaPago(v)}
         </div>`).join('') + `</div></details>`;
     }
@@ -7240,7 +7382,7 @@ function mcRenderHero(){
         <button type="button" onclick="go('inventario')"><small>En inventario</small><b>${inv}</b></button>
         <button type="button" onclick="go('cobros')"><small>Por cobrar</small><b style="color:${t.falta ? 'var(--amber)' : 'inherit'}">${fmt(t.falta)}</b></button>
         <button type="button" onclick="go('motos')"><small>Separadas</small><b>${sep}</b></button>
-        <button type="button" onclick="go('analisis')"><small>Tu ritmo</small><b>${(()=>{ const c = datos.slice(0, 5).filter(x=>x.n); const pr = c.length ? Math.round(c.reduce((a, x)=>a + x.gan, 0) / c.length) : 0; return pr ? (typeof eqPlata === 'function' ? eqPlata(pr) : fmt(pr)) + '/mes' : '—'; })()}</b></button>
+        <button type="button" onclick="go('analisis')"><small>Tu ritmo</small><b class="mc-g">${(()=>{ const c = datos.slice(0, 5).filter(x=>x.n); const pr = c.length ? Math.round(c.reduce((a, x)=>a + x.gan, 0) / c.length) : 0; return pr ? (typeof eqPlata === 'function' ? eqPlata(pr) : fmt(pr)) + '/mes' : '—'; })()}</b></button>
       </div>
     </div>
     <div class="mc-hero-graf"><span class="mc-hero-cap">Últimos 6 meses</span><canvas id="mc-hero-canvas" role="img" aria-label="Ganancia de los últimos 6 meses"></canvas></div>`;
@@ -7332,7 +7474,7 @@ function mcRanking(datos, anio){
     (r.length > 3 ? `<div class="rk-lista">${r.slice(3).map(d=>`<div class="rk-fila">
       <span class="rk-pos">${pos(d)}</span><span class="rk-fmes">${MESES[d.mes]}</span>
       <div class="rk-fbar"><i class="${d.gan<0?'neg':''}" style="width:${Math.max(3, Math.abs(d.gan)/max*100)}%"></i></div>
-      <span class="rk-fcnt">${d.cnt} veh.</span><b class="${d.gan<0?'neg':''}">${d.gan>=0?'+':''}${fmt(d.gan)}</b></div>`).join('')}</div>` : '');
+      <span class="rk-fcnt">${d.cnt} veh.</span><b class="mc-g ${d.gan<0?'neg':''}">${d.gan>=0?'+':''}${fmt(d.gan)}</b></div>`).join('')}</div>` : '');
 }
 
 // Insights: una lectura en palabras y tarjetas con su propio gráfico pequeño
@@ -7350,7 +7492,7 @@ function mcInsights(x){
   const ordenSem = [1,2,3,4,5,6,0];
   const LETRA = ['D','L','M','M','J','V','S'];
   const partes = [];
-  if(x.mejor) partes.push(`Tu mejor mes de ${x.anio} fue <b>${MESES[x.mejor.mes].toLowerCase()}</b> con ${fmt(x.mejor.gan)}`);
+  if(x.mejor) partes.push(`Tu mejor mes de ${x.anio} fue <b>${MESES[x.mejor.mes].toLowerCase()}</b> con <span class="mc-g">${fmt(x.mejor.gan)}</span>`);
   if(x.mejorSem) partes.push(`vendes más los <b>${MC_DIAS_PLURAL[x.mejorSem.i]}</b>`);
   if(ticket) partes.push(`y cada vehículo te deja en promedio <b>${fmt(ticket)}</b>`);
   let ritmo = '';
@@ -7359,7 +7501,7 @@ function mcInsights(x){
     ritmo = `<div class="ins-card ins-ancha">
       <div class="ins-cab">${mcIco('rayo',16)}Ritmo de ${MESES[x.mesAct].toLowerCase()}</div>
       <div class="ins-v">${fmt(x.ganProyect)}</div>
-      <div class="ins-t">Si sigues así, cierras el mes en esa ganancia${comp != null ? ` · <b class="${comp>=0?'up':'down'}">${comp>=0?'▲':'▼'} ${Math.abs(comp)} %</b> frente a tu promedio mensual (${fmt(Math.round(x.promGanMes))})` : ''}.</div>
+      <div class="ins-t">Si sigues así, cierras el mes en esa ganancia${comp != null ? ` · <b class="${comp>=0?'up':'down'}">${comp>=0?'▲':'▼'} ${Math.abs(comp)} %</b> frente a tu promedio mensual (<span class="mc-g">${fmt(Math.round(x.promGanMes))}</span>)` : ''}.</div>
     </div>`;
   }
   const R = 26, C = 2 * Math.PI * R;
@@ -7414,7 +7556,7 @@ function diaDetalle(f){
   const d = new Date(f+'T00:00:00'), DL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
   det.dataset.f = f;
   det.innerHTML = `<div class="dd-caja">
-    <div class="dd-cab"><div><b>${DL[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}</b><span>${dat.cnt} venta${dat.cnt!==1?'s':''} · vendido ${fmt(dat.vend)} · ganancia ${dat.gan>=0?'+':''}${fmt(dat.gan)}</span></div><button onclick="document.getElementById('dia-detalle').innerHTML=''" aria-label="Cerrar">×</button></div>
+    <div class="dd-cab"><div><b>${DL[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}</b><span>${dat.cnt} venta${dat.cnt!==1?'s':''} · vendido ${fmt(dat.vend)} · ganancia <span class="mc-g">${dat.gan>=0?'+':''}${fmt(dat.gan)}</span></span></div><button onclick="document.getElementById('dia-detalle').innerHTML=''" aria-label="Cerrar">×</button></div>
     ${dat.lista.map(v=>{ const g = mcGanVenta(v); return `<div class="dd-fila"><div><b>${v.motoPlaca ? `<span class="cc-placa">${ccEsc(String(v.motoPlaca).toUpperCase())}</span>` : ''}${ccEsc(v.motoNombre||'Vehículo')}</b><span>${v.comprador ? ccEsc(v.comprador) + ' · ' : ''}vendida en ${fmt(ccNum(v.precioVenta))}${v.formaPago ? ' · ' + (v.formaPago === 'financiado' ? 'financiada' : 'de contado') : ''}</span></div><strong class="${g>=0?'pos':'neg'}">${g>=0?'+':''}${fmt(g)}</strong></div>`; }).join('')}
   </div>`;
   if(!mcMovReducido()) det.querySelector('.dd-caja').animate([{opacity:0, transform:'translateY(6px)'},{opacity:1, transform:'none'}], {duration:220, easing:'ease-out'});
@@ -7457,7 +7599,7 @@ function renderGraficaDiaria(){
   const dLargo = f => { const d = new Date(f+'T00:00:00'); return `${DIAS_L[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`; };
   const dCorto = f => { const d = new Date(f+'T00:00:00'); return `${DIAS_S[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0,3).toLowerCase()}`; };
   if(kpiEl) kpiEl.innerHTML = `
-    <div class="dk"><small>Ganancia</small><b>${fmt(total)}</b></div>
+    <div class="dk"><small>Ganancia</small><b class="mc-g">${fmt(total)}</b></div>
     <div class="dk dk-top"><small>Mejor día</small><b>${fmt(maxG)}</b><span>${dCorto(mejorF)}</span></div>
     <div class="dk"><small>Promedio por día con ventas</small><b>${fmt(prom)}</b></div>
     <div class="dk"><small>Días con ventas</small><b>${conVentas.length}${mes !== 'todos' ? `<em> de ${ejes.length}</em>` : ''}</b></div>`;
@@ -7487,8 +7629,8 @@ function renderGraficaDiaria(){
     const periodo = mes === 'todos' ? `Año ${anio}` : `${MESES[parseInt(mes)].slice(0,3)} ${anio}`;
     if(kpiEl) kpiEl.innerHTML = `<div class="dl-hero" style="--dl:${color}">
       <div><div class="dl-k">${mcIco('telemetria',13)}Análisis diario · ${periodo}</div>
-        <div class="dl-total">${fmt(totalM)}</div>
-        <div class="dl-sub">${met === 'vend' ? 'vendidos' : 'de ganancia'} · ${conVentas.length} día${conVentas.length!==1?'s':''} con ventas · Prom. ${fmt(promM)}/día activo</div></div>
+        <div class="dl-total${met === 'vend' ? '' : ' mc-g'}">${fmt(totalM)}</div>
+        <div class="dl-sub">${met === 'vend' ? 'vendidos' : 'de ganancia'} · ${conVentas.length} día${conVentas.length!==1?'s':''} con ventas · Prom. <span class="${met === 'vend' ? '' : 'mc-g'}">${fmt(promM)}</span>/día activo</div></div>
       <div class="dl-met"><button class="${met==='gan'?'on':''}" onclick="diaMetricaCambiar('gan')">Ganancia</button><button class="${met==='vend'?'on':''}" onclick="diaMetricaCambiar('vend')">Vendido</button></div>
     </div>`;
     if(ley){ ley.hidden = false; ley.innerHTML = `<span><i class="pt" style="background:${color}"></i>${met === 'vend' ? 'Vendido por día' : 'Ganancia diaria'}</span><span><i class="pt pico"></i>Día pico: ${dCorto(picoF)}</span><span class="dl-toca">${mcIco('rayo',12)}Toca un punto para ver el detalle</span>`; }
@@ -7543,7 +7685,7 @@ function renderGraficaDiaria(){
   // Mejores días
   const top = conVentas.slice().sort((a,b)=>porFecha[b].gan - porFecha[a].gan).slice(0,4);
   if(tdEl) tdEl.innerHTML = top.map((f,i)=>{ const d = porFecha[f], w = maxG > 0 ? Math.max(4, Math.round(d.gan / maxG * 100)) : 4;
-    return `<div class="td-fila"><span class="td-pos p${i+1}">${i+1}</span><div class="td-info"><b>${dCorto(f)}</b><span>${d.nombres.join(' · ')}</span><div class="td-bar"><i style="width:${w}%"></i></div></div><strong>${fmt(d.gan)}</strong></div>`; }).join('');
+    return `<div class="td-fila"><span class="td-pos p${i+1}">${i+1}</span><div class="td-info"><b>${dCorto(f)}</b><span>${d.nombres.join(' · ')}</span><div class="td-bar"><i style="width:${w}%"></i></div></div><strong class="mc-g">${fmt(d.gan)}</strong></div>`; }).join('');
   // Por día de la semana (lunes primero)
   const bySem = Array.from({length:7}, (_,i)=>({i, gan:0, cnt:0}));
   filtradas.forEach(v=>{ const dow = new Date(v.fecha+'T00:00:00').getDay(); bySem[dow].gan += mcGanVenta(v); bySem[dow].cnt += 1; });
@@ -7835,8 +7977,8 @@ function ctHistorial(id){
       <span class="cth-rol">${x.rol === 'vende' ? 'Te vendió' : 'Te compró'}</span>
       <b>${x.placa ? `<span class="cc-placa">${ccEsc(String(x.placa).toUpperCase())}</span>` : ''}${ccEsc(x.nombre||'Vehículo')}${x.modelo ? ` <em>${ccEsc(x.modelo)}</em>` : ''}</b>
       <small>${x.rol === 'vende'
-        ? (x.estado === 'inv' ? `En tu inventario · ${x.dias == null ? 'sin fecha' : x.dias + ' día' + (x.dias!==1?'s':'')}` : `La vendiste el ${mcFechaCorta(x.vendidaEl)} · te dejó <b class="${x.gan >= 0 ? 'pos' : 'neg'}">${x.gan >= 0 ? '+' : ''}${fmt(x.gan)}</b>`)
-        : `${x.forma ? (x.forma === 'financiado' ? 'Financiada' : 'De contado') + ' · ' : ''}te dejó <b class="${x.gan >= 0 ? 'pos' : 'neg'}">${x.gan >= 0 ? '+' : ''}${fmt(x.gan)}</b>`}</small>
+        ? (x.estado === 'inv' ? `En tu inventario · ${x.dias == null ? 'sin fecha' : x.dias + ' día' + (x.dias!==1?'s':'')}` : `La vendiste el ${mcFechaCorta(x.vendidaEl)} · te dejó <b class="mc-g ${x.gan >= 0 ? 'pos' : 'neg'}">${x.gan >= 0 ? '+' : ''}${fmt(x.gan)}</b>`)
+        : `${x.forma ? (x.forma === 'financiado' ? 'Financiada' : 'De contado') + ' · ' : ''}te dejó <b class="mc-g ${x.gan >= 0 ? 'pos' : 'neg'}">${x.gan >= 0 ? '+' : ''}${fmt(x.gan)}</b>`}</small>
     </div>
     <div class="cth-monto"><small>${x.rol === 'vende' ? 'Se la compraste en' : 'Te la compró en'}</small><b>${fmt(x.monto)}</b><button onclick="ccCerrarModal();${x.ir}">Ver ${mcIco('flecha',12)}</button></div>
   </div>`;
@@ -7848,7 +7990,7 @@ function ctHistorial(id){
     <div class="cth-res">
       <div><small>Te ha vendido</small><b>${vende.length}</b><span>${fmt(vende.reduce((a,x)=>a + x.monto, 0))}</span></div>
       <div><small>Te ha comprado</small><b>${compra.length}</b><span>${fmt(compra.reduce((a,x)=>a + x.monto, 0))}</span></div>
-      <div><small>Ganancia que te dejó</small><b class="${ganancia >= 0 ? 'pos' : 'neg'}">${ganancia >= 0 ? '+' : ''}${fmt(ganancia)}</b><span>en ventas cerradas</span></div>
+      <div><small>Ganancia que te dejó</small><b class="mc-g ${ganancia >= 0 ? 'pos' : 'neg'}">${ganancia >= 0 ? '+' : ''}${fmt(ganancia)}</b><span>en ventas cerradas</span></div>
     </div>
     ${m.length ? `<div class="cth-lista">${m.map(fila).join('')}</div>` : `<div class="cth-vacio">${mcIco('historia',28)}<b>Todavía no hay movimientos con ${ccEsc(c.nombre)}</b><span>Cuando registres una compra o una venta con su nombre o su cédula, aparece aquí.</span></div>`}
   `);
@@ -8919,6 +9061,7 @@ function bqAcciones(){
     {g:'Acciones', sec:'contactos', key:'a:nk', t:'Nuevo contacto', s:'Guardar un comprador o vendedor', k:'cliente agregar telefono', run:()=>{ go('contactos'); setTimeout(()=>abrirModalContacto(), 60); }},
     {g:'Acciones', sec:'metas', key:'a:nme', t:'Nueva meta', s:'Ponerte un objetivo de ventas o ganancia', k:'objetivo crear', run:()=>{ go('metas'); setTimeout(()=>abrirModalMeta(), 60); }},
     {g:'Acciones', sec:'equipo', key:'a:np', t:'Agregar persona al equipo', s:'Un vendedor o ayudante nuevo', k:'empleado trabajador equipo', run:()=>{ go('equipo'); setTimeout(()=>eqEditar(), 120); }},
+    {g:'Acciones', sec:'resumen', key:'a:og', t: mcGanOculta() ? 'Mostrar ganancias' : 'Ocultar ganancias', s: mcGanOculta() ? 'Volver a ver las ganancias en toda la app' : 'Taparlas en toda la app cuando no quieras que se vean', k:'privado censurar esconder tapar ver ojo utilidad plata', run:()=>mcGanAlternar()},
     {g:'Acciones', sec:'resumen', key:'a:sy', t:'Sincronizar ahora', s:'Subir y traer los últimos cambios de la nube', k:'nube subir actualizar', run:()=>sincronizarAhora()},
     ...Object.entries(MC_SECCION).filter(([k])=>!/^nuev|papelera/.test(k)).map(([k, S])=>({g:'Ir a', sec:k, key:'p:' + k, t:S.n, s:'Abrir la sección', k:'ir abrir ' + k, run:()=>go(k)}))
   ];
@@ -9043,7 +9186,7 @@ function bqPrevVenta(v, gan){
   return `<div class="bqp-ico" style="--sec:#34d399">${mcIco('llave', 26)}</div>
     <div class="bqp-t"><b>${ccEsc(v.motoNombre || 'Venta')}</b>${v.motoPlaca ? `<span class="cc-placa">${ccEsc(String(v.motoPlaca).toUpperCase())}</span>` : ''}</div>
     <div class="bqp-s">Vendida el ${mcFechaCorta(String(v.fecha).slice(0, 10))}${v.comprador ? ' a ' + ccEsc(v.comprador) : ''}</div>
-    <div class="bqp-g">${bqDato('Precio de venta', fmt(Number(v.precioVenta) || 0))}${bqDato('Ganancia', fmt(gan), gan >= 0 ? 'verde' : 'rojo')}${bqDato('Forma de pago', v.formaPago === 'financiado' ? 'Financiado' : v.formaPago === 'contado' ? 'De contado' : '—')}${bqDato('Vendió', v.vendedorEquipo ? ccEsc(v.vendedorEquipo.nombre) : 'Tú')}</div>`;
+    <div class="bqp-g">${bqDato('Precio de venta', fmt(Number(v.precioVenta) || 0))}${bqDato('Ganancia', `<span class="mc-g">${fmt(gan)}</span>`, gan >= 0 ? 'verde' : 'rojo')}${bqDato('Forma de pago', v.formaPago === 'financiado' ? 'Financiado' : v.formaPago === 'contado' ? 'De contado' : '—')}${bqDato('Vendió', v.vendedorEquipo ? ccEsc(v.vendedorEquipo.nombre) : 'Tú')}</div>`;
 }
 function bqPrevPersona(m, nm){
   return `<div class="bqp-av">${eqAvatar(m, 72)}</div><div class="bqp-t c"><b>${ccEsc(m.nombre)}</b></div><div class="bqp-s c">${ccEsc(m.cargo || 'Equipo')} · ${eqEstadoTxt(m)}</div>
@@ -9075,16 +9218,17 @@ function bqAbrir(){
   if(!ov){
     ov = document.createElement('div'); ov.id = 'bq'; ov.className = 'bq';
     ov.innerHTML = `<div class="bq-caja" role="dialog" aria-label="Buscar">
-      <div class="bq-in">${mcIco('buscar', 19)}<input id="bq-q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Placa, cliente, persona, moto o acción…" aria-label="Buscar"><button type="button" class="bq-limpiar" id="bq-limpiar" onclick="const q=document.getElementById('bq-q');q.value='';q.focus();_bq.sel=0;bqPintar()" aria-label="Borrar" hidden>${mcIco('cerrar', 14)}</button><kbd class="bq-esc" onclick="bqCerrar()">esc</kbd></div>
-      <div class="bq-filtros" id="bq-filtros"></div>
+      <div class="bq-in"><span class="bq-lupa">${mcIco('buscar', 18)}</span><input id="bq-q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Busca una placa, cliente, celular, moto o acción" aria-label="Buscar"><button type="button" class="bq-limpiar" id="bq-limpiar" onclick="const q=document.getElementById('bq-q');q.value='';q.focus();_bq.sel=0;bqPintar()" aria-label="Borrar" hidden>${mcIco('cerrar', 13)}</button><kbd class="bq-esc" onclick="bqCerrar()">esc</kbd><button type="button" class="bq-cancelar" onclick="bqCerrar()">Cancelar</button></div>
+      <div class="bq-filtros" id="bq-filtros" role="tablist"></div>
       <div class="bq-cuerpo"><div class="bq-lista" id="bq-lista" role="listbox"></div><aside class="bq-prev" id="bq-prev" aria-live="polite"></aside></div>
-      <div class="bq-pie"><span><kbd>↑</kbd><kbd>↓</kbd> moverte</span><span><kbd>↵</kbd> abrir</span><span><kbd>tab</kbd> filtrar</span><span><kbd>esc</kbd> cerrar</span><em id="bq-cuenta"></em></div></div>`;
+      <div class="bq-pie"><span><kbd>↑</kbd><kbd>↓</kbd> moverte</span><span><kbd>↵</kbd> abrir</span><span><kbd>tab</kbd> filtrar</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>.</kbd> ocultar ganancias</span><em id="bq-cuenta"></em></div></div>`;
     ov.addEventListener('mousedown', e=>{ if(e.target === ov) bqCerrar(); });
     document.body.appendChild(ov);
     const q = ov.querySelector('#bq-q');
     q.addEventListener('input', ()=>{ _bq.sel = 0; bqPintar(); });
     q.addEventListener('keydown', e=>{
       if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const n = _bq.items.length; if(!n) return; _bq.sel = (_bq.sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; bqMarcar(); }
+      else if((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !q.value){ const it = _bq.items[_bq.sel]; if(!it || !(it.tile || it.chip)) return; e.preventDefault(); const n = _bq.items.length; _bq.sel = (_bq.sel + (e.key === 'ArrowRight' ? 1 : -1) + n) % n; bqMarcar(); }
       else if(e.key === 'Enter'){ e.preventDefault(); bqElegir(_bq.sel); }
       else if(e.key === 'Tab'){ e.preventDefault(); const i = BQ_FILTROS.findIndex(f=>f[0] === _bq.filtro); bqFiltro(BQ_FILTROS[(i + (e.shiftKey ? -1 : 1) + BQ_FILTROS.length) % BQ_FILTROS.length][0]); }
       else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); bqCerrar(); }
@@ -9092,7 +9236,7 @@ function bqAbrir(){
   }
   _bq.fuentes = null; _bq.sel = 0; _bq.filtro = 'todo';
   ov.classList.add('on'); document.documentElement.classList.add('bq-abierta');
-  const q = document.getElementById('bq-q'); q.value = ''; bqPintar();
+  const q = document.getElementById('bq-q'); q.value = ''; q.placeholder = innerWidth <= 760 ? 'Placa, cliente, moto o acción' : 'Busca una placa, cliente, celular, moto o acción'; bqPintar();
   setTimeout(()=>q.focus(), 20);
 }
 function bqCerrar(){ const ov = document.getElementById('bq'); if(ov) ov.classList.remove('on'); document.documentElement.classList.remove('bq-abierta'); }
@@ -9104,17 +9248,41 @@ function bqResaltar(t, toks){
   for(let i = 0; i < t.length; i++){ if(marcas[i] && !abierto){ h += '<mark>'; abierto = true; } if(!marcas[i] && abierto){ h += '</mark>'; abierto = false; } h += ccEsc(t[i]); }
   return h + (abierto ? '</mark>' : '');
 }
+// Inicio del buscador (sin escribir nada): accesos rápidos, recientes y secciones.
+// Con un filtro elegido y sin escribir, muestra la lista completa de ese tipo.
+const BQ_RAPIDAS = ['a:nm', 'a:nc', 'a:nv', 'a:ni', 'a:nk', 'a:og'];
+function bqInicio(){
+  if(!_bq.fuentes) _bq.fuentes = bqFuentes();
+  const acc = bqAcciones(), todos = [..._bq.fuentes, ...acc], f = _bq.filtro;
+  if(f === 'todo'){
+    const rap = BQ_RAPIDAS.map(k=>acc.find(a=>a.key === k)).filter(Boolean).map(x=>({...x, g:'Accesos rápidos', tile:true}));
+    const rec = bqRecientes().filter(k=>!BQ_RAPIDAS.includes(k)).map(k=>todos.find(x=>x.key === k)).filter(Boolean).map(x=>({...x, g:'Recientes', gOrig: x.g}));
+    const ir = acc.filter(a=>a.g === 'Ir a').map(x=>({...x, chip:true}));
+    return [...rap, ...rec, ...ir];
+  }
+  if(f === 'acciones') return acc.filter(a=>a.g === 'Acciones');
+  const L = _bq.fuentes.filter(x=>BQ_GRUPO_FILTRO[x.g] === f);
+  const orden = ['Motos', 'Carros', 'Mi equipo', 'Clientes del equipo', 'Interesados', 'Contactos', 'Ventas'];
+  const grupos = {}; L.forEach(x=>(grupos[x.g] = grupos[x.g] || []).push(x));
+  return Object.keys(grupos).sort((a, b)=>(orden.indexOf(a) + 99) % 99 - (orden.indexOf(b) + 99) % 99).flatMap(g=>(g === 'Ventas' ? grupos[g].slice().reverse() : grupos[g]).slice(0, 60));
+}
+function bqFilaHTML(it, i, toks){
+  const ico = it.av ? `<span class="bq-av">${eqAvatar(it.av, 34)}</span>` : mcSecIco(it.sec, 16);
+  const placa = it.placa && !mcNorm(it.t).includes(mcNorm(it.placa)) ? `<span class="bq-placa">${toks.length ? bqResaltar(String(it.placa).toUpperCase(), toks) : ccEsc(String(it.placa).toUpperCase())}</span>` : '';
+  const sub = `${it._por && toks.length ? `<em class="bq-por">${ccEsc(it._por[0])}: ${bqResaltar(it._por[1], toks)}</em>` : ''}${it.s ? `<span>${bqResaltar(it.s, toks)}</span>` : ''}`;
+  return `<button type="button" class="bq-it${i === _bq.sel ? ' sel' : ''}" role="option" data-i="${i}" onmousemove="if(_bq.sel!==${i}){_bq.sel=${i};bqMarcar()}" onclick="bqElegir(${i})">${ico}
+    <span class="bq-tx"><b><span class="bq-tit">${bqResaltar(it.t, toks)}</span>${placa}</b>${sub ? `<small>${sub}</small>` : ''}</span>
+    ${it.meta ? `<span class="bq-meta">${ccEsc(it.meta)}</span>` : ''}<kbd class="bq-ir">↵</kbd></button>`;
+}
 function bqPintar(){
   const raw = document.getElementById('bq-q').value.trim(), toks = mcNorm(raw).split(/[\s·,]+/).filter(Boolean);
   const lim = document.getElementById('bq-limpiar'); if(lim) lim.hidden = !raw;
   let items, cuenta = {};
+  if(!_bq.fuentes) _bq.fuentes = bqFuentes();
   if(!toks.length){
-    if(!_bq.fuentes) _bq.fuentes = bqFuentes();
-    const todos = [..._bq.fuentes, ...bqAcciones()], rec = bqRecientes().map(k=>todos.find(x=>x.key === k)).filter(Boolean).map(x=>({...x, g:'Recientes'}));
-    items = [...rec, ...bqAcciones().filter(a=>a.g === 'Acciones').slice(0, 6), ...bqAcciones().filter(a=>a.g === 'Ir a')];
-    if(_bq.filtro !== 'todo') items = items.filter(x=>(BQ_GRUPO_FILTRO[x.g] || (x.g === 'Recientes' ? BQ_GRUPO_FILTRO[todos.find(y=>y.key === x.key) && todos.find(y=>y.key === x.key).g] : '')) === _bq.filtro);
+    items = bqInicio();
+    _bq.fuentes.forEach(it=>{ const f = BQ_GRUPO_FILTRO[it.g]; if(f) cuenta[f] = (cuenta[f] || 0) + 1; });
   } else {
-    if(!_bq.fuentes) _bq.fuentes = bqFuentes();
     const res = [];
     [...bqAcciones(), ..._bq.fuentes].forEach(it=>{ const p = bqPuntaje(it, toks, raw); if(p > 0){ it._p = p; res.push(it); } });
     res.forEach(it=>{ const f = BQ_GRUPO_FILTRO[it.g]; cuenta[f] = (cuenta[f] || 0) + 1; cuenta.todo = (cuenta.todo || 0) + 1; });
@@ -9125,24 +9293,42 @@ function bqPintar(){
     // El grupo con la coincidencia más exacta va primero
     items = Object.keys(grupos).sort((a, b)=>grupos[b][0]._p - grupos[a][0]._p).flatMap(g=>grupos[g].slice(0, g === 'Ventas' && _bq.filtro === 'todo' ? 6 : tope));
   }
+  if(_bq.sel >= items.length) _bq.sel = 0;
   _bq.items = items; _bq.toks = toks;
-  document.getElementById('bq-filtros').innerHTML = BQ_FILTROS.map(([k, n])=>`<button type="button" class="${_bq.filtro === k ? 'on' : ''}" onmousedown="event.preventDefault()" onclick="bqFiltro('${k}')">${n}${toks.length && cuenta[k] ? `<i>${cuenta[k]}</i>` : ''}</button>`).join('');
-  const L = document.getElementById('bq-lista'); let g0 = null;
-  L.innerHTML = items.length ? items.map((it, i)=>{ const cab = it.g !== g0 ? `<div class="bq-g">${it.g}</div>` : ''; g0 = it.g;
-    const ico = it.av ? `<span class="bq-av">${eqAvatar(it.av, 30)}</span>` : mcSecIco(it.sec, 15);
-    return `${cab}<button type="button" class="bq-it${i === _bq.sel ? ' sel' : ''}" role="option" data-i="${i}" onmousemove="if(_bq.sel!==${i}){_bq.sel=${i};bqMarcar()}" onclick="bqElegir(${i})">${ico}
-      <span class="bq-tx"><b>${bqResaltar(it.t, toks)}</b><small>${it._por && toks.length ? `<em class="bq-por">${ccEsc(it._por[0])}: ${bqResaltar(it._por[1], toks)}</em>` : ''}${it.s ? bqResaltar(it.s, toks) : ''}</small></span>
-      ${it.meta ? `<span class="bq-meta">${ccEsc(it.meta)}</span>` : ''}<i class="bq-ir">${mcIco('flecha', 14)}</i></button>`; }).join('')
-    : `<div class="bq-nada">${mcIco('buscar', 24)}<b>Nada con "${ccEsc(raw)}"${_bq.filtro !== 'todo' ? ' en ' + BQ_FILTROS.find(f=>f[0] === _bq.filtro)[1].toLowerCase() : ''}</b><span>${_bq.filtro !== 'todo' && cuenta.todo ? `Hay ${cuenta.todo} en <a href="#" onclick="bqFiltro('todo');return false">Todo</a>` : 'Prueba con la placa, el nombre del cliente, el celular o el modelo'}</span></div>`;
+  document.getElementById('bq-filtros').innerHTML = BQ_FILTROS.map(([k, n])=>`<button type="button" role="tab" aria-selected="${_bq.filtro === k}" class="${_bq.filtro === k ? 'on' : ''}" onmousedown="event.preventDefault()" onclick="bqFiltro('${k}')">${n}${cuenta[k] && (toks.length || k !== 'todo') ? `<i>${cuenta[k]}</i>` : ''}</button>`).join('');
+  const L = document.getElementById('bq-lista');
+  if(!items.length){
+    L.innerHTML = `<div class="bq-nada"><span class="bq-nada-ico">${mcIco('buscar', 22)}</span><b>${raw ? `Nada con "${ccEsc(raw)}"` : 'Aún no hay nada aquí'}${raw && _bq.filtro !== 'todo' ? ' en ' + BQ_FILTROS.find(f=>f[0] === _bq.filtro)[1].toLowerCase() : ''}</b><span>${raw && _bq.filtro !== 'todo' && cuenta.todo ? `Hay ${cuenta.todo} en <a href="#" onclick="bqFiltro('todo');return false">Todo</a>` : 'Prueba con la placa, el nombre del cliente, el celular o el modelo'}</span></div>`;
+  } else {
+    // Agrupa conservando el orden: cada grupo se pinta como mosaico, chips o filas
+    const bloques = []; items.forEach((it, i)=>{ const b = bloques[bloques.length - 1]; if(b && b.g === it.g) b.L.push([it, i]); else bloques.push({g: it.g, L: [[it, i]]}); });
+    L.innerHTML = bloques.map(b=>{
+      const n = b.L.length, cab = `<div class="bq-g"><span>${b.g}</span>${toks.length || _bq.filtro !== 'todo' ? `<i>${n}</i>` : ''}${b.g === 'Recientes' ? `<button type="button" onmousedown="event.preventDefault()" onclick="try{localStorage.removeItem('mc_bq_rec')}catch(e){};_bq.sel=0;bqPintar()">Borrar</button>` : ''}</div>`;
+      if(b.L[0][0].tile) return cab + `<div class="bq-tiles">${b.L.map(([it, i])=>`<button type="button" class="bq-it bq-tile${i === _bq.sel ? ' sel' : ''}" role="option" data-i="${i}" onmousemove="if(_bq.sel!==${i}){_bq.sel=${i};bqMarcar()}" onclick="bqElegir(${i})" style="--sec:${(MC_SECCION[it.sec] || MC_SECCION.resumen).c}">${it.key === 'a:og' ? `<span class="sec-ico">${MC_OJO_SVG[mcGanOculta() ? 'ver' : 'oculto']}</span>` : mcSecIco(it.sec, 17)}<b>${ccEsc(it.t)}</b><small>${ccEsc(it.s || '')}</small></button>`).join('')}</div>`;
+      if(b.L[0][0].chip) return cab + `<div class="bq-chips">${b.L.map(([it, i])=>`<button type="button" class="bq-it bq-chip${i === _bq.sel ? ' sel' : ''}" role="option" data-i="${i}" onmousemove="if(_bq.sel!==${i}){_bq.sel=${i};bqMarcar()}" onclick="bqElegir(${i})" style="--sec:${(MC_SECCION[it.sec] || MC_SECCION.resumen).c}">${mcIco((MC_SECCION[it.sec] || MC_SECCION.resumen).i, 15)}<span>${ccEsc(it.t)}</span></button>`).join('')}</div>`;
+      return cab + b.L.map(([it, i])=>bqFilaHTML(it, i, toks)).join('');
+    }).join('');
+  }
   const c = document.getElementById('bq-cuenta'); if(c) c.textContent = toks.length ? `${cuenta.todo || 0} resultado${cuenta.todo === 1 ? '' : 's'}` : '';
   bqPrevPintar();
+}
+// Panel derecho cuando no hay nada elegido para ver: cómo buscar
+function bqConsejosHTML(){
+  const ej = [];
+  const m = motos.find(x=>x.placa) || carros.find(x=>x.placa); if(m) ej.push(['Una placa', String(m.placa).toUpperCase(), m.placa]);
+  const v = ventas.slice().reverse().find(x=>x.comprador); if(v) ej.push(['Un cliente', v.comprador, v.comprador]);
+  const mo = motos[0] || carros[0]; if(mo && mo.nombre) ej.push(['Un modelo', mo.nombre, mo.nombre]);
+  if(ej.length < 3) ej.push(['Un celular', 'Los últimos 4 números', '']);
+  return `<div class="bqp bq-consejos"><div class="bqc-cab"><span class="bqc-ico">${mcIco('buscar', 20)}</span><b>Encuentra todo en un solo lugar</b><span>Vehículos, ventas, clientes, tu equipo y acciones. Escribe como lo recuerdes: no importan tildes ni mayúsculas.</span></div>
+    <div class="bqc-lista">${ej.map(([k, t, q])=>`<button type="button" class="bqc-ej"${q ? ` onmousedown="event.preventDefault()" onclick="const i=document.getElementById('bq-q');i.value=${ccEsc(JSON.stringify(String(q)))};_bq.sel=0;bqPintar();i.focus()"` : ' disabled'}><small>${k}</small><span>${ccEsc(t)}</span>${q ? mcIco('flecha', 13) : ''}</button>`).join('')}</div>
+    <div class="bqc-atajos"><span><kbd>⌘</kbd><kbd>K</kbd> abrir el buscador</span><span><kbd>tab</kbd> cambiar de filtro</span><span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>.</kbd> ${mcGanOculta() ? 'mostrar' : 'ocultar'} ganancias</span></div></div>`;
 }
 function bqPrevPintar(){
   const p = document.getElementById('bq-prev'); if(!p) return;
   const it = _bq.items[_bq.sel];
-  if(!it){ p.innerHTML = ''; return; }
+  if(!it || it.tile || it.chip || (it.g === 'Acciones' && !_bq.toks.length)){ p.innerHTML = bqConsejosHTML(); return; }
   let h = ''; try { h = it.prev ? it.prev() : bqPrevGenerico(it); } catch(e){ h = bqPrevGenerico(it); }
-  p.innerHTML = `<div class="bqp" style="--sec:${(MC_SECCION[it.sec] || MC_SECCION.resumen).c}">${h}<button type="button" class="btn btn-primary bqp-ir" onclick="bqElegir(${_bq.sel})">Abrir ${mcIco('flecha', 14)}</button></div>`;
+  p.innerHTML = `<div class="bqp" style="--sec:${(MC_SECCION[it.sec] || MC_SECCION.resumen).c}">${h}<button type="button" class="btn btn-primary bqp-ir" onclick="bqElegir(${_bq.sel})">Abrir <kbd>↵</kbd></button></div>`;
 }
 function bqMarcar(){ document.querySelectorAll('#bq-lista .bq-it').forEach(b=>b.classList.toggle('sel', +b.dataset.i === _bq.sel)); const s = document.querySelector('#bq-lista .bq-it.sel'); if(s) s.scrollIntoView({block:'nearest'}); bqPrevPintar(); }
 function bqElegir(i){ const it = _bq.items[i]; if(!it) return; bqGuardarReciente(it); bqCerrar(); try { mcToque(); } catch(e){} it.run(); }
@@ -10316,7 +10502,7 @@ function mcComprasMes(mes){
       <div class="cm-kpis">
         <div><small>Pagaste en compras</small><b>${fmt(tot)}</b>${gxDelta(tot, totAnt, nomAnt, null)}</div>
         <div><small>Vehículos comprados</small><b>${L.length}</b><span class="cm-sub">${L.length ? 'precio promedio ' + fmt(Math.round(tot / L.length)) : 'ninguno este mes'}</span></div>
-        <div><small>Ya vendidos</small><b>${vend.length} de ${L.length}</b><span class="cm-sub">${vend.length ? `dejaron ${fmt(ganV)} de ganancia` : 'todos siguen en inventario'}</span></div>
+        <div><small>Ya vendidos</small><b>${vend.length} de ${L.length}</b><span class="cm-sub">${vend.length ? `dejaron <span class="mc-g">${fmt(ganV)}</span> de ganancia` : 'todos siguen en inventario'}</span></div>
       </div>
       ${gas ? `<div class="cm-pista">${mcIco('herramienta',14)}<span>A estos vehículos les has metido <b>${fmt(gas)}</b> en arreglos y trámites.</span></div>` : ''}
       <div class="cm-lista">${L.length ? L.map(x=>`<button type="button" class="cm-fila" onclick="ccCerrarModal();${x.vendida ? `mcIrVenta('${x.v.id}')` : `invVer('${x.tipo}','${x.v.id}')`}">
@@ -10324,7 +10510,7 @@ function mcComprasMes(mes){
         <span class="cm-txt">
           <b>${ccEsc(x.nombre)}${x.modelo ? ` <em>${ccEsc(x.modelo)}</em>` : ''}</b>
           <small>${x.placa ? `<span class="cc-placa">${ccEsc(String(x.placa).toUpperCase())}</span> ` : ''}Comprado el ${mcFechaCorta(x.fecha)}${x.a ? ' a ' + ccEsc(x.a) : ''}</small>
-          <span class="cm-est ${x.vendida ? 'vend' : x.separada ? 'sep' : 'inv'}">${x.vendida ? `Vendido el ${mcFechaCorta(x.fechaVenta)} · ${x.gan >= 0 ? 'ganó' : 'perdió'} ${fmt(Math.abs(x.gan))}` : x.separada ? 'Separado' : `En inventario · ${x.dias != null ? x.dias + ' día' + (x.dias !== 1 ? 's' : '') : ''}`}</span>
+          <span class="cm-est ${x.vendida ? 'vend' : x.separada ? 'sep' : 'inv'}">${x.vendida ? `Vendido el ${mcFechaCorta(x.fechaVenta)} · ${x.gan >= 0 ? 'ganó' : 'perdió'} <span class="mc-g">${fmt(Math.abs(x.gan))}</span>` : x.separada ? 'Separado' : `En inventario · ${x.dias != null ? x.dias + ' día' + (x.dias !== 1 ? 's' : '') : ''}`}</span>
         </span>
         <span class="cm-num"><b>${fmt(x.compra)}</b>${x.gastos ? `<small>+ ${fmt(x.gastos)} gastos</small>` : '<small>sin gastos</small>'}</span>
       </button>`).join('') : `<div class="cc-vacio"><div class="grande">${mcIco('caja',30)}</div><strong>No compraste vehículos en ${nom.toLowerCase()}</strong><br>Usa las flechas para ver otros meses.</div>`}</div>
@@ -10432,25 +10618,25 @@ function renderResumen(){
     gan: _m6.map(m=>_vDe(m).reduce((a,v)=>a + (Number(v.precioVenta)||0) - (Number(v.inversionCompra)||0) - (Number(v.gastos)||0) - (v.gastosList||[]).reduce((b,g)=>b + ccNum(g.monto), 0), 0)),
     compras: _m6.map(m=>mcComprasDe(m).reduce((a,x)=>a + x.compra, 0))
   };
-  const _tarj = ({cls, label, valor, vcls, linea, expl, delta, accion, tit, spark}) => `
+  const _tarj = ({cls, label, valor, vcls, linea, expl, delta, accion, tit, spark, gan}) => `
     <div class="metric-card ${cls}${accion ? ' rs-toca' : ''}"${accion ? ` onclick="${accion}" role="button" tabindex="0" title="${tit || ''}"` : ''}>
       <div class="metric-label">${label}${expl ? `<button type="button" class="mc-i" data-tip="${String(expl).replace(/"/g,'&quot;')}" aria-label="Qué significa" onclick="event.stopPropagation();mcTipTocar(this)">i</button>` : ''}</div>
-      <div class="metric-value ${vcls || cls}">${valor}</div>
-      ${spark ? mcSpark(spark) : ''}
-      ${linea ? `<div class="rs-linea">${linea}</div>` : ''}
+      <div class="metric-value ${vcls || cls}${gan ? ' mc-g' : ''}">${valor}</div>
+      ${spark ? (gan ? `<div class="mc-g-graf">${mcSpark(spark)}</div>` : mcSpark(spark)) : ''}
+      ${linea ? `<div class="rs-linea${gan ? ' mc-g-txt' : ''}">${linea}</div>` : ''}
       ${delta || ''}
       ${accion ? `<div class="rs-ver">${tit || 'Ver detalle'}${mcIco('flecha',12)}</div>` : ''}
     </div>`;
   document.getElementById('metrics-general').innerHTML = `
     <div class="mc-sec">${mcIco('calendario',16)}${mesNombre} ${anioAct} · mes actual</div>
     ${_tarj({cls:'green', vcls:'neutro', label:'Ventas del mes', valor: fmt(vtaMesIng), linea: vtaMesSubtexto, spark:_serie.ventas, delta: gxDelta(vtaMesIng, _ingAnt, _nomAnt, true), expl:'Lo que te pagaron por los vehículos que vendiste este mes.', accion:"go('ventas')", tit:'Ver ventas'})}
-    ${_tarj({cls: vtaMesGan >= 0 ? 'green' : 'red', label:'Ganancia neta del mes', valor: fmt(vtaMesGan), linea: vtaMesCant ? 'en ' + vtaMesCant + ' venta' + (vtaMesCant !== 1 ? 's' : '') + (vtaMesCant ? ' · ' + fmt(Math.round(vtaMesGan / vtaMesCant)) + ' por venta' : '') : 'sin ventas todavía', spark:_serie.gan, delta: gxDelta(vtaMesGan, _ganAnt, _nomAnt, true), expl:'Ventas del mes menos lo que costó cada vehículo vendido: compra, arreglos y trámites.'})}
+    ${_tarj({cls: vtaMesGan >= 0 ? 'green' : 'red', gan:true, label:'Ganancia neta del mes', valor: fmt(vtaMesGan), linea: vtaMesCant ? 'en ' + vtaMesCant + ' venta' + (vtaMesCant !== 1 ? 's' : '') + (vtaMesCant ? ' · ' + fmt(Math.round(vtaMesGan / vtaMesCant)) + ' por venta' : '') : 'sin ventas todavía', spark:_serie.gan, delta: gxDelta(vtaMesGan, _ganAnt, _nomAnt, true), expl:'Ventas del mes menos lo que costó cada vehículo vendido: compra, arreglos y trámites.'})}
     ${_tarj({cls:'blue', label:'Compras del mes', valor: fmt(comprasMes), linea: comprasMesSubtexto, spark:_serie.compras, delta: gxDelta(comprasMes, _compAnt, _nomAnt, null), expl:'Lo que pagaste por los vehículos que compraste este mes.', accion:'mcComprasMes(gxMesKey(new Date()))', tit:'Ver cuáles compraste'})}
     ${_tarj({cls:'accent', label:'Vehículos en inventario', valor: motos.length + carros.length, linea: `${motos.length} moto${motos.length!==1?'s':''} · ${carros.length} carro${carros.length!==1?'s':''}`, expl: _promDias != null ? `Sin vender todavía. En promedio llevan ${_promDias} día${_promDias !== 1 ? 's' : ''} contigo.` : 'Vehículos que tienes sin vender.', accion:"go('inventario')", tit:'Ver inventario'})}
 
     <div class="mc-sec" style="margin-top:14px">${mcIco('historia',16)}Totales históricos · todos los tiempos</div>
     ${_tarj({cls:'green', vcls:'neutro', label:'Ingresos por ventas', valor: fmt(totVenta), expl:'Todo lo que has vendido desde que empezaste a usar el sistema.'})}
-    ${_tarj({cls: ganTotal >= 0 ? 'green' : 'red', label:'Ganancia neta global', valor: fmt(ganTotal), linea: ventas.length ? fmt(Math.round(totGanV / ventas.length)) + ' en promedio por venta' : '', expl:'Lo que te han dejado todas las ventas después de compra y gastos.'})}
+    ${_tarj({cls: ganTotal >= 0 ? 'green' : 'red', gan:true, label:'Ganancia neta global', valor: fmt(ganTotal), linea: ventas.length ? fmt(Math.round(totGanV / ventas.length)) + ' en promedio por venta' : '', expl:'Lo que te han dejado todas las ventas después de compra y gastos.'})}
     ${_tarj({cls:'blue', label:'Capital en inventario', valor: fmt(capitalActivo), expl:'Plata que tienes invertida en vehículos sin vender (compra más gastos). Se recupera al venderlos.', accion:"go('inventario')", tit:'Ver inventario'})}
     ${_tarj({cls:'amber', label:'Gastos en vehículos', valor: fmt(_gTot), linea: `Arreglos ${gxCorto(_gArr)} · Trámites ${gxCorto(_gTram)}`, expl: `Todo lo que les has metido a los vehículos. Este mes: ${fmt(_gMes)}.`, accion:"go('analisis');anTab('gastos')", tit:'Ver en qué se va'})}
     ${_tarj({cls:'purple', label:'Vehículos vendidos', valor: ventas.length, expl:'Ventas registradas desde que empezaste.'})}
@@ -10491,8 +10677,8 @@ function renderDesempeno(){
     const maxG = Math.max(1, ...l.map(x=>x.g)), vis = _resTodas ? l : l.slice(0, RES_MAX);
     const promR = l.length ? l.reduce((a,x)=>a + x.rent, 0) / l.length : 0;
     filas = `<div class="dp-res">
-        <span><small>Ganancia total</small><b class="pos">${fmt(l.reduce((a,x)=>a + x.g, 0))}</b></span>
-        <span><small>Ganancia promedio</small><b>${fmt(l.length ? l.reduce((a,x)=>a + x.g, 0) / l.length : 0)}</b></span>
+        <span><small>Ganancia total</small><b class="mc-g pos">${fmt(l.reduce((a,x)=>a + x.g, 0))}</b></span>
+        <span><small>Ganancia promedio</small><b class="mc-g">${fmt(l.length ? l.reduce((a,x)=>a + x.g, 0) / l.length : 0)}</b></span>
         <span><small>Rentabilidad promedio</small><b>${promR.toFixed(1).replace('.', ',')}%</b></span>
         <span><small>Mejor venta</small><b>${l.length ? fmt(maxG) : '—'}</b></span></div>` +
       vis.map(x=>{ const v = x.v, w = Math.max(3, Math.round(Math.max(0, x.g) / maxG * 100));
@@ -11095,7 +11281,7 @@ function vtTarjeta(v){
         <div class="vn compra"><small>Compra</small><b>${fmt(v.inversionCompra)}</b></div>
         <div class="vn gasto"><small>Gastos</small><b>${fmt(totGV)}</b></div>
         <div class="vn venta"><small>Venta</small><b>${fmt(v.precioVenta)}</b></div>
-        <div class="vn gan ${ganReal>=0?'':'neg'}"><small>Ganancia</small><b>${ganReal>=0?'+':''}${fmt(ganReal)}</b></div>
+        <div class="vn gan ${ganReal>=0?'':'neg'}"><small>Ganancia</small><b class="mc-g">${ganReal>=0?'+':''}${fmt(ganReal)}</b></div>
       </div>
 
       <div class="vt-pers">
@@ -11204,7 +11390,7 @@ function renderVentas(){
           </div>
           <div class="vm-der">
             <div class="vm-stat"><small>Vendido</small><b>${fmt(tVenta)}</b></div>
-            <div class="vm-stat"><small>Ganancia</small><b class="${tGan>=0?'pos':'neg'}">${tGan>=0?'+':''}${fmt(tGan)}</b></div>
+            <div class="vm-stat"><small>Ganancia</small><b class="mc-g ${tGan>=0?'pos':'neg'}">${tGan>=0?'+':''}${fmt(tGan)}</b></div>
             <span id="chevron-${safeKey}" class="vm-chev" style="transform:${inicialAbierto?'rotate(0deg)':'rotate(-90deg)'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </div>
         </div>
@@ -11497,7 +11683,7 @@ function renderInventario(){
       const mejor = ks.slice().sort((x,y)=>R[y].gan - R[x].gan)[0], maxG = Math.max(...ks.map(k=>R[k].gan), 1);
       return `<div class="ivm-anio">
         <div class="ivm-anio-cab"><b>${a}</b>
-          <div class="ivm-anio-kpis"><span><small>Vendidos</small><strong>${n}</strong></span><span><small>Vendido</small><strong>${fmt(vend)}</strong></span><span><small>Ganancia</small><strong class="pos">${fmt(gan)}</strong></span><span><small>Mejor mes</small><strong>${MESES[Number(mejor.slice(5,7))-1]}</strong></span></div></div>
+          <div class="ivm-anio-kpis"><span><small>Vendidos</small><strong>${n}</strong></span><span><small>Vendido</small><strong>${fmt(vend)}</strong></span><span><small>Ganancia</small><strong class="mc-g pos">${fmt(gan)}</strong></span><span><small>Mejor mes</small><strong>${MESES[Number(mejor.slice(5,7))-1]}</strong></span></div></div>
         ${ks.map((k, i)=>{
           const r = R[k], mi = Number(k.slice(5,7)) - 1, abierto = _ivmAbiertos.has(k) || (i === 0 && a === anios[0] && !_ivmAbiertos.size), esMejor = k === mejor && ks.length > 1;
           const vs = grupos[k].slice().sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha)));
@@ -11507,7 +11693,7 @@ function renderInventario(){
               <div class="ivm-veh"><b>${v.motoPlaca ? `<span class="cc-placa">${ccEsc(String(v.motoPlaca).toUpperCase())}</span>` : ''}${ccEsc(v.motoNombre||'Vehículo')}${v.motoModelo ? ` <em>${ccEsc(v.motoModelo)}</em>` : ''}</b>
                 <span>${v.comprador ? ccEsc(v.comprador) : 'Sin comprador'}${v.formaPago ? ' · ' + (v.formaPago === 'financiado' ? 'financiada' : 'de contado') : ''}${d != null && d >= 0 ? ` · ${d === 0 ? 'vendida el mismo día' : 'vendida en ' + d + ' día' + (d!==1?'s':'')}` : ''}</span></div>
               <div class="ivm-num"><small>Vendida en</small><b>${fmt(ccNum(v.precioVenta))}</b></div>
-              <div class="ivm-num"><small>Ganancia</small><b class="${g >= 0 ? 'pos' : 'neg'}">${g >= 0 ? '+' : ''}${fmt(g)}</b></div>
+              <div class="ivm-num"><small>Ganancia</small><b class="mc-g ${g >= 0 ? 'pos' : 'neg'}">${g >= 0 ? '+' : ''}${fmt(g)}</b></div>
             </div>`; }).join('');
           return `<div class="ivm${abierto ? ' abierto' : ''}${esMejor ? ' mejor' : ''}" id="ivm-${k}">
             <button class="ivm-cab" onclick="ivmAlternar('${k}')" aria-expanded="${abierto}">
@@ -11515,7 +11701,7 @@ function renderInventario(){
                 <div class="ivm-chips"><span>${r.n} vendido${r.n!==1?'s':''}</span>${r.cont ? `<span class="c">${r.cont} de contado</span>` : ''}${r.fin ? `<span class="f">${r.fin} financiado${r.fin!==1?'s':''}</span>` : ''}</div></div>
               <div class="ivm-stats">
                 <div><small>Vendido</small><b>${fmt(r.vend)}</b></div>
-                <div><small>Ganancia</small><b class="${r.gan >= 0 ? 'pos' : 'neg'}">${r.gan >= 0 ? '+' : ''}${fmt(r.gan)}</b></div>
+                <div><small>Ganancia</small><b class="mc-g ${r.gan >= 0 ? 'pos' : 'neg'}">${r.gan >= 0 ? '+' : ''}${fmt(r.gan)}</b></div>
                 <div><small>Rentabilidad</small><b>${r.marg.toFixed(1).replace('.', ',').replace(',0','')}%</b></div>
                 <div><small>Días para vender</small><b>${r.dias == null ? '—' : r.dias}</b></div>
               </div>
@@ -13695,7 +13881,7 @@ function mostrarCelebracion(ganancia, nombreVehiculo, fechaVenta, diasParado, ve
   } catch(e){}
   // Barra del mes contra el mejor mes
   let obj = mejorOtro ? Math.max(mejorOtro[1], ganMes) : ganMes, objTxt = '';
-  if(mejorOtro && ganMes < mejorOtro[1]) objTxt = `Faltan ${fmt(mejorOtro[1] - ganMes)} para superar ${MESES[Number(mejorOtro[0].slice(5,7))-1].toLowerCase()}`;
+  if(mejorOtro && ganMes < mejorOtro[1]) objTxt = `Faltan <span class="mc-g">${fmt(mejorOtro[1] - ganMes)}</span> para superar ${MESES[Number(mejorOtro[0].slice(5,7))-1].toLowerCase()}`;
   else if(mejorOtro) objTxt = `¡Tu mejor mes! ${fmt(ganMes - mejorOtro[1])} por encima de ${MESES[Number(mejorOtro[0].slice(5,7))-1].toLowerCase()}`;
   else objTxt = `${nMes} venta${nMes!==1?'s':''} en ${nomMes.toLowerCase()}`;
   const pAntes = obj > 0 ? Math.max(0, ganMesAntes / obj * 100) : 0, pAhora = obj > 0 ? Math.min(100, ganMes / obj * 100) : 100;
@@ -13735,7 +13921,7 @@ function mostrarCelebracion(ganancia, nombreVehiculo, fechaVenta, diasParado, ve
         </div>
       </div>
       <div class="cel-der">
-        <div class="cel-barra"><div class="cel-barra-cab"><span>${mcIco('calendario',14)}Ganancia de ${nomMes.toLowerCase()}</span><b>${fmt(ganMes)}</b></div>
+        <div class="cel-barra"><div class="cel-barra-cab"><span>${mcIco('calendario',14)}Ganancia de ${nomMes.toLowerCase()}</span><b class="mc-g">${fmt(ganMes)}</b></div>
           <div class="cel-pista"><i class="ant" style="width:${pAntes}%"></i><i class="nue" data-w="${pAhora}" style="width:${pAntes}%"></i></div><div class="cel-barra-pie">${objTxt}</div></div>
         ${metaHtml}
     ${logros.length ? `<div class="cel-logros">${logros.slice(0,5).map((l,i)=>`<span class="cel-logro${l.oro?' oro':''}${l.tier?' lgx':''}" style="animation-delay:${1.15 + i*.22}s${l.tier?`;--ta:${l.tier.a};--tb:${l.tier.b}`:''}"><i>${mcIco(l.ico,15)}</i><b>${l.t}</b><em>${l.d}</em></span>`).join('')}</div>` : ''}
@@ -14038,7 +14224,7 @@ function lgAbrirFinal(){
       : `Completaste también todos los logros de las Grandes Ligas. Llegaste a donde casi nadie llega en este negocio.`}</p>
     <div class="lgf-stats">
       <div><b>${st.total.toLocaleString('es-CO')}</b><span>ventas</span></div>
-      <div><b>${fmt(st.ganTotal)}</b><span>en ganancias</span></div>
+      <div><b class="mc-g">${fmt(st.ganTotal)}</b><span>en ganancias</span></div>
       <div><b>${tiempo}</b><span>de trabajo</span></div>
       <div><b>${L.puntos.toLocaleString('es-CO')}</b><span>puntos</span></div>
     </div>
@@ -14215,9 +14401,10 @@ function mcFraseSueno(datos){
 function mcDatosSueno(nombreVehiculo, ganancia, mes){
   const total = ventas.reduce((a,v)=>a + mcGanVenta(v), 0), ganMes = ventas.filter(v=>String(v.fecha||'').startsWith(mes)).reduce((a,v)=>a + mcGanVenta(v), 0);
   const pct = Math.max(0, total / 1e9 * 100);
-  return {veh: nombreVehiculo || 'el vehículo', gan: fmt(ganancia), total: fmt(total), ganMes: fmt(ganMes), mes: MESES[Number(mes.slice(5,7))-1],
-    pctMil: (pct < 10 ? pct.toFixed(1) : Math.round(pct)).toString().replace('.', ',') + '%', faltaMil: fmt(Math.max(0, 1e9 - total)), totalVentas: ventas.length,
-    mamaTxt: total >= 1e8 ? 'Ya pasaste los 100 millones: el regalo de mamá está listo.' : `Te faltan ${fmt(1e8 - total)} para los 100 millones de mamá.`};
+  const G = v=>`<span class="mc-g">${fmt(v)}</span>`;
+  return {veh: nombreVehiculo || 'el vehículo', gan: G(ganancia), total: G(total), ganMes: G(ganMes), mes: MESES[Number(mes.slice(5,7))-1],
+    pctMil: (pct < 10 ? pct.toFixed(1) : Math.round(pct)).toString().replace('.', ',') + '%', faltaMil: G(Math.max(0, 1e9 - total)), totalVentas: ventas.length,
+    mamaTxt: total >= 1e8 ? 'Ya pasaste los 100 millones: el regalo de mamá está listo.' : `Te faltan ${G(1e8 - total)} para los 100 millones de mamá.`};
 }
 
 // ── NOTAS DE VEHÍCULO ─────────────────────────────────────────────────────────
@@ -14805,11 +14992,11 @@ function mcMostrarAviso(){
   document.getElementById('mc-aviso-ico').innerHTML = mcIco(icoTono, 26);
   const diasMes = new Date(anioAct, mesAct + 1, 0).getDate(), dia = ahora.getDate();
   document.getElementById('mc-aviso-mes').innerHTML = `<span>${MESES[mesAct]}</span><i><b style="width:${Math.round(dia / diasMes * 100)}%"></b></i><span>Día ${dia} de ${diasMes}</span>`;
-  document.getElementById('mc-aviso-texto').textContent = m.cuerpo;
+  document.getElementById('mc-aviso-texto').innerHTML = ccEsc(m.cuerpo).replace(/\$\s?\d[\d.,]*(\s?(millones|mil|M)\b)?/g, x=>`<span class="mc-g">${x}</span>`);
   const dato = (valor, etiqueta) => `<div class="mca-dato"><strong>${valor}</strong><span>${etiqueta}</span></div>`;
   document.getElementById('mc-aviso-datos').innerHTML =
     dato(ventasMes.length, ventasMes.length === 1 ? 'venta este mes' : 'ventas este mes') +
-    dato(fmt(ganMes), 'ganancia del mes') +
+    dato(`<span class="mc-g">${fmt(ganMes)}</span>`, 'ganancia del mes') +
     dato(inventario.length, inventario.length === 1 ? 'vehículo en inventario' : 'vehículos en inventario') +
     (papeles ? dato(papeles, papeles === 1 ? 'papel pendiente' : 'papeles pendientes') : '') +
     (ccTotales().falta > 0 ? dato(fmt(ccTotales().falta), 'te debe ' + FP_FINANCIERA) : '') +
@@ -16769,38 +16956,6 @@ body{font-variant-numeric:tabular-nums}
 .bq-abrir kbd,.bq kbd{font:500 10.5px var(--f-mono);padding:2px 6px;border-radius:5px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--text2)}
 .mt-buscar{display:flex;align-items:center;justify-content:center}
 /* Ventana de búsqueda */
-.bq{position:fixed;inset:0;z-index:9500;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(4,4,6,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.bq.on{display:flex;animation:bqFondo .15s ease}
-@keyframes bqFondo{from{opacity:0}}
-.bq-caja{width:100%;max-width:640px;max-height:min(560px,76vh);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(20,20,24,.96);border:1px solid var(--border3);
-  box-shadow:0 40px 90px -20px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);animation:bqEntra .2s cubic-bezier(.2,.9,.3,1)}
-@keyframes bqEntra{from{opacity:0;transform:translateY(-8px) scale(.98)}}
-.bq-in{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);color:var(--text3)}
-.bq-in input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;outline:none;padding:0!important;color:var(--text);font:400 16px var(--f-sans)!important;letter-spacing:-.01em}
-.bq-esc{cursor:pointer}
-.bq-lista{flex:1;overflow:auto;padding:6px;overscroll-behavior:contain}
-.bq-g{padding:10px 10px 4px;font:500 10px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
-.bq-it{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:10px;cursor:pointer}
-.bq-it.sel{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--border)}
-.bq-tx{flex:1;min-width:0}
-.bq-tx b{display:block;font-size:14px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bq-tx small{display:block;margin-top:1px;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bq mark{background:none;color:var(--text);box-shadow:inset 0 -2px 0 rgba(var(--accent-rgb),.7)}
-.bq-tx small mark{color:var(--text2)}
-.bq-ir{color:var(--text3);opacity:0;transition:opacity .1s;font-style:normal}
-.bq-it.sel .bq-ir{opacity:1}
-.bq-nada{display:flex;flex-direction:column;align-items:center;gap:6px;padding:38px 16px;text-align:center;color:var(--text3)}
-.bq-nada b{color:var(--text);font-weight:550}.bq-nada span{font-size:12.5px}
-.bq-pie{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text3)}
-.bq-pie span{display:inline-flex;align-items:center;gap:4px}
-@media (max-width:760px){
-  .bq{padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;align-items:stretch}
-  .bq-caja{max-height:none;height:100%;max-width:none;border-radius:18px}
-  .bq-pie{display:none}
-  .bq-it{padding:11px 10px}
-}
-html.bq-abierta{overflow:hidden}
-#bq #bq-q,#bq #bq-q:focus{border:0!important;box-shadow:none!important;background:none!important;outline:none!important;padding:0!important;height:auto!important}
 /* Resaltar lo que abriste desde la búsqueda */
 .mc-foco{animation:mcFocoVeh 1.8s ease}
 @keyframes mcFocoVeh{0%,45%{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.8),0 0 40px -6px rgba(var(--accent-rgb),.6)}}
@@ -16930,56 +17085,9 @@ html.mc-vista .eqa-top{position:relative}
 .eqa-logros-eq div{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid var(--border);font-size:12.5px}
 .eqa-logros-eq div.yo{border-color:rgba(var(--accent-rgb),.5)}.eqa-logros-eq b{font-weight:600}.eqa-logros-eq svg{color:#f5c451}
 
-/* ── Buscador v2: filtros, coincidencia exacta y vista previa ── */
-.bq{padding-top:9vh}
-.bq-caja{max-width:880px!important;max-height:min(640px,82vh)!important;border-radius:18px!important;background:rgba(18,18,22,.97)!important}
-.bq-in{padding:16px 18px!important;gap:12px}
-.bq-in input{font-size:17px!important}
-.bq-limpiar{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:0;background:rgba(255,255,255,.07);color:var(--text2);cursor:pointer}
-.bq-limpiar[hidden]{display:none}
-.bq-filtros{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
-.bq-filtros::-webkit-scrollbar{display:none}
-.bq-filtros button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);font:500 12.5px var(--f-sans);cursor:pointer;transition:all .12s}
-.bq-filtros button:hover{color:var(--text);border-color:var(--border3)}
-.bq-filtros button.on{color:#fff;background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.55)}
-.bq-filtros i{font:600 10.5px var(--f-mono);font-style:normal;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--text)}
-.bq-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px}
-.bq-lista{padding:6px 6px 10px!important}
-.bq-g{padding:12px 10px 5px!important}
-.bq-it{gap:12px!important;padding:9px 10px!important;transition:background .08s}
-.bq-it .sec-ico{width:34px;height:34px;border-radius:10px}
-.bq-av{flex:none;display:flex}
-.bq-tx small{display:flex!important;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bq-por{flex:none;font-style:normal;font:500 11px var(--f-mono);color:var(--text);padding:1px 6px;border-radius:5px;background:rgba(var(--accent-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.3)}
-.bq-por mark{box-shadow:none!important;color:#fff}
-.bq-meta{flex:none;font:500 12px var(--f-sans);color:var(--text3);white-space:nowrap}
-.bq-it.sel .bq-meta{color:var(--text2)}
-.bq mark{background:rgba(var(--accent-rgb),.22)!important;color:#fff!important;border-radius:3px;box-shadow:none!important;padding:0 1px}
-.bq-prev{border-left:1px solid var(--border);background:rgba(255,255,255,.015);overflow:auto;min-width:0}
-.bqp{display:flex;flex-direction:column;gap:10px;padding:18px;animation:bqPrev .16s ease}
-@keyframes bqPrev{from{opacity:0;transform:translateX(4px)}}
-.bqp-foto{height:150px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--text3);background:rgba(255,255,255,.04);border:1px solid var(--border)}
-.bqp-foto img{width:100%;height:100%;object-fit:cover}
-.bqp-ico{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:var(--sec);background:color-mix(in srgb,var(--sec) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec) 28%,transparent)}
-.bqp-av{display:flex;justify-content:center;padding-top:4px}
-.bqp-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bqp-t.c{justify-content:center;text-align:center}
-.bqp-t b{font:650 18px/1.2 var(--f-sans);letter-spacing:-.025em}
-.bqp-s{font-size:12.5px;color:var(--text2);margin-top:-6px}.bqp-s.c{text-align:center}
-.bqp-g{display:grid;grid-template-columns:1fr 1fr;gap:1px;border-radius:12px;overflow:hidden;background:var(--border);border:1px solid var(--border)}
-.bqp-d{padding:9px 11px;background:#141418;min-width:0}
-.bqp-d small{display:block;font:500 9.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
-.bqp-d b{display:block;margin-top:3px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bqp-d b.verde{color:var(--green)}.bqp-d b.rojo{color:var(--red)}
-.bqp-d em{font-style:normal;font-size:12.5px}.bqp-d em.ok{color:var(--green)}.bqp-d em.mal{color:var(--red)}.bqp-d em.no{color:var(--text3)}
-.bqp-nota{font-size:12.5px;line-height:1.45;color:var(--text2);padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
-.bqp-ir{justify-content:center;margin-top:2px}
-.bq-pie em{margin-left:auto;font-style:normal;font:500 11px var(--f-mono);color:var(--text3)}
-.bq-nada a{color:var(--accent)}
 /* Resaltar lo que abriste: tarjetas de cualquier tipo */
 .mc-foco{position:relative;z-index:2;animation:mcFocoVeh 2.2s ease!important;border-radius:var(--rc)}
 @keyframes mcFocoVeh{0%,55%{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.85),0 0 46px -6px rgba(var(--accent-rgb),.65)}}
-@media (max-width:900px){ .bq-cuerpo{grid-template-columns:1fr} .bq-prev{display:none} }
-@media (max-width:760px){ .bq-filtros{padding:8px 10px} .bq-meta{display:none} .bq-in input{font-size:16px!important} }
 
 .eq-nm-salio{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px;padding:10px 14px;border-radius:12px;font-size:12.5px;line-height:1.5;color:var(--text2);background:rgba(255,255,255,.025);border:1px solid var(--border)}
 .eq-nm-salio svg{flex:none;margin-top:2px;color:var(--text3)}.eq-nm-salio b{color:var(--text)}
@@ -18306,8 +18414,11 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.22';
+const MC_VERSION = '2026.12.23';
 const MC_NOVEDADES = [
+  {v:'2026.12.23', fecha:'2026-12-22', importante:true, titulo:'Oculta tus ganancias y un buscador nuevo', items:[
+    {para:'dueno', ico:'candado', t:'Ocultar ganancias', d:'Toca el ojo junto al buscador y la ganancia y la utilidad se tapan en toda la app. Ideal cuando alguien está mirando la pantalla. Se queda así hasta que la vuelvas a mostrar.'},
+    {para:'dueno', ico:'buscar', t:'Buscador renovado', d:'Accesos rápidos, tus búsquedas recientes, ir a cualquier sección y la placa visible en cada resultado. Con un filtro y sin escribir ves la lista completa.'}]},
   {v:'2026.12.22', fecha:'2026-12-22', titulo:'Comisión a mano sin vehículos viejos', items:[
     {para:'dueno', ico:'moto', t:'Solo los vehículos del mes', d:'Al agregar una comisión a mano ves los vehículos vendidos (o comprados) en el mes de la fecha y tu inventario. Al elegir uno se llenan solos la fecha, la placa y el precio, y te avisa si ya tiene comisión.', ir:'nomina'},
     {para:'equipo', ico:'usuario', t:'Clientes de vehículos que ya no están', d:'Si el vehículo que le ofrecías a un cliente se vendió o se retiró, en Mis clientes te lo marca para que lo cierres en un toque.'}]},
@@ -18489,9 +18600,33 @@ function mcAjustesSonidoHTML(){
       <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('confirmar')">Listo</button>
       <button class="btn btn-ghost btn-sm" onclick="mcProbarSonido('borrar')">Eliminar</button></div></div>`;
 }
+// ── Ocultar ganancias (en este dispositivo) ──
+// Tapa con desenfoque toda cifra de ganancia/utilidad (clase .mc-g y algunas fijas). Se recuerda al volver a abrir.
+const MC_GAN_KEY = 'mc_ocultar_gan';
+const MC_OJO_SVG = {ver:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  oculto:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.9 3.6M6.4 7.6A16.6 16.6 0 0 0 2.5 12S6 18 12 18a9 9 0 0 0 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'};
+function mcGanOculta(){ try { return localStorage.getItem(MC_GAN_KEY) === '1'; } catch(e){ return document.documentElement.classList.contains('mc-sin-gan'); } }
+function mcGanPintar(){
+  const on = mcGanOculta();
+  document.documentElement.classList.toggle('mc-sin-gan', on);
+  document.querySelectorAll('.mc-ojo').forEach(b=>{ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const t = on ? 'Mostrar ganancias' : 'Ocultar ganancias'; b.setAttribute('aria-label', t); b.title = t;
+    b.innerHTML = (on ? MC_OJO_SVG.oculto : MC_OJO_SVG.ver) + (b.classList.contains('sb-ojo') ? '' : ''); });
+  const sw = document.querySelector('#aj-gan input'); if(sw) sw.checked = on;
+}
+function mcGanAlternar(forzar){
+  const on = typeof forzar === 'boolean' ? forzar : !mcGanOculta();
+  try { if(on) localStorage.setItem(MC_GAN_KEY, '1'); else localStorage.removeItem(MC_GAN_KEY); } catch(e){}
+  mcGanPintar(); try { mcToque(); } catch(e){}
+  mcNotificar({tipo:'info', titulo: on ? 'Ganancias ocultas' : 'Ganancias visibles', texto: on ? 'Toca el ojo de nuevo para verlas' : 'Se ven otra vez en toda la app', sonido:false, ms:2200});
+}
+document.addEventListener('DOMContentLoaded', mcGanPintar);
+if(document.readyState !== 'loading') setTimeout(mcGanPintar, 0);
+document.addEventListener('keydown', e=>{ if((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && (e.key === '.' || e.code === 'Period')){ e.preventDefault(); mcGanAlternar(); } });
 function ajPintarExtras(){
   const x = document.getElementById('aj-sonidos-extra'); if(x) x.innerHTML = mcPuedeVibrar() ? mcSwitch(MC_VIBRAR_KEY, mcVibrarActivo(), 'Vibración', 'Una vibración muy corta al tocar botones y al terminar una acción.') : '';
   const n = document.getElementById('aj-novedades'); if(n) n.innerHTML = mcAjustesNovedadesHTML();
+  const og = document.getElementById('aj-gan'); if(og) og.innerHTML = `<label class="eqe-switch aj-sw"><span><b>Ocultar las ganancias</b><small>Tapa la ganancia y la utilidad en toda la app (Resumen, Ventas, Análisis, Inventario y Mi equipo). También con el ojo de arriba, junto al buscador.</small></span><input type="checkbox" ${mcGanOculta() ? 'checked' : ''} onchange="mcGanAlternar(this.checked)"></label>`;
   const pr = document.getElementById('aj-proteger'); if(pr) pr.innerHTML = `<label class="eqe-switch aj-sw"><span><b>Proteger Análisis y Nómina con Face ID</b><small>${fidSoportado() ? 'En este dispositivo, para abrirlos hay que confirmar con Face ID, Touch ID o huella. Queda abierto 10 minutos.' : 'Este dispositivo no tiene Face ID ni huella para la app.'}</small></span><input type="checkbox" ${prActivo() ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="prActivar(this.checked).then(ok=>{ if(!ok) this.checked=!this.checked; })"><i></i></label>`;
   const a = document.getElementById('aj-av-resumen'); if(a && typeof avResumenHTML === 'function') avResumenHTML().then(h=>{ a.innerHTML = h; });
 }
@@ -19068,7 +19203,7 @@ function eqSolPendHTML(pend, fp){
       const gan = inv != null && precio ? precio - inv - (sug || 0) : null;
       info = `<div class="eq-sol-datos">
         <div><small>Precio acordado</small><b>${fmt(precio)}</b></div>
-        <div><small>Te queda (con comisión)</small><b class="${gan == null ? '' : gan >= 0 ? 'pos' : 'neg'}">${gan == null ? (v ? '—' : 'Ya no está en inventario') : fmt(gan)}</b></div>
+        <div><small>Te queda (con comisión)</small><b class="mc-g ${gan == null ? '' : gan >= 0 ? 'pos' : 'neg'}">${gan == null ? (v ? '—' : 'Ya no está en inventario') : fmt(gan)}</b></div>
         <div><small>Comisión según topes</small><b>${sug != null ? fmt(sug) : 'Por definir'}</b></div>
         <div><small>Cliente</small><b>${ccEsc(d.cliente || '—')}</b>${d.telefono ? `<a href="https://wa.me/57${String(d.telefono).replace(/\D/g, '')}" target="_blank" class="eq-wa">${ccEsc(d.telefono)}</a>` : ''}</div></div>`;
     } else {
@@ -19864,7 +19999,7 @@ function renderNegocio(){
       <button class="btn btn-ghost btn-icon" onclick="_ngMes=eqMesMas(_ngMes,1);renderNegocio()" ${mes >= hoyM ? 'disabled style="opacity:.3"' : ''} aria-label="Mes siguiente">${mcIco('flecha', 16)}</button></div>
     <div class="ng-hero ${U.utilidad >= 0 ? 'pos' : 'neg'}">
       <div class="ng-hero-izq"><small>Utilidad real de ${nomMes.toLowerCase()}</small><b>${U.utilidad < 0 ? '−' : ''}${fmt(Math.abs(U.utilidad))}</b>
-        <span>${hayAnt ? `${delta >= 0 ? 'Mejor' : 'Peor'} que ${nomAnt} por ${fmt(Math.abs(delta))}` : 'Lo que de verdad te queda después de pagar todo'}</span></div>
+        <span>${hayAnt ? `${delta >= 0 ? 'Mejor' : 'Peor'} que ${nomAnt} por <span class="mc-g">${fmt(Math.abs(delta))}</span>` : 'Lo que de verdad te queda después de pagar todo'}</span></div>
       <div class="ng-cuenta">
         ${fila('Ganancia de las ventas', U.ganancia, U.ganancia < 0 ? '−' : '+', `${U.v.n} venta${U.v.n === 1 ? '' : 's'} · ya descontados compra y gastos de cada vehículo${U.devueltas ? ' (las comisiones del equipo se descuentan abajo, al pagarlas)' : ''}`, 'mas')}
         ${fila('Gastos del negocio pagados', U.gastos, '−', U.G.length ? `${U.G.length - pend.length} de ${U.G.length} pagado${U.G.length === 1 ? '' : 's'}` : 'Agrega arriendo, servicios, publicidad…', 'menos')}
@@ -19891,7 +20026,7 @@ function renderNegocio(){
       </div>
       <div class="card ng-card">
         <div class="ng-card-cab"><div><div class="an-card-tit">${mcIco('barras', 17)}Utilidad real mes a mes</div><div class="an-card-sub">Últimos 6 meses</div></div></div>
-        <div class="ng-barras">${meses.map((m, i)=>`<button class="${m === mes ? 'activo' : ''}" onclick="_ngMes='${m}';renderNegocio()"><span class="ng-b-v">${us[i] < 0 ? '−' : ''}${gxCorto(Math.abs(us[i]))}</span>
+        <div class="ng-barras">${meses.map((m, i)=>`<button class="${m === mes ? 'activo' : ''}" onclick="_ngMes='${m}';renderNegocio()"><span class="ng-b-v mc-g">${us[i] < 0 ? '−' : ''}${gxCorto(Math.abs(us[i]))}</span>
           <span class="ng-b-col"><i class="${us[i] >= 0 ? 'pos' : 'neg'}" style="height:${Math.max(3, Math.abs(us[i]) / maxAbs * 100)}%"></i></span><small>${MESES[Number(m.slice(5, 7)) - 1].slice(0, 3)}</small></button>`).join('')}</div>
         ${U.nom.hay ? `<button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="EQ.tab='nomina';EQ.tabElegida=true;EQ.nomMes='${mes}';go('equipo')">Ver la nómina de ${nomMes.toLowerCase()}</button>` : ''}
       </div>
