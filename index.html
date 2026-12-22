@@ -3683,6 +3683,14 @@ html.bq-abierta{overflow:hidden}
   .bq-it.bq-tile.sel,.bq-it.bq-chip.sel{background:rgba(255,255,255,.02);border-color:var(--border);color:var(--text2)}
   .bq-it:active{background:rgba(255,255,255,.06)!important}
 }
+
+.av-reg-lista{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.av-reg{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.025);border:1px solid var(--border)}
+.av-reg span{flex:1;min-width:0;display:flex;flex-direction:column}
+.av-reg b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-reg small{font-size:11.5px;color:var(--text3)}
+.av-reg em{flex:none;font-style:normal;font-size:12px;font-weight:600;max-width:55%;text-align:right}
+.av-reg em.ok{color:var(--green)}.av-reg em.mal{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -17699,7 +17707,7 @@ async function eqMsgPublicar(){
   btn.disabled = false;
   if(error){ if(/aviso/.test(error.message || '')){ EQ.sqlAviso = false; eqFalta17(); } else toast('No se pudo publicar: ' + error.message, 'err'); return; }
   EQ.cfg = {...(EQ.cfg || {}), aviso}; EQ.sqlAviso = true;
-  if(push) avAvisar({tipo: 'mensaje', id: aviso.id});
+  if(push) avAvisarEquipo({tipo: 'mensaje', id: aviso.id}, 'Mensaje: ' + aviso.texto.slice(0, 40));
   ccCerrarModal(); eqRenderDueno(true);
   mcNotificar({tipo:'ok', titulo:'Mensaje publicado', texto: push ? 'Tu equipo lo ve en su app y le llega al celular' : 'Tu equipo lo ve arriba en su app', sonido:'enviar'});
 }
@@ -18457,7 +18465,7 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.26';
+const MC_VERSION = '2026.12.27';
 const MC_NOVEDADES = [
   {v:'2026.12.26', fecha:'2026-12-22', importante:true, titulo:'Avisos del inventario al celular', items:[
     {para:'equipo', ico:'campana', t:'Te avisamos cuando llega o sale un vehículo', d:'Te llega al celular cuando entra un vehículo nuevo, cuando se vende o cuando sale del inventario, para que siempre ofrezcas lo que de verdad hay. Si tienes la app abierta, el aviso sale dentro de la app.', ir:'inventario'},
@@ -18602,7 +18610,8 @@ function eqAvisarInventario(){
     .map(([x, evento])=>{ const i = x.indexOf(':'); return {coleccion: x.slice(0, i), id: x.slice(i + 1), evento}; });
   if(!cambios.length) return;
   if(typeof EQ !== 'undefined' && EQ.sql === true && !eqVigentes().some(m=>m.activo && m.user_id)) return;
-  for(let i = 0; i < cambios.length; i += 15) avAvisar({tipo: 'inventario', cambios: cambios.slice(i, i + 15)});
+  const nom = c=>{ const v = (c.coleccion === 'carros' ? carros : motos).find(o=>o.id === c.id); return v ? v.nombre : 'vehículo'; };
+  for(let i = 0; i < cambios.length; i += 15){ const L = cambios.slice(i, i + 15); avAvisarEquipo({tipo: 'inventario', cambios: L}, L.map(c=>(c.evento === 'entra' ? 'Llegó ' : 'Salió ') + nom(c)).slice(0, 2).join(', ')); }
 }
 // El dueño, la primera vez que abre una versión nueva, avisa al celular de su equipo
 function nvAvisarEquipo(){
@@ -20503,6 +20512,28 @@ function avMostrarComoInstalar(){
   const t = document.getElementById('modal-cc'); if(t) t.classList.remove('modal-hidden');
 }
 // Avisar a la nube (no bloquea nada si falla)
+// Dueño: avisa al equipo y te confirma a cuántos celulares les salió (queda en Avisos → Últimos avisos al equipo)
+const AV_REG_KEY = 'mc_avisos_registro';
+function avRegistro(){ try { return JSON.parse(localStorage.getItem(AV_REG_KEY) || '[]'); } catch(e){ return []; } }
+async function avAvisarEquipo(body, que){
+  if(!_supa || !_mcSesion || !navigator.onLine) return;
+  let r = null, err = null;
+  try { r = await avLlamar(body); } catch(e){ err = e; }
+  const motivo = r && r.motivo, n = r ? Number(r.enviados) || 0 : 0;
+  const hubo = r && (r.enviados > 0 || r.entran || r.vendidos || r.salen || body.tipo === 'mensaje' && !motivo);
+  if(!err && body.tipo === 'inventario' && !hubo) return;   // nada nuevo que avisar (p. ej. restaurado de la papelera)
+  const fila = {t: Date.now(), que: String(que || '').slice(0, 60), n, err: err ? String(err.message || err).slice(0, 80) : (r && r.error) || (n ? '' : motivo || 'nadie tiene avisos activos')};
+  try { localStorage.setItem(AV_REG_KEY, JSON.stringify([fila, ...avRegistro()].slice(0, 12))); } catch(e){}
+  if(n) mcNotificar({tipo:'ok', titulo:'Aviso enviado a tu equipo', texto:`${fila.que} · llegó a ${n} celular${n === 1 ? '' : 'es'}`, sonido:false, ms:3500});
+  else {
+    if(/desconocido|non-2xx|FunctionsHttpError/i.test(fila.err)){ fila.err = 'Falta actualizar la función mc-push en Supabase'; try { const L = avRegistro(); L[0] = fila; localStorage.setItem(AV_REG_KEY, JSON.stringify(L)); } catch(e){} }
+    mcNotificar({tipo:'error', titulo:'El aviso no le llegó a nadie', texto: /mc-push/.test(fila.err) ? fila.err : err ? 'No se pudo enviar: ' + fila.err : 'Nadie de tu equipo tiene los avisos activos en su celular', ms:6000});
+  }
+}
+function avRegistroHTML(){
+  const L = avRegistro(); if(!L.length) return '<p class="form-hint" style="margin:6px 0 0">Todavía no has enviado avisos al equipo. Agrega un vehículo o publica un mensaje y aquí ves si llegó.</p>';
+  return L.map(x=>`<div class="av-reg"><span><b>${ccEsc(x.que || 'Aviso')}</b><small>${new Date(x.t).toLocaleString('es-CO', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}</small></span><em class="${x.n ? 'ok' : 'mal'}">${x.n ? 'Llegó a ' + x.n + ' celular' + (x.n === 1 ? '' : 'es') : ccEsc(x.err || 'No llegó')}</em></div>`).join('');
+}
 function avAvisar(body){ if(!_supa || !_mcSesion || !navigator.onLine) return; avLlamar(body).catch(()=>{}); }
 let _avUltimaEntrada = 0;
 function avAvisarEntrada(){ if(Date.now() - _avUltimaEntrada < 15 * 60000) return; _avUltimaEntrada = Date.now(); avAvisar({tipo: 'entrada'}); }
@@ -20621,6 +20652,7 @@ async function avAbrir(){
     <div style="display:grid;gap:8px">
       ${dueno ? tg('solicitudes', 'Solicitudes de venta y compra', 'Cuando alguien de tu equipo te pide aprobar') + tg('entradas', 'Cuando alguien entra a la app', 'Ej: "Ana entró a la app · está en línea"') : tg('respuestas', 'Respuestas del jefe', 'Cuando aprueba o no tus solicitudes') + tg('mensajes', 'Mensajes del jefe', 'Cuando escribe algo para todo el equipo') + tg('inventario', 'Movimientos del inventario', 'Cuando llega un vehículo nuevo, se vende o sale') + tg('novedades', 'Novedades de la app', 'Cuando hay algo nuevo o importante')}
     </div>
+    ${dueno ? `<div class="eq-sep" style="margin-top:18px">${mcIco('campana', 12)} Últimos avisos a tu equipo</div><div class="av-reg-lista">${avRegistroHTML()}</div>` : ''}
     ${dueno ? `<div class="eq-sep" style="margin-top:18px">${mcIco('candado', 12)} Seguridad para aprobar</div>
       <label class="eq-interruptor" style="margin-top:10px"><span>Pedir Face ID o huella para aprobar<small>${fidSoportado() ? 'En este dispositivo. Si alguien toma tu celular desbloqueado, no puede aprobar.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${fid && fid.aprobar !== false ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="this.checked ? fidAprobarOn().then(ok=>{ if(!ok) this.checked=false; }) : fidDesactivar()"></label>
       <label class="eq-interruptor" style="margin-top:8px"><span>Proteger Análisis y Nómina con Face ID<small>${fidSoportado() ? 'Para abrirlos en este dispositivo hay que confirmar con Face ID o huella. Ideal si prestas el celular.' : 'Este dispositivo no lo permite.'}</small></span><input type="checkbox" ${prActivo() ? 'checked' : ''} ${fidSoportado() ? '' : 'disabled'} onchange="prActivar(this.checked).then(ok=>{ if(!ok) this.checked=!this.checked; })"></label>` : ''}
