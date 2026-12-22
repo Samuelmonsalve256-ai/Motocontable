@@ -4575,6 +4575,13 @@ const MC_COLS = {
   metas:       {key:'mc_metas_v1',     nuevosAlInicio:true,  get:()=>metas,       set:v=>{ metas=v; }},
 };
 const MC_COLECCIONES = [...Object.keys(MC_COLS), 'config'];
+// Quita de las listas cualquier registro vacío o dañado (no es un objeto): uno solo así rompía pantallas enteras
+function mcLimpiarDañados(){
+  let n = 0;
+  Object.entries(MC_COLS).forEach(([col, C])=>{ try { const a = C.get(); if(!Array.isArray(a)) return; const b = a.filter(o=>o && typeof o === 'object' && !Array.isArray(o)); if(b.length !== a.length){ n += a.length - b.length; C.set(b); try { localStorage.setItem(C.key, JSON.stringify(b)); } catch(e){} } } catch(e){} });
+  if(n) console.log('Registros dañados quitados de este dispositivo:', n);
+  return n;
+}
 const MC_FORMULARIOS = ['nueva-moto','nuevo-carro','nueva-venta','ajustes'];
 
 let _mcSesion      = null;   // sesión de Supabase Auth
@@ -4742,6 +4749,7 @@ function mcAplicarRemota(fila, forzar){
   const mapa   = mcMapaLocal(col);
   const local  = mapa.get(id);
   const c      = fila.created_at ? Date.parse(fila.created_at) : (sh && sh.c);
+  if(!fila.eliminado && (!fila.data || typeof fila.data !== 'object' || Array.isArray(fila.data))) throw new Error('registro vacío en la nube');
   const hRemoto = fila.eliminado ? null : mcHash(fila.data);
 
   // La copia local ya coincide con la nube: solo se actualiza la sombra
@@ -4776,6 +4784,7 @@ async function mcTraerCambios(desde, forzar){
     if(error) throw error;
     const filas = data || [];
     filas.forEach(f=>{
+     try {
       // Los trámites de Traspasos comparten la tabla: MotoContable solo procesa lo suyo
       if(MC_COLECCIONES.includes(f.coleccion)){
         const existia = mcMapaLocal(f.coleccion).has(String(f.id));
@@ -4784,6 +4793,11 @@ async function mcTraerCambios(desde, forzar){
           if(!existia && !f.eliminado) insertadas.add(f.coleccion);
         }
       } else if(mcAplicarFilaTraspaso(f)) trasCambio = true;
+     } catch(e){
+      // Un registro dañado no puede trabar toda la sincronización: se anota y se sigue
+      console.log('Registro de la nube que no se pudo leer', f && f.coleccion, f && f.id, e);
+      if(!_mcFilasMalas.some(x=>x.col === (f && f.coleccion) && x.id === (f && f.id))) _mcFilasMalas.push({col: f && f.coleccion, id: f && f.id, msg: String(e && e.message || e)});
+     }
       if(f.seq > cursor) cursor = f.seq;
     });
     if(filas.length < 500) break;
@@ -4792,8 +4806,9 @@ async function mcTraerCambios(desde, forzar){
   tocadas.forEach(col=>mcPersistirLocal(col));
   _mcEstado.cursor = cursor;
   mcGuardarEstado();
-  if(tocadas.size) mcRefrescarUI(tocadas);
-  if(trasCambio){ mcGuardarTraspasosCache(); setTimeout(mcTrasCambioTraspasos, 0); }
+  // Redibujar la pantalla nunca cuenta como falla de la nube
+  if(tocadas.size){ try { mcRefrescarUI(tocadas); } catch(e){ console.log('Error al redibujar tras sincronizar', e); } }
+  if(trasCambio){ try { mcGuardarTraspasosCache(); } catch(e){ console.log(e); } setTimeout(()=>{ try { mcTrasCambioTraspasos(); } catch(e){ console.log(e); } }, 0); }
   return tocadas.size;
 }
 
@@ -4870,7 +4885,7 @@ async function mcEnviarPendientes(){
   insertadas.forEach(col=>{ if(col!=='config') mcOrdenar(col); });
   tocadas.forEach(col=>mcPersistirLocal(col));
   mcGuardarEstado();
-  if(tocadas.size) mcRefrescarUI(tocadas);
+  if(tocadas.size){ try { mcRefrescarUI(tocadas); } catch(e){ console.log('Error al redibujar tras enviar', e); } }
   if(conflictos){
     toast(`${conflictos} cambio${conflictos>1?'s':''} en conflicto: se conservó la versión más reciente de la nube y la tuya quedó en el historial`, 'err');
   }
@@ -4896,6 +4911,15 @@ async function mcReconciliar(){
 }
 
 // Ciclo completo: traer de la nube → enviar lo pendiente. Nunca corren dos a la vez.
+let _mcUltimoError = null, _mcFilasMalas = [];
+// Mensaje claro del error real (para saber qué pasó sin abrir la consola)
+function mcErrorTexto(e){
+  const m = String((e && (e.message || e.error_description || e.details || e.hint)) || e || 'desconocido');
+  if(/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'No se pudo llegar a la nube (internet, VPN, bloqueador o la nube caída)';
+  if(/JWT|expired|sesi/i.test(m)) return 'La sesión venció: vuelve a iniciar sesión';
+  if(/timeout|tiempo/i.test(m)) return 'La nube tardó demasiado en responder';
+  return m.slice(0, 160) + (e && e.code ? ' (código ' + e.code + ')' : '');
+}
 function mcSincronizar(motivo, opciones){
   if(!_supa || !_mcSesion || !_mcEstadoListo || !_mcEstado || _mcMigrando) { mcActualizarIndicador(); return Promise.resolve(false); }
   if(_mcSync){ _mcRepetir = true; return _mcSync; }
@@ -4909,11 +4933,12 @@ function mcSincronizar(motivo, opciones){
       else if(opciones && opciones.reconciliar && await mcReconciliar()) await mcTraerCambios(0);
       else await mcTraerCambios(_mcEstado.cursor || 0);
       await mcEnviarPendientes();
-      _mcFallos = 0; _mcUltimoOk = new Date(); ok = true;
+      _mcFallos = 0; _mcUltimoOk = new Date(); _mcUltimoError = null; ok = true;
       clearTimeout(_mcReintento); _mcReintento = null;
     } catch(e){
       console.log('Error de sincronización ('+motivo+'):', e);
       _mcFallos++;
+      _mcUltimoError = {msg: mcErrorTexto(e), cuando: new Date()};
       if(_mcFallos===1 && mcCalcularPendientes().length)
         toast('No se pudo guardar en la nube. Tus cambios están a salvo en este dispositivo y se reintentará automáticamente', 'err');
       if(e && (e.code==='42501' || e.status===401 || /JWT|sesi/i.test(e.message||''))){
@@ -4992,7 +5017,7 @@ function mcIndicador(estado, n){
     'sin-sesion':    ['Sin sesión',                                  'var(--amber)',  'Toca para iniciar sesión y guardar en la nube'],
     'cargando':      ['Cargando…',                                   'var(--accent)', ''],
   }[estado] || ['Nube','var(--text3)',''];
-  ind.textContent = e[0]; ind.style.color = e[1]; ind.title = e[2];
+  ind.textContent = e[0]; ind.style.color = e[1]; ind.title = e[2] + ((estado === 'sin-nube' || estado === 'error') && _mcUltimoError ? '\nMotivo: ' + _mcUltimoError.msg : '');
   const top = document.getElementById('mc-top-sync');
   if(top){
     top.dataset.estado = estado;
@@ -5027,7 +5052,9 @@ function mcActualizarCuenta(n){
   const correo = (_mcSesion.user && _mcSesion.user.email) || '';
   const hora = _mcUltimoOk ? _mcUltimoOk.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}) : '—';
   info.innerHTML = 'Conectado como <strong></strong>.<br>Última sincronización: ' + hora +
-    '<br>Cambios pendientes de subir: <strong>' + (n||0) + '</strong>';
+    '<br>Cambios pendientes de subir: <strong>' + (n||0) + '</strong>' +
+    (_mcUltimoError ? '<br><span style="color:var(--amber)">Último problema con la nube: ' + ccEsc(_mcUltimoError.msg) + '</span>' : '') +
+    (_mcFilasMalas.length ? '<br><span style="color:var(--text3)">' + _mcFilasMalas.length + ' registro(s) de la nube no se pudieron leer y se saltaron.</span>' : '');
   info.querySelector('strong').textContent = correo;
 }
 
@@ -5442,7 +5469,7 @@ async function sincronizarAhora(){
   const ok = await mcGuardarAhora('manual');
   if(ok) toast('Datos sincronizados con la nube');
   else if(!navigator.onLine) toast('Sin conexión: los cambios se enviarán al volver internet','err');
-  else toast('No se pudo sincronizar. Se reintentará automáticamente','err');
+  else toast('No se pudo sincronizar' + (_mcUltimoError ? ': ' + _mcUltimoError.msg : '. Se reintentará automáticamente'), 'err');
 }
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
@@ -5455,6 +5482,8 @@ let motos       = JSON.parse(localStorage.getItem(KEY_MOTOS)  || '[]');
 let movimientos = JSON.parse(localStorage.getItem(KEY_MOVS)   || '[]');
 let ventas      = JSON.parse(localStorage.getItem(KEY_VENTAS) || '[]');
 let carros      = JSON.parse(localStorage.getItem(KEY_CARROS) || '[]');
+// Lo guardado en este dispositivo nunca trae registros vacíos a las pantallas
+{ const ok = a=>Array.isArray(a) ? a.filter(o=>o && typeof o === 'object' && !Array.isArray(o)) : []; motos = ok(motos); movimientos = ok(movimientos); ventas = ok(ventas); carros = ok(carros); }
 
 const saveMotos  = () => { localStorage.setItem(KEY_MOTOS,  JSON.stringify(motos));  mcMarcarCambios('motos'); };
 const saveMovs   = () => { localStorage.setItem(KEY_MOVS,   JSON.stringify(movimientos)); mcMarcarCambios('movimientos'); };
@@ -18414,7 +18443,7 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.23';
+const MC_VERSION = '2026.12.24';
 const MC_NOVEDADES = [
   {v:'2026.12.23', fecha:'2026-12-22', importante:true, titulo:'Oculta tus ganancias y un buscador nuevo', items:[
     {para:'dueno', ico:'candado', t:'Ocultar ganancias', d:'Toca el ojo junto al buscador y la ganancia y la utilidad se tapan en toda la app. Ideal cuando alguien está mirando la pantalla. Se queda así hasta que la vuelvas a mostrar.'},
@@ -18621,6 +18650,7 @@ function mcGanAlternar(forzar){
   mcNotificar({tipo:'info', titulo: on ? 'Ganancias ocultas' : 'Ganancias visibles', texto: on ? 'Toca el ojo de nuevo para verlas' : 'Se ven otra vez en toda la app', sonido:false, ms:2200});
 }
 document.addEventListener('DOMContentLoaded', mcGanPintar);
+try { mcLimpiarDañados(); } catch(e){}
 if(document.readyState !== 'loading') setTimeout(mcGanPintar, 0);
 document.addEventListener('keydown', e=>{ if((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && (e.key === '.' || e.code === 'Period')){ e.preventDefault(); mcGanAlternar(); } });
 function ajPintarExtras(){
