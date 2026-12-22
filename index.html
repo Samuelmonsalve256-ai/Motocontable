@@ -15612,6 +15612,29 @@ html.mc-modo-ayudante body{padding:0!important}
 .eq-pasos code{font-size:12px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.07)}
 
 .eq-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Comisión a mano: lista de vehículos del mes */
+.eq-cm-sug{margin-top:6px;max-height:236px;overflow:auto;border:1px solid var(--border2);border-radius:12px;background:var(--bg3);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.eq-cm-sug:empty{display:none}
+.eq-cm-g{position:sticky;top:0;z-index:1;padding:7px 12px 5px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);background:var(--bg4)}
+.eq-cm-op{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-top:1px solid var(--border);background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.eq-cm-op:hover,.eq-cm-op:focus-visible{background:var(--bg5);outline:none}
+.eq-cm-op span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.eq-cm-op b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-cm-op small{font-size:12px;color:var(--text2)}
+.eq-cm-op em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--amber2);color:var(--amber);white-space:nowrap}
+.eq-cm-op.ya b{opacity:.6}
+.eq-cm-nada{margin:0;padding:10px 12px;font-size:12.5px;color:var(--text2)}
+.eq-cm-elegido{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;color:var(--green)}
+.eq-cm-elegido span{flex:1;color:var(--text2)}
+.eq-cm-elegido button{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;padding:2px 4px}
+.eq-form .form-group:has(#eq-cm-v){grid-column:1/-1}
+.eqa-miscli-f.sinveh small{color:var(--amber)}
+.eqa-miscli-f.sinveh i{opacity:.55}
+.eqf-lin.sinveh small{color:var(--amber)}
+.eqa-cli-cierre{display:grid;gap:10px;margin-top:16px}
+.eqa-cli-cierre .btn{width:100%;min-height:46px}
+
+
 .eq-form .eq-full{grid-column:1/-1}
 .eq-foto-ed{display:flex;align-items:center;gap:14px}
 .eq-colores{display:flex;gap:8px;flex-wrap:wrap}
@@ -17554,7 +17577,17 @@ function eqAAvisarMensaje(){
 // ══ CLIENTES DEL EQUIPO ════════════════════════════════════════════════════
 function eqNomVeh(col, id){
   if(EQ.modo === 'ayudante'){ const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); return x ? (x.data.nombre || 'Vehículo') + (x.data.modelo ? ' ' + x.data.modelo : '') : 'Vehículo vendido o retirado'; }
-  const v = (col === 'carros' ? carros : motos).find(o=>o.id === id); return v ? (v.nombre || 'Vehículo') + (v.modelo ? ' ' + v.modelo : '') : 'Vehículo vendido o retirado';
+  const v = (col === 'carros' ? carros : motos).find(o=>o.id === id); if(v) return (v.nombre || 'Vehículo') + (v.modelo ? ' ' + v.modelo : '');
+  const vs = eqVentaDeVeh(col, id); return vs ? (vs.motoNombre || 'Vehículo') + (vs.motoModelo ? ' ' + vs.motoModelo : '') + ' · ya se vendió' : 'Vehículo vendido o retirado';
+}
+function eqVentaDeVeh(col, id){ return ventas.find(v=>v.vehiculoId === id && (v.tipoVehiculo === 'carro') === (col === 'carros')) || null; }
+// ¿El vehículo de este cliente sigue en el inventario?
+function eqCliVehEsta(c){ return EQ.modo === 'ayudante' ? (EQ.inv || []).some(v=>v.coleccion === c.coleccion && v.id === c.vehiculo_id) : (c.coleccion === 'carros' ? carros : motos).some(o=>o.id === c.vehiculo_id); }
+// Empleado: el vehículo ya no está (se vendió o se retiró). En vez de un botón muerto, pregunta cómo terminó.
+function eqACliSinVeh(cid){
+  const c = (EQ.clientes || []).find(x=>x.id === cid); if(!c) return;
+  eqAHoja(`<div class="eqa-h">${ccEsc(c.cliente)}</div><p class="eqa-sub">El vehículo que le ofrecías ya no está en el inventario: se vendió o se retiró. Cierra este cliente para que tu lista quede al día.</p>
+    <div class="eqa-cli-cierre"><button class="btn btn-primary" onclick="document.getElementById('eqa-hoja').remove();eqAClienteEstado('${ccEsc(c.id)}','vendido')">Me lo compró a mí</button><button class="btn btn-ghost" onclick="document.getElementById('eqa-hoja').remove();eqAClienteEstado('${ccEsc(c.id)}','perdido')">No compró</button></div>`);
 }
 // Dueño: quién atiende un vehículo (se ve en su tarjeta)
 function eqChipAtiende(col, id){
@@ -17568,7 +17601,7 @@ function eqFichaClientesHTML(m){
   if(!EQ.sqlClientes) return '';
   const L = (EQ.clientes || []).filter(c=>c.miembro_id === m.id), act = L.filter(c=>c.estado === 'activo'), ven = L.filter(c=>c.estado === 'vendido').length;
   return `<section class="eqf-sec eqf-cli"><h4>Clientes que atiende <i>${act.length}</i>${ven ? `<em>${ven} cerrado${ven === 1 ? '' : 's'}</em>` : ''}</h4>
-    ${act.length ? act.slice(0, 5).map(c=>`<div class="eqf-lin"><span>${ccEsc(c.cliente)}<small>${ccEsc(eqNomVeh(c.coleccion, c.vehiculo_id))} · ${eqHace(c.actualizado || c.creado)}${c.nota ? ' · ' + ccEsc(c.nota) : ''}</small></span>${c.telefono ? `<a class="eqf-wa" href="https://wa.me/57${String(c.telefono).replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '')}" target="_blank" rel="noopener">${mcIco('chat', 13)}${ccEsc(c.telefono)}</a>` : ''}</div>`).join('')
+    ${act.length ? [...act.filter(eqCliVehEsta), ...act.filter(c=>!eqCliVehEsta(c))].slice(0, 5).map(c=>`<div class="eqf-lin${eqCliVehEsta(c) ? '' : ' sinveh'}"><span>${ccEsc(c.cliente)}<small>${ccEsc(eqNomVeh(c.coleccion, c.vehiculo_id))} · ${eqHace(c.actualizado || c.creado)}${c.nota ? ' · ' + ccEsc(c.nota) : ''}</small></span>${c.telefono ? `<a class="eqf-wa" href="https://wa.me/57${String(c.telefono).replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '')}" target="_blank" rel="noopener">${mcIco('chat', 13)}${ccEsc(c.telefono)}</a>` : ''}</div>`).join('')
       : '<p class="eqf-vacio">No tiene clientes anotados ahora.</p>'}</section>`;
 }
 // Empleado
@@ -17649,8 +17682,11 @@ function eqAMisClientesHTML(){
   if(!EQ.sqlClientes) return '';
   const yo = EQ.rol.miembro_id, L = (EQ.clientes || []).filter(c=>c.miembro_id === yo), act = L.filter(c=>c.estado === 'activo');
   const ven = L.filter(c=>c.estado === 'vendido').length, per = L.filter(c=>c.estado === 'perdido').length;
+  const orden = [...act.filter(eqCliVehEsta), ...act.filter(c=>!eqCliVehEsta(c))];
   return `<div class="eqa-miscli"><div class="eqa-miscli-cab"><b>Mis clientes</b><span>${act.length} activo${act.length === 1 ? '' : 's'}${ven ? ` · ${ven} compró` : ''}${per ? ` · ${per} no compró` : ''}</span></div>
-    ${act.length ? act.slice(0, 8).map(c=>`<button class="eqa-miscli-f" onclick="eqVerVeh('${c.coleccion}','${ccEsc(c.vehiculo_id)}')"><i>${ccEsc(eqIniciales(c.cliente))}</i><span><b>${ccEsc(c.cliente)}</b><small>${ccEsc(eqNomVeh(c.coleccion, c.vehiculo_id))} · ${eqHace(c.actualizado || c.creado)}</small></span>${mcIco('flecha', 14)}</button>`).join('')
+    ${act.length ? orden.slice(0, 8).map(c=>eqCliVehEsta(c)
+      ? `<button class="eqa-miscli-f" onclick="eqVerVeh('${c.coleccion}','${ccEsc(c.vehiculo_id)}')"><i>${ccEsc(eqIniciales(c.cliente))}</i><span><b>${ccEsc(c.cliente)}</b><small>${ccEsc(eqNomVeh(c.coleccion, c.vehiculo_id))} · ${eqHace(c.actualizado || c.creado)}</small></span>${mcIco('flecha', 14)}</button>`
+      : `<button class="eqa-miscli-f sinveh" onclick="eqACliSinVeh('${ccEsc(c.id)}')"><i>${ccEsc(eqIniciales(c.cliente))}</i><span><b>${ccEsc(c.cliente)}</b><small>El vehículo ya no está · toca para cerrarlo</small></span>${mcIco('flecha', 14)}</button>`).join('')
       : '<p class="eqa-cli-vacio">Cuando le ofrezcas un vehículo a alguien, ábrelo en el inventario y toca "Anotar". Aquí ves a todos tus clientes.</p>'}</div>`;
 }
 
@@ -18270,8 +18306,11 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.20';
+const MC_VERSION = '2026.12.22';
 const MC_NOVEDADES = [
+  {v:'2026.12.22', fecha:'2026-12-22', titulo:'Comisión a mano sin vehículos viejos', items:[
+    {para:'dueno', ico:'moto', t:'Solo los vehículos del mes', d:'Al agregar una comisión a mano ves los vehículos vendidos (o comprados) en el mes de la fecha y tu inventario. Al elegir uno se llenan solos la fecha, la placa y el precio, y te avisa si ya tiene comisión.', ir:'nomina'},
+    {para:'equipo', ico:'usuario', t:'Clientes de vehículos que ya no están', d:'Si el vehículo que le ofrecías a un cliente se vendió o se retiró, en Mis clientes te lo marca para que lo cierres en un toque.'}]},
   {v:'2026.12.19', fecha:'2026-12-19', importante:true, titulo:'Avisos al celular más seguros', items:[
     {para:'equipo', ico:'campana', t:'Activa los avisos', d:'Arriba en el inventario te sale una tarjeta para activarlos. En Android funciona mejor si instalas la app y la abres desde su ícono (no desde WhatsApp).', ir:'ajustes'},
     {para:'dueno', ico:'campana', t:'Quién tiene avisos', d:'En la ficha de cada persona ves si tiene los avisos activados y en qué celular.', ir:'personas'},
@@ -19431,18 +19470,63 @@ async function eqComBorrar(id){
 function eqComManual(){
   const act = EQ.miembros.filter(m=>m.activo); if(!act.length){ toast('Primero agrega a alguien a tu equipo', 'err'); return; }
   const mes = EQ.nomMes || eqMesActual(), fecha = mes === eqMesActual() ? hoyLocal() : mes + '-28';
-  EQ.cmTipo = 'venta';
+  EQ.cmTipo = 'venta'; EQ.cmSel = null;
   ccAbrirModal('Agregar comisión a mano', `
     <p class="form-hint" style="margin:0 0 12px">Para una venta o compra que no pasó por una solicitud. Suma en la nómina y en el ranking.</p>
     <div class="eq-form">
       <div class="form-group"><label class="form-label">Persona</label><select id="eq-cm-m">${act.map(m=>`<option value="${m.id}">${ccEsc(m.nombre)}</option>`).join('')}</select></div>
-      <div class="form-group"><label class="form-label">Tipo</label><div class="eq-opc" id="eq-cm-t"><button type="button" class="sel" onclick="EQ.cmTipo='venta';eqAOpc(this,'venta');eqCmSug()">Venta</button><button type="button" onclick="EQ.cmTipo='compra';eqAOpc(this,'compra');eqCmSug()">Compra</button></div></div>
-      <div class="form-group"><label class="form-label">Vehículo <span>*</span></label><input type="text" id="eq-cm-v" maxlength="120" placeholder="Ej: Honda CB 190" list="eq-cm-lista"><datalist id="eq-cm-lista">${[...ventas.slice(-40).map(v=>v.motoNombre), ...motos.map(m=>m.nombre)].filter(Boolean).map(n=>`<option value="${ccEsc(n)}">`).join('')}</datalist></div>
-      <div class="form-group"><label class="form-label">Fecha</label><input type="date" id="eq-cm-f" value="${fecha}"></div>
+      <div class="form-group"><label class="form-label">Tipo</label><div class="eq-opc" id="eq-cm-t"><button type="button" class="sel" onclick="EQ.cmTipo='venta';eqAOpc(this,'venta');eqCmLista();eqCmSug()">Venta</button><button type="button" onclick="EQ.cmTipo='compra';eqAOpc(this,'compra');eqCmLista();eqCmSug()">Compra</button></div></div>
+      <div class="form-group"><label class="form-label">Vehículo <span>*</span></label><input type="text" id="eq-cm-v" maxlength="120" placeholder="Busca por nombre o placa, o escríbelo" autocomplete="off" oninput="EQ.cmSel=null;eqCmLista()"><div class="eq-cm-sug" id="eq-cm-sug"></div></div>
+      <div class="form-group"><label class="form-label">Fecha</label><input type="date" id="eq-cm-f" value="${fecha}" onchange="eqCmLista()"></div>
       <div class="form-group"><label class="form-label">Precio del vehículo</label><input type="number" id="eq-cm-p" min="0" step="50000" placeholder="Para calcular con tus topes" oninput="eqCmSug()"></div>
       <div class="form-group"><label class="form-label">Comisión <span>*</span></label><input type="number" id="eq-cm-c" min="0" step="10000" placeholder="0"></div>
     </div>
     <div class="eq-botones"><button class="btn btn-ghost" onclick="ccCerrarModal()">Cancelar</button><button class="btn btn-primary" id="eq-cm-btn" onclick="eqComManualGuardar()">Agregar</button></div>`);
+  eqCmLista();
+}
+// Vehículos que tiene sentido elegir: los vendidos (o comprados) en el mes de la fecha, más el inventario actual para ventas.
+// Nada de ventas viejas de otros meses. Los que ya tienen comisión de ese tipo se marcan y van al final.
+function eqCmClave(placa, nom){ const p = String(placa || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return p.length >= 4 ? 'p' + p : 'n' + mcSinTildes(String(nom || '')).replace(/\s+/g, ' ').trim(); }
+function eqCmCandidatos(){
+  const tipo = EQ.cmTipo === 'compra' ? 'compra' : 'venta';
+  const f = (document.getElementById('eq-cm-f') || {}).value || '', mes = (f || EQ.nomMes || eqMesActual()).slice(0, 7);
+  const nomV = v=>[v.nombre || 'Vehículo', v.modelo].filter(Boolean).join(' ');
+  const nomS = v=>[v.motoNombre || 'Vehículo', v.motoModelo].filter(Boolean).join(' ');
+  const ya = new Set();
+  (EQ.com || []).filter(c=>c.tipo === tipo).forEach(c=>{ const k = eqCmClave(c.placa, c.vehiculo); ya.add(k[0] === 'p' ? k : k + '|' + String(c.fecha).slice(0, 7)); });
+  const tiene = (placa, nom, fecha)=>{ const k = eqCmClave(placa, nom); return ya.has(k[0] === 'p' ? k : k + '|' + String(fecha || mes).slice(0, 7)); };
+  const L = [], vistos = new Set(), add = o=>{ const k = eqCmClave(o.placa, o.nom) + o.grupo; if(vistos.has(k)) return; vistos.add(k); o.ya = tiene(o.placa, o.nom, o.fecha); L.push(o); };
+  const enMes = d=>String(d || '').slice(0, 7) === mes, porFecha = (a, b)=>String(b.fecha || '').localeCompare(String(a.fecha || ''));
+  const mesTxt = MESES[Number(mes.slice(5, 7)) - 1].toLowerCase();
+  if(tipo === 'venta'){
+    ventas.filter(v=>enMes(v.fecha)).map(v=>({nom: nomS(v), placa: v.motoPlaca || '', fecha: v.fecha, precio: Number(v.precioVenta) || 0, grupo: 'Vendidos en ' + mesTxt})).sort(porFecha).forEach(add);
+    [...motos.map(v=>({v, t:'moto'})), ...carros.map(v=>({v, t:'carro'}))].map(x=>({nom: nomV(x.v), placa: x.v.placa || '', fecha: '', precio: Number(x.v.precioVenta || x.v.precio) || 0, grupo: 'En tu inventario'})).sort((a, b)=>a.nom.localeCompare(b.nom)).forEach(add);
+  } else {
+    [...[...motos, ...carros].filter(v=>enMes(v.fechaCompra)).map(v=>({nom: nomV(v), placa: v.placa || '', fecha: v.fechaCompra, precio: Number(v.precioCompra) || 0, grupo: 'Comprados en ' + mesTxt})),
+     ...ventas.filter(v=>enMes(v.fechaCompra)).map(v=>({nom: nomS(v), placa: v.motoPlaca || '', fecha: v.fechaCompra, precio: Number(v.inversionCompra) || 0, grupo: 'Comprados en ' + mesTxt, vendido: true}))].sort(porFecha).forEach(add);
+  }
+  return {L, mes, mesTxt, tipo};
+}
+function eqCmLista(){
+  const box = document.getElementById('eq-cm-sug'), inp = document.getElementById('eq-cm-v'); if(!box || !inp) return;
+  const {L, mesTxt, tipo} = eqCmCandidatos(), q = mcSinTildes(inp.value || '').trim(), qp = q.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if(EQ.cmSel && inp.value === EQ.cmSel.nom){ box.innerHTML = `<div class="eq-cm-elegido">${mcIco('check', 13)}<span>${ccEsc(EQ.cmSel.placa ? 'Placa ' + EQ.cmSel.placa : 'Sin placa')}${EQ.cmSel.fecha ? ' · ' + ccEsc(mcFechaCorta(EQ.cmSel.fecha)) : ''}</span><button type="button" onclick="EQ.cmSel=null;document.getElementById('eq-cm-v').value='';eqCmLista();document.getElementById('eq-cm-v').focus()">Cambiar</button></div>`; return; }
+  const M = !q ? L : L.filter(o=>mcSinTildes(o.nom).includes(q) || (qp.length >= 2 && String(o.placa).toUpperCase().replace(/[^A-Z0-9]/g, '').includes(qp)));
+  const grupos = [...new Set(L.map(o=>o.grupo))], orden = grupos.flatMap(g=>[...M.filter(o=>o.grupo === g && !o.ya), ...M.filter(o=>o.grupo === g && o.ya)]);
+  EQ._cmOpc = orden;
+  if(!orden.length){ box.innerHTML = `<p class="eq-cm-nada">${q ? 'No hay un vehículo así ' + (tipo === 'venta' ? 'vendido en ' + mesTxt + ' ni en tu inventario' : 'comprado en ' + mesTxt) + '. Puedes dejarlo escrito así.' : tipo === 'venta' ? 'No registraste ventas en ' + mesTxt + ' y no tienes vehículos en inventario. Escribe el vehículo.' : 'No registraste compras en ' + mesTxt + '. Escribe el vehículo.'}</p>`; return; }
+  let g = '';
+  box.innerHTML = orden.slice(0, 30).map((o, i)=>{ const cab = o.grupo !== g ? `<div class="eq-cm-g">${ccEsc(o.grupo)}</div>` : ''; g = o.grupo;
+    return cab + `<button type="button" class="eq-cm-op${o.ya ? ' ya' : ''}" onclick="eqCmElegir(${i})"><span><b>${ccEsc(o.nom)}</b><small>${[o.placa ? ccEsc(o.placa) : 'Sin placa', o.fecha ? ccEsc(mcFechaCorta(o.fecha)) : '', o.precio ? fmt(o.precio) : '', o.vendido ? 'ya vendido' : ''].filter(Boolean).join(' · ')}</small></span>${o.ya ? '<em>ya tiene comisión</em>' : ''}</button>`; }).join('')
+    + (orden.length > 30 ? `<p class="eq-cm-nada">Y ${orden.length - 30} más: escribe el nombre o la placa para encontrarlo.</p>` : '');
+}
+function eqCmElegir(i){
+  const o = (EQ._cmOpc || [])[i]; if(!o) return;
+  const g = id=>document.getElementById(id);
+  EQ.cmSel = o; g('eq-cm-v').value = o.nom;
+  if(o.fecha) g('eq-cm-f').value = o.fecha;
+  if(o.precio){ g('eq-cm-p').value = o.precio; eqCmSug(); }
+  eqCmLista();
 }
 function eqCmSug(){
   const p = Number(document.getElementById('eq-cm-p').value) || 0, c = document.getElementById('eq-cm-c'); if(!p || !c) return;
@@ -19454,7 +19538,8 @@ async function eqComManualGuardar(){
   const veh = g('eq-cm-v').value.trim(), val = g('eq-cm-c').value, fecha = g('eq-cm-f').value || hoyLocal();
   if(!veh){ toast('Escribe el vehículo', 'err'); mcMarcarFalta('eq-cm-v'); return; }
   if(val === '' || Number(val) < 0){ toast('Escribe la comisión', 'err'); mcMarcarFalta('eq-cm-c'); return; }
-  const fila = {empresa_id: _mcSesion.user.id, id: 'man-' + uid(), miembro_id: g('eq-cm-m').value, tipo: EQ.cmTipo === 'compra' ? 'compra' : 'venta', fecha, vehiculo: veh.slice(0, 120), placa: '', comision: Math.round(Number(val)), solicitud_id: null};
+  if(EQ.cmSel && EQ.cmSel.nom === veh && EQ.cmSel.ya && !(await mcPreguntar({titulo:'Este vehículo ya tiene comisión', texto:'Ya hay una comisión de ' + (EQ.cmTipo === 'compra' ? 'compra' : 'venta') + ' para ' + veh + '. ¿Agregar otra de todas formas?', si:'Agregar otra', no:'Cancelar'}))) return;
+  const fila = {empresa_id: _mcSesion.user.id, id: 'man-' + uid(), miembro_id: g('eq-cm-m').value, tipo: EQ.cmTipo === 'compra' ? 'compra' : 'venta', fecha, vehiculo: veh.slice(0, 120), placa: EQ.cmSel && EQ.cmSel.nom === veh ? String(EQ.cmSel.placa || '').slice(0, 20) : '', comision: Math.round(Number(val)), solicitud_id: null};
   if(EQ.sqlValor) fila.valor = Math.max(0, Math.round(Number(g('eq-cm-p').value) || 0));
   const b = g('eq-cm-btn'); b.disabled = true;
   const {error} = await _supa.from('mc_comisiones').insert(fila);
