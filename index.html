@@ -3688,6 +3688,8 @@ html.bq-abierta{overflow:hidden}
 <body>
 <div id="mc-splash" aria-hidden="true"><img src="img/mc-app-180.png?v=14" alt=""><b>MotoContable</b><small>Compraventa SID</small><i></i></div>
 <script>
+// Anota los errores al abrir (para verlos en Ajustes → Cuenta sin abrir la consola)
+window._mcErrores = []; window.addEventListener('error', function(e){ try { if(window._mcErrores.length < 5) window._mcErrores.push((e.message || 'error') + (e.lineno ? ' (línea ' + e.lineno + ')' : '')); } catch(_){} });
 try { if(localStorage.getItem('mc_ocultar_gan') === '1') document.documentElement.classList.add('mc-sin-gan'); } catch(e){}
 </script>
 <script>
@@ -4796,6 +4798,7 @@ async function mcTraerCambios(desde, forzar){
      } catch(e){
       // Un registro dañado no puede trabar toda la sincronización: se anota y se sigue
       console.log('Registro de la nube que no se pudo leer', f && f.coleccion, f && f.id, e);
+      if(f && f.coleccion === 'config') mcColLimpia('config');
       if(!_mcFilasMalas.some(x=>x.col === (f && f.coleccion) && x.id === (f && f.id))) _mcFilasMalas.push({col: f && f.coleccion, id: f && f.id, msg: String(e && e.message || e)});
      }
       if(f.seq > cursor) cursor = f.seq;
@@ -4910,6 +4913,8 @@ async function mcReconciliar(){
   return difiere;
 }
 
+// Al abrir la app: si una parte falla con los datos de este dispositivo, se anota y la app sigue cargando
+function mcSeguroCarga(que, fn){ try { fn(); } catch(e){ console.log('Falló al abrir: ' + que, e); (window._mcErrores = window._mcErrores || []).push(que + ': ' + (e && e.message || e)); } }
 // Ciclo completo: traer de la nube → enviar lo pendiente. Nunca corren dos a la vez.
 let _mcUltimoError = null, _mcFilasMalas = [];
 // Mensaje claro del error real (para saber qué pasó sin abrir la consola)
@@ -4928,6 +4933,7 @@ function mcSincronizar(motivo, opciones){
     let ok = false;
     try {
       mcActualizarIndicador();
+      if(window._mcCfgReparar){ window._mcCfgReparar = false; _mcEstado.sucias = [...new Set([...(_mcEstado.sucias || []), 'config'])]; mcGuardarEstado(); }
       const sucias = _mcEstado.sucias || [];
       if(sucias.length) await mcTraerCambios(0, f=>sucias.includes(f.coleccion));
       else if(opciones && opciones.reconciliar && await mcReconciliar()) await mcTraerCambios(0);
@@ -5054,6 +5060,7 @@ function mcActualizarCuenta(n){
   info.innerHTML = 'Conectado como <strong></strong>.<br>Última sincronización: ' + hora +
     '<br>Cambios pendientes de subir: <strong>' + (n||0) + '</strong>' +
     (_mcUltimoError ? '<br><span style="color:var(--amber)">Último problema con la nube: ' + ccEsc(_mcUltimoError.msg) + '</span>' : '') +
+    (window._mcErrores && window._mcErrores.length ? '<br><span style="color:var(--text3)">Avisos técnicos: ' + ccEsc(window._mcErrores.slice(0, 3).join(' · ')) + '</span>' : '') +
     (_mcFilasMalas.length ? '<br><span style="color:var(--text3)">' + _mcFilasMalas.length + ' registro(s) de la nube no se pudieron leer y se saltaron.</span>' : '');
   info.querySelector('strong').textContent = correo;
 }
@@ -5482,8 +5489,13 @@ let motos       = JSON.parse(localStorage.getItem(KEY_MOTOS)  || '[]');
 let movimientos = JSON.parse(localStorage.getItem(KEY_MOVS)   || '[]');
 let ventas      = JSON.parse(localStorage.getItem(KEY_VENTAS) || '[]');
 let carros      = JSON.parse(localStorage.getItem(KEY_CARROS) || '[]');
+// Contactos y metas se declaran aquí (antes se declaraban muy abajo: si algo fallaba al abrir, la sincronización
+// se quedaba sin poder leerlos y salía "Cannot access 'contactos' before initialization")
+let contactos = [], metas = [];
+try { contactos = JSON.parse(localStorage.getItem('mc_contactos_v1') || '[]'); } catch(e){ contactos = []; }
+try { metas = JSON.parse(localStorage.getItem('mc_metas_v1') || '[]'); } catch(e){ metas = []; }
 // Lo guardado en este dispositivo nunca trae registros vacíos a las pantallas
-{ const ok = a=>Array.isArray(a) ? a.filter(o=>o && typeof o === 'object' && !Array.isArray(o)) : []; motos = ok(motos); movimientos = ok(movimientos); ventas = ok(ventas); carros = ok(carros); }
+{ const ok = a=>Array.isArray(a) ? a.filter(o=>o && typeof o === 'object' && !Array.isArray(o)) : []; motos = ok(motos); movimientos = ok(movimientos); ventas = ok(ventas); carros = ok(carros); contactos = ok(contactos); metas = ok(metas); }
 
 const saveMotos  = () => { localStorage.setItem(KEY_MOTOS,  JSON.stringify(motos));  mcMarcarCambios('motos'); };
 const saveMovs   = () => { localStorage.setItem(KEY_MOVS,   JSON.stringify(movimientos)); mcMarcarCambios('movimientos'); };
@@ -14473,7 +14485,10 @@ const PANEL_DEFAULTS=[
   {id:'analisis',titulo:'Análisis mensual',     sub:'Ganancias, comparativa y porcentaje de ventas por mes'},
 ];
 
-let cfgData = JSON.parse(localStorage.getItem(KEY_CFG)||'{}');
+let cfgData = (()=>{ try { return JSON.parse(localStorage.getItem(KEY_CFG) || '{}'); } catch(e){ return {}; } })();
+// Si la configuración guardada aquí estaba dañada, se vuelve a traer de la nube (no se sube una vacía encima)
+if(!cfgData || typeof cfgData !== 'object' || Array.isArray(cfgData)){ cfgData = {}; window._mcCfgReparar = true; }
+if(cfgData.paneles && !Array.isArray(cfgData.paneles)) delete cfgData.paneles;
 
 function saveCfg(){ localStorage.setItem(KEY_CFG, JSON.stringify(cfgData)); mcMarcarCambios('config'); }
 
@@ -14850,8 +14865,8 @@ function confirmarElimCarro(id){
       acciones:[{label:'Deshacer', fn:()=>restaurarPapelera(pid)}, {label:'Ver papelera', fn:()=>go('papelera')}]});
   });
 }
-renderResumen();
-aplicarConfigInicial();
+mcSeguroCarga('Resumen', ()=>renderResumen());
+mcSeguroCarga('Configuración', ()=>aplicarConfigInicial());
 
 // ── LIMPIEZA DE CONSISTENCIA ──────────────────────────────────────────────────
 function limpiarConsistencia(){
@@ -15097,12 +15112,12 @@ function mcSonarAviso(){
   }, 2, true);
 }
 
-mcActualizarBotonSonidos();
-mcContadorPapelera();
-mcTabActiva(((document.querySelector('.page.active')||{}).id||'page-resumen').replace('page-',''));
+mcSeguroCarga('Sonidos', ()=>mcActualizarBotonSonidos());
+mcSeguroCarga('Papelera', ()=>mcContadorPapelera());
+mcSeguroCarga('Menú', ()=>mcTabActiva(((document.querySelector('.page.active')||{}).id||'page-resumen').replace('page-','')));
 
 // Botón en el menú lateral para volver a ver el aviso
-document.querySelector('.sidebar-footer').insertAdjacentHTML('beforeend', `
+(document.querySelector('.sidebar-footer') || document.body).insertAdjacentHTML('beforeend', `
   <button onclick="mcMostrarAviso()" id="btn-aviso"
     style="margin-top:.6rem;width:100%;padding:6px 10px;background:var(--bg3);
     border:1px solid var(--border2);border-radius:6px;color:var(--text2);
@@ -15118,9 +15133,8 @@ setTimeout(mcRevisarAviso, 3500);
 
 // ── CONTACTOS ─────────────────────────────────────────────────────────────────
 const MC_CONTACTOS_KEY = 'mc_contactos_v1';
-let contactos = [];
-try{ contactos = JSON.parse(localStorage.getItem(MC_CONTACTOS_KEY)||'[]'); }catch(e){ contactos=[]; }
-function saveContactos(){ localStorage.setItem(MC_CONTACTOS_KEY, JSON.stringify(contactos)); mcMarcarCambios('contactos'); }
+// (contactos se declara y carga arriba, junto a motos y ventas)
+function saveContactos(){ localStorage.setItem('mc_contactos_v1', JSON.stringify(contactos)); mcMarcarCambios('contactos'); }
 
 let _tabContacto='vendedor', _buscarTipo='vendedor', _buscarForm='moto';
 
@@ -15321,9 +15335,8 @@ function seleccionarContacto(id){
 
 // ── METAS ─────────────────────────────────────────────────────────────────────
 const MC_METAS_KEY = 'mc_metas_v1';
-let metas = [];
-try{ metas = JSON.parse(localStorage.getItem(MC_METAS_KEY)||'[]'); }catch(e){ metas=[]; }
-function saveMetas(){ localStorage.setItem(MC_METAS_KEY, JSON.stringify(metas)); mcMarcarCambios('metas'); }
+// (metas se declara y carga arriba, junto a motos y ventas)
+function saveMetas(){ localStorage.setItem('mc_metas_v1', JSON.stringify(metas)); mcMarcarCambios('metas'); }
 
 // ── Crear / editar meta ─────────────────────────────────────────────────────
 MC_MONTOS.add('mm-obj');
@@ -18443,7 +18456,7 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.24';
+const MC_VERSION = '2026.12.25';
 const MC_NOVEDADES = [
   {v:'2026.12.23', fecha:'2026-12-22', importante:true, titulo:'Oculta tus ganancias y un buscador nuevo', items:[
     {para:'dueno', ico:'candado', t:'Ocultar ganancias', d:'Toca el ojo junto al buscador y la ganancia y la utilidad se tapan en toda la app. Ideal cuando alguien está mirando la pantalla. Se queda así hasta que la vuelvas a mostrar.'},
