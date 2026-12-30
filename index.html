@@ -12762,7 +12762,7 @@ function fvAjustar(c, txt, maxW, tam, peso, fam){
   while(c.measureText(txt).width > maxW && t > 20){ t -= 2; c.font = `${peso} ${t}px ${fam}`; }
   return t;
 }
-const FV = {fondo:'#0b0b11', panel:'rgba(255,255,255,.045)', borde:'rgba(255,255,255,.09)', texto:'#f4f4f8', suave:'#9b9bb3', oro:'#d9b45a', oro2:'#f1d48a', verde:'#3fd3a0'};
+const FV = {fondo:'#0c0c0e', panel:'rgba(255,255,255,.04)', borde:'rgba(255,255,255,.08)', texto:'#f6f4ef', suave:'#a29f97', oro:'#e2b65c', oro2:'#efcf8a', verde:'#3fd3a0'};
 // Foto completa (sin cortar) sobre un fondo hecho con la misma foto difuminada
 function fvFoto(c, img, x, y, w, h, r){
   c.save(); fvRedondo(c, x, y, w, h, r); c.clip();
@@ -12787,6 +12787,8 @@ const FV_ICO = {
   tecno: ['M4 16a8 8 0 0 1 16 0', 'M12 16l4.2-4.8', 'M7 12.2l1 .8', 'M12 9v1.3', 'M17 12.2l-1 .8'],
   retoma: ['M4 8.5h14', 'M14.5 5l3.5 3.5-3.5 3.5', 'M20 15.5H6', 'M9.5 12L6 15.5 9.5 19'],
   financia: ['M3.5 6.5h17v11h-17z', 'M3.5 10.5h17', 'M7 14.5h4'],
+  camara: ['M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z', 'M15.4 13.5a3.4 3.4 0 1 1-6.8 0a3.4 3.4 0 1 1 6.8 0'],
+  zoom: ['M17.5 10.5a7 7 0 1 1-14 0a7 7 0 1 1 14 0', 'M15.5 15.5L21 21', 'M10.5 7.5v6', 'M7.5 10.5h6'],
 };
 function fvIcono(c, nombre, cx, cy, tam, color){
   c.save(); c.translate(cx - tam / 2, cy - tam / 2); c.scale(tam / 24, tam / 24);
@@ -12843,170 +12845,213 @@ async function fvDibujar(){
   const cg = document.getElementById('fv-cargando'); if(cg) cg.hidden = true;
 }
 // Dibuja la hoja de un vehículo. o.cat = {n, total} en el catálogo (sin hojas de fotos ni franja de facilidades)
+// ── Ficha v2: las fotos mandan ──
+// Mosaico que se adapta a cómo se tomaron las fotos: si la principal es vertical (lo normal con el
+// celular) se ve COMPLETA y grande a la izquierda y las demás al lado; si es horizontal, va arriba a lo
+// ancho. Un solo color de acento, sin cajas de colores, y el contacto bien visible.
+function fvCelda(c, img, x, y, w, h, r, fy){
+  c.save(); fvRedondo(c, x, y, w, h, r); c.clip();
+  if(!img){ const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#1a1a1e'); g.addColorStop(1, '#111114'); c.fillStyle = g; c.fillRect(x, y, w, h); c.restore(); return; }
+  const k = Math.max(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  if('filter' in c) c.filter = 'contrast(1.05) saturate(1.06)';
+  c.drawImage(img, x - (iw - w) / 2, y - (ih - h) * (fy == null ? .5 : fy), iw, ih);
+  if('filter' in c) c.filter = 'none';
+  c.restore();
+  c.save(); fvRedondo(c, x + .75, y + .75, w - 1.5, h - 1.5, r); c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+}
+// Fondo de ambiente: la misma foto muy difuminada y oscura (para una sola foto vertical)
+function fvAmbiente(c, img, x, y, w, h, r){
+  c.save(); fvRedondo(c, x, y, w, h, r); c.clip();
+  if('filter' in c){ c.filter = 'blur(46px) brightness(.42) saturate(1.1)'; const k = Math.max(w / img.width, h / img.height) * 1.15; c.drawImage(img, x + (w - img.width * k) / 2, y + (h - img.height * k) / 2, img.width * k, img.height * k); c.filter = 'none'; }
+  else { const t = document.createElement('canvas'); t.width = 18; t.height = Math.max(1, Math.round(18 * img.height / img.width)); t.getContext('2d').drawImage(img, 0, 0, t.width, t.height); const k = Math.max(w / t.width, h / t.height); c.drawImage(t, x + (w - t.width * k) / 2, y + (h - t.height * k) / 2, t.width * k, t.height * k); c.fillStyle = 'rgba(8,8,10,.58)'; c.fillRect(x, y, w, h); }
+  c.restore();
+}
+function fvMas(c, x, y, w, h, r, n){
+  c.save(); fvRedondo(c, x, y, w, h, r); c.clip(); c.fillStyle = 'rgba(6,6,8,.58)'; c.fillRect(x, y, w, h); c.restore();
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `700 ${Math.min(64, w * .26)}px 'Geist', sans-serif`; c.fillText('+' + n, x + w / 2, y + h / 2 + 10);
+  c.font = `500 19px 'Geist', sans-serif`; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText(n === 1 ? 'foto más' : 'fotos más', x + w / 2, y + h / 2 + 44); c.textAlign = 'left';
+}
+function fvMosaico(c, fotos, total, x, y, w, h){
+  const rects = [], gap = 14, r = 26;
+  if(!fotos.length) return {rects, main: null};
+  const main = fotos[0], a = main.im.width / main.im.height, ext = fotos.slice(1, 5), oculto = Math.max(0, total - 1 - ext.length);
+  let mainR = null;
+  const celda = (p, cx, cy, cw, ch, fy, ultimo)=>{ fvCelda(c, p.im, cx, cy, cw, ch, r, fy); rects.push({x: cx, y: cy, w: cw, h: ch, i: p.i}); if(ultimo && oculto) fvMas(c, cx, cy, cw, ch, r, oculto); };
+  if(a < .95){
+    if(!ext.length){
+      fvAmbiente(c, main.im, x, y, w, h, r);
+      const mw = Math.min(w, Math.round(h * a)), mx = x + (w - mw) / 2;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 12; fvRedondo(c, mx, y, mw, h, r); c.fillStyle = '#000'; c.fill(); c.restore();
+      celda(main, mx, y, mw, h, .5); mainR = {x: mx, y, w: mw, h};
+      c.save(); fvRedondo(c, x + .75, y + .75, w - 1.5, h - 1.5, r); c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+      return {rects, main: mainR};
+    }
+    const mw = Math.min(Math.round(h * a), Math.round(w * .66)), rw = w - gap - mw, rx = x + mw + gap, k = ext.length;
+    celda(main, x, y, mw, h, .5); mainR = {x, y, w: mw, h};
+    const hh = (h - gap) / 2, hw = (rw - gap) / 2;
+    if(k === 1) celda(ext[0], rx, y, rw, h, .55, true);
+    else if(k === 2){ celda(ext[0], rx, y, rw, hh, .55); celda(ext[1], rx, y + hh + gap, rw, hh, .55, true); }
+    else if(k === 3){ celda(ext[0], rx, y, rw, hh, .55); celda(ext[1], rx, y + hh + gap, hw, hh, .55); celda(ext[2], rx + hw + gap, y + hh + gap, hw, hh, .55, true); }
+    else ext.forEach((p, j)=>celda(p, rx + (j % 2) * (hw + gap), y + (j > 1 ? hh + gap : 0), hw, hh, .55, j === 3));
+  } else {
+    if(!ext.length){ celda(main, x, y, w, h, .5); return {rects, main: {x, y, w, h}}; }
+    const mh = Math.min(Math.round(w / a), h - 250 - gap), fh = h - mh - gap, k = ext.length, fw = (w - gap * (k - 1)) / k;
+    celda(main, x, y, w, mh, .5); mainR = {x, y, w, h: mh};
+    ext.forEach((p, j)=>celda(p, x + j * (fw + gap), y + mh + gap, fw, fh, .55, j === k - 1));
+  }
+  return {rects, main: mainR};
+}
 async function fvPintar(cv, v, tipo, o, sigue){
-  const SG = "'Geist', 'Geist', sans-serif", IN = "'Geist', sans-serif";
-  try { await Promise.all(['700 80px "Geist"', '600 30px "Geist"', '400 30px Geist', '600 30px Geist', '700 30px Geist'].map(f=>document.fonts.load(f))); } catch(e){}
+  const SG = "'Geist', sans-serif", IN = "'Geist', sans-serif", MONO = "'Geist Mono', 'Geist', monospace";
+  try { await Promise.all(['700 80px "Geist"', '600 30px "Geist"', '500 30px Geist', '400 30px Geist', '700 40px "Geist Mono"'].map(f=>document.fonts.load(f))); } catch(e){}
   const [logo, ...imgs] = await Promise.all([cumLogo(), ...o.fotos.map(fvImg)]);
   if(sigue && !sigue()) return null;
   const R = {imgs, rects: [], wa: null};
-  const W = 1240, H = 1754, M = 64, c = cv.getContext('2d');
-  c.clearRect(0, 0, W, H);
+  const W = 1240, H = 1754, M = 48, IW = W - 2 * M, c = cv.getContext('2d');
+  const esp = px=>{ try { c.letterSpacing = px + 'px'; } catch(e){} };
+  const fem = tipo !== 'carro';
+  c.clearRect(0, 0, W, H); c.textBaseline = 'alphabetic'; c.textAlign = 'left'; esp(0);
   c.fillStyle = FV.fondo; c.fillRect(0, 0, W, H);
-  let g = c.createRadialGradient(W * .85, -80, 40, W * .85, -80, 900); g.addColorStop(0, 'rgba(217,180,90,.16)'); g.addColorStop(1, 'rgba(217,180,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  g = c.createRadialGradient(0, H, 40, 0, H, 900); g.addColorStop(0, 'rgba(90,120,255,.08)'); g.addColorStop(1, 'rgba(90,120,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  let g = c.createRadialGradient(W / 2, -260, 60, W / 2, -260, 1100); g.addColorStop(0, 'rgba(255,236,205,.07)'); g.addColorStop(1, 'rgba(255,236,205,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 
-  // Encabezado
-  let y = 50;
-  if(logo){ c.save(); c.beginPath(); c.arc(M + 38, y + 38, 38, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); const k = Math.min(68 / logo.width, 68 / logo.height); c.drawImage(logo, M + 38 - logo.width * k / 2, y + 38 - logo.height * k / 2, logo.width * k, logo.height * k); c.restore(); }
-  const tx = M + (logo ? 96 : 0);
-  c.textBaseline = 'alphabetic'; c.fillStyle = FV.texto; c.font = `700 32px ${SG}`; c.fillText(MC_EMPRESA.nombre, tx, y + 34);
-  c.fillStyle = FV.oro; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.sub, tx, y + 62);
-  c.textAlign = 'right'; c.fillStyle = FV.suave; c.font = `500 18px ${IN}`;
-  if(o.cat){ c.fillText(`Vehículo ${o.cat.n} de ${o.cat.total}`, W - M, y + 34); c.fillStyle = FV.oro2; c.font = `600 18px ${IN}`; c.fillText('Ver todo el catálogo', W - M, y + 62); R.indice = {x: W - M - 260, y: y + 10, w: 260, h: 64}; }
-  else { c.fillText('Ficha del vehículo', W - M, y + 34); c.fillStyle = '#6f6f88'; c.fillText(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - M, y + 62); }
+  // ── Encabezado: la marca a la izquierda, "Disponible" a la derecha
+  let y = 40;
+  if(logo){ c.save(); c.beginPath(); c.arc(M + 29, y + 30, 29, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); const k = Math.min(52 / logo.width, 52 / logo.height); c.drawImage(logo, M + 29 - logo.width * k / 2, y + 30 - logo.height * k / 2, logo.width * k, logo.height * k); c.restore(); }
+  const tx = M + (logo ? 74 : 0);
+  c.fillStyle = FV.texto; c.font = `700 25px ${SG}`; esp(-.3); c.fillText(MC_EMPRESA.nombre, tx, y + 27); esp(0);
+  c.fillStyle = FV.suave; c.font = `500 16px ${IN}`; c.fillText(MC_EMPRESA.sub, tx, y + 51);
+  c.textAlign = 'right';
+  if(o.cat){
+    c.fillStyle = FV.suave; c.font = `500 17px ${IN}`; c.fillText(`Vehículo ${o.cat.n} de ${o.cat.total}`, W - M, y + 26);
+    c.fillStyle = FV.oro2; c.font = `600 17px ${IN}`; c.fillText('Ver todo el catálogo  →', W - M, y + 51); R.indice = {x: W - M - 260, y: y, w: 260, h: 62};
+  } else {
+    c.font = `600 17px ${IN}`; const tw = c.measureText('Disponible').width, cw = tw + 52, cx = W - M - cw;
+    c.save(); fvRedondo(c, cx, y + 4, cw, 38, 19); c.fillStyle = 'rgba(63,211,160,.1)'; c.fill(); c.strokeStyle = 'rgba(63,211,160,.35)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+    c.beginPath(); c.arc(cx + 20, y + 23, 5, 0, Math.PI * 2); c.fillStyle = '#3fd3a0'; c.fill();
+    c.fillStyle = '#c9f5e4'; c.fillText('Disponible', W - M - 18, y + 29);
+    c.fillStyle = '#6e6c67'; c.font = `500 14px ${IN}`; c.fillText('Actualizada el ' + new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long'}), W - M, y + 64);
+  }
   c.textAlign = 'left';
-  y += 102;
-  c.fillStyle = 'rgba(217,180,90,.35)'; c.fillRect(M, y, W - 2 * M, 2); y += 26;
+  y = 128;
 
-  // Datos para medir
+  // ── Medidas de lo que va debajo de las fotos (las fotos toman todo el espacio que sobre)
   const detalles = [];
   const anio = (String(v.modelo || '').match(/(19|20)\d\d/) || [])[0];
   if(anio || v.modelo) detalles.push(['Modelo', anio || v.modelo]);
   if(o.km) detalles.push(['Kilometraje', /km/i.test(o.km) ? o.km : (o.km.replace(/\D/g,'') ? Number(o.km.replace(/\D/g,'')).toLocaleString('es-CO') + ' km' : o.km)]);
   if(v.color) detalles.push(['Color', v.color]);
-  if(v.cilindraje) detalles.push(['Cilindraje', v.cilindraje]);
-  const inc = fvIncluye(v, o, tipo);
-  const peq = imgs.slice(1).map((im, i)=>({im, i: i + 1})).filter(p=>p.im).slice(0, 4), nPeq = peq.length;
-  c.font = `400 21px ${IN}`; const notaL = o.nota ? fvLineas(c, '“' + o.nota + '”', W - 2 * M - 40).slice(0, 2) : [];
-  const fac = o.cat ? [] : [o.retoma && {ico:'retoma', tit: tipo === 'carro' ? 'Recibimos tu vehículo' : 'Recibimos tu moto', det:'Como parte de pago'}, o.financia && {ico:'financia', tit:'Financiamos una parte', det:'Pagas una parte y el resto a cuotas'}].filter(Boolean);
-  const hFac = fac.length ? 128 : 0;
-  const gap = 14, hTitulo = 118, hDet = detalles.length ? 116 : 0, hInc = inc.length ? 214 : 0, hNota = notaL.length ? notaL.length * 30 + 30 : 0, hPie = 140;
-  const thW = nPeq ? (W - 2 * M - gap * (Math.max(nPeq, 3) - 1)) / Math.max(nPeq, 3) : 0, thH = nPeq ? Math.round(Math.min(thW * .72, 230)) : 0;
-  const hPeq = nPeq ? thH + (o.cat ? 14 : 50) : 0;
-  let hFoto = H - (y + hTitulo + hDet + hInc + hFac + hNota + hPie + hPeq + 20) - 22;
-  hFoto = Math.max(440, Math.min(hFoto, 900));
+  if(v.cilindraje) detalles.push(['Cilindraje', /cc|c\.c/i.test(String(v.cilindraje)) ? v.cilindraje : v.cilindraje + ' cc']);
+  const corto = {traspaso: 'Nosotros hacemos el trámite'};
+  const inc = fvIncluye(v, o, tipo).map(it=>({ico: it.ico, tit: it.tit, l2: it.est || it.det, l3: it.est ? (corto[it.ico] || it.det) : ''}));
+  const fac = o.cat ? [] : [o.retoma && {ico:'retoma', tit: fem ? 'Recibimos tu moto' : 'Recibimos tu vehículo', l2: 'Como parte de pago', l3: ''}, o.financia && {ico:'financia', tit:'Financiamos una parte', l2:'El resto a cuotas', l3: ''}].filter(Boolean);
+  c.font = `500 20px ${IN}`; const notaL = o.nota ? fvLineas(c, '“' + o.nota + '”', IW - 30).slice(0, 2) : [];
+  const altoFila = L=>36 + (L.some(it=>it.l3) ? 88 : 62);
+  const hBen = (inc.length ? altoFila(inc) : 0) + (fac.length ? (inc.length ? 24 : 0) + altoFila(fac) : 0);
+  const hPie = 176, debajo = 34 + 104 + (detalles.length ? 22 + 92 : 0) + (hBen ? 32 + hBen : 0) + (notaL.length ? 26 + notaL.length * 30 : 0) + 26 + hPie;
+  const hFotos = Math.max(600, Math.min(1080, H - y - debajo));
 
-  // Foto principal, completa
-  fvFoto(c, imgs[0], M, y, W - 2 * M, hFoto, 24);
-  if(!imgs[0]){ c.fillStyle = '#4a4a60'; c.font = `600 24px ${IN}`; c.textAlign = 'center'; c.fillText(o.vacioTxt || 'Agrega fotos del vehículo', W / 2, y + hFoto / 2); c.textAlign = 'left'; }
-  else R.rects.push({x: M, y, w: W - 2 * M, h: hFoto, i: 0});
-  c.save(); fvRedondo(c, M, y, W - 2 * M, hFoto, 24); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; c.stroke(); c.restore();
-  y += hFoto + 14;
-
-  // Fotos pequeñas, completas y centradas
-  if(nPeq){
-    const total = nPeq * thW + (nPeq - 1) * gap, x0 = M + (W - 2 * M - total) / 2;
-    peq.forEach((p, k)=>{
-      const x = x0 + k * (thW + gap);
-      fvFoto(c, p.im, x, y, thW, thH, 16);
-      c.save(); fvRedondo(c, x, y, thW, thH, 16); c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1.5; c.stroke(); c.restore();
-      R.rects.push({x, y, w: thW, h: thH, i: p.i});
-    });
-    y += thH + 12;
+  // ── Fotos
+  const fotos = imgs.map((im, i)=>({im, i})).filter(p=>p.im);
+  const mos = fvMosaico(c, fotos, fotos.length, M, y, IW, hFotos);
+  if(!fotos.length){
+    c.save(); fvRedondo(c, M, y, IW, hFotos, 26); c.fillStyle = 'rgba(255,255,255,.03)'; c.fill(); c.setLineDash([10, 10]); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; c.stroke(); c.restore();
+    fvIcono(c, 'camara', W / 2, y + hFotos / 2 - 30, 56, '#5d5b56');
+    c.fillStyle = '#8b8880'; c.font = `600 24px ${IN}`; c.textAlign = 'center'; c.fillText(o.vacioTxt || 'Agrega fotos del vehículo', W / 2, y + hFotos / 2 + 40); c.textAlign = 'left';
   }
-  if(imgs[0] && !o.cat){
-    c.fillStyle = '#7a7a94'; c.font = `500 17px ${IN}`; c.textAlign = 'center';
-    c.fillText('Toca cualquier foto para verla completa y en grande', W / 2, y + 22); c.textAlign = 'left';
-    y += 38;
+  R.rects = mos.rects;
+  if(mos.main && !o.cat && fotos.length){
+    const t = 'Toca una foto para verla en grande'; c.font = `500 16px ${IN}`; const tw = c.measureText(t).width + 56, px = mos.main.x + 18, py = mos.main.y + mos.main.h - 18 - 40;
+    c.save(); fvRedondo(c, px, py, tw, 40, 20); c.fillStyle = 'rgba(10,10,12,.62)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.stroke(); c.restore();
+    fvIcono(c, 'zoom', px + 22, py + 20, 18, '#fff'); c.fillStyle = '#fff'; c.fillText(t, px + 40, py + 26);
   }
+  y += hFotos + 34;
 
-  // Nombre + placa
+  // ── Nombre y placa
   const placa = v.placa ? String(v.placa).toUpperCase() : '';
-  const pw = placa ? 236 : 0;
-  const tNom = fvAjustar(c, v.nombre || 'Vehículo', W - 2 * M - pw - 30, 60, 700, SG);
-  c.fillStyle = FV.texto; c.font = `700 ${tNom}px ${SG}`; c.fillText(v.nombre || 'Vehículo', M, y + 72);
+  const pw = placa ? 214 : 0, ph = 80;
+  c.fillStyle = FV.oro; c.font = `600 16px ${IN}`; esp(2.4); c.fillText((fem ? 'LISTA PARA RODAR' : 'LISTO PARA RODAR'), M, y + 16); esp(0);
+  const nom = v.nombre || 'Vehículo', tNom = fvAjustar(c, nom, IW - pw - 30, 66, 700, SG);
+  c.fillStyle = FV.texto; c.font = `700 ${tNom}px ${SG}`; esp(-1.4); c.fillText(nom, M - 2, y + 86); esp(0);
   if(placa){
-    const px = W - M - pw, py = y + 12, ph = 90;
-    c.save(); fvRedondo(c, px, py, pw, ph, 14); c.fillStyle = '#f5cf1a'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#151515'; c.stroke(); c.restore();
-    c.fillStyle = '#151515'; c.textAlign = 'center';
-    const tP = fvAjustar(c, placa, pw - 34, 54, 700, "'Geist Mono', 'Geist', monospace"); c.font = `700 ${tP}px 'Geist Mono', 'Geist', monospace`; c.fillText(placa, px + pw / 2, py + 60);
-    c.font = `700 12px ${IN}`; c.fillText('COLOMBIA', px + pw / 2, py + 81); c.textAlign = 'left';
+    const px = W - M - pw, py = y + 14;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 18; c.shadowOffsetY = 6; fvRedondo(c, px, py, pw, ph, 12); c.fillStyle = '#f3c614'; c.fill(); c.restore();
+    c.save(); fvRedondo(c, px + 5, py + 5, pw - 10, ph - 10, 8); c.strokeStyle = '#141414'; c.lineWidth = 3; c.stroke(); c.restore();
+    c.fillStyle = '#141414'; c.textAlign = 'center';
+    const tP = fvAjustar(c, placa, pw - 40, 46, 700, MONO); c.font = `700 ${tP}px ${MONO}`; esp(1); c.fillText(placa, px + pw / 2, py + 52); esp(0);
+    c.font = `700 11px ${IN}`; esp(2); c.fillText('COLOMBIA', px + pw / 2, py + 69); esp(0); c.textAlign = 'left';
   }
-  y += hTitulo;
+  y += 104;
 
-  // Datos
+  // ── Datos en una línea limpia (sin cajas)
   if(detalles.length){
-    const n = detalles.length, w3 = (W - 2 * M - gap * (n - 1)) / n;
+    y += 22;
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(M, y, IW, 1.5);
+    const n = detalles.length, cw = IW / n;
     detalles.forEach(([k, val], i)=>{
-      const x = M + i * (w3 + gap);
-      c.save(); fvRedondo(c, x, y, w3, 100, 18); c.fillStyle = FV.panel; c.fill(); c.strokeStyle = FV.borde; c.lineWidth = 1.5; c.stroke(); c.restore();
-      c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(k, x + 22, y + 38);
-      const t = fvAjustar(c, String(val), w3 - 44, 30, 700, SG); c.fillStyle = FV.texto; c.font = `700 ${t}px ${SG}`; c.fillText(String(val), x + 22, y + 78);
+      const x = M + i * cw, px = i ? x + 28 : x;
+      if(i){ c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x, y + 22, 1.5, 54); }
+      c.fillStyle = FV.suave; c.font = `500 14px ${IN}`; esp(1.8); c.fillText(k.toUpperCase(), px, y + 40); esp(0);
+      const t = fvAjustar(c, String(val), cw - 40, 30, 650, SG); c.fillStyle = FV.texto; c.font = `650 ${t}px ${SG}`; esp(-.4); c.fillText(String(val), px, y + 76); esp(0);
     });
-    y += hDet;
+    y += 92;
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(M, y, IW, 1.5);
   }
 
-  // Incluye: tarjetas con personalidad
-  if(inc.length){
-    c.fillStyle = FV.oro2; c.font = `600 21px ${SG}`; c.fillText('Incluye', M, y + 22);
-    y += 38;
-    const n = inc.length, w4 = (W - 2 * M - gap * (n - 1)) / n, h4 = 160;
-    inc.forEach((it, i)=>{
-      const x = M + i * (w4 + gap);
-      c.save(); fvRedondo(c, x, y, w4, h4, 20);
-      const gg = c.createLinearGradient(x, y, x, y + h4); gg.addColorStop(0, it.fondo + '.16)'); gg.addColorStop(1, it.fondo + '.04)'); c.fillStyle = gg; c.fill();
-      c.strokeStyle = it.fondo + '.38)'; c.lineWidth = 1.5; c.stroke(); c.restore();
-      // ícono en círculo
-      c.save(); c.beginPath(); c.arc(x + 46, y + 48, 26, 0, Math.PI * 2); c.fillStyle = it.fondo + '.18)'; c.fill(); c.restore();
-      fvIcono(c, it.ico, x + 46, y + 48, 30, it.col);
-      const tx2 = x + 86, anchoT = w4 - 86 - 18;
-      c.fillStyle = FV.texto; c.font = `700 ${fvAjustar(c, it.tit, anchoT, 24, 700, SG)}px ${SG}`; c.fillText(it.tit, tx2, y + 44);
-      if(it.est){ c.fillStyle = it.col; c.font = `700 19px ${IN}`; c.fillText(it.est, tx2, y + 72); }
-      c.fillStyle = '#b9b9cf'; c.font = `500 ${n === 1 ? 20 : 18}px ${IN}`;
-      const dl = fvLineas(c, it.det, w4 - 40).slice(0, 2);
-      dl.forEach((l, k)=>c.fillText(l, x + 22, y + (it.est ? 112 : 98) + k * 26));
+  // ── Lo que incluye y las facilidades: mismo estilo, un solo color
+  const colW = (IW - 2 * 24) / 3;
+  const fila = (titulo, items)=>{
+    c.fillStyle = FV.suave; c.font = `600 14px ${IN}`; esp(2.2); c.fillText(titulo.toUpperCase(), M, y + 14); esp(0);
+    y += 36;
+    items.slice(0, 3).forEach((it, i)=>{
+      const x = M + i * (colW + 24);
+      c.save(); c.beginPath(); c.arc(x + 25, y + 25, 25, 0, Math.PI * 2); c.fillStyle = 'rgba(226,182,92,.1)'; c.fill(); c.strokeStyle = 'rgba(226,182,92,.28)'; c.lineWidth = 1.2; c.stroke(); c.restore();
+      fvIcono(c, it.ico, x + 25, y + 25, 25, FV.oro2);
+      const tx2 = x + 66, aw = colW - 66;
+      c.fillStyle = FV.texto; c.font = `650 ${fvAjustar(c, it.tit, aw, 21, 650, SG)}px ${SG}`; c.fillText(it.tit, tx2, y + 21);
+      c.fillStyle = '#d9d5cc'; c.font = `500 ${fvAjustar(c, it.l2, aw, 17, 500, IN)}px ${IN}`; c.fillText(it.l2, tx2, y + 47);
+      if(it.l3){ c.fillStyle = FV.suave; c.font = `500 ${fvAjustar(c, it.l3, aw, 15, 500, IN)}px ${IN}`; c.fillText(it.l3, tx2, y + 70); }
     });
-    y += h4 + 16;
+    y += altoFila(items) - 36;
+  };
+  if(hBen){
+    y += 32;
+    if(inc.length) fila(fem ? 'Te la entregamos con' : 'Te lo entregamos con', inc);
+    if(fac.length){ if(inc.length) y += 24; fila('Facilidades para comprar', fac); }
   }
 
-  // Facilidades para comprar: franja con borde degradado
-  if(fac.length){
-    const hb = 108, wb = W - 2 * M;
-    c.save(); fvRedondo(c, M, y, wb, hb, 20);
-    const gf = c.createLinearGradient(M, y, M + wb, y + hb); gf.addColorStop(0, 'rgba(167,139,250,.14)'); gf.addColorStop(1, 'rgba(217,180,90,.12)'); c.fillStyle = gf; c.fill();
-    const gb = c.createLinearGradient(M, y, M + wb, y); gb.addColorStop(0, 'rgba(167,139,250,.55)'); gb.addColorStop(1, 'rgba(217,180,90,.55)'); c.strokeStyle = gb; c.lineWidth = 1.6; c.stroke(); c.restore();
-    const wc = wb / fac.length;
-    fac.forEach((it, i)=>{
-      const x = M + i * wc, col = it.ico === 'retoma' ? '#c4b5fd' : '#f1d48a', fondo = it.ico === 'retoma' ? 'rgba(167,139,250,.2)' : 'rgba(217,180,90,.2)';
-      if(i){ c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x, y + 22, 1.5, hb - 44); }
-      c.save(); c.beginPath(); c.arc(x + 54, y + hb / 2, 27, 0, Math.PI * 2); c.fillStyle = fondo; c.fill(); c.restore();
-      fvIcono(c, it.ico, x + 54, y + hb / 2, 30, col);
-      const anchoT = wc - 100 - 20;
-      c.fillStyle = FV.texto; c.font = `700 ${fvAjustar(c, it.tit, anchoT, 25, 700, SG)}px ${SG}`; c.fillText(it.tit, x + 96, y + 48);
-      c.fillStyle = '#b9b9cf'; c.font = `500 ${fvAjustar(c, it.det, anchoT, 19, 500, IN)}px ${IN}`; c.fillText(it.det, x + 96, y + 78);
-    });
-    y += hFac;
-  }
-
-  // Nota
+  // ── Nota
   if(notaL.length){
-    c.fillStyle = FV.oro; c.fillRect(M, y + 4, 4, notaL.length * 30 + 4);
-    c.fillStyle = '#e8dcbc'; c.font = `400 21px ${IN}`;
-    notaL.forEach((l, i)=>c.fillText(l, M + 24, y + 28 + i * 30));
-    y += hNota;
+    y += 26;
+    c.fillStyle = FV.oro; c.fillRect(M, y - 4, 3, notaL.length * 30 + 2);
+    c.fillStyle = '#e9e4d8'; c.font = `500 20px ${IN}`;
+    notaL.forEach((l, i)=>c.fillText(l, M + 22, y + 18 + i * 30));
   }
 
-  // Pie: contacto
-  const py = H - 122;
-  c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(M, py - 24, W - 2 * M, 2);
+  // ── Contacto: un botón grande de WhatsApp
+  const cy = H - hPie + 12, ch = 116;
   const tel = o.telOn && o.tel ? o.tel.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '').replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3') : '';
+  c.save(); fvRedondo(c, M, cy, IW, ch, 26);
+  if(tel){ const gw = c.createLinearGradient(M, cy, M + IW, cy); gw.addColorStop(0, 'rgba(37,211,102,.14)'); gw.addColorStop(1, 'rgba(37,211,102,.04)'); c.fillStyle = gw; c.fill(); c.strokeStyle = 'rgba(37,211,102,.38)'; }
+  else { c.fillStyle = 'rgba(255,255,255,.035)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.09)'; }
+  c.lineWidth = 1.5; c.stroke(); c.restore();
   if(tel){
-    const ix = M + 32, iy = py + 36;
-    c.save(); c.beginPath(); c.arc(ix, iy, 30, 0, Math.PI * 2); c.fillStyle = '#25d366'; c.fill();
-    c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(ix, iy, 16, Math.PI * .75, Math.PI * 2.55); c.stroke();
-    c.beginPath(); c.moveTo(ix - 11, iy + 11); c.lineTo(ix - 17, iy + 19); c.lineTo(ix - 5, iy + 15); c.fillStyle = '#fff'; c.fill(); c.restore();
-    c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 80, py + 22);
-    c.fillStyle = FV.texto; c.font = `700 36px ${SG}`; c.fillText(tel, M + 80, py + 62);
-    c.fillStyle = '#25d366'; c.font = `600 16px ${IN}`; c.fillText('Toca para escribirnos', M + 80, py + 88);
-    R.wa = {x: M, y: py - 6, w: 520, h: 104, tel: o.tel.replace(/\D/g, '')};
+    const ix = M + 66, iy = cy + ch / 2;
+    c.save(); c.beginPath(); c.arc(ix, iy, 34, 0, Math.PI * 2); c.fillStyle = '#25d366'; c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.beginPath(); c.arc(ix, iy - 1, 17, Math.PI * .75, Math.PI * 2.55); c.stroke();
+    c.beginPath(); c.moveTo(ix - 12, iy + 11); c.lineTo(ix - 19, iy + 20); c.lineTo(ix - 6, iy + 15); c.fillStyle = '#fff'; c.fill(); c.restore();
+    c.fillStyle = '#bdeccf'; c.font = `500 18px ${IN}`; c.fillText('Escríbenos por WhatsApp', M + 120, cy + 44);
+    c.fillStyle = '#fff'; c.font = `700 40px ${SG}`; esp(-.6); c.fillText(tel, M + 120, cy + 88); esp(0);
+    R.wa = {x: M, y: cy, w: IW, h: ch, tel: o.tel.replace(/\D/g, '')};
   } else {
-    c.fillStyle = FV.texto; c.font = `700 28px ${SG}`; c.fillText(MC_EMPRESA.nombre, M, py + 38);
-    c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.linea, M, py + 66);
+    c.fillStyle = FV.texto; c.font = `700 28px ${SG}`; c.fillText(MC_EMPRESA.nombre, M + 34, cy + 52);
+    c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText(MC_EMPRESA.linea, M + 34, cy + 82);
   }
   c.textAlign = 'right';
-  c.fillStyle = FV.oro2; c.font = `600 21px ${SG}`; c.fillText('Precio y forma de pago', W - M, py + 28);
-  c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('a convenir directamente', W - M, py + 54);
-  c.fillStyle = '#55556c'; c.font = `500 14px ${IN}`; c.textAlign = 'center'; c.fillText(`${MC_EMPRESA.nombre} · ${MC_EMPRESA.linea}`, W / 2, H - 24); c.textAlign = 'left';
+  c.fillStyle = FV.texto; c.font = `600 21px ${SG}`; c.fillText('Precio y forma de pago', W - M - 34, cy + 52);
+  c.fillStyle = FV.suave; c.font = `500 18px ${IN}`; c.fillText('a convenir directamente', W - M - 34, cy + 80);
+  if(tel){ c.fillStyle = '#25d366'; c.font = `600 15px ${IN}`; c.fillText('Toca para escribirnos  →', W - M - 34, cy + 104 - 2); }
+  if(tel){ c.fillStyle = '#5c5a55'; c.font = `500 14px ${IN}`; c.textAlign = 'center'; c.fillText(`${MC_EMPRESA.nombre}  ·  ${MC_EMPRESA.linea}`, W / 2, H - 26); c.textAlign = 'left'; }
   return R;
 }
 function fvArchivo(){ const v = fvVeh(_fv.tipo, _fv.id) || {}; return `${(v.nombre || 'Vehiculo')}${v.placa ? ' ' + String(v.placa).toUpperCase() : ''}`.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ-]/g, '').trim() + '.pdf'; }
@@ -13034,22 +13079,23 @@ async function fvPdfDe(cv, v, R){
     const msg = `Hola, vi la ficha de ${v.nombre || 'el vehículo'}${v.placa ? ' (' + String(v.placa).toUpperCase() + ')' : ''} y me interesa. ¿Me das más información?`;
     doc.link(R.wa.x * mm, R.wa.y * mm, R.wa.w * mm, R.wa.h * mm, {url: `https://wa.me/${t}?text=${encodeURIComponent(msg)}`});
   }
-  // Una hoja por foto: completa, grande y con buena calidad para hacer zoom
+  // Una hoja por foto: completa, lo más grande posible y con buena calidad para hacer zoom
   fotos.forEach((p, k)=>{
     doc.addPage('a4', 'portrait');
-    doc.setFillColor(11, 11, 17); doc.rect(0, 0, 210, 297, 'F');
-    doc.setTextColor(244, 244, 248); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
-    doc.text(String(v.nombre || 'Vehículo'), 12, 18);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(155, 155, 179);
-    doc.text(`Foto ${k + 1} de ${fotos.length}${v.placa ? '   ·   Placa ' + String(v.placa).toUpperCase() : ''}`, 12, 25);
-    doc.setTextColor(217, 180, 90); doc.text(MC_EMPRESA.nombre, 198, 18, {align:'right'});
-    const j = fvJpeg(p.im, 2000), aw = 186, ah = 240, kk = Math.min(aw / j.w, ah / j.h), w = j.w * kk, h = j.h * kk;
-    doc.addImage(j.data, 'JPEG', 12 + (aw - w) / 2, 33 + (ah - h) / 2, w, h);
+    doc.setFillColor(12, 12, 14); doc.rect(0, 0, 210, 297, 'F');
+    doc.setTextColor(246, 244, 239); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+    doc.text(String(v.nombre || 'Vehículo'), 10, 15.5);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(162, 159, 151);
+    doc.text(`Foto ${k + 1} de ${fotos.length}${v.placa ? '   ·   Placa ' + String(v.placa).toUpperCase() : ''}`, 10, 21.5);
+    doc.setTextColor(226, 182, 92); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.text(MC_EMPRESA.nombre, 200, 15.5, {align:'right'});
+    doc.setDrawColor(40, 40, 44); doc.setLineWidth(.25); doc.line(10, 25.5, 200, 25.5);
+    const j = fvJpeg(p.im, 2200), aw = 190, ah = 248, kk = Math.min(aw / j.w, ah / j.h), w = j.w * kk, h = j.h * kk;
+    doc.addImage(j.data, 'JPEG', 10 + (aw - w) / 2, 29 + (ah - h) / 2, w, h);
     // navegación
-    doc.setDrawColor(217, 180, 90); doc.setLineWidth(.3); doc.roundedRect(12, 279, 52, 10, 2, 2, 'S');
-    doc.setTextColor(241, 212, 138); doc.setFontSize(10); doc.text('Volver a la ficha', 38, 285.6, {align:'center'});
-    doc.link(12, 279, 52, 10, {pageNumber: 1});
-    if(k < fotos.length - 1){ doc.roundedRect(146, 279, 52, 10, 2, 2, 'S'); doc.text('Siguiente foto', 172, 285.6, {align:'center'}); doc.link(146, 279, 52, 10, {pageNumber: k + 3}); }
+    const boton = (x, txt, pag)=>{ doc.setFillColor(28, 28, 32); doc.setDrawColor(58, 56, 52); doc.setLineWidth(.25); doc.roundedRect(x, 281, 56, 10, 5, 5, 'FD');
+      doc.setTextColor(239, 207, 138); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.text(txt, x + 28, 287.4, {align:'center'}); doc.link(x, 281, 56, 10, {pageNumber: pag}); };
+    boton(10, '<  Volver a la ficha', 1);
+    if(k < fotos.length - 1) boton(144, 'Siguiente foto  >', k + 3);
   });
   doc.setProperties({title: `${v.nombre || 'Vehículo'} · ${MC_EMPRESA.nombre}`, author: MC_EMPRESA.nombre});
   return doc.output('blob');
@@ -18626,8 +18672,11 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.28';
+const MC_VERSION = '2026.12.29';
 const MC_NOVEDADES = [
+  {v:'2026.12.29', fecha:'2026-12-30', importante:true, titulo:'Fichas nuevas: las fotos mandan', items:[
+    {para:'todos', ico:'documento', t:'Fotos más grandes y completas', d:'La ficha se acomoda a tus fotos: las verticales del celular se ven completas y grandes, con las demás al lado en un mosaico.'},
+    {para:'todos', ico:'billete', t:'Más limpia y con personalidad', d:'Menos cajas de colores, datos en una sola línea, "Disponible", la placa amarilla y un botón grande de WhatsApp para que el cliente te escriba.'}]},
   {v:'2026.12.28', fecha:'2026-12-30', importante:true, titulo:'PDF y fotos para tus clientes', items:[
     {para:'equipo', ico:'documento', t:'Envía el PDF con fotos', d:'En cada vehículo toca "Ficha o PDF para el cliente" y luego "Enviar PDF con fotos": la ficha y una hoja grande por cada foto, con tu WhatsApp.', ir:'inventario'},
     {para:'equipo', ico:'camara', t:'Saca las fotos', d:'Con "Sacar las fotos" envías todas juntas o tocas una para mandarla sola, sin PDF.', ir:'inventario'},
