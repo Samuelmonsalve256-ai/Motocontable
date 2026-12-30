@@ -3691,6 +3691,22 @@ html.bq-abierta{overflow:hidden}
 .av-reg small{font-size:11.5px;color:var(--text3)}
 .av-reg em{flex:none;font-style:normal;font-size:12px;font-weight:600;max-width:55%;text-align:right}
 .av-reg em.ok{color:var(--green)}.av-reg em.mal{color:var(--amber)}
+
+#fv-prog{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9400;width:min(360px,calc(100vw - 32px));padding:12px 14px 11px;border-radius:14px;background:rgba(24,24,30,.97);border:1px solid var(--border2);box-shadow:0 20px 50px -18px rgba(0,0,0,.9);transition:opacity .25s,transform .25s}
+#fv-prog.fuera{opacity:0;transform:translate(-50%,10px)}
+.fv-prog-t{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}.fv-prog-t span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-prog-t b{font:600 12px var(--f-mono);color:var(--accent)}.fv-prog-t svg{color:var(--accent)}
+.fv-prog-b{height:5px;margin:9px 0 6px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.fv-prog-b i{display:block;height:100%;border-radius:9px;background:var(--accent);transition:width .3s}
+#fv-prog small{font-size:11.5px;color:var(--text3)}
+@media (min-width:900px){ #fv-prog{bottom:24px} }
+
+.eqa-env{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:520px){ .eqa-env{grid-template-columns:1fr 1fr} }
+.eqa-fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 14px}
+.eqa-foto-it{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--bg3);cursor:pointer}
+.eqa-foto-it img{width:100%;height:100%;object-fit:cover;display:block}
+.eqa-foto-it span{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.eqa-foto-it em{position:absolute;left:6px;top:6px;font:600 10.5px var(--f-mono);font-style:normal;padding:2px 6px;border-radius:6px;color:#fff;background:rgba(0,0,0,.5)}
+.eqa-foto-it:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -7762,6 +7778,7 @@ const MC_COND = {
   facturacion: {n:'Vender', u:'en vehículos', ph:'250000000', dinero:true},
   racha:       {n:'Racha de', u:'días seguidos vendiendo', ph:'7'}
 };
+Object.assign(MC_ICONOS, {enviar: '<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>'});
 Object.assign(MC_ICONOS, {camara: '<path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.4"/>'});
 const MC_META_TIPO_RACHA = {a:'#ef4444', b:'#fb923c', rgb:'239,68,68', label:'Racha', ico:'fuego'};
 const MC_META_SUENO = {a:'#f5c451', b:'#ff9d3c', rgb:'245,196,81', label:'Meta sueño', ico:'trofeo'};
@@ -10902,14 +10919,39 @@ function vcAbrirDetalles(p, id, foco){
   d.open = true; if(foco) setTimeout(()=>{ const el = document.getElementById(foco); if(el){ el.focus(); el.scrollIntoView({block:'center', behavior: mcMovReducido() ? 'auto' : 'smooth'}); } }, 60);
 }
 document.addEventListener('toggle', e=>{ const d = e.target; if(d && d.classList && d.classList.contains('vc-mas')){ if(d.open) _vcAbiertos.add(d.id); else _vcAbiertos.delete(d.id); } }, true);
+// Pinta la lista de vehículos cambiando SOLO las tarjetas que cambiaron: no salta arriba, no recarga
+// las fotos de las demás y el desplazamiento sigue fluido. Si cambió el orden o la cantidad, se pinta
+// todo pero se conserva dónde ibas.
+const _vcHtml = {moto: {}, carro: {}};
+function vcPintarLista(cont, tipo, lista){
+  const html = lista.map(v=>vcFicha(tipo, v)), ids = lista.map(v=>'veh-' + tipo + '-' + v.id);
+  const hijos = [...cont.children], cache = _vcHtml[tipo];
+  const mismoOrden = hijos.length === ids.length && hijos.every((e, i)=>e.id === ids[i]);
+  if(mismoOrden){
+    let cambio = 0;
+    lista.forEach((v, i)=>{ if(cache[ids[i]] === html[i]) return;
+      const t = document.createElement('template'); t.innerHTML = html[i].trim(); const nuevo = t.content.firstElementChild;
+      if(nuevo){ hijos[i].replaceWith(nuevo); cambio++; } });
+    lista.forEach((v, i)=>{ cache[ids[i]] = html[i]; });
+    if(cambio) vcRestaurarAbiertos();
+    return;
+  }
+  const sc = document.scrollingElement || document.documentElement, y = sc.scrollTop, main = document.querySelector('.main'), ym = main ? main.scrollTop : 0;
+  cont.style.minHeight = cont.offsetHeight + 'px';   // evita que la página se encoja un instante y te mande arriba
+  cont.innerHTML = html.join('');
+  _vcHtml[tipo] = {}; lista.forEach((v, i)=>{ _vcHtml[tipo][ids[i]] = html[i]; });
+  vcRestaurarAbiertos();
+  sc.scrollTop = y; if(main) main.scrollTop = ym;
+  requestAnimationFrame(()=>{ cont.style.minHeight = ''; });
+}
 function vcRestaurarAbiertos(){ _vcAbiertos.forEach(id=>{ const d = document.getElementById(id); if(d) d.open = true; }); try { mcHidratarFotos(); } catch(e){} }
 
 // ── MIS MOTOS ─────────────────────────────────────────────────────────────────
 function renderMotos(){
   // Limpiar duplicados por ID
-  const vistos = new Set();
+  const vistos = new Set(), antes = motos.length;
   motos = motos.filter(m=>{ if(vistos.has(m.id)) return false; vistos.add(m.id); return true; });
-  saveMotos();
+  if(motos.length !== antes) saveMotos();   // solo si de verdad había repetidos (antes guardaba y sincronizaba en cada repintado)
   renderAlertasInventario(motos, 'moto', 'alertas-inventario-motos');
   sepResumen('moto');
   const cont = document.getElementById('lista-motos');
@@ -10917,8 +10959,7 @@ function renderMotos(){
     cont.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${mcIco('moto',38)}</div><div class="empty-title">No hay motos registradas</div><div class="empty-sub">Clic en "+ Nueva moto".</div></div>`;
     return;
   }
-  cont.innerHTML = motos.map(mo=>vcFicha('moto', mo)).join('');
-  vcRestaurarAbiertos();
+  vcPintarLista(cont, 'moto', motos);
 }
 
 function agregarGasto(id){
@@ -12503,41 +12544,88 @@ function fvQuitar(tipo, id, i){
   });
 }
 function fvLeerImagen(file){
-  return new Promise((ok, mal)=>{ const r = new FileReader(); r.onload = e=>{ const img = new Image(); img.onload = ()=>ok(img); img.onerror = mal; img.src = e.target.result; }; r.onerror = mal; r.readAsDataURL(file); });
+  // Sin FileReader ni base64 (pesaba mucho con fotos grandes del celular)
+  return new Promise((ok, mal)=>{ const u = URL.createObjectURL(file), img = new Image();
+    img.onload = ()=>{ ok(img); setTimeout(()=>URL.revokeObjectURL(u), 2000); }; img.onerror = ()=>{ URL.revokeObjectURL(u); mal(new Error('No se pudo leer la foto')); }; img.src = u; });
 }
-function fvAgregar(tipo, id){
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
-  inp.onchange = async ()=>{
-    const v = fvVeh(tipo, id); if(!v) return;
-    const files = [...inp.files].filter(f=>f.type.startsWith('image/'));
-    if(!files.length) return;
-    if(!Array.isArray(v.fotos)) v.fotos = [];
-    const cupo = FV_MAX - v.fotos.length + (v.foto ? 0 : 1), usar = files.slice(0, Math.max(0, cupo));
-    if(files.length > usar.length) toast(`Solo caben ${FV_MAX} fotos adicionales por vehículo`, 'err');
-    toast(`Guardando ${usar.length} foto${usar.length !== 1 ? 's' : ''}…`);
-    let n = 0, local = 0;
-    for(const f of usar){
-      try {
-        const img = await fvLeerImagen(f);
-        let ref = null;
-        if(mcFotosNubeDisponible()){
-          try { const blob = await mcComprimirFoto(img, 1600, .84); ref = await mcSubirFotoBlob(blob); if(ref) _mcFotoLocal[ref] = URL.createObjectURL(blob); } catch(e){ ref = null; }
-        }
-        if(!ref){
-          const c = document.createElement('canvas'), k = Math.min(1, 900 / Math.max(img.width, img.height));
-          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          ref = c.toDataURL('image/jpeg', .66); local++;
-        }
-        if(!v.foto) v.foto = ref; else v.fotos.push(ref);
-        try { fvGuardar(tipo); n++; }
-        catch(e){ if(v.fotos[v.fotos.length-1] === ref) v.fotos.pop(); else if(v.foto === ref) v.foto = ''; toast('Sin espacio en este dispositivo. Inicia sesión para guardar las fotos en la nube.', 'err'); break; }
-      } catch(e){ console.log('No se pudo leer una foto', e); }
+// Decodifica rápido y con poca memoria (respeta la orientación de la foto)
+async function fvDecodificar(file){
+  if(window.createImageBitmap){
+    try { return await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch(e){}
+    try { return await createImageBitmap(file); } catch(e){}
+  }
+  return fvLeerImagen(file);
+}
+const fvConTiempo = (p, ms, que)=>Promise.race([p, new Promise((_, mal)=>setTimeout(()=>mal(new Error(que || 'tardó demasiado')), ms))]);
+// Una foto: se comprime y se sube a la nube (con tiempo límite y un reintento). Si no se puede, queda en el dispositivo.
+async function fvProcesarFoto(file){
+  const img = await fvConTiempo(fvDecodificar(file), 25000, 'no se pudo leer');
+  try {
+    let ref = null;
+    if(mcFotosNubeDisponible()){
+      const blob = await mcComprimirFoto(img, 1600, .84);
+      for(let intento = 0; intento < 2 && !ref; intento++){ try { ref = await fvConTiempo(mcSubirFotoBlob(blob), 40000, 'la nube no respondió'); } catch(e){ ref = null; } }
+      if(ref){ _mcFotoLocal[ref] = URL.createObjectURL(blob); return {ref, local: false}; }
     }
-    fvRefrescarTodo(tipo, id);
-    if(n) mcNotificar({tipo:'foto', titulo: n === 1 ? 'Foto agregada' : `${n} fotos agregadas`, texto: local ? 'Guardadas en este dispositivo · se suben a la nube cuando se pueda' : `Guardadas en la nube · ${v.nombre || ''}`});
-    if(local && typeof mcSubirFotosPendientes === 'function') setTimeout(()=>mcSubirFotosPendientes(), 1500);
-  };
+    const c = document.createElement('canvas'), k = Math.min(1, 900 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return {ref: c.toDataURL('image/jpeg', .66), local: true};
+  } finally { try { if(img.close) img.close(); } catch(e){} }
+}
+let _fvSubiendo = null;
+function fvAgregar(tipo, id){
+  if(_fvSubiendo){ mcNotificar({tipo:'info', titulo:'Espera un momento', texto:`Todavía se están subiendo ${_fvSubiendo.total - _fvSubiendo.hechas} foto(s)`, sonido:false}); return; }
+  // El selector va dentro de la página: en iPhone, si queda suelto, a veces no devuelve las fotos elegidas
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.onchange = ()=>{ const files = [...(inp.files || [])]; inp.remove(); if(files.length) fvSubirVarias(tipo, id, files); };
+  setTimeout(()=>{ if(document.body.contains(inp) && !inp.files.length) inp.remove(); }, 10 * 60000);
   inp.click();
+}
+async function fvSubirVarias(tipo, id, files){
+  const v0 = fvVeh(tipo, id); if(!v0) return;
+  files = files.filter(f=>/^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name || ''));
+  if(!files.length){ toast('Elige fotos (JPG o PNG)', 'err'); return; }
+  const ocupadas = (v0.fotos || []).length, cupo = FV_MAX - ocupadas + (v0.foto ? 0 : 1), usar = files.slice(0, Math.max(0, cupo));
+  if(!usar.length){ toast(`Ya tiene el máximo de ${FV_MAX} fotos adicionales`, 'err'); return; }
+  if(files.length > usar.length) toast(`Solo caben ${usar.length} foto${usar.length === 1 ? '' : 's'} más en este vehículo`, 'err');
+  _fvSubiendo = {tipo, id, total: usar.length, hechas: 0, fallas: 0, nombre: v0.nombre || ''};
+  fvProgreso();
+  const res = new Array(usar.length); let sig = 0;
+  // Dos a la vez: rápido sin ahogar el celular ni la conexión
+  const trabajar = async ()=>{ while(sig < usar.length){ const k = sig++;
+    try { res[k] = await fvProcesarFoto(usar[k]); } catch(e){ res[k] = null; _fvSubiendo.fallas++; console.log('Foto no agregada', e); }
+    _fvSubiendo.hechas++; fvProgreso(); } };
+  await Promise.all([trabajar(), trabajar()]);
+  const v = fvVeh(tipo, id), ok = res.filter(Boolean);
+  let guardadas = 0, locales = 0;
+  if(v && ok.length){
+    if(!Array.isArray(v.fotos)) v.fotos = [];
+    const fotoAntes = v.foto, fotosAntes = v.fotos.slice();
+    ok.forEach(r=>{ if(!v.foto) v.foto = r.ref; else v.fotos.push(r.ref); });   // en el mismo orden en que las elegiste
+    try { fvGuardar(tipo); guardadas = ok.length; locales = ok.filter(r=>r.local).length; }
+    catch(e){
+      // Sin espacio en el dispositivo: se guardan solo las que quedaron en la nube
+      v.foto = fotoAntes; v.fotos = fotosAntes.slice();
+      const nube = ok.filter(r=>!r.local); nube.forEach(r=>{ if(!v.foto) v.foto = r.ref; else v.fotos.push(r.ref); });
+      try { fvGuardar(tipo); guardadas = nube.length; } catch(e2){ v.foto = fotoAntes; v.fotos = fotosAntes; }
+      toast('Sin espacio en este dispositivo: algunas fotos no se guardaron. Inicia sesión para guardarlas en la nube.', 'err');
+    }
+  }
+  const fallas = usar.length - guardadas;
+  _fvSubiendo = null; fvProgreso();
+  fvRefrescarTodo(tipo, id);
+  if(guardadas) mcNotificar({tipo:'foto', titulo: guardadas === 1 ? 'Foto agregada' : `${guardadas} fotos agregadas`, texto: (locales ? 'Guardadas en este dispositivo · se suben a la nube cuando se pueda' : 'Guardadas en la nube') + (fallas ? ` · ${fallas} no se pudo${fallas === 1 ? '' : 'ieron'} agregar` : '') + ' · ' + (v ? v.nombre || '' : '')});
+  else toast('No se pudo agregar ninguna foto. Revisa tu conexión e inténtalo de nuevo.', 'err');
+  if(locales && typeof mcSubirFotosPendientes === 'function') setTimeout(()=>mcSubirFotosPendientes(), 1500);
+}
+// Barra de progreso mientras se suben las fotos (no bloquea la app)
+function fvProgreso(){
+  let el = document.getElementById('fv-prog'); const s = _fvSubiendo;
+  if(!s){ if(el){ el.classList.add('fuera'); setTimeout(()=>el.remove(), 300); } return; }
+  if(!el){ el = document.createElement('div'); el.id = 'fv-prog'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  const pct = Math.round(s.hechas / s.total * 100);
+  el.innerHTML = `<div class="fv-prog-t">${mcIco('camara', 15)}<span>Subiendo fotos${s.nombre ? ' · ' + ccEsc(s.nombre) : ''}</span><b>${Math.min(s.hechas + 1, s.total)} de ${s.total}</b></div><div class="fv-prog-b"><i style="width:${Math.max(6, pct)}%"></i></div><small>Puedes seguir usando la app mientras tanto</small>`;
 }
 
 // ── Ficha PDF ─────────────────────────────────────────────────────────────────
@@ -12929,17 +13017,22 @@ function fvJpeg(img, max){
 }
 async function fvPdfBlob(){
   await fvDibujar();
+  return fvPdfDe(document.getElementById('fv-canvas'), fvVeh(_fv.tipo, _fv.id) || {}, {imgs: _fv.imgs, rects: _fv.rects, wa: _fv.wa});
+}
+// Arma el PDF (hoja de la ficha + una hoja por foto). Lo usan el dueño y su equipo.
+async function fvPdfDe(cv, v, R){
+  R = R || {};
   const {jsPDF} = await ccCargarPdf(), doc = new jsPDF({unit:'mm', format:'a4', compress:true});
-  const v = fvVeh(_fv.tipo, _fv.id) || {}, mm = 210 / 1240;
+  const mm = 210 / 1240;
   doc.setFillColor(11, 11, 17); doc.rect(0, 0, 210, 297, 'F');
-  doc.addImage(document.getElementById('fv-canvas').toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297);
-  const fotos = (_fv.imgs || []).map((im, i)=>({im, i})).filter(p=>p.im);
+  doc.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297);
+  const fotos = (R.imgs || []).map((im, i)=>({im, i})).filter(p=>p.im);
   const pagDe = {}; fotos.forEach((p, k)=>{ pagDe[p.i] = k + 2; });
-  (_fv.rects || []).forEach(r=>{ if(pagDe[r.i]) doc.link(r.x * mm, r.y * mm, r.w * mm, r.h * mm, {pageNumber: pagDe[r.i]}); });
-  if(_fv.wa && _fv.wa.tel){
-    const t = _fv.wa.tel.length === 10 ? '57' + _fv.wa.tel : _fv.wa.tel;
+  (R.rects || []).forEach(r=>{ if(pagDe[r.i]) doc.link(r.x * mm, r.y * mm, r.w * mm, r.h * mm, {pageNumber: pagDe[r.i]}); });
+  if(R.wa && R.wa.tel){
+    const t = R.wa.tel.length === 10 ? '57' + R.wa.tel : R.wa.tel;
     const msg = `Hola, vi la ficha de ${v.nombre || 'el vehículo'}${v.placa ? ' (' + String(v.placa).toUpperCase() + ')' : ''} y me interesa. ¿Me das más información?`;
-    doc.link(_fv.wa.x * mm, _fv.wa.y * mm, _fv.wa.w * mm, _fv.wa.h * mm, {url: `https://wa.me/${t}?text=${encodeURIComponent(msg)}`});
+    doc.link(R.wa.x * mm, R.wa.y * mm, R.wa.w * mm, R.wa.h * mm, {url: `https://wa.me/${t}?text=${encodeURIComponent(msg)}`});
   }
   // Una hoja por foto: completa, grande y con buena calidad para hacer zoom
   fotos.forEach((p, k)=>{
@@ -14728,9 +14821,9 @@ function vigenciaImpuesto(impuesto){
 // ── CARROS ────────────────────────────────────────────────────────────────────
 function renderCarros(){
   // Limpiar duplicados por ID
-  const vistos = new Set();
+  const vistos = new Set(), antes = carros.length;
   carros = carros.filter(c=>{ if(vistos.has(c.id)) return false; vistos.add(c.id); return true; });
-  saveCarros();
+  if(carros.length !== antes) saveCarros();
   renderAlertasInventario(carros, 'carro', 'alertas-inventario-carros');
   sepResumen('carro');
   const cont = document.getElementById('lista-carros');
@@ -14738,8 +14831,7 @@ function renderCarros(){
     cont.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${mcIco('carro',38)}</div><div class="empty-title">No hay carros registrados</div><div class="empty-sub">Clic en "+ Nuevo carro".</div></div>`;
     return;
   }
-  cont.innerHTML = carros.map(ca=>vcFicha('carro', ca)).join('');
-  vcRestaurarAbiertos();
+  vcPintarLista(cont, 'carro', carros);
 }
 
 function agregarGastoCarro(id){
@@ -17854,7 +17946,7 @@ let _eqF = null;
 function eqAFicha(col, id){
   const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
   const yo = eqYo(), v = {...x.data};
-  _eqF = {col, id, v, tipo: col === 'carros' ? 'carro' : 'moto', fotos: eqFotos(v).slice(0, 5), tok: 0};
+  _eqF = {col, id, v, tipo: col === 'carros' ? 'carro' : 'moto', fotos: eqFotos(v).slice(0, 10), tok: 0, R: null};
   eqAHoja(`<div class="eqa-h" style="font-size:20px">Ficha para el cliente</div><p class="eqa-sub">Sin precio. Lleva tu número para que te escriban a ti.</p>
     <div class="eqa-fv"><canvas id="eqa-fv-cv" width="1240" height="1754"></canvas><div class="eqa-fv-carga" id="eqa-fv-carga">Preparando la ficha…</div></div>
     <div class="eqa-fv-op">
@@ -17865,7 +17957,9 @@ function eqAFicha(col, id){
       <input type="tel" inputmode="tel" id="eqa-fv-tel" value="${ccEsc(yo.telefono || '')}" placeholder="Tu número de WhatsApp" oninput="clearTimeout(window._eqFT);window._eqFT=setTimeout(eqAFichaPintar,300)">
     </div>
     <div class="eq-botones" style="flex-direction:column;align-items:stretch">
-      <button class="btn btn-primary" onclick="eqAFichaCompartir()">${mcIco('chat', 16)}Enviar por WhatsApp</button>
+      <button class="btn btn-primary" id="eqa-pdf-btn" onclick="eqAFichaPdf()">${mcIco('documento', 16)}Enviar PDF con fotos</button>
+      <button class="btn btn-ghost" onclick="eqAFichaCompartir()">${mcIco('chat', 16)}Enviar solo la imagen de la ficha</button>
+      <button class="btn btn-ghost" onclick="eqAFotos('${col}','${ccEsc(id)}')">${mcIco('camara', 16)}Sacar las fotos (sin PDF)</button>
       <button class="btn btn-ghost" onclick="eqAFichaTexto()">Copiar texto para acompañar</button>
       <button class="btn btn-ghost" onclick="eqVerVeh('${col}','${ccEsc(id)}')">Volver al vehículo</button></div>`);
   eqAFichaPintar();
@@ -17878,7 +17972,7 @@ function eqAFichaOpc(){
 async function eqAFichaPintar(){
   if(!_eqF) return; const cv = document.getElementById('eqa-fv-cv'); if(!cv) return;
   const tok = ++_eqF.tok;
-  try { await fvPintar(cv, _eqF.v, _eqF.tipo, eqAFichaOpc(), ()=>_eqF && tok === _eqF.tok && document.getElementById('eqa-fv-cv') === cv); } catch(e){}
+  try { const r = await fvPintar(cv, _eqF.v, _eqF.tipo, eqAFichaOpc(), ()=>_eqF && tok === _eqF.tok && document.getElementById('eqa-fv-cv') === cv); if(r && _eqF && tok === _eqF.tok) _eqF.R = r; } catch(e){}
   const c = document.getElementById('eqa-fv-carga'); if(c && tok === _eqF.tok) c.hidden = true;
 }
 function eqAFichaNombre(){ return 'Ficha ' + String(_eqF.v.nombre || 'vehiculo').replace(/[^\wÁÉÍÓÚáéíóúÑñ .-]/g, '').trim() + '.jpg'; }
@@ -17891,6 +17985,73 @@ async function eqAFichaCompartir(){
   catch(e){ if(e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = eqAFichaNombre(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   mcNotificar({tipo:'guardar', titulo:'Ficha descargada', texto:'Adjúntala en el chat del cliente', sonido:'guardar'});
+}
+// PDF igual al del jefe: la ficha + una hoja grande por cada foto, con tu WhatsApp
+function eqAFichaPdfNombre(){ const v = _eqF.v; return `${v.nombre || 'Vehiculo'}${v.placa ? ' ' + String(v.placa).toUpperCase() : ''}`.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ-]/g, '').trim() + '.pdf'; }
+async function eqAFichaPdf(){
+  if(!_eqF) return; const cv = document.getElementById('eqa-fv-cv'); if(!cv) return;
+  const b = document.getElementById('eqa-pdf-btn'), txt = b ? b.innerHTML : '';
+  if(b){ b.disabled = true; b.textContent = 'Preparando el PDF…'; }
+  try {
+    await eqAFichaPintar();
+    const blob = await fvPdfDe(cv, _eqF.v, _eqF.R || {});
+    const file = new File([blob], eqAFichaPdfNombre(), {type: 'application/pdf'}), texto = fvTexto(_eqF.v, eqAFichaOpc(), _eqF.tipo);
+    let compartido = false;
+    try { if(navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file], title: eqAFichaPdfNombre().replace('.pdf', ''), text: texto}); compartido = true; } }
+    catch(e){ if(e && e.name === 'AbortError') return; }
+    if(compartido){ mcNotificar({tipo:'enviar', titulo:'PDF enviado', texto: _eqF.v.nombre || '', sonido:'enviar'}); return; }
+    eqBajarBlob(blob, eqAFichaPdfNombre());
+    mcNotificar({tipo:'guardar', titulo:'PDF descargado', texto:'Adjúntalo en el chat del cliente', sonido:'guardar'});
+  } catch(e){ toast('No se pudo crear el PDF. Revisa tu conexión e inténtalo de nuevo.', 'err'); }
+  finally { if(b){ b.disabled = false; b.innerHTML = txt; } }
+}
+function eqBajarBlob(blob, nombre){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 6000); }
+
+// ── Sacar las fotos de un vehículo (todas o una sola), sin PDF ──
+async function eqFotoBlob(ref){
+  let src = mcFotoSrc(ref);
+  if(!src && mcEsFotoNube(ref) && _supa && _supa.storage){ try { const {data} = await _supa.storage.from(MC_FOTOS_BUCKET).createSignedUrl(ref.slice(3), 3600); src = data && data.signedUrl; } catch(e){} }
+  if(!src) throw new Error('foto no disponible');
+  const r = await fetch(src); if(!r.ok) throw new Error('foto'); const b = await r.blob();
+  return b.type && b.type.startsWith('image/') ? b : new Blob([b], {type: 'image/jpeg'});
+}
+function eqFotoNombre(v, i, b){ const ext = /png/.test(b.type) ? 'png' : /webp/.test(b.type) ? 'webp' : 'jpg'; return `${String(v.nombre || 'Vehiculo').replace(/[^\w\sáéíóúñÁÉÍÓÚÑ-]/g, '').trim()}${v.placa ? ' ' + String(v.placa).toUpperCase() : ''} - foto ${i + 1}.${ext}`; }
+function eqAFotos(col, id){
+  const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  const d = x.data, fs = eqFotos(d);
+  if(!fs.length){ toast('Este vehículo todavía no tiene fotos', 'err'); return; }
+  _eqF = _eqF && _eqF.col === col && _eqF.id === id ? _eqF : {col, id, v: {...d}, tipo: col === 'carros' ? 'carro' : 'moto', fotos: fs.slice(0, 10), tok: 0, R: null};
+  eqAHoja(`<div class="eqa-h" style="font-size:20px">Fotos de ${ccEsc(d.nombre || 'el vehículo')}</div><p class="eqa-sub">${fs.length} foto${fs.length === 1 ? '' : 's'}. Toca una para enviarla sola, o envíalas todas juntas.</p>
+    <div class="eqa-fotos">${fs.map((f, i)=>`<button type="button" class="eqa-foto-it" onclick="eqAFotoUna('${col}','${ccEsc(id)}',${i})" aria-label="Enviar la foto ${i + 1}"><img ${mcFotoAttr(f)} alt="" loading="lazy"><span>${mcIco('enviar', 13)}</span><em>${i + 1}</em></button>`).join('')}</div>
+    <div class="eq-botones" style="flex-direction:column;align-items:stretch">
+      <button class="btn btn-primary" id="eqa-fotos-todas" onclick="eqAFotosTodas('${col}','${ccEsc(id)}')">${mcIco('enviar', 16)}${fs.length === 1 ? 'Enviar la foto' : `Enviar las ${fs.length} fotos`}</button>
+      <button class="btn btn-ghost" onclick="eqAFicha('${col}','${ccEsc(id)}')">${mcIco('documento', 16)}Mejor enviar el PDF con fotos</button>
+      <button class="btn btn-ghost" onclick="eqVerVeh('${col}','${ccEsc(id)}')">Volver al vehículo</button></div>`);
+  try { mcHidratarFotos(); } catch(e){}
+}
+async function eqAFotoUna(col, id, i){
+  const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  const fs = eqFotos(x.data); if(!fs[i]) return;
+  let b; try { b = await eqFotoBlob(fs[i]); } catch(e){ toast('No se pudo traer la foto. Revisa tu conexión.', 'err'); return; }
+  const file = new File([b], eqFotoNombre(x.data, i, b), {type: b.type || 'image/jpeg'});
+  try { if(navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file]}); mcNotificar({tipo:'enviar', titulo:'Foto enviada', texto:`Foto ${i + 1} · ${x.data.nombre || ''}`, sonido:'enviar'}); return; } }
+  catch(e){ if(e && e.name === 'AbortError') return; }
+  eqBajarBlob(b, file.name); mcNotificar({tipo:'guardar', titulo:'Foto descargada', texto: file.name, sonido:'guardar'});
+}
+async function eqAFotosTodas(col, id){
+  const x = EQ.inv.find(v=>v.coleccion === col && v.id === id); if(!x) return;
+  const fs = eqFotos(x.data), btn = document.getElementById('eqa-fotos-todas'), txt = btn ? btn.innerHTML : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Preparando las fotos…'; }
+  try {
+    const blobs = await Promise.all(fs.map(f=>eqFotoBlob(f).catch(()=>null)));
+    const files = blobs.map((b, i)=>b ? new File([b], eqFotoNombre(x.data, i, b), {type: b.type || 'image/jpeg'}) : null).filter(Boolean);
+    if(!files.length){ toast('No se pudieron traer las fotos. Revisa tu conexión.', 'err'); return; }
+    try { if(navigator.canShare && navigator.canShare({files})){ await navigator.share({files}); mcNotificar({tipo:'enviar', titulo: files.length === 1 ? 'Foto enviada' : `${files.length} fotos enviadas`, texto: x.data.nombre || '', sonido:'enviar'}); return; } }
+    catch(e){ if(e && e.name === 'AbortError') return; }
+    // Sin "compartir" (computador): se descargan una por una
+    for(const f of files){ eqBajarBlob(f, f.name); await new Promise(r=>setTimeout(r, 350)); }
+    mcNotificar({tipo:'guardar', titulo: `${files.length} fotos descargadas`, texto: x.data.nombre || '', sonido:'guardar'});
+  } finally { if(btn){ btn.disabled = false; btn.innerHTML = txt; } }
 }
 async function eqAFichaTexto(){
   if(!_eqF) return; const t = fvTexto(_eqF.v, eqAFichaOpc(), _eqF.tipo);
@@ -18465,8 +18626,13 @@ function eqARevisarTramos(){
 // MC_NOVEDADES (con importante: true) y se sube MC_VERSION y version.json.
 // Los cambios mínimos NO se agregan aquí, así nadie recibe avisos de más.
 //   para: 'todos' · 'dueno' · 'equipo'      ir: a dónde lleva el botón Ver
-const MC_VERSION = '2026.12.27';
+const MC_VERSION = '2026.12.28';
 const MC_NOVEDADES = [
+  {v:'2026.12.28', fecha:'2026-12-30', importante:true, titulo:'PDF y fotos para tus clientes', items:[
+    {para:'equipo', ico:'documento', t:'Envía el PDF con fotos', d:'En cada vehículo toca "Ficha o PDF para el cliente" y luego "Enviar PDF con fotos": la ficha y una hoja grande por cada foto, con tu WhatsApp.', ir:'inventario'},
+    {para:'equipo', ico:'camara', t:'Saca las fotos', d:'Con "Sacar las fotos" envías todas juntas o tocas una para mandarla sola, sin PDF.', ir:'inventario'},
+    {para:'dueno', ico:'camara', t:'Subir varias fotos sin que se trabe', d:'Elige todas las fotos que quieras: se suben dos a la vez, ves el avance y puedes seguir usando la app. Si una falla, se reintenta sola.'},
+    {para:'dueno', ico:'moto', t:'Mis motos y carros más rápido', d:'Al agregar un gasto o editar un vehículo ya no te devuelve arriba y la lista no se traba al bajar o subir.'}]},
   {v:'2026.12.26', fecha:'2026-12-22', importante:true, titulo:'Avisos del inventario al celular', items:[
     {para:'equipo', ico:'campana', t:'Te avisamos cuando llega o sale un vehículo', d:'Te llega al celular cuando entra un vehículo nuevo, cuando se vende o cuando sale del inventario, para que siempre ofrezcas lo que de verdad hay. Si tienes la app abierta, el aviso sale dentro de la app.', ir:'inventario'},
     {para:'dueno', ico:'campana', t:'Tu equipo se entera solo', d:'Cuando agregas, vendes o retiras un vehículo, a tu equipo le llega un aviso al celular. También cada mensaje y cada actualización de la app. Si el celular está apagado, le llega al prenderlo (hasta 2 días).'}]},
@@ -19048,7 +19214,9 @@ function eqVerVeh(col, id){
         <div><small>Impuesto</small><b class="eq-tag ${d.impuestoPago ? 'ok' : 'warn'}" style="margin-top:4px">${d.impuestoPago ? 'Al día' : 'Debe ' + ccEsc(d.impuesto || 'años anteriores')}</b></div></div>
       ${eqARango('venta') ? `<div class="eqa-com-veh">${mcIco('billete', 15)}<span>Si la vendes ganas <b>${eqARango('venta')}</b> según el precio. <a href="#" onclick="document.getElementById('eqa-hoja').remove();nvIr('comisiones');return false" style="color:#7fe0bd">Ver topes</a></span></div>` : ''}
       ${eqABotonVenta(x)}
-      <button class="btn btn-ghost eqa-ficha-btn" onclick="eqAFicha('${x.coleccion}','${ccEsc(x.id)}')">${mcIco('documento', 16)}Mandar ficha al cliente (sin precio)</button>
+      <div class="eqa-env">
+        <button class="btn btn-ghost eqa-ficha-btn" onclick="eqAFicha('${x.coleccion}','${ccEsc(x.id)}')">${mcIco('documento', 16)}Ficha o PDF para el cliente</button>
+        ${fs.length ? `<button class="btn btn-ghost eqa-ficha-btn" onclick="eqAFotos('${x.coleccion}','${ccEsc(x.id)}')">${mcIco('camara', 16)}Sacar las fotos (${fs.length})</button>` : ''}</div>
       ${eqAClientesVehHTML(x)}</div></div>`;
   document.body.appendChild(f);
   if(scr){ const h = f.querySelector('.eqa-hoja'); if(h) h.scrollTop = scr; }
